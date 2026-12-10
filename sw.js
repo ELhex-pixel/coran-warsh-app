@@ -34,7 +34,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(event.request);
-    if (cached) return cached;
+    if (cached && event.request.mode !== 'navigate') return cached;
 
     try {
       const response = await fetch(event.request);

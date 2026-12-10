@@ -155,6 +155,9 @@
     .logo{border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px rgba(255,255,255,.16)}
     h1{font-size:clamp(20px,3vw,26px);letter-spacing:-.025em}
     .save-ind{font-weight:700}
+    .header-actions{display:flex;align-items:center;gap:12px}
+    .update-btn{background:#fff;color:var(--green);box-shadow:0 4px 12px rgba(8,39,29,.16);white-space:nowrap}
+    .update-btn:hover{color:#124d3d;box-shadow:0 7px 18px rgba(8,39,29,.2)}
     .tabs{
       top:80px;gap:8px;padding:10px max(12px,calc((100vw - 1024px)/2));
       background:rgba(246,249,246,.92);backdrop-filter:blur(16px);
@@ -219,6 +222,8 @@
       header{padding:13px 14px 12px}
       .logo{width:46px;height:46px;flex:0 0 46px}
       .sub{font-size:12px}
+      .header-actions{gap:7px}
+      .update-btn{padding:9px 10px;font-size:12px;min-height:40px}
       .tabs{top:72px;padding:8px 10px;gap:5px}
       .tab{min-width:0;flex:1;padding:11px 6px;font-size:13px}
       main{padding:16px 12px 90px}
@@ -244,7 +249,10 @@
           <div class="sub">رواية ورش عن نافع — متابعة بسيطة بالصفحات</div>
         </div>
       </div>
-      <div class="save-ind" id="saveInd">محفوظ ✓</div>
+      <div class="header-actions" aria-live="polite">
+        <div class="save-ind" id="saveInd">محفوظ ✓</div>
+        <button type="button" class="btn small update-btn hidden" id="updateAppBtn" onclick="updateApp()">تحديث التطبيق</button>
+      </div>
     </div>
   </header>
 
@@ -963,6 +971,33 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('هل أنتِ متأكدة من مسح كل البيانات؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
+let updateCheckRunning=false;
+let updateAvailable=false;
+async function checkForAppUpdate(){
+  if(updateCheckRunning || updateAvailable || location.protocol==='file:') return;
+  updateCheckRunning=true;
+  try{
+    const files=['index.html','sw.js','manifest.json'];
+    const responses=await Promise.all(files.map((file,index)=>
+      fetch('./'+file+'?update-check='+Date.now()+'-'+index,{method:'HEAD',cache:'no-store'})
+    ));
+    const failed=responses.find(response=>!response.ok);
+    if(failed) throw new Error('HTTP '+failed.status);
+    const latest=Math.max(...responses.map(response=>Date.parse(response.headers.get('Last-Modified')||'')).filter(Number.isFinite));
+    const loaded=Date.parse(document.lastModified);
+    if(Number.isFinite(latest) && Number.isFinite(loaded) && latest>loaded){
+      updateAvailable=true;
+      document.getElementById('updateAppBtn').classList.remove('hidden');
+      showToast('يتوفر تحديث جديد للتطبيق');
+    }
+  }catch(error){
+    if(navigator.onLine) console.error('تعذر التحقق من تحديث التطبيق:',error);
+  }finally{
+    updateCheckRunning=false;
+  }
+}
+function updateApp(){ window.location.reload(); }
+
 let selectedQuizMode='today';
 let selectedQuizJuz=1;
 const GENERAL_QUIZ = [
@@ -1135,6 +1170,10 @@ function init(){
   refreshAll();
   renderMushaf();
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(error=>console.error('تعذر تفعيل العمل دون إنترنت:',error)); }
+  setTimeout(checkForAppUpdate,5000);
+  setInterval(checkForAppUpdate,60000);
+  window.addEventListener('focus',checkForAppUpdate);
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') checkForAppUpdate(); });
   setInterval(checkReminder, 30000);
   setTimeout(checkReminder, 1500);
 }

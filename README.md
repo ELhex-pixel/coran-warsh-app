@@ -6,6 +6,7 @@ Application web installable (PWA) pour le suivi du Coran (Warsh) :
 - Cartes automatiques "وردك الآن", générées selon les objectifs quotidiens
 - Quiz (révision + informations islamiques)
 - Fonctionne hors ligne après la première visite; les pages du mushaf doivent être téléchargées dans les paramètres
+- Détecte les nouvelles versions en ligne et affiche un bouton « تحديث التطبيق » pour recharger l'application
 
 ## Utilisation
 Ouvrir index.html via un serveur web / GitHub Pages, puis "Ajouter à l'écran d'accueil".
