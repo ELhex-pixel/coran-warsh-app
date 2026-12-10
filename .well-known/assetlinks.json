@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.elhex_pixel.twa",
+        "sha256_cert_fingerprints": ["13:5D:F9:1F:51:C1:62:8C:0F:88:70:9D:AD:77:F7:06:1D:46:29:F3:84:73:C6:38:23:C0:DB:0A:98:87:ED:EA"]
+      }
+    }]
