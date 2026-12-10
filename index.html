@@ -159,17 +159,25 @@
     .update-btn{background:#fff;color:var(--green);box-shadow:0 4px 12px rgba(8,39,29,.16);white-space:nowrap}
     .update-btn:hover{color:#124d3d;box-shadow:0 7px 18px rgba(8,39,29,.2)}
     .tabs{
-      top:80px;gap:8px;padding:10px max(12px,calc((100vw - 1024px)/2));
-      background:rgba(246,249,246,.92);backdrop-filter:blur(16px);
-      border-bottom:1px solid rgba(218,230,221,.8);box-shadow:0 8px 20px rgba(26,57,44,.06)
+      position:fixed;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;
+      transform:translateX(-50%);width:calc(100% - 24px);max-width:680px;
+      gap:4px;padding:8px;border:1px solid rgba(218,230,221,.9);border-radius:24px;
+      background:rgba(255,255,255,.92);backdrop-filter:blur(18px);
+      box-shadow:0 12px 32px rgba(26,57,44,.16);z-index:30
     }
     .tab{
-      min-height:48px;padding:12px 14px;border:1px solid transparent;border-radius:15px;
-      background:transparent;box-shadow:none;transition:background .18s ease,border-color .18s ease,transform .18s ease
+      display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+      min-width:0;min-height:60px;padding:6px 4px;border:1px solid transparent;border-radius:17px;
+      background:transparent;color:#718078;box-shadow:none;font-size:11px;font-weight:750;
+      line-height:1.2;white-space:nowrap;transition:background .18s ease,color .18s ease,transform .18s ease
     }
-    .tab:hover:not(.active){background:#fff;border-color:var(--border)}
-    .tab.active{background:linear-gradient(135deg,#17634f,#237c62);box-shadow:0 5px 14px rgba(23,99,79,.2)}
-    main{max-width:1024px;padding:24px 18px 100px}
+    .tab:hover:not(.active){background:#f5f8f6;border-color:var(--border)}
+    .tab.active{background:linear-gradient(135deg,#eaf4ef,#f4faf6);border-color:#dcebe3;color:var(--green);box-shadow:inset 0 1px rgba(255,255,255,.9)}
+    .tab-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;color:inherit;transition:background .18s ease,color .18s ease}
+    .tab-icon svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .tab.active .tab-icon{background:var(--green);color:#fff;box-shadow:0 4px 10px rgba(23,99,79,.2)}
+    .tab-label{display:block}
+    main{max-width:1024px;padding:24px 18px 150px}
     .card{
       padding:22px;margin-bottom:18px;border-color:rgba(220,231,223,.9);
       border-radius:var(--radius);box-shadow:var(--shadow);transition:box-shadow .2s ease,transform .2s ease
@@ -213,7 +221,7 @@
     .quiz-opt{border-radius:16px;transition:border-color .16s ease,background .16s ease,transform .16s ease}
     .quiz-opt:hover:not(:disabled){border-color:#9bcab4;transform:translateY(-1px)}
     .picker-card{border-color:#dfebe2;border-radius:20px;background:linear-gradient(135deg,#f2f9f5,#fffaf0)}
-    .toast{border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 34px rgba(9,43,31,.24)}
+    .toast{bottom:calc(96px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 34px rgba(9,43,31,.24)}
     .section.active{animation:section-in .22s ease-out both}
     @keyframes section-in{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
     @media(min-width:760px){.card:hover{box-shadow:0 14px 34px rgba(28,66,51,.09)}}
@@ -224,9 +232,11 @@
       .sub{font-size:12px}
       .header-actions{gap:7px}
       .update-btn{padding:9px 10px;font-size:12px;min-height:40px}
-      .tabs{top:72px;padding:8px 10px;gap:5px}
-      .tab{min-width:0;flex:1;padding:11px 6px;font-size:13px}
-      main{padding:16px 12px 90px}
+      .tabs{bottom:calc(8px + env(safe-area-inset-bottom));padding:7px;gap:2px}
+      .tab{min-height:58px;padding:5px 2px;font-size:10px}
+      .tab-icon{width:32px;height:32px}
+      .tab-icon svg{width:21px;height:21px}
+      main{padding:16px 12px 136px}
       .card{padding:17px;margin-bottom:13px;border-radius:19px}
       .grid{gap:9px}
       .kpi{padding:13px;border-radius:15px}
@@ -256,11 +266,23 @@
     </div>
   </header>
 
-  <nav class="tabs">
-    <button class="tab active" data-tab="home">الرئيسية</button>
-    <button class="tab" data-tab="mushaf">المصحف</button>
-    <button class="tab" data-tab="quiz">اختبار</button>
-    <button class="tab" data-tab="settings">الإعدادات</button>
+  <nav class="tabs" aria-label="التنقل الرئيسي">
+    <button class="tab active" data-tab="home" aria-current="page">
+      <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg></span>
+      <span class="tab-label">الرئيسية</span>
+    </button>
+    <button class="tab" data-tab="mushaf">
+      <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v14m0-14c-2-2-5-2-9-1v13c4-1 7-1 9 1m0-13c2-2 5-2 9-1v13c-4-1-7-1-9 1"/></svg></span>
+      <span class="tab-label">المصحف</span>
+    </button>
+    <button class="tab" data-tab="quiz">
+      <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 10h6M9 14h6M9 18h3"/></svg></span>
+      <span class="tab-label">اختبار</span>
+    </button>
+    <button class="tab" data-tab="settings">
+      <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v2m0 13v2m8.5-8.5h-2m-13 0h-2m14.5-6-1.4 1.4m-9.2 9.2L6 18m12 0-1.4-1.4m-9.2-9.2L6 6"/></svg></span>
+      <span class="tab-label">الإعدادات</span>
+    </button>
   </nav>
 
   <main>
@@ -601,7 +623,7 @@ function setPage(p, patch){ const k=String(p); const cur=getPage(p); state.pages
 function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function markActivity(){ state.activityDays[todayStr()]=true; }
 
-function showTab(id){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===id)); if(id==='mushaf'){ renderPages(); renderMushaf(); } if(id==='quiz'){ buildQuizJuzSelect(); } window.scrollTo({top:0,behavior:'smooth'}); }
+function showTab(id){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.tab===id;t.classList.toggle('active',active);if(active)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');}); if(id==='mushaf'){ renderPages(); renderMushaf(); } if(id==='quiz'){ buildQuizJuzSelect(); } window.scrollTo({top:0,behavior:'smooth'}); }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.tab)));
 
 function percent(n,d){ return d? Math.round((n/d)*100):0; }
