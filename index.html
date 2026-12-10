@@ -216,6 +216,36 @@
     .page-row{border-color:var(--border);box-shadow:0 3px 12px rgba(25,57,43,.035)}
     .mushaf-wrap{border-color:#e4e9e3;border-radius:20px;background:#f4f6f2}
     .mushaf-img{border-radius:12px;box-shadow:0 4px 18px rgba(21,46,34,.12)}
+    .mushaf-actions{display:flex;align-items:center;gap:8px}
+    .mushaf-fullscreen-btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 11px;font-size:13px}
+    .mushaf-fullscreen-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    body.mushaf-fullscreen{overflow:hidden;background:#0b100d}
+    body.mushaf-fullscreen header,body.mushaf-fullscreen nav.tabs{display:none}
+    body.mushaf-fullscreen main{max-width:none;height:100dvh;padding:0;margin:0}
+    body.mushaf-fullscreen #mushaf.section.active{
+      position:fixed;inset:0;z-index:100;display:block;overflow:auto;
+      padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:#0b100d;animation:none
+    }
+    body.mushaf-fullscreen #mushaf>.card:first-child{
+      display:flex;flex-direction:column;width:100%;height:100%;min-height:0;margin:0;
+      padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));
+      border:0;border-radius:0;background:#0b100d;box-shadow:none
+    }
+    body.mushaf-fullscreen #mushaf>.card:not(:first-child),
+    body.mushaf-fullscreen #mushafOptionsField,
+    body.mushaf-fullscreen #mushafMeta,
+    body.mushaf-fullscreen #mushafViewer .page-jump{display:none !important}
+    body.mushaf-fullscreen #mushaf .row-between:first-child{flex:0 0 auto;margin-bottom:8px}
+    body.mushaf-fullscreen #mushaf h2{color:#f3f7f3;font-size:18px}
+    body.mushaf-fullscreen #mushafPageBadge{background:#173f34;color:#eaf4ef;border-color:#295f4c}
+    body.mushaf-fullscreen #mushafViewer{display:flex;flex:1;flex-direction:column;min-height:0}
+    body.mushaf-fullscreen #mushafViewer .mushaf-wrap{
+      display:flex;flex:1;align-items:center;justify-content:center;min-height:0;
+      margin:0;padding:0;border:0;border-radius:10px;background:#111814;overflow:auto
+    }
+    body.mushaf-fullscreen #mushafImg{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+    body.mushaf-fullscreen #mushafViewer .nav-pages{flex:0 0 auto;margin-top:8px}
+    body.mushaf-fullscreen #mushafFullscreenBtn{background:#183f34;color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:none}
     .check{border-radius:16px;border-color:#e4eae3}
     .check.done{border-color:#a9d2bd}
     .quiz-opt{border-radius:16px;transition:border-color .16s ease,background .16s ease,transform .16s ease}
@@ -340,9 +370,15 @@
       <div class="card">
         <div class="row-between">
           <h2 style="margin:0">المصحف (ورش)</h2>
-          <span class="score-pill" id="mushafPageBadge">صفحة 1</span>
+          <div class="mushaf-actions">
+            <span class="score-pill" id="mushafPageBadge">صفحة 1</span>
+            <button type="button" class="btn light small mushaf-fullscreen-btn" id="mushafFullscreenBtn" aria-pressed="false" onclick="toggleMushafFullscreen()">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/></svg>
+              <span class="mushaf-fullscreen-label">ملء الشاشة</span>
+            </button>
+          </div>
         </div>
-        <div class="field" style="margin-top:14px">
+        <div class="field" id="mushafOptionsField" style="margin-top:14px">
           <label>اختر المصحف</label>
           <div class="mushaf-switch" id="mushafSwitch">
             <button type="button" class="mushaf-opt active" data-mushaf="asbahani" onclick="changeMushaf('asbahani')">
@@ -363,19 +399,21 @@
           </div>
         </div>
         <p class="muted" id="mushafMeta" style="margin:10px 0 12px 0">—</p>
-        <div class="mushaf-wrap">
-          <img id="mushafImg" class="mushaf-img" src="pages_asbahani/001.webp" alt="صفحة المصحف" loading="lazy" />
-        </div>
-        <div class="nav-pages">
-          <button class="btn light" onclick="prevPage()">السابق</button>
-          <button class="btn light" onclick="nextPage()">التالي</button>
-        </div>
-        <div class="page-jump">
-          <div class="field">
-            <label>اذهب إلى صفحة</label>
-            <input type="number" id="jumpPageInput" min="1" max="604" value="1" />
+        <div class="mushaf-viewer" id="mushafViewer">
+          <div class="mushaf-wrap">
+            <img id="mushafImg" class="mushaf-img" src="pages_asbahani/001.webp" alt="صفحة المصحف" loading="lazy" />
           </div>
-          <button class="btn" onclick="jumpToPage()">فتح</button>
+          <div class="nav-pages">
+            <button class="btn light" onclick="prevPage()">السابق</button>
+            <button class="btn light" onclick="nextPage()">التالي</button>
+          </div>
+          <div class="page-jump">
+            <div class="field">
+              <label>اذهب إلى صفحة</label>
+              <input type="number" id="jumpPageInput" min="1" max="604" value="1" />
+            </div>
+            <button class="btn" onclick="jumpToPage()">فتح</button>
+          </div>
         </div>
       </div>
 
@@ -849,6 +887,17 @@ function renderMushaf(){
   document.getElementById('jumpPageInput').value = p;
   renderMushafChecks();
 }
+function toggleMushafFullscreen(){
+  const active=document.body.classList.toggle('mushaf-fullscreen');
+  const button=document.getElementById('mushafFullscreenBtn');
+  button.setAttribute('aria-pressed',String(active));
+  button.querySelector('.mushaf-fullscreen-label').textContent=active?'إنهاء ملء الشاشة':'ملء الشاشة';
+  if(active) document.getElementById('mushaf').scrollTop=0;
+  else window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && document.body.classList.contains('mushaf-fullscreen')) toggleMushafFullscreen();
+});
 function renderMushafChecks(){
   const p=currentPage; const s=getPage(p); const st=state.settings;
   const box=document.getElementById('mushafChecks');
