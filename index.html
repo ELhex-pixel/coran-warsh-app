@@ -135,6 +135,103 @@
     .mushaf-opt .m-check{margin-right:auto;width:24px;height:24px;border-radius:999px;border:2px solid #cfdad5;display:flex;align-items:center;justify-content:center;color:transparent;flex:0 0 24px;font-size:13px;font-weight:900;background:#fff}
     .mushaf-opt.active .m-check{background:var(--green);border-color:var(--green);color:#fff}
     @media(min-width:900px){.mushaf-switch{grid-template-columns:repeat(3,1fr)} .mushaf-opt{align-items:flex-start;min-height:112px;flex-direction:column;gap:10px} .mushaf-opt .m-check{position:absolute;left:12px;top:12px} .mushaf-opt{position:relative;padding-top:16px}}
+    :root{
+      --bg:#f3f7f3; --card:#fff; --ink:#1d2c26; --muted:#718078;
+      --green:#17634f; --green2:#2a9271; --soft:#eaf4ef; --soft2:#f7f0e2;
+      --gold:#b58a2a; --danger:#c84848; --border:#e1eae4; --radius:22px;
+      --shadow:0 10px 30px rgba(28,66,51,.07);
+    }
+    body{
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;
+      background:radial-gradient(ellipse at 10% 0%,rgba(183,218,197,.24),transparent 30rem),var(--bg);
+      color:var(--ink);line-height:1.55
+    }
+    header{
+      padding:16px max(16px,calc((100vw - 1024px)/2));
+      background:linear-gradient(120deg,#174e3f 0%,#1d6b55 58%,#267d64 100%);
+      box-shadow:0 8px 24px rgba(15,55,42,.16)
+    }
+    header>.row-between{max-width:1024px;margin:auto}
+    .logo{border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px rgba(255,255,255,.16)}
+    h1{font-size:clamp(20px,3vw,26px);letter-spacing:-.025em}
+    .save-ind{font-weight:700}
+    .tabs{
+      top:80px;gap:8px;padding:10px max(12px,calc((100vw - 1024px)/2));
+      background:rgba(246,249,246,.92);backdrop-filter:blur(16px);
+      border-bottom:1px solid rgba(218,230,221,.8);box-shadow:0 8px 20px rgba(26,57,44,.06)
+    }
+    .tab{
+      min-height:48px;padding:12px 14px;border:1px solid transparent;border-radius:15px;
+      background:transparent;box-shadow:none;transition:background .18s ease,border-color .18s ease,transform .18s ease
+    }
+    .tab:hover:not(.active){background:#fff;border-color:var(--border)}
+    .tab.active{background:linear-gradient(135deg,#17634f,#237c62);box-shadow:0 5px 14px rgba(23,99,79,.2)}
+    main{max-width:1024px;padding:24px 18px 100px}
+    .card{
+      padding:22px;margin-bottom:18px;border-color:rgba(220,231,223,.9);
+      border-radius:var(--radius);box-shadow:var(--shadow);transition:box-shadow .2s ease,transform .2s ease
+    }
+    .card h2{font-size:clamp(20px,2.5vw,24px);letter-spacing:-.02em}
+    .muted{color:var(--muted)}
+    .streak{
+      background:linear-gradient(120deg,#fff8e9,#fffdf8);
+      border-color:#f0e3c4;box-shadow:inset 0 1px rgba(255,255,255,.9)
+    }
+    .kpi{border-color:#dbeae2;background:linear-gradient(145deg,#f0f8f4,#e8f3ed)}
+    .kpi .value{letter-spacing:-.04em}
+    .progress-bar{height:14px;background:#e6eee8}
+    .progress-fill{border-radius:999px;background:linear-gradient(90deg,#2b8a69,#72c39b)}
+    .btn{
+      border-radius:16px;background:linear-gradient(135deg,#17634f,#237b61);
+      box-shadow:0 5px 14px rgba(23,99,79,.12);
+      transition:transform .16s ease,box-shadow .16s ease,filter .16s ease
+    }
+    .btn:hover{filter:brightness(1.04);box-shadow:0 8px 18px rgba(23,99,79,.18);transform:translateY(-1px)}
+    .btn:active{transform:translateY(1px)}
+    .btn.alt{background:#f4eedf;box-shadow:none}
+    .btn.light{background:#edf6f1;box-shadow:none}
+    .btn.light:hover,.btn.alt:hover{filter:brightness(.98);box-shadow:0 4px 12px rgba(24,62,47,.08)}
+    input[type="number"],input[type="text"],input[type="time"],select{
+      border-color:#dbe5de;border-radius:14px;transition:border-color .16s ease,box-shadow .16s ease
+    }
+    input:focus-visible,select:focus-visible,.btn:focus-visible,.tab:focus-visible,
+    .mushaf-opt:focus-visible,.seg-card:focus-visible,.picker-nav:focus-visible,.picker-toggle:focus-visible{
+      outline:3px solid rgba(42,146,113,.35);outline-offset:2px
+    }
+    input[type="number"]:focus,input[type="text"]:focus,input[type="time"]:focus,select:focus{
+      border-color:var(--green2);box-shadow:0 0 0 4px rgba(42,146,113,.12);outline:0
+    }
+    .page-row,.mushaf-opt,.seg-card{border-radius:18px}
+    .page-row{border-color:var(--border);box-shadow:0 3px 12px rgba(25,57,43,.035)}
+    .mushaf-wrap{border-color:#e4e9e3;border-radius:20px;background:#f4f6f2}
+    .mushaf-img{border-radius:12px;box-shadow:0 4px 18px rgba(21,46,34,.12)}
+    .check{border-radius:16px;border-color:#e4eae3}
+    .check.done{border-color:#a9d2bd}
+    .quiz-opt{border-radius:16px;transition:border-color .16s ease,background .16s ease,transform .16s ease}
+    .quiz-opt:hover:not(:disabled){border-color:#9bcab4;transform:translateY(-1px)}
+    .picker-card{border-color:#dfebe2;border-radius:20px;background:linear-gradient(135deg,#f2f9f5,#fffaf0)}
+    .toast{border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 34px rgba(9,43,31,.24)}
+    .section.active{animation:section-in .22s ease-out both}
+    @keyframes section-in{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+    @media(min-width:760px){.card:hover{box-shadow:0 14px 34px rgba(28,66,51,.09)}}
+    @media(max-width:700px){
+      body{font-size:16px}
+      header{padding:13px 14px 12px}
+      .logo{width:46px;height:46px;flex:0 0 46px}
+      .sub{font-size:12px}
+      .tabs{top:72px;padding:8px 10px;gap:5px}
+      .tab{min-width:0;flex:1;padding:11px 6px;font-size:13px}
+      main{padding:16px 12px 90px}
+      .card{padding:17px;margin-bottom:13px;border-radius:19px}
+      .grid{gap:9px}
+      .kpi{padding:13px;border-radius:15px}
+      .kpi .value{font-size:29px}
+      .btn{font-size:16px}
+      .page-row{padding:12px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto !important;animation-duration:.01ms !important;transition-duration:.01ms !important}
+    }
   </style>
 </head>
 <body>
@@ -176,7 +273,7 @@
         <button class="btn block" onclick="goToday()">افتح صفحة اليوم</button>
         <button class="btn light block" style="margin-top:10px" onclick="goLast()">العودة لآخر صفحة</button>
         <a class="btn light block" style="margin-top:10px; text-align:center; text-decoration:none; display:block" href="downloads/coran-warsh.apk" download>تحميل التطبيق للأندرويد (APK)</a>
-        <p class="muted" style="margin:10px 0 0 0; font-size:14px"><b>أندرويد:</b> حمّل الملف ثم ثبّته (قد تحتاج تفعيل "تثبيت من مصدر غير معروف").</p>
+        <p class="muted" style="margin:10px 0 0 0; font-size:14px"><b>أندرويد:</b> بعد تنزيل الملف، افتحي إشعار التنزيل أو مجلد Downloads في تطبيق الملفات، ثم اضغطي ملف APK واختاري «تثبيت». فتح الرابط في Google لا يثبّت التطبيق (قد تحتاجين السماح بالتثبيت من هذا المصدر).</p>
         <p class="muted" style="margin:8px 0 0 0; font-size:14px"><b>آيفون (iPhone):</b> افتحي الرابط في متصفح <b>Safari</b>، ثم اضغطي زر المشاركة ثم اختاري <b>«إضافة إلى الشاشة الرئيسية»</b> (Add to Home Screen).</p>
         <p class="muted" id="lastPageText" style="margin:12px 0 0 0"></p>
       </div>
@@ -237,7 +334,7 @@
         </div>
         <p class="muted" id="mushafMeta" style="margin:10px 0 12px 0">—</p>
         <div class="mushaf-wrap">
-          <img id="mushafImg" class="mushaf-img" src="pages/001.jpg" alt="صفحة المصحف" loading="lazy" />
+          <img id="mushafImg" class="mushaf-img" src="pages_asbahani/001.webp" alt="صفحة المصحف" loading="lazy" />
         </div>
         <div class="nav-pages">
           <button class="btn light" onclick="prevPage()">السابق</button>
@@ -263,7 +360,7 @@
           <h2 style="margin:0">وردك الآن</h2>
           <span class="score-pill" id="planDayLabel">اليوم</span>
         </div>
-        <p class="muted" style="margin-top:0">صفحة واحدة لكل هدف مفعّل. ضعي علامة ✓ وسيتم الحفظ تلقائياً.</p>
+        <p class="muted" style="margin-top:0">تُحدَّد الصفحات حسب أهدافك اليومية. ضعي علامة ✓ وسيتم الحفظ تلقائياً.</p>
         <div id="todayCards" class="page-list"></div>
         <button class="btn light block" style="margin-top:12px" onclick="refreshTodayPlan(true)">اقتراح صفحات أخرى</button>
       </div>
@@ -435,6 +532,11 @@ const ENCOURAGE = ["ما شاء الله! أحسنتِ 🌿","بارك الله 
 function surahForPage(page){ let name="الفاتحة"; for(const [p,n] of SURAHS){ if(p<=page) name=n; else break; } return name; }
 function juzForPage(page){ for(let j=0;j<30;j++){ if(page>=JUZ_START[j] && page < JUZ_START[j+1]) return j+1; } return 30; }
 function pagesForJuz(j){ return {start:JUZ_START[j-1], end:JUZ_START[j]-1}; }
+function isRecord(value){ return value !== null && typeof value === 'object' && !Array.isArray(value); }
+function boundedInt(value, fallback, min, max){
+  const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) ? Math.max(min, Math.min(max, parsed)) : fallback;
+}
 
 const STORE_KEY='quran_program_v4';
 let state = loadState();
@@ -469,7 +571,23 @@ function migrateOld(){
   }catch(e){ return null; }
 }
 let saveTimer=null;
-function saveState(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); const el=document.getElementById('saveInd'); el.textContent='محفوظ ✓'; clearTimeout(saveTimer); saveTimer=setTimeout(()=>{el.textContent='';},1500); }
+function saveState(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch(error){
+    const el=document.getElementById('saveInd');
+    el.textContent='تعذر الحفظ';
+    el.title='تأكدي من توفر مساحة التخزين في المتصفح.';
+    showToast('تعذر حفظ البيانات على هذا الجهاز.');
+    console.error('تعذر حفظ تقدم القرآن:',error);
+    return false;
+  }
+  const el=document.getElementById('saveInd');
+  el.textContent='محفوظ ✓';
+  el.removeAttribute('title');
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{el.textContent='';},1500);
+  return true;
+}
 function getPage(p){ const s=state.pages[String(p)]||{}; return {t:s.t?1:0,h:s.h?1:0,n:(s.n!==undefined?s.n:s.m)?1:0,f:(s.f!==undefined?s.f:s.m)?1:0,d:s.d||""}; }
 function setPage(p, patch){ const k=String(p); const cur=getPage(p); state.pages[k]={...cur,...patch}; state.lastPage=p; markActivity(); saveState(); refreshAll(); }
 function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -561,7 +679,12 @@ function getTodayPlan(forceNew){
   const st=state.settings;
   const d=todayStr();
   state.planDay = state.planDay || {};
-  if(!forceNew && state.planDay.date===d && Array.isArray(state.planDay.items) && state.planDay.items.length) return state.planDay.items;
+  if(!forceNew && state.planDay.date===d && Array.isArray(state.planDay.items) && state.planDay.items.length){
+    const labels={t:['تلاوة','📖'],h:['حفظ','💚'],n:['مراجعة قريبة','🔁'],f:['مراجعة بعيدة','🕰️']};
+    const safeItems=state.planDay.items.filter(item=>isRecord(item) && Object.prototype.hasOwnProperty.call(labels,item.type) && Number.isInteger(item.page) && item.page>=1 && item.page<=604)
+      .map(item=>({type:item.type,label:labels[item.type][0],icon:labels[item.type][1],page:item.page}));
+    if(safeItems.length){ state.planDay.items=safeItems; return safeItems; }
+  }
   const used=new Set();
   function pick(field, preferReview){
     if(preferReview==='near'){
@@ -570,16 +693,26 @@ function getTodayPlan(forceNew){
     if(preferReview==='far'){
       for(let p=1;p<=604;p++){ const s=getPage(p); if(s.h && !s.f && !used.has(p)){ used.add(p); return p; } }
     }
-    const next = nextUnmarked(field);
-    if(next && !used.has(next)){ used.add(next); return next; }
+    const start=Math.max(1, Math.min(604, parseInt(st.startPage||1,10)));
+    for(let i=0;i<604;i++){
+      const p=((start-1+i)%604)+1;
+      if(!used.has(p) && !getPage(p)[field]){ used.add(p); return p; }
+    }
     for(let p=1;p<=604;p++){ if(!used.has(p)){ used.add(p); return p; } }
-    return 1;
+    return null;
   }
   const items=[];
-  if(st.showTilawa) items.push({type:'t', label:'تلاوة', icon:'📖', page:pick('t')});
-  if(st.showHifdh)  items.push({type:'h', label:'حفظ', icon:'💚', page:pick('h')});
-  if(st.showNear)   items.push({type:'n', label:'مراجعة قريبة', icon:'🔁', page:pick('n','near')});
-  if(st.showFar)    items.push({type:'f', label:'مراجعة بعيدة', icon:'🕰️', page:pick('f','far')});
+  function addTasks(field,label,icon,count,preferReview){
+    for(let i=0;i<count;i++){
+      const page=pick(field,preferReview);
+      if(page===null) break;
+      items.push({type:field,label,icon,page});
+    }
+  }
+  if(st.showTilawa) addTasks('t','تلاوة','📖',1);
+  if(st.showHifdh) addTasks('h','حفظ','💚',boundedInt(st.dailyHifdh,1,1,20));
+  if(st.showNear) addTasks('n','مراجعة قريبة','🔁',boundedInt(st.dailyNear,2,0,40),'near');
+  if(st.showFar) addTasks('f','مراجعة بعيدة','🕰️',boundedInt(st.dailyFar,2,0,40),'far');
   if(!items.length) items.push({type:'h', label:'حفظ', icon:'💚', page:pick('h')});
   state.planDay = {date:d, items};
   saveState();
@@ -656,7 +789,7 @@ function renderReview(){
 function currentMushafKey(){ 
   const k = state.settings && state.settings.mushaf;
   if(k==='noor') { state.settings.mushaf='shatibiyya'; saveState(); return 'shatibiyya'; }
-  return (k && MUSHAFS[k]) ? k : 'asbahani'; 
+  return (k && Object.prototype.hasOwnProperty.call(MUSHAFS,k)) ? k : 'asbahani';
 }
 function pageFile(p){ const m=MUSHAFS[currentMushafKey()]; return m.dir + '/' + String(p).padStart(3,'0') + '.webp'; }
 function syncMushafUI(){
@@ -714,6 +847,7 @@ function saveSettings(){
   st.showNear=document.getElementById('showNear').checked;
   st.showFar=document.getElementById('showFar').checked;
   if(!st.showTilawa && !st.showHifdh && !st.showNear && !st.showFar){ st.showHifdh=true; }
+  delete state.planDay;
   saveState(); refreshAll(); showToast('تم حفظ الإعدادات ✓');
 }
 
@@ -751,15 +885,63 @@ function checkReminder(){
   }
 }
 
-function exportData(){ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='quran-program-backup.json'; a.click(); URL.revokeObjectURL(a.href); }
-function importData(ev){ const file=ev.target.files[0]; if(!file) return; const reader=new FileReader(); reader.onload=e=>{ try{ const data=JSON.parse(e.target.result); if(!data||typeof data!=='object'||!data.pages) throw new Error('bad'); state=data; const d=defaultState(); state.settings={...d.settings,...(state.settings||{})}; if(!state.activityDays) state.activityDays={}; saveState(); refreshAll(); showToast('تم استرجاع النسخة ✓'); }catch(err){ alert('ملف غير صالح.'); } }; reader.readAsText(file); ev.target.value=''; }
+function exportData(){ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='quran-program-backup.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+function normalizeBackup(data){
+  if(!isRecord(data) || !isRecord(data.pages)) throw new Error('invalid backup');
+  const normalized=defaultState();
+  for(const [key,value] of Object.entries(data.pages)){
+    const page=Number(key);
+    if(!Number.isInteger(page) || page<1 || page>604 || !isRecord(value)) continue;
+    normalized.pages[String(page)]={
+      t:value.t?1:0,h:value.h?1:0,
+      n:(value.n!==undefined?value.n:value.m)?1:0,
+      f:(value.f!==undefined?value.f:value.m)?1:0,
+      d:typeof value.d==='string'?value.d.slice(0,10):''
+    };
+  }
+  const settings=isRecord(data.settings)?data.settings:{};
+  normalized.settings.dailyHifdh=boundedInt(settings.dailyHifdh,1,1,20);
+  normalized.settings.dailyNear=boundedInt(settings.dailyNear!==undefined?settings.dailyNear:settings.dailyMuraja,2,0,40);
+  normalized.settings.dailyFar=boundedInt(settings.dailyFar!==undefined?settings.dailyFar:settings.dailyMuraja,2,0,40);
+  normalized.settings.startPage=boundedInt(settings.startPage,1,1,604);
+  normalized.settings.showTilawa=settings.showTilawa!==false;
+  normalized.settings.showHifdh=settings.showHifdh!==false;
+  normalized.settings.showNear=(settings.showNear!==undefined?settings.showNear:settings.showMuraja)!==false;
+  normalized.settings.showFar=(settings.showFar!==undefined?settings.showFar:settings.showMuraja)!==false;
+  normalized.settings.reminderOn=!!settings.reminderOn;
+  normalized.settings.reminderTime=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(settings.reminderTime)?settings.reminderTime:'20:00';
+  normalized.settings.lastReminderDay=typeof settings.lastReminderDay==='string'?settings.lastReminderDay:'';
+  normalized.settings.mushaf=settings.mushaf==='noor'?'shatibiyya':(Object.prototype.hasOwnProperty.call(MUSHAFS,settings.mushaf)?settings.mushaf:'asbahani');
+  normalized.lastPage=boundedInt(data.lastPage,1,1,604);
+  normalized.currentPage=boundedInt(data.currentPage,normalized.lastPage,1,604);
+  if(isRecord(data.activityDays)){
+    for(const [day,active] of Object.entries(data.activityDays)){
+      if(/^\d{4}-\d{2}-\d{2}$/.test(day) && active) normalized.activityDays[day]=true;
+    }
+  }
+  return normalized;
+}
+function importData(ev){
+  const input=ev.target; const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    let imported;
+    try{ imported=normalizeBackup(JSON.parse(reader.result)); }
+    catch(error){ alert('ملف غير صالح أو تالف.'); return; }
+    const previous=state; state=imported;
+    if(!saveState()){ state=previous; refreshAll(); return; }
+    refreshAll(); showToast('تم استرجاع النسخة ✓');
+  };
+  reader.onerror=()=>showToast('تعذرت قراءة ملف النسخة الاحتياطية.');
+  reader.readAsText(file); input.value='';
+}
 async function cacheAllPages(){
   const status=document.getElementById('cachePagesStatus');
   if(!('caches' in window)){ status.textContent='المتصفح لا يدعم التخزين بدون إنترنت هنا.'; return; }
   const m = MUSHAFS[currentMushafKey()];
   status.textContent='جاري تجهيز صفحات ' + m.name + ' ... 0 / 604';
   try{
-    const cache = await caches.open('quran-program-v6');
+    const cache = await caches.open('quran-program-v8');
     let done=0;
     for(let i=1;i<=604;i++){
       const url = m.dir + '/' + String(i).padStart(3,'0') + '.webp';
@@ -952,7 +1134,7 @@ function init(){
   syncMushafUI();
   refreshAll();
   renderMushaf();
-  if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(error=>console.error('تعذر تفعيل العمل دون إنترنت:',error)); }
   setInterval(checkReminder, 30000);
   setTimeout(checkReminder, 1500);
 }
