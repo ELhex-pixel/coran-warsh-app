@@ -55,12 +55,7 @@
     }
     label{font-size:15px;color:#4b5563;font-weight:800;display:block;margin-bottom:8px}
     .field{margin-bottom:14px}
-    .page-list{display:flex;flex-direction:column;gap:10px}
-    .page-row{padding:14px;border:1px solid var(--border);border-radius:16px;background:#fff}
-    .page-top{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-    .page-num{width:62px;height:62px;border-radius:14px;background:var(--soft2);color:#6a4b10;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;flex:0 0 62px}
-    .page-meta .name{font-weight:800;font-size:20px;color:#2b2b2b;line-height:1.5}
-    .page-meta .info{font-size:14px;color:var(--muted);margin-top:4px}
+    .daily-list{display:flex;flex-direction:column;gap:8px}
     .checks{display:flex;gap:10px;flex-wrap:wrap}
     .check{display:flex;align-items:center;gap:10px;background:#faf8f3;border:2px solid #ece6d8;padding:12px 14px;border-radius:14px;font-size:17px;font-weight:800;color:#3f3f3f;cursor:pointer;min-width:110px;flex:1}
     .check input{width:28px;height:28px;accent-color:var(--green);cursor:pointer;flex:0 0 28px}
@@ -212,8 +207,56 @@
     input[type="number"]:focus,input[type="text"]:focus,input[type="time"]:focus,select:focus{
       border-color:var(--green2);box-shadow:0 0 0 4px rgba(42,146,113,.12);outline:0
     }
-    .page-row,.mushaf-opt,.seg-card{border-radius:18px}
-    .page-row{border-color:var(--border);box-shadow:0 3px 12px rgba(25,57,43,.035)}
+    .mushaf-opt,.seg-card{border-radius:18px}
+    .daily-list{display:grid;gap:8px}
+    .daily-task{
+      display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;
+      padding:10px 12px;border:1px solid var(--border);border-radius:16px;background:#fff;
+      transition:background .18s ease,border-color .18s ease
+    }
+    .daily-task.done{background:#f1f8f4;border-color:#cfe3d8}
+    .daily-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#eef5f2;color:var(--green)}
+    .daily-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .daily-task-copy{min-width:0}
+    .daily-task-title{font-size:15px;font-weight:800;color:#243b32;line-height:1.4}
+    .daily-task-meta{margin-top:3px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .daily-actions{display:flex;align-items:center;gap:6px}
+    .daily-check{
+      display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--border);
+      border-radius:11px;background:#f8faf8;cursor:pointer
+    }
+    .daily-check input{width:20px;height:20px;margin:0;accent-color:var(--green);cursor:pointer}
+    .daily-task.done .daily-check{background:#e5f3eb;border-color:#b9d9c8}
+    .daily-open{min-height:36px !important;padding:7px 10px !important;border-radius:11px !important;font-size:12px !important;white-space:nowrap}
+    .daily-menu{position:relative}
+    .daily-menu summary{
+      display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--border);
+      border-radius:11px;background:#fff;color:var(--muted);cursor:pointer;list-style:none
+    }
+    .daily-menu summary::-webkit-details-marker,.juz-selector-summary::-webkit-details-marker{display:none}
+    .daily-menu summary svg{width:19px;height:19px;fill:currentColor}
+    .daily-menu-popover{
+      position:absolute;inset-inline-start:0;top:calc(100% + 6px);z-index:5;min-width:142px;
+      padding:5px;border:1px solid var(--border);border-radius:12px;background:#fff;
+      box-shadow:0 8px 22px rgba(28,66,51,.14)
+    }
+    .daily-menu-popover button{
+      width:100%;padding:9px 10px;border:0;border-radius:8px;background:transparent;
+      color:var(--ink);font:inherit;font-size:13px;font-weight:700;text-align:right;cursor:pointer
+    }
+    .daily-menu-popover button:hover{background:var(--soft)}
+    .plan-progress{margin:0 0 14px}
+    .plan-progress .row-between{margin-bottom:6px;color:var(--muted);font-size:13px;font-weight:700}
+    .plan-progress .progress-bar{height:9px;background:#e8eee9}
+    .plan-progress .progress-fill{border-radius:999px}
+    .juz-selector-summary{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      color:#184f41;font-size:18px;font-weight:800;cursor:pointer;list-style:none
+    }
+    .juz-selector-summary svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .18s ease}
+    .juz-selector[open] .juz-selector-summary svg{transform:rotate(180deg)}
+    .juz-selector-content{margin-top:14px}
+    .juz-selector-content .picker-card{margin-top:10px}
     .mushaf-wrap{border-color:#e4e9e3;border-radius:20px;background:#f4f6f2}
     .mushaf-img{border-radius:12px;box-shadow:0 4px 18px rgba(21,46,34,.12)}
     .mushaf-actions{display:flex;align-items:center;gap:8px}
@@ -272,7 +315,13 @@
       .kpi{padding:13px;border-radius:15px}
       .kpi .value{font-size:29px}
       .btn{font-size:16px}
-      .page-row{padding:12px}
+      .daily-task{grid-template-columns:34px minmax(0,1fr) auto;gap:7px;padding:8px}
+      .daily-icon{width:34px;height:34px}
+      .daily-actions{gap:4px}
+      .daily-check,.daily-menu summary{width:32px;height:32px}
+      .daily-task-title{font-size:14px}
+      .daily-task-meta{font-size:11px}
+      .daily-open{padding:7px 8px !important}
     }
     @media(prefers-reduced-motion:reduce){
       *,*::before,*::after{scroll-behavior:auto !important;animation-duration:.01ms !important;transition-duration:.01ms !important}
@@ -428,29 +477,41 @@
           <h2 style="margin:0">وردك الآن</h2>
           <span class="score-pill" id="planDayLabel">اليوم</span>
         </div>
-        <p class="muted" style="margin-top:0">تُحدَّد الصفحات حسب الأهداف اليومية. ضع علامة ✓ لتسجيل الإنجاز، وسيتم الحفظ تلقائياً.</p>
-        <div id="todayCards" class="page-list"></div>
-        <button class="btn light block" style="margin-top:12px" onclick="refreshTodayPlan(true)">اقتراح صفحات أخرى</button>
+        <div class="plan-progress" aria-live="polite">
+          <div class="row-between">
+            <span id="planProgressText">0 من 0 مهام مكتملة</span>
+            <span id="planProgressPercent">0%</span>
+          </div>
+          <div class="progress-bar" id="planProgressTrack" role="progressbar" aria-label="إنجاز مهام اليوم" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="planProgressFill"></div>
+          </div>
+        </div>
+        <div id="todayCards" class="daily-list"></div>
+        <button class="btn light small" style="margin-top:12px" onclick="refreshTodayPlan(true)">تغيير صفحات اليوم</button>
       </div>
 
-      <div class="card">
-        <h2>اختيار جزء (اختياري)</h2>
-        <p class="muted" style="margin-top:0">يمكن فتح جزء معيّن يدوياً عند الحاجة.</p>
-        <div class="picker-card">
-          <div class="picker-top">
-            <button type="button" class="picker-nav" onclick="stepJuz(-1)">‹</button>
-            <div class="picker-main">
-              <div class="picker-label">الجزء الحالي</div>
-              <div class="picker-value" id="juzPickerValue">الجزء 1</div>
-              <div class="picker-sub" id="juzPickerSub">آلم — ص 1-21</div>
+      <details class="card juz-selector" id="juzSelector">
+        <summary class="juz-selector-summary">
+          <span>اختيار جزء يدوياً</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="juz-selector-content">
+          <div class="picker-card">
+            <div class="picker-top">
+              <button type="button" class="picker-nav" onclick="stepJuz(-1)">‹</button>
+              <div class="picker-main">
+                <div class="picker-label">الجزء الحالي</div>
+                <div class="picker-value" id="juzPickerValue">الجزء 1</div>
+                <div class="picker-sub" id="juzPickerSub">آلم — ص 1-21</div>
+              </div>
+              <button type="button" class="picker-nav" onclick="stepJuz(1)">›</button>
             </div>
-            <button type="button" class="picker-nav" onclick="stepJuz(1)">›</button>
+            <button type="button" class="picker-toggle" id="juzGridToggle" onclick="toggleJuzGrid()">اختيار جزء آخر ▾</button>
+            <div class="juz-grid" id="juzGrid"></div>
           </div>
-          <button type="button" class="picker-toggle" id="juzGridToggle" onclick="toggleJuzGrid()">اختيار جزء آخر ▾</button>
-          <div class="juz-grid" id="juzGrid"></div>
+          <button class="btn block" style="margin-top:12px" onclick="openSelectedJuz()">افتح صفحة هذا الجزء</button>
         </div>
-        <button class="btn block" style="margin-top:12px" onclick="openSelectedJuz()">افتح صفحة هذا الجزء</button>
-      </div>
+      </details>
     </section>
 
     <section class="section" id="quiz">
@@ -661,7 +722,7 @@ function setPage(p, patch){ const k=String(p); const cur=getPage(p); state.pages
 function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function markActivity(){ state.activityDays[todayStr()]=true; }
 
-function showTab(id){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.tab===id;t.classList.toggle('active',active);if(active)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');}); if(id==='mushaf'){ renderPages(); renderMushaf(); } if(id==='quiz'){ buildQuizJuzSelect(); } window.scrollTo({top:0,behavior:'smooth'}); }
+function showTab(id){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.tab===id;t.classList.toggle('active',active);if(active)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');}); if(id==='home'){ renderTodayPlan(); } if(id==='mushaf'){ renderPages(); renderMushaf(); } if(id==='quiz'){ buildQuizJuzSelect(); } window.scrollTo({top:0,behavior:'smooth'}); }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.tab)));
 
 function percent(n,d){ return d? Math.round((n/d)*100):0; }
@@ -741,16 +802,22 @@ function setJuz(j, keepGrid){
 function stepJuz(delta){ setJuz(selectedJuz + delta); }
 function toggleJuzGrid(){ const g=document.getElementById('juzGrid'); const t=document.getElementById('juzGridToggle'); if(!g) return; const open=g.classList.toggle('open'); if(t) t.textContent = open ? 'إغلاق القائمة ▴' : 'اختيار جزء آخر ▾'; }
 function renderPages(){ renderTodayPlan(); }
-function openSelectedJuz(){ const r=pagesForJuz(selectedJuz); goPage(r.start); }
+function openSelectedJuz(){ const r=pagesForJuz(selectedJuz); const selector=document.getElementById('juzSelector'); if(selector) selector.open=false; goPage(r.start); }
 
+const PLAN_ICONS={
+  t:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v14m0-14c-2-2-5-2-9-1v13c4-1 7-1 9 1m0-13c2-2 5-2 9-1v13c-4-1-7-1-9 1"/></svg>',
+  h:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h12v16l-6-3.5L6 20z"/><path d="m9 10 2 2 4-4"/></svg>',
+  n:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>',
+  f:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+};
 function getTodayPlan(forceNew){
   const st=state.settings;
   const d=todayStr();
   state.planDay = state.planDay || {};
   if(!forceNew && state.planDay.date===d && Array.isArray(state.planDay.items) && state.planDay.items.length){
-    const labels={t:['تلاوة','📖'],h:['حفظ','💚'],n:['مراجعة قريبة','🔁'],f:['مراجعة بعيدة','🕰️']};
+    const labels={t:'تلاوة',h:'حفظ',n:'مراجعة قريبة',f:'مراجعة بعيدة'};
     const safeItems=state.planDay.items.filter(item=>isRecord(item) && Object.prototype.hasOwnProperty.call(labels,item.type) && Number.isInteger(item.page) && item.page>=1 && item.page<=604)
-      .map(item=>({type:item.type,label:labels[item.type][0],icon:labels[item.type][1],page:item.page}));
+      .map(item=>({type:item.type,label:labels[item.type],page:item.page}));
     if(safeItems.length){ state.planDay.items=safeItems; return safeItems; }
   }
   const used=new Set();
@@ -770,18 +837,18 @@ function getTodayPlan(forceNew){
     return null;
   }
   const items=[];
-  function addTasks(field,label,icon,count,preferReview){
+  function addTasks(field,label,count,preferReview){
     for(let i=0;i<count;i++){
       const page=pick(field,preferReview);
       if(page===null) break;
-      items.push({type:field,label,icon,page});
+      items.push({type:field,label,page});
     }
   }
-  if(st.showTilawa) addTasks('t','تلاوة','📖',1);
-  if(st.showHifdh) addTasks('h','حفظ','💚',boundedInt(st.dailyHifdh,1,1,20));
-  if(st.showNear) addTasks('n','مراجعة قريبة','🔁',boundedInt(st.dailyNear,2,0,40),'near');
-  if(st.showFar) addTasks('f','مراجعة بعيدة','🕰️',boundedInt(st.dailyFar,2,0,40),'far');
-  if(!items.length) items.push({type:'h', label:'حفظ', icon:'💚', page:pick('h')});
+  if(st.showTilawa) addTasks('t','تلاوة',1);
+  if(st.showHifdh) addTasks('h','حفظ',boundedInt(st.dailyHifdh,1,1,20));
+  if(st.showNear) addTasks('n','مراجعة قريبة',boundedInt(st.dailyNear,2,0,40),'near');
+  if(st.showFar) addTasks('f','مراجعة بعيدة',boundedInt(st.dailyFar,2,0,40),'far');
+  if(!items.length) items.push({type:'h',label:'حفظ',page:pick('h')});
   state.planDay = {date:d, items};
   saveState();
   return items;
@@ -791,26 +858,34 @@ function renderTodayPlan(){
   const box=document.getElementById('todayCards'); if(!box) return;
   const items=getTodayPlan(false);
   const dayLabel=document.getElementById('planDayLabel'); if(dayLabel) dayLabel.textContent = 'اليوم';
+  const completed=items.filter(item=>getPage(item.page)[item.type]).length;
+  const progress=items.length?Math.round(completed/items.length*100):0;
+  document.getElementById('planProgressText').textContent=`${completed} من ${items.length} مهام مكتملة`;
+  document.getElementById('planProgressPercent').textContent=progress+'%';
+  document.getElementById('planProgressTrack').setAttribute('aria-valuenow',String(progress));
+  document.getElementById('planProgressFill').style.width=progress+'%';
   box.innerHTML='';
   items.forEach((item, idx)=>{
     const s=getPage(item.page);
     const done=!!s[item.type];
-    const row=document.createElement('div'); row.className='page-row';
+    const row=document.createElement('article'); row.className='daily-task'+(done?' done':'');
     row.innerHTML = `
-      <div class="page-top">
-        <div class="page-num">${item.icon}</div>
-        <div class="page-meta">
-          <div class="name">${item.label} — صفحة ${item.page}</div>
-          <div class="info">سورة ${surahForPage(item.page)} — الجزء ${juzForPage(item.page)}</div>
-        </div>
+      <span class="daily-icon">${PLAN_ICONS[item.type]}</span>
+      <div class="daily-task-copy">
+        <div class="daily-task-title">${item.label} — صفحة ${item.page}</div>
+        <div class="daily-task-meta">سورة ${surahForPage(item.page)} — الجزء ${juzForPage(item.page)}</div>
       </div>
-      <div class="checks" style="margin-bottom:10px">
-        <label class="check ${done?'done':''}"><input type="checkbox" ${done?'checked':''} onchange="togglePlan(${idx}, this.checked)"> تم الإنجاز</label>
+      <div class="daily-actions">
+        <label class="daily-check" title="تم الإنجاز">
+          <input type="checkbox" ${done?'checked':''} aria-label="إنجاز ${item.label} — صفحة ${item.page}" onchange="togglePlan(${idx}, this.checked)">
+        </label>
+        <button class="btn light small daily-open" onclick="goPage(${item.page})">فتح</button>
+        <details class="daily-menu">
+          <summary aria-label="خيارات المهمة" title="خيارات المهمة"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></summary>
+          <div class="daily-menu-popover"><button type="button" onclick="replacePlanItem(${idx})">تغيير الصفحة</button></div>
+        </details>
       </div>
-      <div class="row">
-        <button class="btn light small" onclick="goPage(${item.page})">فتح الصفحة</button>
-        <button class="btn alt small" onclick="replacePlanItem(${idx})">بدّل الصفحة</button>
-      </div>`;
+    `;
     box.appendChild(row);
   });
 }
@@ -1239,6 +1314,7 @@ function init(){
   buildJuzSelect();
   syncMushafUI();
   refreshAll();
+  renderTodayPlan();
   renderMushaf();
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(error=>console.error('تعذر تفعيل العمل دون إنترنت:',error)); }
   setTimeout(checkForAppUpdate,5000);
