@@ -262,6 +262,14 @@
     .mushaf-actions{display:flex;align-items:center;gap:8px}
     .mushaf-fullscreen-btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 11px;font-size:13px}
     .mushaf-fullscreen-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .bookmark-btn{display:grid;place-items:center;width:42px;height:42px;min-height:42px;padding:8px}
+    .bookmark-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .bookmark-btn.active{background:#fff5d9;color:#8a6413;border-color:#ead9a6}
+    .bookmark-list{display:grid;gap:8px}
+    .bookmark-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:#fff}
+    .bookmark-page{font-size:14px;font-weight:800;color:#243b32}
+    .bookmark-actions{display:flex;gap:6px}
+    .bookmark-actions .btn{min-height:36px;padding:7px 10px;font-size:12px}
     body.mushaf-fullscreen{overflow:hidden;background:#0b100d}
     body.mushaf-fullscreen header,body.mushaf-fullscreen nav.tabs{display:none}
     body.mushaf-fullscreen main{max-width:none;height:100dvh;padding:0;margin:0}
@@ -387,6 +395,18 @@
         <p class="muted" id="lastPageText" style="margin:12px 0 0 0"></p>
       </div>
 
+      <div class="card" id="reviewPlanCard">
+        <div class="row-between" style="margin-bottom:8px">
+          <h2 style="margin:0">مراجعة اليوم</h2>
+          <span class="score-pill" id="reviewPlanCount">0/2</span>
+        </div>
+        <p class="muted" style="margin-top:0">صفحتان مقترحتان تلقائياً من الصفحات التي حفظتها. ضعي علامة ✓ عند إتمام المراجعة.</p>
+        <div id="reviewPlanList" class="bookmark-list"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn light small" type="button" onclick="refreshReviewPlan(true)">اقتراح صفحتين أخريين</button>
+        </div>
+      </div>
+
       <div class="card">
         <h2>التقدم</h2>
         <div class="grid" id="kpiGrid">
@@ -400,6 +420,15 @@
           <div class="row-between" style="margin-bottom:8px"><span class="muted">التقدم العام</span><span class="muted" id="overallPct">0%</span></div>
           <div class="progress-bar"><div class="progress-fill" id="overallBar"></div></div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px">
+          <h2 style="margin:0">الصفحات المحفوظة</h2>
+          <span class="score-pill" id="bookmarkCount">0</span>
+        </div>
+        <p class="muted" style="margin-top:0">احفظ صفحات للرجوع إليها بسرعة من المصحف.</p>
+        <div class="bookmark-list" id="bookmarkList"></div>
       </div>
 
       <div class="card" id="reviewCard">
@@ -421,6 +450,9 @@
           <h2 style="margin:0">المصحف (ورش)</h2>
           <div class="mushaf-actions">
             <span class="score-pill" id="mushafPageBadge">صفحة 1</span>
+            <button type="button" class="btn light small bookmark-btn" id="bookmarkPageBtn" aria-label="حفظ الصفحة في الصفحات المحفوظة" aria-pressed="false" title="حفظ الصفحة" onclick="toggleBookmark()">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg>
+            </button>
             <button type="button" class="btn light small mushaf-fullscreen-btn" id="mushafFullscreenBtn" aria-pressed="false" onclick="toggleMushafFullscreen()">
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/></svg>
               <span class="mushaf-fullscreen-label">ملء الشاشة</span>
@@ -675,11 +707,16 @@ const MUSHAFS = {
   tajwid:   { name: 'مصحف التجويد الملون برواية ورش عن نافع', dir: 'pages_tajwid' },
   shatibiyya: { name: 'ورش عن نافع من طريق الشاطبية', dir: 'pages_shatibiyya' }
 };
-function defaultState(){ return { pages:{}, settings:{dailyHifdh:1,dailyNear:2,dailyFar:2,startPage:1,showTilawa:true,showHifdh:true,showNear:true,showFar:true,reminderOn:false,reminderTime:'20:00',lastReminderDay:'',mushaf:'asbahani'}, lastPage:1, currentPage:1, activityDays:{} }; }
+function defaultState(){ return { pages:{}, bookmarks:[], settings:{dailyHifdh:1,dailyNear:2,dailyFar:2,startPage:1,showTilawa:true,showHifdh:true,showNear:true,showFar:true,reminderOn:false,reminderTime:'20:00',lastReminderDay:'',mushaf:'asbahani'}, lastPage:1, currentPage:1, activityDays:{} }; }
+function normalizeBookmarks(value){
+  if(!Array.isArray(value)) return [];
+  return [...new Set(value.map(Number).filter(page=>Number.isInteger(page)&&page>=1&&page<=604))].sort((a,b)=>a-b);
+}
 function loadState(){
   try{ const raw=localStorage.getItem(STORE_KEY); if(!raw) return migrateOld() || defaultState();
     const s=JSON.parse(raw); if(!s.pages) s.pages={}; if(!s.settings) s.settings={};
     const d=defaultState(); s.settings={...d.settings,...s.settings}; if(!s.lastPage) s.lastPage=1; if(!s.currentPage) s.currentPage=s.lastPage; if(!s.activityDays) s.activityDays={};
+    s.bookmarks=normalizeBookmarks(s.bookmarks);
     if(s.settings.dailyMuraja!==undefined && s.settings.dailyNear===undefined){ s.settings.dailyNear=s.settings.dailyMuraja; s.settings.dailyFar=s.settings.dailyMuraja; }
     if(s.settings.showMuraja!==undefined && s.settings.showNear===undefined){ s.settings.showNear=!!s.settings.showMuraja; s.settings.showFar=!!s.settings.showMuraja; }
     return s;
@@ -722,7 +759,7 @@ function setPage(p, patch){ const k=String(p); const cur=getPage(p); state.pages
 function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function markActivity(){ state.activityDays[todayStr()]=true; }
 
-function showTab(id){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.tab===id;t.classList.toggle('active',active);if(active)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');}); if(id==='home'){ renderTodayPlan(); } if(id==='mushaf'){ renderPages(); renderMushaf(); } if(id==='quiz'){ buildQuizJuzSelect(); } window.scrollTo({top:0,behavior:'smooth'}); }
+function showTab(id){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.tab===id;t.classList.toggle('active',active);if(active)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');}); if(id==='home'){ renderTodayPlan(); renderReviewPlan(); renderBookmarks(); } if(id==='mushaf'){ renderPages(); renderMushaf(); } if(id==='quiz'){ buildQuizJuzSelect(); } window.scrollTo({top:0,behavior:'smooth'}); }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.tab)));
 
 function percent(n,d){ return d? Math.round((n/d)*100):0; }
@@ -917,6 +954,99 @@ function toggle(p, field, val){
   if(val){ showToast(ENCOURAGE[Math.floor(Math.random()*ENCOURAGE.length)]); }
 }
 
+function getReviewPlan(forceNew){
+  const st = state.settings || {};
+  const d = todayStr();
+  state.reviewPlanDay = state.reviewPlanDay || {};
+  const labels = {n:'مراجعة قريبة', f:'مراجعة بعيدة'};
+  if(!forceNew && state.reviewPlanDay.date===d && Array.isArray(state.reviewPlanDay.items) && state.reviewPlanDay.items.length){
+    const safe = state.reviewPlanDay.items
+      .filter(it=>it && (it.type==='n'||it.type==='f') && Number.isInteger(it.page) && it.page>=1 && it.page<=604)
+      .map(it=>({type:it.type, label:labels[it.type], page:it.page}));
+    const wantNear = st.showNear!==false;
+    const wantFar = st.showFar!==false;
+    const hasNear = safe.some(x=>x.type==='n');
+    const hasFar = safe.some(x=>x.type==='f');
+    if(safe.length && (hasNear||!wantNear) && (hasFar||!wantFar)){
+      state.reviewPlanDay.items = safe;
+      return safe;
+    }
+  }
+  const used = new Set();
+  function pickNear(){
+    for(let i=604;i>=1;i--){ const sp=getPage(i); if(sp.h && !sp.n && !used.has(i)){ used.add(i); return i; } }
+    for(let i=604;i>=1;i--){ const sp=getPage(i); if(sp.h && !used.has(i)){ used.add(i); return i; } }
+    return null;
+  }
+  function pickFar(){
+    for(let i=1;i<=604;i++){ const sp=getPage(i); if(sp.h && !sp.f && !used.has(i)){ used.add(i); return i; } }
+    for(let i=1;i<=604;i++){ const sp=getPage(i); if(sp.h && !used.has(i)){ used.add(i); return i; } }
+    return null;
+  }
+  const items=[];
+  if(st.showNear!==false){ const pg=pickNear(); if(pg!==null) items.push({type:'n', label:labels.n, page:pg}); }
+  if(st.showFar!==false){ const pg=pickFar(); if(pg!==null) items.push({type:'f', label:labels.f, page:pg}); }
+  state.reviewPlanDay = {date:d, items};
+  saveState();
+  return items;
+}
+
+function renderReviewPlan(){
+  const box=document.getElementById('reviewPlanList');
+  const count=document.getElementById('reviewPlanCount');
+  const card=document.getElementById('reviewPlanCard');
+  if(!box||!count) return;
+  const st=state.settings||{};
+  if(card) card.classList.toggle('hidden', st.showNear===false && st.showFar===false);
+  const items=getReviewPlan(false);
+  const hasHifdh = (()=>{ for(let i=1;i<=604;i++){ if(getPage(i).h) return true; } return false; })();
+  if(!items.length){
+    box.innerHTML = hasHifdh
+      ? '<div class="muted">ما شاء الله، لا توجد صفحات مراجعة مطلوبة الآن.</div>'
+      : '<div class="muted">ابدئي بحفظ بعض الصفحات أولاً، ثم ستظهر هنا صفحتان للمراجعة تلقائياً.</div>';
+    count.textContent='0/0';
+    return;
+  }
+  const doneCount = items.filter(it=>!!getPage(it.page)[it.type]).length;
+  count.textContent = doneCount + '/' + items.length;
+  box.innerHTML='';
+  items.forEach((item, idx)=>{
+    const sp=getPage(item.page);
+    const done=!!sp[item.type];
+    const row=document.createElement('div');
+    row.className='bookmark-item';
+    row.style.border = done ? '1px solid #cfe3d8' : '1px solid #efe6d2';
+    row.style.background = done ? '#f3faf6' : '#fffdf8';
+    row.innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">
+        <label class="daily-check" title="تمت المراجعة" style="margin:0">
+          <input type="checkbox" ${done?'checked':''} aria-label="تمت ${item.label} صفحة ${item.page}" onchange="toggleReviewPlan(${idx}, this.checked)">
+        </label>
+        <div style="min-width:0">
+          <div style="font-weight:700">${item.label} — صفحة ${item.page}</div>
+          <div class="muted" style="font-size:14px">سورة ${surahForPage(item.page)} — الجزء ${juzForPage(item.page)}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn light small" type="button" onclick="goPage(${item.page})">فتح</button>
+      </div>`;
+    box.appendChild(row);
+  });
+}
+
+function toggleReviewPlan(idx, val){
+  const items=getReviewPlan(false); const item=items[idx]; if(!item) return;
+  toggle(item.page, item.type, val);
+  renderReviewPlan();
+  renderReview();
+}
+
+function refreshReviewPlan(forceNew){
+  getReviewPlan(!!forceNew);
+  renderReviewPlan();
+  if(forceNew) showToast('تم اقتراح صفحات مراجعة جديدة');
+}
+
 function renderReview(){
   const near=[]; const far=[];
   for(let p=604;p>=1;p--){ const s=getPage(p); if(s.h && !s.n) near.push(p); }
@@ -961,6 +1091,71 @@ function renderMushaf(){
   document.getElementById('mushafMeta').textContent = `سورة ${surahForPage(p)} — الجزء ${juzForPage(p)} — صفحة ${p} من 604 — ${MUSHAFS[currentMushafKey()].name}`;
   document.getElementById('jumpPageInput').value = p;
   renderMushafChecks();
+  renderBookmarks();
+}
+function renderBookmarks(){
+  const saved=state.bookmarks||[];
+  const button=document.getElementById('bookmarkPageBtn');
+  if(button){
+    const active=saved.includes(currentPage);
+    button.classList.toggle('active',active);
+    button.setAttribute('aria-pressed',String(active));
+    button.setAttribute('aria-label',active?'إزالة الصفحة من الصفحات المحفوظة':'حفظ الصفحة في الصفحات المحفوظة');
+    button.title=active?'إزالة الصفحة المحفوظة':'حفظ الصفحة';
+  }
+  const list=document.getElementById('bookmarkList');
+  const count=document.getElementById('bookmarkCount');
+  if(!list) return;
+  if(count) count.textContent=String(saved.length);
+  list.textContent='';
+  if(!saved.length){
+    const empty=document.createElement('span');
+    empty.className='muted';
+    empty.textContent='لا توجد صفحات محفوظة بعد.';
+    list.appendChild(empty);
+    return;
+  }
+  saved.forEach(page=>{
+    const row=document.createElement('div');
+    row.className='bookmark-item';
+    const label=document.createElement('span');
+    label.className='bookmark-page';
+    label.textContent=`صفحة ${page} — سورة ${surahForPage(page)} — الجزء ${juzForPage(page)}`;
+    const actions=document.createElement('div');
+    actions.className='bookmark-actions';
+    const open=document.createElement('button');
+    open.type='button';
+    open.className='btn light small';
+    open.textContent='فتح';
+    open.addEventListener('click',()=>goPage(page));
+    const remove=document.createElement('button');
+    remove.type='button';
+    remove.className='btn alt small';
+    remove.textContent='حذف';
+    remove.setAttribute('aria-label',`حذف الصفحة المحفوظة ${page}`);
+    remove.addEventListener('click',()=>removeBookmark(page));
+    actions.append(open,remove);
+    row.append(label,actions);
+    list.appendChild(row);
+  });
+}
+function toggleBookmark(){
+  const page=currentPage;
+  if(state.bookmarks.includes(page)){
+    state.bookmarks=state.bookmarks.filter(savedPage=>savedPage!==page);
+    showToast('تمت إزالة الصفحة من المحفوظات');
+  }else{
+    state.bookmarks=normalizeBookmarks([...state.bookmarks,page]);
+    showToast('تم حفظ الصفحة للرجوع إليها');
+  }
+  saveState();
+  renderBookmarks();
+}
+function removeBookmark(page){
+  state.bookmarks=state.bookmarks.filter(savedPage=>savedPage!==page);
+  saveState();
+  renderBookmarks();
+  showToast('تم حذف الصفحة المحفوظة');
 }
 function toggleMushafFullscreen(){
   const active=document.body.classList.toggle('mushaf-fullscreen');
@@ -1068,6 +1263,7 @@ function normalizeBackup(data){
   normalized.settings.mushaf=settings.mushaf==='noor'?'shatibiyya':(Object.prototype.hasOwnProperty.call(MUSHAFS,settings.mushaf)?settings.mushaf:'asbahani');
   normalized.lastPage=boundedInt(data.lastPage,1,1,604);
   normalized.currentPage=boundedInt(data.currentPage,normalized.lastPage,1,604);
+  normalized.bookmarks=normalizeBookmarks(data.bookmarks);
   if(isRecord(data.activityDays)){
     for(const [day,active] of Object.entries(data.activityDays)){
       if(/^\d{4}-\d{2}-\d{2}$/.test(day) && active) normalized.activityDays[day]=true;
@@ -1315,6 +1511,7 @@ function init(){
   syncMushafUI();
   refreshAll();
   renderTodayPlan();
+  renderReviewPlan();
   renderMushaf();
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(error=>console.error('تعذر تفعيل العمل دون إنترنت:',error)); }
   setTimeout(checkForAppUpdate,5000);

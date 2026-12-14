@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quran-program-v8';
+const CACHE_NAME = 'quran-program-v9';
 const ASSETS = [
   './',
   './index.html',
