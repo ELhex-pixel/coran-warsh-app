@@ -334,6 +334,128 @@
     @media(prefers-reduced-motion:reduce){
       *,*::before,*::after{scroll-behavior:auto !important;animation-duration:.01ms !important;transition-duration:.01ms !important}
     }
+
+    /* ===== Wird today redesign ===== */
+    .wird-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+    .streak-pill{background:#eef7f2;color:#14513F;border:1px solid #d6e8df;padding:8px 12px;border-radius:999px;font-weight:800;font-size:14px;white-space:nowrap}
+    .wird-progress{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+    .ring-wrap{position:relative;width:132px;height:132px;flex:0 0 132px}
+    .progress-ring{width:132px;height:132px;transform:rotate(-90deg)}
+    .ring-bg{fill:none;stroke:#e7efe9;stroke-width:12}
+    .ring-fg{fill:none;stroke:#1F7A60;stroke-width:12;stroke-linecap:round;stroke-dasharray:326.7256;stroke-dashoffset:326.7256;transition:stroke-dashoffset .45s ease}
+    .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+    .ring-main{font-size:28px;font-weight:900;color:#14513F;line-height:1;direction:ltr;unicode-bidi:embed}
+    .ring-sub{font-size:13px;color:var(--muted);margin-top:4px}
+    .wird-progress-copy{flex:1;min-width:220px}
+    .wird-remaining{font-size:24px;font-weight:900;color:#163126;margin-bottom:4px}
+    .wird-progress-copy .btn{margin-top:12px;min-height:48px;font-size:18px}
+    .week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:8px 0 16px}
+    .week-day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted);min-width:0}
+    .week-dot{width:18px;height:18px;border-radius:999px;background:#e7ece8;border:2px solid #e7ece8}
+    .week-day.done .week-dot{background:#1F7A60;border-color:#1F7A60}
+    .week-day.partial .week-dot{background:#f2d9a6;border-color:#d8b15a}
+    .week-day.missed .week-dot{background:#f6e2e2;border-color:#e7bcbc}
+    .week-day.today .week-dot{box-shadow:0 0 0 3px rgba(31,122,96,.15);border-color:#1F7A60}
+    .week-day.future .week-dot{background:#f3f4f2;border-color:#e3e6e2}
+    .week-day .day-name{white-space:nowrap;font-size:11px}
+    .plan-groups{display:flex;flex-direction:column;gap:14px}
+    .task-group{display:flex;flex-direction:column;gap:10px}
+    .task-group-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 2px 0}
+    .task-group-title{display:flex;align-items:center;gap:8px;font-weight:800;color:#1a2b22}
+    .group-count{background:#f3f6f4;color:#51645a;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;direction:ltr;unicode-bidi:embed}
+    .group-dot{width:10px;height:10px;border-radius:999px;background:#1F7A60;flex:0 0 10px}
+    .group-dot.near{background:#B7791F}.group-dot.far{background:#2F6690}
+    .task-card{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #e6ebe7;border-radius:18px;background:#fff;cursor:pointer;min-height:72px}
+    .task-card:hover{background:#fafcfb}
+    .task-card:focus-visible{outline:2px solid rgba(31,122,96,.35);outline-offset:2px}
+    .task-card.done{background:#f6faf8;border-color:#d7e8df}
+    .task-card.done .task-title{color:#607168}
+    .task-check{width:44px;height:44px;min-width:44px;border-radius:14px;border:2px solid #9fb8ab;background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;flex:0 0 44px;margin:0}
+    .task-check input{position:absolute;inset:0;opacity:0;cursor:pointer;width:44px;height:44px;margin:0}
+    .task-check .check-mark{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:900;transform:scale(.5);opacity:0;transition:.15s ease;background:transparent}
+    .task-check input:checked + .check-mark{background:#1F7A60;transform:scale(1);opacity:1}
+    .task-check input:focus-visible + .check-mark{outline:2px solid rgba(31,122,96,.35);outline-offset:4px}
+    .task-icon{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:0 0 42px;font-size:20px}
+    .task-icon.new{background:#eaf5ef;color:#1F7A60}.task-icon.near{background:#fbf3e3;color:#B7791F}.task-icon.far{background:#edf4fa;color:#2F6690}
+    .task-icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .task-body{flex:1;min-width:0}
+    .task-title{font-weight:800;color:#183126;font-size:17px;line-height:1.35}
+    .task-meta{font-size:13px;color:var(--muted);margin-top:4px}
+    .task-menu{position:relative;flex:0 0 44px}
+    .task-menu summary{list-style:none;width:44px;height:44px;border-radius:12px;border:1px solid #e3e7e2;background:#fff;color:#6a7a72;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:22px;min-height:44px}
+    .task-menu summary::-webkit-details-marker{display:none}
+    .task-menu[open] summary{background:#f5f8f6;color:#1F7A60;border-color:#d5e5dc}
+    .task-menu-pop{position:absolute;left:0;top:48px;z-index:20;background:#fff;border:1px solid #e3e7e2;border-radius:14px;box-shadow:0 10px 24px rgba(0,0,0,.08);min-width:180px;padding:6px}
+    .task-menu-pop button{width:100%;background:none;border:0;padding:11px 10px;text-align:right;font:inherit;font-size:14px;color:#294036;border-radius:10px;cursor:pointer;min-height:44px}
+    .task-menu-pop button:hover{background:#f5f8f6}
+    .empty-plan{padding:16px;border:1px dashed #dbe6df;border-radius:16px;background:#fbfdfc;color:var(--muted)}
+    .quality-sheet{position:fixed;inset:auto 12px 12px 12px;max-width:560px;margin:0 auto;background:#fff;border:1px solid #ecdcc0;border-radius:20px;box-shadow:0 18px 40px rgba(0,0,0,.16);padding:16px;z-index:120;display:none}
+    .quality-sheet.show{display:block}
+    .quality-title{font-weight:800;color:#6a4a12;margin-bottom:4px;font-size:16px}
+    .quality-sub{color:#6b6252;font-size:14px;margin-bottom:10px}
+    .quality-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .q-btn{min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid #eadfcb;background:#fff;font:inherit;font-weight:800;cursor:pointer}
+    .q-btn.easy{color:#1F7A60;border-color:#cfe3d8;background:#f4faf7}
+    .q-btn.mid{color:#9a620f;border-color:#efdcae;background:#fffaf0}
+    .q-btn.hard{color:#a23d2a;border-color:#f0d2cc;background:#fff7f6}
+    .juz-map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+    .juz-cell-map{min-height:52px;border-radius:14px;border:1px solid #dfe6e1;background:#f7f8f7;color:#42524a;font:inherit;font-weight:800;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;direction:ltr;unicode-bidi:embed}
+    .juz-cell-map:hover{transform:translateY(-1px)}
+    .juz-cell-map.done{background:#1F7A60;color:#fff;border-color:#1F7A60}
+    .juz-cell-map.active{background:#dff0e8;color:#14513F;border-color:#9fceb8}
+    .juz-cell-map.review{background:#fbf0d8;color:#8a5a00;border-color:#efcf8a}
+    .juz-cell-map.todo{background:#f4f5f4;color:#66756d;border-color:#e1e6e3}
+    .juz-cell-map.selected{box-shadow:0 0 0 3px rgba(31,122,96,.18);outline:2px solid #1F7A60;outline-offset:1px}
+    .juz-legend{display:flex;flex-wrap:wrap;gap:12px 16px;margin-top:14px;color:#52635b;font-size:14px}
+    .juz-legend span{display:inline-flex;align-items:center;gap:8px}
+    .juz-legend .dot{width:12px;height:12px;border-radius:999px;display:inline-block}
+    .juz-legend .dot.done{background:#1F7A60}.juz-legend .dot.active{background:#bfe0cf;border:1px solid #8fc3a8}.juz-legend .dot.review{background:#efcf8a}.juz-legend .dot.todo{background:#dfe5e1}
+    .toast{border-radius:16px;max-width:min(560px,calc(100vw - 32px));display:flex;align-items:center;gap:12px;direction:rtl;text-align:right}
+    .toast-msg{flex:1}
+    .toast-action{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);padding:8px 12px;border-radius:10px;font:inherit;font-weight:800;cursor:pointer;min-height:40px;white-space:nowrap;display:none}
+    .toast-action:hover{background:rgba(255,255,255,.22)}
+    .wird-done-anim .ring-fg{filter:drop-shadow(0 0 6px rgba(31,122,96,.35))}
+    body.dark .streak-pill{background:#17302a;color:#d8eee6;border-color:#2b4a40}
+    body.dark .ring-bg{stroke:#31443d}
+    body.dark .wird-remaining, body.dark .task-title, body.dark .task-group-title{color:#e7efe9}
+    body.dark .week-day{color:#b8c8bf}
+    body.dark .week-day.future .week-dot{background:#2a3531;border-color:#3a4843}
+    body.dark .week-day.missed .week-dot{background:#4a3030;border-color:#7a4a4a}
+    body.dark .task-card{background:#1e2926;border-color:#34433d}
+    body.dark .task-card:hover{background:#22302c}
+    body.dark .task-card.done{background:#1a2d27;border-color:#355247}
+    body.dark .task-check{background:#1b2522;border-color:#567166}
+    body.dark .task-menu summary{background:#1b2522;border-color:#3a4843;color:#c6d6ce}
+    body.dark .task-menu-pop{background:#1e2926;border-color:#3a4843}
+    body.dark .task-menu-pop button{color:#dce8e2}
+    body.dark .task-menu-pop button:hover{background:#283632}
+    body.dark .task-icon.new{background:#18362d;color:#9fdcc4}
+    body.dark .task-icon.near{background:#3a2f17;color:#f2cf84}
+    body.dark .task-icon.far{background:#1b3142;color:#b9d7f0}
+    body.dark .group-count{background:#2a3632;color:#d2ddd7}
+    body.dark .empty-plan{background:#1b2522;border-color:#3a4843}
+    body.dark .juz-cell-map.todo{background:#28322f;color:#cfdbd5;border-color:#3e4d47}
+    body.dark .juz-cell-map.active{background:#234137;color:#cfeee1;border-color:#4f8d73}
+    body.dark .juz-cell-map.review{background:#4a3a1a;color:#f3ddb0;border-color:#8a6a2a}
+    body.dark .juz-legend{color:#c4d2ca}
+    body.dark .quality-sheet{background:#2a261d;border-color:#5a4a2a}
+    body.dark .quality-title{color:#f2deb0}
+    body.dark .quality-sub{color:#d8ccb2}
+    body.dark .q-btn{background:#1f2926;color:#e5ece8;border-color:#46544d}
+    @media (max-width:700px){
+      .wird-progress{flex-direction:column;align-items:flex-start}
+      .ring-wrap{align-self:center}
+      .wird-progress-copy{width:100%}
+      .wird-remaining{font-size:22px}
+      .juz-map{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+      .task-card{padding:12px}
+    }
+    @media (max-width:420px){
+      .juz-map{grid-template-columns:repeat(5,minmax(0,1fr))}
+      .week-strip{gap:4px}
+      .week-day .day-name{font-size:10px}
+      .ring-wrap,.progress-ring{width:120px;height:120px;flex-basis:120px}
+    }
   </style>
 </head>
 <body>
@@ -498,52 +620,57 @@
         </div>
       </div>
 
-      <div class="card">
-        <h2>تسجيل هذه الصفحة</h2>
-        <div class="hint" style="margin-bottom:12px">اضغط على المربع لتسجيل الإنجاز. عند تسجيل الحفظ تُسجَّل التلاوة تلقائياً.</div>
-        <div id="mushafChecks" class="checks"></div>
-      </div>
-
-      <div class="card">
-        <div class="row-between" style="margin-bottom:10px">
-          <h2 style="margin:0">وردك الآن</h2>
-          <span class="score-pill" id="planDayLabel">اليوم</span>
-        </div>
-        <div class="plan-progress" aria-live="polite">
-          <div class="row-between">
-            <span id="planProgressText">0 من 0 مهام مكتملة</span>
-            <span id="planProgressPercent">0%</span>
+      <div class="card wird-card" id="todayPlanCard">
+        <div class="wird-head">
+          <div>
+            <h2 style="margin:0">وردك اليوم</h2>
+            <div class="muted" id="planDateLabel" style="margin-top:4px">—</div>
           </div>
-          <div class="progress-bar" id="planProgressTrack" role="progressbar" aria-label="إنجاز مهام اليوم" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <div class="progress-fill" id="planProgressFill"></div>
-          </div>
+          <span class="streak-pill" id="planStreakPill">0 أيام متتالية</span>
         </div>
-        <div id="todayCards" class="daily-list"></div>
-        <button class="btn light small" style="margin-top:12px" onclick="refreshTodayPlan(true)">تغيير صفحات اليوم</button>
-      </div>
 
-      <details class="card juz-selector" id="juzSelector">
-        <summary class="juz-selector-summary">
-          <span>اختيار جزء يدوياً</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
-        </summary>
-        <div class="juz-selector-content">
-          <div class="picker-card">
-            <div class="picker-top">
-              <button type="button" class="picker-nav" onclick="stepJuz(-1)">‹</button>
-              <div class="picker-main">
-                <div class="picker-label">الجزء الحالي</div>
-                <div class="picker-value" id="juzPickerValue">الجزء 1</div>
-                <div class="picker-sub" id="juzPickerSub">آلم — ص 1-21</div>
-              </div>
-              <button type="button" class="picker-nav" onclick="stepJuz(1)">›</button>
+        <div class="wird-progress">
+          <div class="ring-wrap">
+            <svg class="progress-ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+              <circle class="ring-fg" id="planRingFg" cx="60" cy="60" r="52"></circle>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-main" id="planRingMain">0/0</div>
+              <div class="ring-sub">مهام</div>
             </div>
-            <button type="button" class="picker-toggle" id="juzGridToggle" onclick="toggleJuzGrid()">اختيار جزء آخر ▾</button>
-            <div class="juz-grid" id="juzGrid"></div>
           </div>
-          <button class="btn block" style="margin-top:12px" onclick="openSelectedJuz()">افتح صفحة هذا الجزء</button>
+          <div class="wird-progress-copy">
+            <div class="wird-remaining" id="planRemainingText">تبقّى 0 مهام</div>
+            <div class="muted" id="planEtaText">الوقت التقريبي: 0 دقيقة</div>
+            <button class="btn block" id="continuePlanBtn" type="button" onclick="continueNextPlanTask()">متابعة المهمة التالية</button>
+          </div>
         </div>
-      </details>
+
+        <div class="week-strip" id="weekStrip" aria-label="تقدّم الأسبوع"></div>
+
+        <div class="plan-groups" id="todayCards"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn light small" type="button" onclick="refreshTodayPlan(true)">تغيير صفحات اليوم</button>
+        </div>
+      </div>
+
+      <div class="card juz-map-card" id="juzMapCard">
+        <div class="row-between" style="margin-bottom:10px;gap:10px;align-items:flex-start">
+          <div>
+            <h2 style="margin:0">خريطة الأجزاء</h2>
+            <div class="muted" style="margin-top:4px;font-size:14px">اضغط على الجزء لفتحه</div>
+          </div>
+          <button class="btn light small" type="button" onclick="openSelectedJuz()">فتح الجزء المحدد</button>
+        </div>
+        <div class="juz-map" id="juzMap"></div>
+        <div class="juz-legend">
+          <span><i class="dot done"></i>محفوظ</span>
+          <span><i class="dot active"></i>جارٍ</span>
+          <span><i class="dot review"></i>للمراجعة</span>
+          <span><i class="dot todo"></i>لم يبدأ</span>
+        </div>
+      </div>
     </section>
 
     <section class="section" id="quiz">
@@ -682,7 +809,16 @@
     </section>
   </main>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast"><span class="toast-msg" id="toastMsg"></span><button type="button" class="toast-action" id="toastAction" style="display:none"></button></div>
+  <div class="quality-sheet" id="qualitySheet" role="dialog" aria-modal="false" aria-live="polite">
+    <div class="quality-title" id="qualityTitle">??? ??? ????? ??? ???????</div>
+    <div class="quality-sub" id="qualitySub">???? ???? ??????? ?????? ???? ??????? ???????.</div>
+    <div class="quality-actions">
+      <button type="button" class="q-btn easy" onclick="answerReviewQuality('easy')">???</button>
+      <button type="button" class="q-btn mid" onclick="answerReviewQuality('mid')">?????</button>
+      <button type="button" class="q-btn hard" onclick="answerReviewQuality('hard')">???</button>
+    </div>
+  </div>
 
 <script>
 const JUZ_START = [1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582,605];
@@ -707,19 +843,40 @@ const MUSHAFS = {
   tajwid:   { name: 'مصحف التجويد الملون برواية ورش عن نافع', dir: 'pages_tajwid' },
   shatibiyya: { name: 'ورش عن نافع من طريق الشاطبية', dir: 'pages_shatibiyya' }
 };
-function defaultState(){ return { pages:{}, bookmarks:[], settings:{dailyHifdh:1,dailyNear:2,dailyFar:2,startPage:1,showTilawa:true,showHifdh:true,showNear:true,showFar:true,reminderOn:false,reminderTime:'20:00',lastReminderDay:'',mushaf:'asbahani'}, lastPage:1, currentPage:1, activityDays:{} }; }
+function defaultState(){ return { pages:{}, bookmarks:[], settings:{dailyHifdh:1,dailyNear:2,dailyFar:2,startPage:1,showTilawa:true,showHifdh:true,showNear:true,showFar:true,reminderOn:false,reminderTime:'20:00',lastReminderDay:'',mushaf:'asbahani'}, lastPage:1, currentPage:1, activityDays:{}, reviewMeta:{}, planDay:{date:todayStr(),items:[]}, reviewPlanDay:{date:todayStr(),items:[]} }; }
+function normalizeReviewMeta(meta){
+  const out={};
+  if(!isRecord(meta)) return out;
+  for(const [k,v] of Object.entries(meta)){
+    const page=parseInt(String(k),10);
+    if(!Number.isInteger(page)||page<1||page>604||!isRecord(v)) continue;
+    const q=['easy','mid','hard'].includes(v.lastQuality)?v.lastQuality:null;
+    out[String(page)]={lastQuality:q,lastReviewAt:typeof v.lastReviewAt==='string'?v.lastReviewAt:'',nextNearDue:typeof v.nextNearDue==='string'?v.nextNearDue:'',nextFarDue:typeof v.nextFarDue==='string'?v.nextFarDue:'',intervalNear:boundedInt(v.intervalNear,2,1,60),intervalFar:boundedInt(v.intervalFar,7,1,120)};
+  }
+  return out;
+}
+function normalizePlanItems(items, labels){
+  if(!Array.isArray(items)) return [];
+  return items.filter(it=>isRecord(it) && labels[it.type] && Number.isInteger(it.page) && it.page>=1 && it.page<=604)
+    .map(it=>({type:it.type,label:labels[it.type],page:it.page,postponed:!!it.postponed,skipped:!!it.skipped}));
+}
 function normalizeBookmarks(value){
   if(!Array.isArray(value)) return [];
   return [...new Set(value.map(Number).filter(page=>Number.isInteger(page)&&page>=1&&page<=604))].sort((a,b)=>a-b);
 }
 function loadState(){
-  try{ const raw=localStorage.getItem(STORE_KEY); if(!raw) return migrateOld() || defaultState();
-    const s=JSON.parse(raw); if(!s.pages) s.pages={}; if(!s.settings) s.settings={};
-    const d=defaultState(); s.settings={...d.settings,...s.settings}; if(!s.lastPage) s.lastPage=1; if(!s.currentPage) s.currentPage=s.lastPage; if(!s.activityDays) s.activityDays={};
-    s.bookmarks=normalizeBookmarks(s.bookmarks);
-    if(s.settings.dailyMuraja!==undefined && s.settings.dailyNear===undefined){ s.settings.dailyNear=s.settings.dailyMuraja; s.settings.dailyFar=s.settings.dailyMuraja; }
-    if(s.settings.showMuraja!==undefined && s.settings.showNear===undefined){ s.settings.showNear=!!s.settings.showMuraja; s.settings.showFar=!!s.settings.showMuraja; }
-    return s;
+  try{
+    const raw=localStorage.getItem(STORE_KEY); if(!raw) return migrateOld() || defaultState();
+    const st=JSON.parse(raw); if(!st.pages) st.pages={}; if(!st.settings) st.settings={};
+    const d=defaultState(); st.settings={...d.settings,...st.settings}; if(!st.lastPage) st.lastPage=1; if(!st.currentPage) st.currentPage=st.lastPage; if(!st.activityDays) st.activityDays={};
+    st.bookmarks=normalizeBookmarks(st.bookmarks);
+    if(st.settings.dailyMuraja!==undefined && st.settings.dailyNear===undefined){ st.settings.dailyNear=st.settings.dailyMuraja; st.settings.dailyFar=st.settings.dailyMuraja; }
+    if(st.settings.showMuraja!==undefined && st.settings.showNear===undefined){ st.settings.showNear=!!st.settings.showMuraja; st.settings.showFar=!!st.settings.showMuraja; }
+    st.reviewMeta = normalizeReviewMeta(st.reviewMeta);
+    const labels={t:'?????',h:'???',n:'?????? ?????',f:'?????? ?????'};
+    st.planDay = isRecord(st.planDay) ? {date:(typeof st.planDay.date==='string'?st.planDay.date:todayStr()), items:normalizePlanItems(st.planDay.items,labels)} : {date:todayStr(),items:[]};
+    st.reviewPlanDay = isRecord(st.reviewPlanDay) ? {date:(typeof st.reviewPlanDay.date==='string'?st.reviewPlanDay.date:todayStr()), items:normalizePlanItems(st.reviewPlanDay.items,{n:'?????? ?????',f:'?????? ?????'})} : {date:todayStr(),items:[]};
+    return st;
   }catch(e){ return defaultState(); }
 }
 function migrateOld(){
@@ -756,14 +913,50 @@ function saveState(){
 }
 function getPage(p){ const s=state.pages[String(p)]||{}; return {t:s.t?1:0,h:s.h?1:0,n:(s.n!==undefined?s.n:s.m)?1:0,f:(s.f!==undefined?s.f:s.m)?1:0,d:s.d||""}; }
 function setPage(p, patch){ const k=String(p); const cur=getPage(p); state.pages[k]={...cur,...patch}; state.lastPage=p; markActivity(); saveState(); refreshAll(); }
+const AR_NUM = '??????????';
+function toLatinDigits(value){
+  return String(value ?? '').replace(/[?-?]/g, d => String(AR_NUM.indexOf(d)));
+}
+function n(value){ return toLatinDigits(value); }
 function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function formatDateLat(iso){
+  const m = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(String(iso||''));
+  if(!m) return toLatinDigits(iso||'');
+  return `${m[1]}/${m[2]}/${m[3]}`;
+}
+function addDaysStr(iso, days){
+  const base = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.test(iso||'') ? new Date(iso+'T00:00:00') : new Date();
+  base.setDate(base.getDate() + Number(days||0));
+  return base.getFullYear()+'-'+String(base.getMonth()+1).padStart(2,'0')+'-'+String(base.getDate()).padStart(2,'0');
+}
 function markActivity(){ state.activityDays[todayStr()]=true; }
 
-function showTab(id){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.tab===id;t.classList.toggle('active',active);if(active)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');}); if(id==='home'){ renderTodayPlan(); renderReviewPlan(); renderBookmarks(); } if(id==='mushaf'){ renderPages(); renderMushaf(); } if(id==='quiz'){ buildQuizJuzSelect(); } window.scrollTo({top:0,behavior:'smooth'}); }
+function showTab(id){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.tab===id;t.classList.toggle('active',active);if(active)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');}); if(id==='home'){ renderTodayPlan(); renderReviewPlan(); renderBookmarks(); } if(id==='mushaf'){ renderPages(); renderMushaf(); renderJuzMap(); } if(id==='quiz'){ buildQuizJuzSelect(); } window.scrollTo({top:0,behavior:'smooth'}); }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.tab)));
 
 function percent(n,d){ return d? Math.round((n/d)*100):0; }
-function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(window._toastT); window._toastT=setTimeout(()=>t.classList.remove('show'),2200); }
+let _toastActionHandler = null;
+function showToast(msg, opts){
+  const t=document.getElementById('toast');
+  const msgEl=document.getElementById('toastMsg');
+  const btn=document.getElementById('toastAction');
+  if(msgEl) msgEl.textContent = toLatinDigits(msg);
+  else t.textContent = toLatinDigits(msg);
+  _toastActionHandler = opts && typeof opts.onAction === 'function' ? opts.onAction : null;
+  if(btn){
+    if(_toastActionHandler){
+      btn.textContent = toLatinDigits((opts && opts.actionLabel) || '?????');
+      btn.style.display='inline-flex';
+      btn.onclick = () => { const fn=_toastActionHandler; hideToast(); if(fn) fn(); };
+    } else {
+      btn.style.display='none'; btn.onclick=null; btn.textContent='';
+    }
+  }
+  t.classList.add('show');
+  clearTimeout(window._toastT);
+  window._toastT=setTimeout(()=>hideToast(), _toastActionHandler ? 5000 : 2200);
+}
+function hideToast(){ const t=document.getElementById('toast'); const btn=document.getElementById('toastAction'); if(t) t.classList.remove('show'); if(btn){btn.style.display='none'; btn.onclick=null;} _toastActionHandler=null; }
 
 function calcStreak(){
   const days=state.activityDays||{}; let count=0; let d=new Date();
@@ -774,26 +967,28 @@ function calcStreak(){
 }
 
 function refreshAll(){
-  let t=0,h=0,n=0,f=0; for(let p=1;p<=604;p++){ const s=getPage(p); if(s.t) t++; if(s.h) h++; if(s.n) n++; if(s.f) f++; }
-  document.getElementById('kTilawa').textContent=percent(t,604)+'%';
-  document.getElementById('kHifdh').textContent=percent(h,604)+'%';
-  document.getElementById('kNear').textContent=percent(n,604)+'%';
-  document.getElementById('kFar').textContent=percent(f,604)+'%';
-  document.getElementById('kTilawaN').textContent=t+' / 604';
-  document.getElementById('kHifdhN').textContent=h+' / 604';
-  document.getElementById('kNearN').textContent=n+' / 604';
-  document.getElementById('kFarN').textContent=f+' / 604';
+  let t=0,h=0,nCount=0,fCount=0; for(let p=1;p<=604;p++){ const s=getPage(p); if(s.t) t++; if(s.h) h++; if(s.n) nCount++; if(s.f) fCount++; }
+  document.getElementById('kTilawa').textContent=n(percent(t,604))+'%';
+  document.getElementById('kHifdh').textContent=n(percent(h,604))+'%';
+  document.getElementById('kNear').textContent=n(percent(nCount,604))+'%';
+  document.getElementById('kFar').textContent=n(percent(fCount,604))+'%';
+  document.getElementById('kTilawaN').textContent=n(t)+' / '+n(604);
+  document.getElementById('kHifdhN').textContent=n(h)+' / '+n(604);
+  document.getElementById('kNearN').textContent=n(nCount)+' / '+n(604);
+  document.getElementById('kFarN').textContent=n(fCount)+' / '+n(604);
   let juzDone=0; for(let j=1;j<=30;j++){ const r=pagesForJuz(j); let ok=true; for(let p=r.start;p<=r.end;p++){ if(!getPage(p).h){ok=false;break;} } if(ok) juzDone++; }
-  const kj=document.getElementById('kJuz'); if(kj) kj.textContent=juzDone;
-  document.getElementById('overallPct').textContent=percent(h,604)+'%';
+  const kj=document.getElementById('kJuz'); if(kj) kj.textContent=n(juzDone);
+  document.getElementById('overallPct').textContent=n(percent(h,604))+'%';
   document.getElementById('overallBar').style.width=percent(h,604)+'%';
 
   const st=state.settings;
   const nextH = nextUnmarked('h') || st.startPage;
-  document.getElementById('todayPlanText').textContent = `اليوم: حفظ ${st.dailyHifdh} صفحة، مراجعة قريبة ${st.dailyNear}، مراجعة بعيدة ${st.dailyFar}. نبدأ من صفحة ${nextH}.`;
+  document.getElementById('todayPlanText').textContent = `اليوم: حفظ ${n(st.dailyHifdh)} صفحة، مراجعة قريبة ${n(st.dailyNear)}، مراجعة بعيدة ${n(st.dailyFar)}. نبدأ من صفحة ${n(nextH)}.`;
   const lp=state.lastPage||1;
-  document.getElementById('lastPageText').textContent = `آخر صفحة: ${lp} — سورة ${surahForPage(lp)} (جزء ${juzForPage(lp)})`;
-  document.getElementById('streakNum').textContent = calcStreak();
+  document.getElementById('lastPageText').textContent = `آخر صفحة: ${n(lp)} — سورة ${surahForPage(lp)} (جزء ${n(juzForPage(lp))})`;
+  document.getElementById('streakNum').textContent = n(calcStreak());
+  const streakPill=document.getElementById('planStreakPill'); if(streakPill) streakPill.textContent = n(calcStreak()) + ' أيام متتالية';
+  const planDate=document.getElementById('planDateLabel'); if(planDate) planDate.textContent = formatDateLat(todayStr());
 
   document.getElementById('kpiTilawa').classList.toggle('hidden', !st.showTilawa);
   document.getElementById('kpiHifdh').classList.toggle('hidden', !st.showHifdh);
@@ -816,30 +1011,45 @@ function refreshAll(){
 
   renderReview();
   const active=document.querySelector('.section.active');
-  if(active && active.id==='mushaf'){ renderPages(); renderMushafChecks(); }
+  if(active && active.id==='mushaf'){ renderPages(); renderMushaf(); }
 }
 
 
 function nextUnmarked(field){ const start=Math.max(1, Math.min(604, parseInt(state.settings.startPage||1,10))); for(let i=0;i<604;i++){ const p=((start-1+i)%604)+1; if(!getPage(p)[field]) return p; } return null; }
 
 let selectedJuz=1;
-function buildJuzSelect(){ renderJuzPicker(); }
-function renderJuzPicker(){
-  const j=selectedJuz; const r=pagesForJuz(j);
-  const v=document.getElementById('juzPickerValue'); if(v) v.textContent = 'الجزء ' + j;
-  const sub=document.getElementById('juzPickerSub'); if(sub) sub.textContent = JUZ_NAMES[j-1] + ' — ص ' + r.start + '-' + r.end;
-  const grid=document.getElementById('juzGrid');
-  if(grid){ grid.innerHTML=''; for(let i=1;i<=30;i++){ const b=document.createElement('button'); b.type='button'; b.className='juz-cell'+(i===j?' active':''); b.textContent=i; b.onclick=()=>setJuz(i); grid.appendChild(b); } }
+function buildJuzSelect(){ renderJuzMap(); }
+function renderJuzPicker(){ renderJuzMap(); }
+function renderJuzMap(){
+  const grid=document.getElementById('juzMap'); if(!grid) return;
+  grid.innerHTML='';
+  for(let j=1;j<=30;j++){
+    const r=pagesForJuz(j);
+    let hCount=0, started=false, needReview=false;
+    for(let pg=r.start;pg<=r.end;pg++){ const sp=getPage(pg); if(sp.h) hCount++; if(sp.t||sp.h||sp.n||sp.f) started=true; if(sp.h && (!sp.n || !sp.f)) needReview=true; }
+    const total=r.end-r.start+1;
+    let status='todo';
+    if(hCount===total) status='done';
+    else if(needReview) status='review';
+    else if(started || hCount>0) status='active';
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='juz-cell-map '+status+(j===selectedJuz?' selected':'');
+    b.textContent=n(j);
+    b.title='الجزء '+n(j)+' — '+JUZ_NAMES[j-1];
+    b.setAttribute('aria-label','الجزء '+n(j));
+    b.onclick=()=>{ selectedJuz=j; renderJuzMap(); openSelectedJuz(); };
+    grid.appendChild(b);
+  }
 }
 function setJuz(j, keepGrid){
   selectedJuz=Math.max(1, Math.min(30, parseInt(j,10)||1));
-  renderJuzPicker();
-  if(!keepGrid){ const g=document.getElementById('juzGrid'); if(g) g.classList.remove('open'); const t=document.getElementById('juzGridToggle'); if(t) t.textContent='اختيار جزء آخر ▾'; }
+  renderJuzMap();
 }
-function stepJuz(delta){ setJuz(selectedJuz + delta); }
-function toggleJuzGrid(){ const g=document.getElementById('juzGrid'); const t=document.getElementById('juzGridToggle'); if(!g) return; const open=g.classList.toggle('open'); if(t) t.textContent = open ? 'إغلاق القائمة ▴' : 'اختيار جزء آخر ▾'; }
+function stepJuz(delta){ setJuz(selectedJuz + delta); renderJuzMap(); }
+function toggleJuzGrid(){ renderJuzMap(); }
 function renderPages(){ renderTodayPlan(); }
-function openSelectedJuz(){ const r=pagesForJuz(selectedJuz); const selector=document.getElementById('juzSelector'); if(selector) selector.open=false; goPage(r.start); }
+function openSelectedJuz(){ const r=pagesForJuz(selectedJuz); goPage(r.start); renderJuzMap(); }
 
 const PLAN_ICONS={
   t:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v14m0-14c-2-2-5-2-9-1v13c4-1 7-1 9 1m0-13c2-2 5-2 9-1v13c-4-1-7-1-9 1"/></svg>',
@@ -851,107 +1061,200 @@ function getTodayPlan(forceNew){
   const st=state.settings;
   const d=todayStr();
   state.planDay = state.planDay || {};
+  const labels={t:'تلاوة',h:'حفظ',n:'مراجعة قريبة',f:'مراجعة بعيدة'};
   if(!forceNew && state.planDay.date===d && Array.isArray(state.planDay.items) && state.planDay.items.length){
-    const labels={t:'تلاوة',h:'حفظ',n:'مراجعة قريبة',f:'مراجعة بعيدة'};
-    const safeItems=state.planDay.items.filter(item=>isRecord(item) && Object.prototype.hasOwnProperty.call(labels,item.type) && Number.isInteger(item.page) && item.page>=1 && item.page<=604)
-      .map(item=>({type:item.type,label:labels[item.type],page:item.page}));
+    const safeItems=normalizePlanItems(state.planDay.items, labels).filter(it=>!it.skipped);
     if(safeItems.length){ state.planDay.items=safeItems; return safeItems; }
   }
   const used=new Set();
   function pick(field, preferReview){
     if(preferReview==='near'){
-      for(let p=604;p>=1;p--){ const s=getPage(p); if(s.h && !s.n && !used.has(p)){ used.add(p); return p; } }
+      const due=[];
+      for(let p=604;p>=1;p--){ const sp=getPage(p); const meta=state.reviewMeta[String(p)]||{}; if(sp.h && !sp.n && !used.has(p)) due.push({p,score:(meta.nextNearDue && meta.nextNearDue<=d?100:0)+(meta.lastQuality==='hard'?30:meta.lastQuality==='mid'?10:0)}); }
+      due.sort((a,b)=>b.score-a.score || b.p-a.p); if(due[0]){ used.add(due[0].p); return due[0].p; }
+      for(let p=604;p>=1;p--){ const sp=getPage(p); if(sp.h && !used.has(p)){ used.add(p); return p; } }
     }
     if(preferReview==='far'){
-      for(let p=1;p<=604;p++){ const s=getPage(p); if(s.h && !s.f && !used.has(p)){ used.add(p); return p; } }
+      const due=[];
+      for(let p=1;p<=604;p++){ const sp=getPage(p); const meta=state.reviewMeta[String(p)]||{}; if(sp.h && !sp.f && !used.has(p)) due.push({p,score:(meta.nextFarDue && meta.nextFarDue<=d?100:0)+(meta.lastQuality==='hard'?30:meta.lastQuality==='mid'?10:0)}); }
+      due.sort((a,b)=>b.score-a.score || a.p-b.p); if(due[0]){ used.add(due[0].p); return due[0].p; }
+      for(let p=1;p<=604;p++){ const sp=getPage(p); if(sp.h && !used.has(p)){ used.add(p); return p; } }
     }
     const start=Math.max(1, Math.min(604, parseInt(st.startPage||1,10)));
-    for(let i=0;i<604;i++){
-      const p=((start-1+i)%604)+1;
-      if(!used.has(p) && !getPage(p)[field]){ used.add(p); return p; }
-    }
+    for(let i=0;i<604;i++){ const p=((start-1+i)%604)+1; if(!used.has(p) && !getPage(p)[field]){ used.add(p); return p; } }
     for(let p=1;p<=604;p++){ if(!used.has(p)){ used.add(p); return p; } }
     return null;
   }
   const items=[];
-  function addTasks(field,label,count,preferReview){
-    for(let i=0;i<count;i++){
-      const page=pick(field,preferReview);
-      if(page===null) break;
-      items.push({type:field,label,page});
-    }
-  }
+  function addTasks(field,label,count,preferReview){ for(let i=0;i<count;i++){ const page=pick(field,preferReview); if(page===null) break; items.push({type:field,label,page,postponed:false,skipped:false}); } }
   if(st.showTilawa) addTasks('t','تلاوة',1);
   if(st.showHifdh) addTasks('h','حفظ',boundedInt(st.dailyHifdh,1,1,20));
   if(st.showNear) addTasks('n','مراجعة قريبة',boundedInt(st.dailyNear,2,0,40),'near');
   if(st.showFar) addTasks('f','مراجعة بعيدة',boundedInt(st.dailyFar,2,0,40),'far');
-  if(!items.length) items.push({type:'h',label:'حفظ',page:pick('h')});
+  if(!items.length){ const pg=pick('h'); if(pg!==null) items.push({type:'h',label:'حفظ',page:pg}); }
   state.planDay = {date:d, items};
   saveState();
   return items;
 }
 function refreshTodayPlan(forceNew){ getTodayPlan(!!forceNew); renderTodayPlan(); }
+function taskGroupInfo(type){ if(type==='n') return {key:'near',title:'مراجعة قريبة',dot:'near',iconClass:'near'}; if(type==='f') return {key:'far',title:'مراجعة بعيدة',dot:'far',iconClass:'far'}; return {key:'new',title:'جديد (تلاوة + حفظ)',dot:'',iconClass:'new'}; }
+function renderWeekStrip(){
+  const box=document.getElementById('weekStrip'); if(!box) return;
+  const names=['أح','إث','ثل','أر','خم','جم','سب'];
+  const today=new Date(); const todayKey=todayStr();
+  const days=[]; for(let i=6;i>=0;i--){ const d=new Date(today); d.setDate(today.getDate()-i); const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); days.push({key,name:names[d.getDay()],isToday:key===todayKey,future:key>todayKey}); }
+  const planDate=(state.planDay&&state.planDay.date)||todayKey;
+  const planItems=(planDate===todayKey && Array.isArray(state.planDay?.items)) ? state.planDay.items.filter(it=>!it.skipped) : [];
+  const planDone=planItems.length && planItems.every(it=>getPage(it.page)[it.type]);
+  box.innerHTML = days.map(day=>{
+    const active=!!(state.activityDays&&state.activityDays[day.key]);
+    let cls='future';
+    if(day.future) cls='future';
+    else if(day.isToday) cls = planDone ? 'done today' : (active ? 'partial today' : 'today');
+    else cls = active ? 'done' : 'missed';
+    return `<div class="week-day ${cls}"><div class="week-dot" aria-hidden="true"></div><div class="day-name">${day.name}</div></div>`;
+  }).join('');
+}
 function renderTodayPlan(){
   const box=document.getElementById('todayCards'); if(!box) return;
-  const items=getTodayPlan(false);
-  const dayLabel=document.getElementById('planDayLabel'); if(dayLabel) dayLabel.textContent = 'اليوم';
-  const completed=items.filter(item=>getPage(item.page)[item.type]).length;
-  const progress=items.length?Math.round(completed/items.length*100):0;
-  document.getElementById('planProgressText').textContent=`${completed} من ${items.length} مهام مكتملة`;
-  document.getElementById('planProgressPercent').textContent=progress+'%';
-  document.getElementById('planProgressTrack').setAttribute('aria-valuenow',String(progress));
-  document.getElementById('planProgressFill').style.width=progress+'%';
+  const items=getTodayPlan(false).filter(it=>!it.skipped);
+  const doneItems=items.filter(item=>getPage(item.page)[item.type]);
+  const total=items.length; const done=doneItems.length; const remaining=Math.max(0,total-done);
+  const progress=total?Math.round(done/total*100):0;
+  const ring=document.getElementById('planRingFg');
+  const circ = 2*Math.PI*52;
+  if(ring){ ring.style.strokeDasharray = String(circ); ring.style.strokeDashoffset = String(circ * (1-progress/100)); }
+  const main=document.getElementById('planRingMain'); if(main) main.textContent = n(done)+'/'+n(total);
+  const rem=document.getElementById('planRemainingText'); if(rem) rem.textContent = remaining===0 ? 'أحسنت! أكملت ورد اليوم' : ('تبقّى ' + n(remaining) + (remaining===1?' مهمة':' مهام'));
+  const eta=document.getElementById('planEtaText'); if(eta) eta.textContent = 'الوقت التقريبي: ' + n(Math.max(0, remaining*2)) + ' دقيقة';
+  const btn=document.getElementById('continuePlanBtn'); if(btn){ btn.disabled = remaining===0; btn.textContent = remaining===0 ? 'تم إنجاز الورد ✓' : 'متابعة المهمة التالية'; }
+  const card=document.getElementById('todayPlanCard'); if(card) card.classList.toggle('wird-done-anim', total>0 && remaining===0);
+  renderWeekStrip();
+  if(!items.length){ box.innerHTML='<div class="empty-plan">لا توجد مهام اليوم. يمكنك تعديل الإعدادات أو تحديث الخطة.</div>'; return; }
+
+  const groups=[{key:'new',title:'جديد (تلاوة + حفظ)',dot:'',iconClass:'new',items:[]},{key:'near',title:'مراجعة قريبة',dot:'near',iconClass:'near',items:[]},{key:'far',title:'مراجعة بعيدة',dot:'far',iconClass:'far',items:[]}];
+  items.forEach((item, idx)=>{ const g=taskGroupInfo(item.type).key; const group=groups.find(x=>x.key===g); if(group) group.items.push({item,idx}); });
   box.innerHTML='';
-  items.forEach((item, idx)=>{
-    const s=getPage(item.page);
-    const done=!!s[item.type];
-    const row=document.createElement('article'); row.className='daily-task'+(done?' done':'');
-    row.innerHTML = `
-      <span class="daily-icon">${PLAN_ICONS[item.type]}</span>
-      <div class="daily-task-copy">
-        <div class="daily-task-title">${item.label} — صفحة ${item.page}</div>
-        <div class="daily-task-meta">سورة ${surahForPage(item.page)} — الجزء ${juzForPage(item.page)}</div>
-      </div>
-      <div class="daily-actions">
-        <label class="daily-check" title="تم الإنجاز">
-          <input type="checkbox" ${done?'checked':''} aria-label="إنجاز ${item.label} — صفحة ${item.page}" onchange="togglePlan(${idx}, this.checked)">
+  groups.forEach(group=>{
+    const doneCount = group.items.filter(x=>getPage(x.item.page)[x.item.type]).length;
+    const section=document.createElement('section');
+    section.className='task-group';
+    section.innerHTML = `<div class="task-group-head"><div class="task-group-title"><span class="group-dot ${group.dot}"></span><span>${group.title}</span></div><span class="group-count">${n(doneCount)}/${n(group.items.length)}</span></div><div class="task-group-list"></div>`;
+    const list=section.querySelector('.task-group-list');
+    if(!group.items.length){ list.innerHTML='<div class="empty-plan">لا توجد مهام في هذا القسم الآن.</div>'; }
+    group.items.forEach(({item,idx})=>{
+      const sp=getPage(item.page);
+      const isDone=!!sp[item.type];
+      const row=document.createElement('article');
+      row.className='task-card'+(isDone?' done':'');
+      row.tabIndex=0;
+      row.setAttribute('role','button');
+      row.onclick=(e)=>{ if(e.target.closest('.task-check')||e.target.closest('.task-menu')) return; goPage(item.page); };
+      row.onkeydown=(e)=>{ if(e.key==='Enter'||e.key===' '){ if(e.target.closest('.task-check')||e.target.closest('.task-menu')) return; e.preventDefault(); goPage(item.page); } };
+      row.innerHTML = `
+        <label class="task-check" title="تم الإنجاز" onclick="event.stopPropagation()">
+          <input type="checkbox" ${isDone?'checked':''} aria-label="إنجاز ${item.label} صفحة ${n(item.page)}" onchange="togglePlan(${idx}, this.checked)">
+          <span class="check-mark" aria-hidden="true">✓</span>
         </label>
-        <button class="btn light small daily-open" onclick="goPage(${item.page})">فتح</button>
-        <details class="daily-menu">
-          <summary aria-label="خيارات المهمة" title="خيارات المهمة"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></summary>
-          <div class="daily-menu-popover"><button type="button" onclick="replacePlanItem(${idx})">تغيير الصفحة</button></div>
-        </details>
-      </div>
-    `;
-    box.appendChild(row);
+        <div class="task-body">
+          <div class="task-title">${item.label} — صفحة ${n(item.page)}</div>
+          <div class="task-meta">سورة ${surahForPage(item.page)} — الجزء ${n(juzForPage(item.page))}</div>
+        </div>
+        <div class="task-icon ${group.iconClass}" aria-hidden="true">${PLAN_ICONS[item.type] || '•'}</div>
+        <details class="task-menu" onclick="event.stopPropagation()">
+          <summary aria-label="خيارات المهمة" title="خيارات">⋯</summary>
+          <div class="task-menu-pop">
+            <button type="button" onclick="postponePlanItem(${idx}); this.closest('details').open=false;">تأجيل لوقت لاحق</button>
+            <button type="button" onclick="replacePlanItem(${idx}); this.closest('details').open=false;">استبدال الصفحة</button>
+            <button type="button" onclick="skipPlanItem(${idx}); this.closest('details').open=false;">تجاهل اليوم</button>
+          </div>
+        </details>`;
+      list.appendChild(row);
+    });
+    box.appendChild(section);
   });
+  if(total>0 && remaining===0) state._celebratedPlanDate=todayStr();
+}
+function continueNextPlanTask(){
+  const items=getTodayPlan(false).filter(it=>!it.skipped);
+  const next = items.find(it=>!getPage(it.page)[it.type]);
+  if(next){ goPage(next.page); showToast('تابع المهمة التالية'); }
+  else showToast('أحسنت! أكملت ورد اليوم');
 }
 function togglePlan(idx, val){
   const items=getTodayPlan(false); const item=items[idx]; if(!item) return;
-  toggle(item.page, item.type, val);
+  const prev = !!getPage(item.page)[item.type];
+  toggle(item.page, item.type, val, {silent:true});
   renderTodayPlan();
+  renderReviewPlan();
+  renderReview();
+  if(val && (item.type==='n' || item.type==='f')){ promptReviewQuality(item.page, item.type); }
+  const msg = val ? ENCOURAGE[Math.floor(Math.random()*ENCOURAGE.length)] : 'تم إلغاء تحديد المهمة';
+  showToast(msg, {actionLabel:'تراجع', onAction:()=>{ toggle(item.page, item.type, prev, {silent:true}); closeQualityPrompt(); renderTodayPlan(); renderReviewPlan(); renderReview(); showToast('تم التراجع'); }});
+}
+function postponePlanItem(idx){
+  const items=getTodayPlan(false).filter(it=>!it.skipped); const visible=items[idx]; if(!visible) return;
+  const realIndex = (state.planDay.items||[]).findIndex(it=>it && it.type===visible.type && it.page===visible.page && !it.skipped);
+  if(realIndex>-1){ const [it]=state.planDay.items.splice(realIndex,1); it.postponed=true; state.planDay.items.push(it); saveState(); renderTodayPlan(); showToast('تم تأجيل المهمة'); }
+}
+function skipPlanItem(idx){
+  const items=getTodayPlan(false).filter(it=>!it.skipped); const visible=items[idx]; if(!visible) return;
+  const realIndex = (state.planDay.items||[]).findIndex(it=>it && it.type===visible.type && it.page===visible.page && !it.skipped);
+  if(realIndex>-1){ state.planDay.items[realIndex].skipped=true; saveState(); renderTodayPlan(); showToast('تم تجاهل المهمة لهذا اليوم'); }
 }
 function replacePlanItem(idx){
-  const items=getTodayPlan(false); const item=items[idx]; if(!item) return;
-  const used=new Set(items.map(x=>x.page));
+  const all=getTodayPlan(false).filter(it=>!it.skipped); const item=all[idx]; if(!item) return;
+  const used=new Set(all.map(x=>x.page));
   let found=null;
   if(item.type==='n'){
-    for(let p=604;p>=1;p--){ const stp=getPage(p); if(stp.h && !stp.n && !used.has(p)){ found=p; break; } }
+    for(let p=604;p>=1;p--){ const stp=getPage(p); const meta=state.reviewMeta[String(p)]||{}; if(stp.h && !stp.n && !used.has(p) && (!meta.nextNearDue || meta.nextNearDue<=todayStr())){ found=p; break; } }
+    if(found===null){ for(let p=604;p>=1;p--){ const stp=getPage(p); if(stp.h && !stp.n && !used.has(p)){ found=p; break; } } }
   } else if(item.type==='f'){
-    for(let p=1;p<=604;p++){ const stp=getPage(p); if(stp.h && !stp.f && !used.has(p)){ found=p; break; } }
+    for(let p=1;p<=604;p++){ const stp=getPage(p); const meta=state.reviewMeta[String(p)]||{}; if(stp.h && !stp.f && !used.has(p) && (!meta.nextFarDue || meta.nextFarDue<=todayStr())){ found=p; break; } }
+    if(found===null){ for(let p=1;p<=604;p++){ const stp=getPage(p); if(stp.h && !stp.f && !used.has(p)){ found=p; break; } } }
   }
-  if(found===null){
-    for(let p=1;p<=604;p++){ const pg=((item.page + p - 1) % 604) + 1; if(!used.has(pg) && !getPage(pg)[item.type]){ found=pg; break; } }
-  }
+  if(found===null){ for(let p=1;p<=604;p++){ const pg=((item.page + p - 1) % 604) + 1; if(!used.has(pg) && !getPage(pg)[item.type]){ found=pg; break; } } }
   if(found===null){ for(let p=1;p<=604;p++){ const pg=((item.page + p - 1) % 604) + 1; if(!used.has(pg)){ found=pg; break; } } }
-  if(found!==null){ item.page=found; state.planDay.items=items; saveState(); renderTodayPlan(); }
+  if(found!==null){
+    const realIndex=(state.planDay.items||[]).findIndex(it=>it && it.type===item.type && it.page===item.page && !it.skipped);
+    if(realIndex>-1){ state.planDay.items[realIndex].page=found; state.planDay.items[realIndex].postponed=false; saveState(); renderTodayPlan(); showToast('تم استبدال الصفحة'); }
+  }
+}
+let pendingQuality = null;
+function promptReviewQuality(page, type){
+  pendingQuality = {page:Number(page), type};
+  const sheet=document.getElementById('qualitySheet');
+  const title=document.getElementById('qualityTitle');
+  const sub=document.getElementById('qualitySub');
+  if(title) title.textContent = 'كيف كان تذكّر صفحة ' + n(page) + '؟';
+  if(sub) sub.textContent = (type==='n' ? 'هذا يساعد على ضبط المراجعة القريبة القادمة.' : 'هذا يساعد على ضبط المراجعة البعيدة القادمة.');
+  if(sheet) sheet.classList.add('show');
+}
+function closeQualityPrompt(){ pendingQuality=null; const sheet=document.getElementById('qualitySheet'); if(sheet) sheet.classList.remove('show'); }
+function answerReviewQuality(level){
+  if(!pendingQuality) return;
+  const {page,type}=pendingQuality;
+  const key=String(page);
+  const meta = state.reviewMeta[key] || {lastQuality:null,lastReviewAt:'',nextNearDue:'',nextFarDue:'',intervalNear:2,intervalFar:7};
+  const today=todayStr();
+  let near=Number(meta.intervalNear||2); let far=Number(meta.intervalFar||7);
+  if(level==='easy'){ near=Math.min(14, near+2); far=Math.min(60, far+7); }
+  else if(level==='mid'){ near=Math.max(7, near); far=Math.max(7, far); }
+  else { near=1; far=Math.max(2, Math.round(far*0.5)); }
+  meta.lastQuality=level; meta.lastReviewAt=today;
+  if(type==='n') meta.nextNearDue = addDaysStr(today, near);
+  if(type==='f') meta.nextFarDue = addDaysStr(today, far);
+  meta.intervalNear=near; meta.intervalFar=far;
+  state.reviewMeta[key]=meta; saveState();
+  closeQualityPrompt();
+  showToast(level==='easy' ? 'ممتاز! سنباعد المراجعة قليلاً' : (level==='mid' ? 'جيد، سنبقي نفس الوتيرة' : 'لا بأس، سنقرب المراجعة القادمة'));
 }
 
-function toggle(p, field, val){
+function toggle(p, field, val, opts){
   const patch={}; patch[field]=val?1:0; if(val) patch.d=new Date().toISOString().slice(0,10);
   if(field==='h' && val) patch.t=1;
   setPage(p, patch);
-  if(val){ showToast(ENCOURAGE[Math.floor(Math.random()*ENCOURAGE.length)]); }
+  if(val && !(opts && opts.silent)){ showToast(ENCOURAGE[Math.floor(Math.random()*ENCOURAGE.length)]); }
 }
 
 function getReviewPlan(forceNew){
@@ -960,9 +1263,7 @@ function getReviewPlan(forceNew){
   state.reviewPlanDay = state.reviewPlanDay || {};
   const labels = {n:'مراجعة قريبة', f:'مراجعة بعيدة'};
   if(!forceNew && state.reviewPlanDay.date===d && Array.isArray(state.reviewPlanDay.items) && state.reviewPlanDay.items.length){
-    const safe = state.reviewPlanDay.items
-      .filter(it=>it && (it.type==='n'||it.type==='f') && Number.isInteger(it.page) && it.page>=1 && it.page<=604)
-      .map(it=>({type:it.type, label:labels[it.type], page:it.page}));
+    const safe = normalizePlanItems(state.reviewPlanDay.items, labels);
     const wantNear = st.showNear!==false;
     const wantFar = st.showFar!==false;
     const hasNear = safe.some(x=>x.type==='n');
@@ -973,13 +1274,19 @@ function getReviewPlan(forceNew){
     }
   }
   const used = new Set();
+  function metaScore(page,type){
+    const m=state.reviewMeta[String(page)]||{}; const due = type==='n'?m.nextNearDue:m.nextFarDue;
+    let score = 0; if(due && due<=d) score += 100; if(m.lastQuality==='hard') score += 40; if(m.lastQuality==='mid') score += 15; return score;
+  }
   function pickNear(){
-    for(let i=604;i>=1;i--){ const sp=getPage(i); if(sp.h && !sp.n && !used.has(i)){ used.add(i); return i; } }
+    const c=[]; for(let i=1;i<=604;i++){ const sp=getPage(i); if(sp.h && !sp.n && !used.has(i)) c.push(i); }
+    c.sort((a,b)=>metaScore(b,'n')-metaScore(a,'n') || b-a); if(c[0]){used.add(c[0]); return c[0];}
     for(let i=604;i>=1;i--){ const sp=getPage(i); if(sp.h && !used.has(i)){ used.add(i); return i; } }
     return null;
   }
   function pickFar(){
-    for(let i=1;i<=604;i++){ const sp=getPage(i); if(sp.h && !sp.f && !used.has(i)){ used.add(i); return i; } }
+    const c=[]; for(let i=1;i<=604;i++){ const sp=getPage(i); if(sp.h && !sp.f && !used.has(i)) c.push(i); }
+    c.sort((a,b)=>metaScore(b,'f')-metaScore(a,'f') || a-b); if(c[0]){used.add(c[0]); return c[0];}
     for(let i=1;i<=604;i++){ const sp=getPage(i); if(sp.h && !used.has(i)){ used.add(i); return i; } }
     return null;
   }
@@ -1003,42 +1310,44 @@ function renderReviewPlan(){
   if(!items.length){
     box.innerHTML = hasHifdh
       ? '<div class="muted">ما شاء الله، لا توجد صفحات مراجعة مطلوبة الآن.</div>'
-      : '<div class="muted">ابدئي بحفظ بعض الصفحات أولاً، ثم ستظهر هنا صفحتان للمراجعة تلقائياً.</div>';
-    count.textContent='0/0';
+      : '<div class="muted">ابدئي بحفظ بعض الصفحات أولاً، ثم ستظهر هنا صفحات للمراجعة تلقائياً.</div>';
+    count.textContent=n(0)+'/'+n(0);
     return;
   }
   const doneCount = items.filter(it=>!!getPage(it.page)[it.type]).length;
-  count.textContent = doneCount + '/' + items.length;
+  count.textContent = n(doneCount) + '/' + n(items.length);
   box.innerHTML='';
   items.forEach((item, idx)=>{
     const sp=getPage(item.page);
     const done=!!sp[item.type];
     const row=document.createElement('div');
-    row.className='bookmark-item';
-    row.style.border = done ? '1px solid #cfe3d8' : '1px solid #efe6d2';
-    row.style.background = done ? '#f3faf6' : '#fffdf8';
+    row.className='task-card'+(done?' done':'');
+    row.style.marginBottom='10px';
+    row.onclick=(e)=>{ if(e.target.closest('.task-check')||e.target.closest('button')) return; goPage(item.page); };
     row.innerHTML = `
-      <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">
-        <label class="daily-check" title="تمت المراجعة" style="margin:0">
-          <input type="checkbox" ${done?'checked':''} aria-label="تمت ${item.label} صفحة ${item.page}" onchange="toggleReviewPlan(${idx}, this.checked)">
-        </label>
-        <div style="min-width:0">
-          <div style="font-weight:700">${item.label} — صفحة ${item.page}</div>
-          <div class="muted" style="font-size:14px">سورة ${surahForPage(item.page)} — الجزء ${juzForPage(item.page)}</div>
-        </div>
+      <label class="task-check" title="تمت المراجعة" onclick="event.stopPropagation()" style="margin:0">
+        <input type="checkbox" ${done?'checked':''} aria-label="تمت ${item.label} صفحة ${n(item.page)}" onchange="toggleReviewPlan(${idx}, this.checked)">
+        <span class="check-mark" aria-hidden="true">✓</span>
+      </label>
+      <div class="task-body">
+        <div class="task-title">${item.label} — صفحة ${n(item.page)}</div>
+        <div class="task-meta">سورة ${surahForPage(item.page)} — الجزء ${n(juzForPage(item.page))}</div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button class="btn light small" type="button" onclick="goPage(${item.page})">فتح</button>
-      </div>`;
+      <div class="task-icon ${item.type==='n'?'near':'far'}" aria-hidden="true">${PLAN_ICONS[item.type] || '•'}</div>`;
     box.appendChild(row);
   });
 }
 
 function toggleReviewPlan(idx, val){
   const items=getReviewPlan(false); const item=items[idx]; if(!item) return;
-  toggle(item.page, item.type, val);
+  const prev = !!getPage(item.page)[item.type];
+  toggle(item.page, item.type, val, {silent:true});
   renderReviewPlan();
   renderReview();
+  renderTodayPlan();
+  if(val) promptReviewQuality(item.page, item.type);
+  const msg = val ? 'تم تسجيل المراجعة' : 'تم إلغاء تحديد المراجعة';
+  showToast(msg, {actionLabel:'تراجع', onAction:()=>{ toggle(item.page, item.type, prev, {silent:true}); closeQualityPrompt(); renderReviewPlan(); renderReview(); renderTodayPlan(); showToast('تم التراجع'); }});
 }
 
 function refreshReviewPlan(forceNew){
@@ -1054,9 +1363,9 @@ function renderReview(){
   const nearBox=document.getElementById('nearList');
   const farBox=document.getElementById('farList');
   if(!near.length){ nearBox.innerHTML='<span class="muted">لا يوجد حالياً.</span>'; }
-  else { nearBox.innerHTML = near.slice(0,10).map(p=>`<div style="padding:10px 0;border-bottom:1px solid #eee" class="row-between"><span>صفحة ${p} — ${surahForPage(p)}</span><button class="btn small light" onclick="goPage(${p})">فتح</button></div>`).join('') + (near.length>10?`<div class="muted" style="margin-top:8px">وباقي ${near.length-10} صفحات…</div>`:''); }
+  else { nearBox.innerHTML = near.slice(0,10).map(p=>`<div style="padding:10px 0;border-bottom:1px solid #eee" class="row-between"><span>صفحة ${n(p)} — ${surahForPage(p)}</span><button class="btn small light" onclick="goPage(${p})">فتح</button></div>`).join('') + (near.length>10?`<div class="muted" style="margin-top:8px">وباقي ${n(near.length-10)} صفحات…</div>`:''); }
   if(!far.length){ farBox.innerHTML='<span class="muted">لا يوجد حالياً.</span>'; }
-  else { farBox.innerHTML = far.slice(0,10).map(p=>`<div style="padding:10px 0;border-bottom:1px solid #eee" class="row-between"><span>صفحة ${p} — ${surahForPage(p)}</span><button class="btn small light" onclick="goPage(${p})">فتح</button></div>`).join('') + (far.length>10?`<div class="muted" style="margin-top:8px">وباقي ${far.length-10} صفحات…</div>`:''); }
+  else { farBox.innerHTML = far.slice(0,10).map(p=>`<div style="padding:10px 0;border-bottom:1px solid #eee" class="row-between"><span>صفحة ${n(p)} — ${surahForPage(p)}</span><button class="btn small light" onclick="goPage(${p})">فتح</button></div>`).join('') + (far.length>10?`<div class="muted" style="margin-top:8px">وباقي ${n(far.length-10)} صفحات…</div>`:''); }
 }
 
 function currentMushafKey(){ 
@@ -1090,7 +1399,7 @@ function renderMushaf(){
   document.getElementById('mushafPageBadge').textContent = 'صفحة ' + p;
   document.getElementById('mushafMeta').textContent = `سورة ${surahForPage(p)} — الجزء ${juzForPage(p)} — صفحة ${p} من 604 — ${MUSHAFS[currentMushafKey()].name}`;
   document.getElementById('jumpPageInput').value = p;
-  renderMushafChecks();
+  
   renderBookmarks();
 }
 function renderBookmarks(){
@@ -1532,6 +1841,7 @@ function init(){
   renderTodayPlan();
   renderReviewPlan();
   renderMushaf();
+  renderJuzMap();
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').then((reg) => {
       reg.update().catch(() => {});
