@@ -1338,7 +1338,26 @@ async function checkForAppUpdate(){
     updateCheckRunning=false;
   }
 }
-function updateApp(){ window.location.reload(); }
+async function updateApp(){
+  const btn = document.getElementById('updateAppBtn');
+  if(btn){ btn.disabled = true; btn.textContent = '... ???? ???????'; }
+  try{
+    if('serviceWorker' in navigator){
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(async (reg) => {
+        try{ await reg.update(); }catch(e){}
+        if(reg.waiting){ try{ reg.waiting.postMessage({type:'SKIP_WAITING'}); }catch(e){} }
+      }));
+    }
+    if(window.caches && caches.keys){
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(k=>k.startsWith('quran-program-')).map(k=>caches.delete(k)));
+    }
+  }catch(e){}
+  const url = new URL(window.location.href);
+  url.searchParams.set('v', Date.now().toString());
+  window.location.replace(url.toString());
+}
 
 let selectedQuizMode='today';
 let selectedQuizJuz=1;
@@ -1513,9 +1532,31 @@ function init(){
   renderTodayPlan();
   renderReviewPlan();
   renderMushaf();
-  if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(error=>console.error('تعذر تفعيل العمل دون إنترنت:',error)); }
-  setTimeout(checkForAppUpdate,5000);
-  setInterval(checkForAppUpdate,60000);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+      window.addEventListener('focus', () => reg.update().catch(() => {}));
+      if (reg.waiting) { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); }
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            showToast('يتوفر تحديث جديد... سيتم التحديث');
+          }
+        });
+      });
+    }).catch((error) => console.error('تعذر تفعيل العمل دون إنترنت:', error));
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+  }
+  setTimeout(checkForAppUpdate,1500);
+  setInterval(checkForAppUpdate,30000);
   window.addEventListener('focus',checkForAppUpdate);
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') checkForAppUpdate(); });
   setInterval(checkReminder, 30000);

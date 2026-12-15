@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quran-program-v9';
+const CACHE_NAME = 'quran-program-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -8,55 +8,70 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting())
-  );
+  self.skipWaiting();
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((key) => key.startsWith('quran-program-') && key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      ))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('quran-program-') && key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const response = await fetch(request, { cache: 'no-store' });
+    if (response && response.status === 200) {
+      try { await cache.put(request, response.clone()); } catch (e) {}
+    }
+    return response;
+  } catch (error) {
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    if (request.mode === 'navigate') {
+      const shell = await cache.match('./index.html');
+      if (shell) return shell;
+    }
+    return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-
   const url = new URL(event.request.url);
-  const sameOrigin = url.origin === self.location.origin;
+  if (url.origin !== self.location.origin) return;
+
+  const isPage = event.request.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/manifest.json') ||
+    url.pathname.endsWith('/sw.js');
+
+  if (isPage) {
+    event.respondWith(networkFirst(event.request));
+    return;
+  }
+
+  // Mushaf images / icons / other assets: cache-first for speed/offline
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(event.request);
-    if (cached && event.request.mode !== 'navigate') return cached;
-
+    if (cached) return cached;
     try {
       const response = await fetch(event.request);
-      if (sameOrigin && response.status === 200) {
-        try {
-          await cache.put(event.request, response.clone());
-        } catch (error) {
-          console.warn('تعذر تخزين المورد للعمل دون إنترنت:', error);
-        }
+      if (response && response.status === 200) {
+        try { await cache.put(event.request, response.clone()); } catch (e) {}
       }
       return response;
     } catch (error) {
-      console.warn('تعذر تحميل المورد:', event.request.url, error);
-      if (event.request.mode === 'navigate') {
-        const appShell = await cache.match('./index.html');
-        if (appShell) return appShell;
-      }
-      return new Response('المورد غير متاح دون اتصال بالإنترنت.', {
-        status: 503,
-        statusText: 'Offline',
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      });
+      return cached || new Response('', { status: 504 });
     }
   })());
 });
