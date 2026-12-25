@@ -2450,6 +2450,18 @@ async function checkForAppUpdate(){
     updateCheckRunning=false;
   }
 }
+function watchForAppUpdate(registration){
+  const watchWorker=worker=>{
+    if(!worker) return;
+    const checkWhenInstalled=()=>{
+      if(worker.state==='installed' && navigator.serviceWorker.controller) checkForAppUpdate();
+    };
+    worker.addEventListener('statechange',checkWhenInstalled);
+    checkWhenInstalled();
+  };
+  registration.addEventListener('updatefound',()=>watchWorker(registration.installing));
+  watchWorker(registration.installing);
+}
 function waitForAppWorker(registration){
   if(registration.waiting) return Promise.resolve(registration.waiting);
   const worker=registration.installing;
@@ -2732,10 +2744,14 @@ function init(){
   renderJuzMap();
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').then((reg) => {
-      reg.update().catch(() => {});
+      watchForAppUpdate(reg);
+      reg.update().then(checkForAppUpdate).catch((error) => {
+        if(navigator.onLine) console.error('تعذر التحقق من تحديث التطبيق:', error);
+      });
     }).catch((error) => console.error('تعذر تفعيل العمل دون إنترنت:', error));
   }
   setTimeout(checkForAppUpdate,1500);
+  window.addEventListener('online',checkForAppUpdate);
   setInterval(checkReminder, 30000);
   setTimeout(checkReminder, 1500);
 }
