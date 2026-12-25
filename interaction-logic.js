@@ -68,9 +68,94 @@
     return scale > 1.01 ? 1 : 2;
   }
 
+  function buildTodayPlan(options){
+    const config = options || {};
+    const pageCount = Number.isInteger(config.pageCount) && config.pageCount > 0 ? config.pageCount : 604;
+    const readPage = typeof config.getPage === 'function'
+      ? config.getPage
+      : page => Array.isArray(config.pages) ? (config.pages[page - 1] || {}) : {};
+    const getMeta = typeof config.getReviewMeta === 'function' ? config.getReviewMeta : () => ({});
+    const start = Math.max(1, Math.min(pageCount, Math.floor(Number(config.startPage) || 1)));
+    const today = typeof config.today === 'string' ? config.today : '';
+    const used = new Set();
+
+    function count(value, fallback, max){
+      const number = Number(value);
+      return Number.isFinite(number) ? Math.max(0, Math.min(max, Math.floor(number))) : fallback;
+    }
+
+    function nextUnmarked(field){
+      for(let i=0;i<pageCount;i++){
+        const page=((start-1+i)%pageCount)+1;
+        if(!used.has(page) && !readPage(page)[field]){
+          used.add(page);
+          return page;
+        }
+      }
+      return null;
+    }
+
+    const hifdh=[];
+    if(config.showHifdh!==false){
+      for(let i=0;i<count(config.dailyHifdh,1,20);i++){
+        const page=nextUnmarked('h');
+        if(page===null) break;
+        hifdh.push({type:'h',page});
+      }
+    }
+
+    const items=[];
+    if(config.showTilawa!==false){
+      const matchingPage=hifdh.find(task=>!readPage(task.page).t);
+      const page=matchingPage ? matchingPage.page : nextUnmarked('t');
+      if(page!==null) items.push({type:'t',page});
+    }
+    items.push(...hifdh);
+
+    function reviewPage(field, type){
+      const saved=[];
+      const due=[];
+      for(let page=1;page<=pageCount;page++){
+        const progress=readPage(page);
+        if(!progress.h || used.has(page)) continue;
+        const meta=getMeta(page) || {};
+        const dueDate=type==='n' ? meta.nextNearDue : meta.nextFarDue;
+        const score=(dueDate && dueDate<=today ? 100 : 0)
+          +(meta.lastQuality==='hard' ? 30 : meta.lastQuality==='mid' ? 10 : 0);
+        const candidate={page,score};
+        saved.push(candidate);
+        if(!progress[field]) due.push(candidate);
+      }
+      const candidates=due.length ? due : saved;
+      candidates.sort((a,b)=>{
+        if(due.length && b.score!==a.score) return b.score-a.score;
+        return type==='n' ? b.page-a.page : a.page-b.page;
+      });
+      if(!candidates.length) return null;
+      used.add(candidates[0].page);
+      return candidates[0].page;
+    }
+
+    if(config.showNear!==false){
+      for(let i=0;i<count(config.dailyNear,0,40);i++){
+        const page=reviewPage('n','n');
+        if(page===null) break;
+        items.push({type:'n',page});
+      }
+    }
+    if(config.showFar!==false){
+      for(let i=0;i<count(config.dailyFar,0,40);i++){
+        const page=reviewPage('f','f');
+        if(page===null) break;
+        items.push({type:'f',page});
+      }
+    }
+    return items;
+  }
+
   function shouldNotifyAppUpdate(lastNotifiedVersion, currentVersion){
     return !!currentVersion && currentVersion !== lastNotifiedVersion;
   }
 
-  return { normalizePrayerPreferences, angularDifference, compassHeadingFromEvent, updateAlignmentHysteresis, pageFromSwipe, pinchScale, doubleTapScale, shouldNotifyAppUpdate };
+  return { normalizePrayerPreferences, angularDifference, compassHeadingFromEvent, updateAlignmentHysteresis, pageFromSwipe, pinchScale, doubleTapScale, buildTodayPlan, shouldNotifyAppUpdate };
 });
