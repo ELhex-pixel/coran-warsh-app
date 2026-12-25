@@ -2667,7 +2667,9 @@ function renderQuizQuestion(){
   document.getElementById('quizProgress').textContent = `سؤال ${i+1} / ${qs.length}`;
   document.getElementById('quizScore').textContent = `النتيجة: ${quizState.score}`;
   const passage=document.getElementById('quizPassage');
-  passage.textContent=q.passage||'';
+  passage.textContent=q.passage
+    ? (q.topic==='hadith' ? `قال رسول الله صلى الله عليه وسلم: «${q.passage}»` : `«${q.passage}»`)
+    : '';
   passage.hidden=!q.passage;
   document.getElementById('quizQuestion').textContent = q.q;
   const imgWrap=document.getElementById('quizImageWrap');
