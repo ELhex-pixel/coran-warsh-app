@@ -171,7 +171,7 @@ test('Quran and hadith quiz questions include their sourced Arabic passages', ()
   assert.ok(questions.filter(question => question.topic === 'hadith').length >= 2);
 });
 
-test('quiz renders a question passage before the prompt and hides it when absent', () => {
+test('quiz quotes Quran passages and introduces hadith passages as prophetic speech', () => {
   const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
   const rendererMatch = html.match(/function renderQuizQuestion\(\)\{([\s\S]*?)\n\}\s*function answerQuiz/);
   assert.ok(rendererMatch, 'quiz question renderer should exist');
@@ -187,7 +187,7 @@ test('quiz renders a question passage before the prompt and hides it when absent
     quizNextBtn:{style:{}}
   };
   const context = {
-    quizState:{questions:[{q:'ما معنى الحديث؟',passage:'نص الحديث',options:['أ'],answer:'أ'}],index:0,score:0},
+    quizState:{questions:[{topic:'hadith',q:'ما معنى الحديث؟',passage:'نص الحديث',options:['أ'],answer:'أ'}],index:0,score:0},
     document:{
       getElementById(id){ return elements[id]; },
       createElement(){ return {}; }
@@ -196,9 +196,15 @@ test('quiz renders a question passage before the prompt and hides it when absent
   vm.createContext(context);
   vm.runInContext(`function renderQuizQuestion(){${rendererMatch[1]}\n}\nglobalThis.renderQuizQuestion=renderQuizQuestion;`, context);
   context.renderQuizQuestion();
-  assert.equal(elements.quizPassage.textContent, 'نص الحديث');
+  assert.equal(elements.quizPassage.textContent, 'قال رسول الله صلى الله عليه وسلم: «نص الحديث»');
   assert.equal(elements.quizPassage.hidden, false);
   assert.equal(elements.quizQuestion.textContent, 'ما معنى الحديث؟');
+
+  context.quizState.questions[0] = {
+    topic:'ayahs',q:'ما معنى الآية؟',passage:'نص الآية',options:['أ'],answer:'أ'
+  };
+  context.renderQuizQuestion();
+  assert.equal(elements.quizPassage.textContent, '«نص الآية»');
 
   context.quizState.questions[0].passage = '';
   context.renderQuizQuestion();
