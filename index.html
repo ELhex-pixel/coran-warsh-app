@@ -924,7 +924,11 @@
       <div class="nx-prayer-list" id="nxPrayerList"></div>
       <div class="nx-card nx-card-tight" style="margin-top:12px">
         <button type="button" class="nx-setting-row" style="box-shadow:none;padding:4px 2px" onclick="nxOpenAdhan()">
-          <span class="nx-setting-left"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>صوت الأذان — <span id="nxAdhanLabel">الأذان 1</span></span></span>
+          <span class="nx-setting-left"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>الأذان الافتراضي — <span id="nxAdhanLabel">الأذان 1</span></span></span>
+          <svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+        </button>
+        <button type="button" class="nx-setting-row" style="box-shadow:none;padding:4px 2px" onclick="nxOpenPrayerAlerts()">
+          <span class="nx-setting-left"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9Z"/><path d="M10 21h4"/></svg><span>تنبيهات كل صلاة (صوت / اهتزاز / صامت)</span></span>
           <svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
         </button>
       </div>
@@ -1356,6 +1360,7 @@
   <div class="nx-sheet" id="nxSheet" role="dialog" aria-modal="true" aria-labelledby="nxSheetTitle">
     <div class="nx-sheet-body">
       <div class="nx-sheet-head">
+        <button type="button" class="nx-sheet-back hidden" id="nxSheetBack" onclick="nxSheetBack()">رجوع</button>
         <h3 id="nxSheetTitle">-</h3>
         <button type="button" class="nx-sheet-close" onclick="nxCloseSheet()" aria-label="إغلاق"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>

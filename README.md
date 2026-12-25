@@ -21,7 +21,7 @@ Application web installable (PWA) pour le suivi du Coran (Warsh) :
 - Qibla : angle et distance great-circle vers la Kaaba (21.422487° N, 39.826206° E).
 - Calendrier hégirien : calendrier islamique civil tabulaire (approximatif, peut différer d'un jour selon la vision locale).
 - Invocations : Coran (sourate/verset) et hadiths sahihs (Bukhari, Muslim, Abu Dawud, Tirmidhi) avec numéros de référence ; aucune invocation inventée.
-- Adhan : 15 récitations (`Adhan mp3/azan1.mp3` à `azan15.mp3`) sélectionnables depuis l'écran الصلاة → « صوت الأذان », avec écoute préalable et cache hors ligne permanent (`quran-adhan-audio`) ; option « تنبيه واهتزاز بدون صوت » disponible.
+- Adhan : 15 récitations (`Adhan mp3/azan1.mp3` à `azan15.mp3`) avec écoute préalable et cache hors ligne permanent (`quran-adhan-audio`). Le visiteur choisit un **Adân par défaut** et peut personnaliser **chaque prière séparément** (المواقيت → « تنبيهات كل صلاة ») : activation du rappel, **صوت** (Adhan choisi + vibration), **اهتزاز** (vibration seule) ou **صامت** (notification visuelle seule), ainsi que le morceau d'Adhan parmi les 15 ou « بدون صوت » ; bouton « تطبيق على جميع الصلوات » pour tout appliquer d'un coup.
 
 ## Utilisation
 Ouvrir index.html via un serveur web / GitHub Pages, puis "Ajouter à l'écran d'accueil".

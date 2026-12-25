@@ -420,6 +420,42 @@ body.nx #prayers .nx-card{background:rgba(255,255,255,.92)}
   background:#F8F9F9;color:#64716B;display:grid;place-items:center;cursor:pointer;
 }
 .nx-sheet-close svg{width:18px;height:18px}
+.nx-sheet-back{
+  border:0;background:var(--ngreen-soft);color:var(--ngreen);
+  font-family:var(--nfont);font-size:13px;font-weight:600;
+  padding:7px 12px;border-radius:10px;cursor:pointer;white-space:nowrap;
+}
+.nx-sheet-head h3{flex:1}
+.nx-mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 10px}
+.nx-mode-btn{
+  border:1px solid var(--nline);background:#fff;color:#5D6A63;
+  font-family:var(--nfont);font-size:12.5px;font-weight:600;
+  padding:9px 4px;border-radius:11px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+}
+.nx-mode-btn.active{background:var(--ngreen);border-color:var(--ngreen);color:#fff}
+.nx-mode-btn svg{width:16px;height:16px}
+.nx-alert-card{
+  border:1px solid var(--nline);border-radius:16px;background:#fff;
+  padding:12px;margin-bottom:10px;
+}
+.nx-alert-card-head{display:flex;align-items:center;gap:8px}
+.nx-alert-card-head strong{font-size:14.5px;color:var(--nink);flex:1}
+.nx-alert-card-head .nx-muted{font-size:12.5px}
+.nx-bell-toggle{
+  width:36px;height:36px;flex:none;border-radius:11px;border:1px solid var(--nline);
+  background:#F8F9F9;color:#9AA6A0;display:grid;place-items:center;cursor:pointer;
+}
+.nx-bell-toggle.on{background:var(--ngreen-soft);border-color:#B8DAC9;color:var(--ngreen)}
+.nx-bell-toggle svg{width:18px;height:18px}
+.nx-alert-line{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:8px;font-size:13px;color:#5D6A63;
+}
+.nx-alert-line button{
+  border:0;background:transparent;color:var(--ngreen);
+  font-family:var(--nfont);font-size:13px;font-weight:600;cursor:pointer;padding:4px 2px;
+}
 .nx-field{margin-bottom:12px}
 .nx-field label{display:block;font-size:12.5px;font-weight:600;color:#5D6A63;margin-bottom:6px;font-family:var(--nfont)}
 .nx-field input,.nx-field select{
