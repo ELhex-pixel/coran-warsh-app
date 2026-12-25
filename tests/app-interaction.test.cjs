@@ -5,6 +5,7 @@ const vm = require('node:vm');
 const QuranInteraction = require('../interaction-logic.js');
 const {
   angularDifference,
+  buildTodayPlan,
   compassHeadingFromEvent,
   doubleTapScale,
   pageFromSwipe,
@@ -89,6 +90,46 @@ test('Qibla haptics fire once until alignment moves beyond the re-arm threshold'
   assert.equal(updateAlignmentHysteresis(true, 3).shouldVibrate, false);
 });
 
+test('daily learning starts reading and memorization together on page one without premature reviews', () => {
+  const plan = buildTodayPlan({
+    pageCount:6,
+    startPage:1,
+    dailyHifdh:1,
+    dailyNear:2,
+    dailyFar:2,
+    showTilawa:true,
+    showHifdh:true,
+    showNear:true,
+    showFar:true,
+    pages:Array.from({length:6},()=>({}))
+  });
+  assert.deepEqual(plan, [{type:'t',page:1},{type:'h',page:1}]);
+});
+
+test('daily reviews only use pages that have actually been memorized', () => {
+  const pages = Array.from({length:6},()=>({}));
+  pages[0] = {t:true,h:true};
+  pages[3] = {n:true};
+  const plan = buildTodayPlan({
+    pageCount:6,
+    startPage:1,
+    dailyHifdh:1,
+    dailyNear:2,
+    dailyFar:2,
+    showTilawa:true,
+    showHifdh:true,
+    showNear:true,
+    showFar:true,
+    pages
+  });
+  assert.deepEqual(plan, [
+    {type:'t',page:2},
+    {type:'h',page:2},
+    {type:'n',page:1}
+  ]);
+  assert.equal(plan.some(item=>item.page===4 && (item.type==='n'||item.type==='f')), false);
+});
+
 test('Mushaf swipe changes pages only when unzoomed and respects page bounds', () => {
   assert.equal(pageFromSwipe(40, -60, 1), 41);
   assert.equal(pageFromSwipe(40, 60, 1), 39);
@@ -112,4 +153,54 @@ test('app update notification appears only once for each deployed version', () =
   assert.equal(shouldNotifyAppUpdate('deploy-1', 'deploy-1'), false);
   assert.equal(shouldNotifyAppUpdate('deploy-1', 'deploy-2'), true);
   assert.equal(shouldNotifyAppUpdate('deploy-1', ''), false);
+});
+
+test('Quran and hadith quiz questions include their sourced Arabic passages', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const bankMatch = html.match(/const GENERAL_QUIZ = (\[[\s\S]*?\n\]);/);
+  assert.ok(bankMatch, 'general quiz question bank should exist');
+  const questions = vm.runInNewContext(bankMatch[1]);
+  const textQuestions = questions.filter(question =>
+    ['ayahs','stories','hadith'].includes(question.topic)
+  );
+  assert.ok(textQuestions.length > 0);
+  assert.ok(textQuestions.every(question =>
+    typeof question.passage === 'string' && question.passage.length > 0 &&
+    typeof question.sourceUrl === 'string' && question.sourceUrl.startsWith('https://')
+  ));
+  assert.ok(questions.filter(question => question.topic === 'hadith').length >= 2);
+});
+
+test('quiz renders a question passage before the prompt and hides it when absent', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const rendererMatch = html.match(/function renderQuizQuestion\(\)\{([\s\S]*?)\n\}\s*function answerQuiz/);
+  assert.ok(rendererMatch, 'quiz question renderer should exist');
+  const elements = {
+    quizProgress:{},
+    quizScore:{},
+    quizPassage:{},
+    quizQuestion:{},
+    quizImageWrap:{style:{}},
+    quizImg:{removeAttribute(){}},
+    quizOptions:{appendChild(){}},
+    quizFeedback:{style:{}},
+    quizNextBtn:{style:{}}
+  };
+  const context = {
+    quizState:{questions:[{q:'ما معنى الحديث؟',passage:'نص الحديث',options:['أ'],answer:'أ'}],index:0,score:0},
+    document:{
+      getElementById(id){ return elements[id]; },
+      createElement(){ return {}; }
+    }
+  };
+  vm.createContext(context);
+  vm.runInContext(`function renderQuizQuestion(){${rendererMatch[1]}\n}\nglobalThis.renderQuizQuestion=renderQuizQuestion;`, context);
+  context.renderQuizQuestion();
+  assert.equal(elements.quizPassage.textContent, 'نص الحديث');
+  assert.equal(elements.quizPassage.hidden, false);
+  assert.equal(elements.quizQuestion.textContent, 'ما معنى الحديث؟');
+
+  context.quizState.questions[0].passage = '';
+  context.renderQuizQuestion();
+  assert.equal(elements.quizPassage.hidden, true);
 });

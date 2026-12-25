@@ -514,6 +514,8 @@
 
     /* ===== Quiz ===== */
     .quiz-q{font-size:22px; line-height:1.9; font-weight:800; color:#1f3f37; margin-bottom:14px}
+    .quiz-passage{margin:0 0 14px; padding:18px 16px; border:1px solid #d9e8df; border-radius:18px; background:var(--green-soft); color:#24483e; font-size:21px; font-weight:700; line-height:2.1; text-align:center}
+    .quiz-passage[hidden]{display:none}
     .quiz-opts{display:flex; flex-direction:column; gap:10px}
     .quiz-opt{border:1px solid #dbe7e2; background:#fff; padding:16px; border-radius:16px; font-size:17px; font-weight:700; cursor:pointer; text-align:right; min-height:56px; font-family:var(--font); transition:border-color .16s ease, background .16s ease, transform .16s ease}
     .quiz-opt:hover:not(:disabled){border-color:#9bcab4; transform:translateY(-1px); background:#f9fcfa}
@@ -1230,7 +1232,7 @@
     <section class="section" id="quiz">
       <div class="card">
         <h2>اختبار ومراجعة</h2>
-        <p class="muted" style="margin-top:0">اختر مراجعة الورد أو الجزء، أو اختبر معلوماتك القرآنية بأسئلة موثقة.</p>
+        <p class="muted" style="margin-top:0">اختر مراجعة الورد أو الجزء، أو اختبر معلوماتك من الآيات والأحاديث الموثقة.</p>
 
         <div class="field">
           <label>نوع الاختبار</label>
@@ -1247,7 +1249,7 @@
             </button>
             <button type="button" class="seg-card" data-qmode="general" onclick="setQuizMode('general')">
               <div class="seg-icon">✨</div>
-              <div><div class="seg-title">ثقافة قرآنية</div><div class="seg-sub">أسئلة موثقة من القرآن وبيانات السور</div></div>
+              <div><div class="seg-title">ثقافة قرآنية وحديثية</div><div class="seg-sub">نص الآية أو الحديث مع مرجعه</div></div>
               <div class="seg-check">✓</div>
             </button>
             <button type="button" class="seg-card" data-qmode="all" onclick="setQuizMode('all')">
@@ -1259,12 +1261,13 @@
         </div>
 
         <div class="field" id="quizTopicField" style="display:none">
-          <label for="quizTopic">محور الثقافة القرآنية</label>
+          <label for="quizTopic">محور الأسئلة</label>
           <select id="quizTopic" onchange="updateQuizStartLabel()">
             <option value="all">كل المحاور</option>
             <option value="surahs">السور وبياناتها</option>
             <option value="ayahs">الآيات والعبادات</option>
             <option value="stories">قصص القرآن</option>
+            <option value="hadith">الأحاديث النبوية</option>
           </select>
         </div>
 
@@ -1293,7 +1296,7 @@
             <option value="15">15 سؤالاً</option>
           </select>
         </div>
-        <p class="small-note" style="margin:8px 0 12px">في الثقافة القرآنية، تظهر إجابة مختصرة ورابط المصدر بعد كل سؤال.</p>
+        <p class="small-note" style="margin:8px 0 12px">تظهر الآية أو متن الحديث مع مرجعه، ثم رابط المصدر بعد كل سؤال.</p>
         <button class="btn block" id="quizStartBtn" onclick="startQuiz()">ابدأ الاختبار — 5 أسئلة</button>
       </div>
 
@@ -1302,6 +1305,7 @@
           <span class="score-pill" id="quizProgress">سؤال 1 / 5</span>
           <span class="score-pill" id="quizScore">النتيجة: 0</span>
         </div>
+        <div id="quizPassage" class="quiz-passage" lang="ar" dir="rtl" hidden></div>
         <div id="quizQuestion" class="quiz-q"></div>
         <div id="quizImageWrap" class="mushaf-wrap" style="margin-bottom:12px;display:none">
           <img id="quizImg" class="mushaf-img" src="" alt="صفحة للاختبار" loading="lazy" />
@@ -1628,8 +1632,10 @@ function refreshAll(){
   document.getElementById('overallBar').style.width=percent(h,604)+'%';
 
   const st=state.settings;
-  const nextH = nextUnmarked('h') || st.startPage;
-  document.getElementById('todayPlanText').textContent = `اليوم: حفظ ${n(st.dailyHifdh)} صفحة، مراجعة قريبة ${n(st.dailyNear)}، مراجعة بعيدة ${n(st.dailyFar)}. نبدأ من صفحة ${n(nextH)}.`;
+  const todayItems=getTodayPlan().filter(item=>!item.skipped);
+  const planCount=type=>todayItems.filter(item=>item.type===type).length;
+  const firstHifdh=todayItems.find(item=>item.type==='h');
+  document.getElementById('todayPlanText').textContent = `اليوم: حفظ ${n(planCount('h'))} صفحة، مراجعة قريبة ${n(planCount('n'))}، مراجعة بعيدة ${n(planCount('f'))}${firstHifdh?`. نبدأ من صفحة ${n(firstHifdh.page)}.`:'.'}`;
   const lp=state.lastPage||1;
   document.getElementById('lastPageText').textContent = `آخر صفحة: ${n(lp)} — سورة ${surahForPage(lp)} (جزء ${n(juzForPage(lp))})`;
   document.getElementById('streakNum').textContent = n(calcStreak());
@@ -1713,34 +1719,36 @@ function getTodayPlan(forceNew){
   const labels={t:'تلاوة',h:'حفظ',n:'مراجعة قريبة',f:'مراجعة بعيدة'};
   if(!forceNew && state.planDay.date===d && Array.isArray(state.planDay.items) && state.planDay.items.length){
     const safeItems=normalizePlanItems(state.planDay.items, labels).filter(it=>!it.skipped);
-    if(safeItems.length){ state.planDay.items=safeItems; return safeItems; }
-  }
-  const used=new Set();
-  function pick(field, preferReview){
-    if(preferReview==='near'){
-      const due=[];
-      for(let p=604;p>=1;p--){ const sp=getPage(p); const meta=state.reviewMeta[String(p)]||{}; if(sp.h && !sp.n && !used.has(p)) due.push({p,score:(meta.nextNearDue && meta.nextNearDue<=d?100:0)+(meta.lastQuality==='hard'?30:meta.lastQuality==='mid'?10:0)}); }
-      due.sort((a,b)=>b.score-a.score || b.p-a.p); if(due[0]){ used.add(due[0].p); return due[0].p; }
-      for(let p=604;p>=1;p--){ const sp=getPage(p); if(sp.h && !used.has(p)){ used.add(p); return p; } }
+    const invalidReview=safeItems.some(it=>(it.type==='n'||it.type==='f') && !getPage(it.page).h);
+    const pendingHifdh=safeItems.find(it=>it.type==='h' && !getPage(it.page).h);
+    const expectedHifdh=st.showHifdh ? nextUnmarked('h') : null;
+    const staleHifdh=!!(pendingHifdh && expectedHifdh!==null && pendingHifdh.page!==expectedHifdh);
+    if(safeItems.length && !invalidReview && !staleHifdh){
+      state.planDay.items=safeItems;
+      return safeItems;
     }
-    if(preferReview==='far'){
-      const due=[];
-      for(let p=1;p<=604;p++){ const sp=getPage(p); const meta=state.reviewMeta[String(p)]||{}; if(sp.h && !sp.f && !used.has(p)) due.push({p,score:(meta.nextFarDue && meta.nextFarDue<=d?100:0)+(meta.lastQuality==='hard'?30:meta.lastQuality==='mid'?10:0)}); }
-      due.sort((a,b)=>b.score-a.score || a.p-b.p); if(due[0]){ used.add(due[0].p); return due[0].p; }
-      for(let p=1;p<=604;p++){ const sp=getPage(p); if(sp.h && !used.has(p)){ used.add(p); return p; } }
-    }
-    const start=Math.max(1, Math.min(604, parseInt(st.startPage||1,10)));
-    for(let i=0;i<604;i++){ const p=((start-1+i)%604)+1; if(!used.has(p) && !getPage(p)[field]){ used.add(p); return p; } }
-    for(let p=1;p<=604;p++){ if(!used.has(p)){ used.add(p); return p; } }
-    return null;
   }
-  const items=[];
-  function addTasks(field,label,count,preferReview){ for(let i=0;i<count;i++){ const page=pick(field,preferReview); if(page===null) break; items.push({type:field,label,page,postponed:false,skipped:false}); } }
-  if(st.showTilawa) addTasks('t','تلاوة',1);
-  if(st.showHifdh) addTasks('h','حفظ',boundedInt(st.dailyHifdh,1,1,20));
-  if(st.showNear) addTasks('n','مراجعة قريبة',boundedInt(st.dailyNear,2,0,40),'near');
-  if(st.showFar) addTasks('f','مراجعة بعيدة',boundedInt(st.dailyFar,2,0,40),'far');
-  if(!items.length){ const pg=pick('h'); if(pg!==null) items.push({type:'h',label:'حفظ',page:pg}); }
+  const planned=QuranInteraction.buildTodayPlan({
+    pageCount:604,
+    startPage:st.startPage,
+    dailyHifdh:boundedInt(st.dailyHifdh,1,1,20),
+    dailyNear:boundedInt(st.dailyNear,2,0,40),
+    dailyFar:boundedInt(st.dailyFar,2,0,40),
+    showTilawa:st.showTilawa,
+    showHifdh:st.showHifdh,
+    showNear:st.showNear,
+    showFar:st.showFar,
+    today:d,
+    getPage,
+    getReviewMeta:page=>state.reviewMeta[String(page)]||{}
+  });
+  const items=planned.map(task=>({
+    type:task.type,
+    label:labels[task.type],
+    page:task.page,
+    postponed:false,
+    skipped:false
+  }));
   state.planDay = {date:d, items};
   saveState();
   return items;
@@ -1912,7 +1920,7 @@ function getReviewPlan(forceNew){
   state.reviewPlanDay = state.reviewPlanDay || {};
   const labels = {n:'مراجعة قريبة', f:'مراجعة بعيدة'};
   if(!forceNew && state.reviewPlanDay.date===d && Array.isArray(state.reviewPlanDay.items) && state.reviewPlanDay.items.length){
-    const safe = normalizePlanItems(state.reviewPlanDay.items, labels);
+    const safe = normalizePlanItems(state.reviewPlanDay.items, labels).filter(item=>getPage(item.page).h);
     const wantNear = st.showNear!==false;
     const wantFar = st.showFar!==false;
     const hasNear = safe.some(x=>x.type==='n');
@@ -2536,21 +2544,23 @@ const GENERAL_QUIZ = [
   {topic:'surahs',q:'كم عدد آيات سورة الفاتحة؟',options:['7','5','6','8'],answer:'7',explanation:'بيانات سورة الفاتحة في دلائل تذكر أنها سبع آيات.',source:'دلائل — بيانات سورة الفاتحة',sourceUrl:'https://chat.dalail.ai/mushaf/page/1'},
   {topic:'surahs',q:'كم عدد آيات سورة الإخلاص؟',options:['4','3','5','7'],answer:'4',explanation:'تذكر بيانات سورة الإخلاص في دلائل أنها أربع آيات.',source:'دلائل — بيانات سورة الإخلاص',sourceUrl:'https://chat.dalail.ai/mushaf/page/604'},
   {topic:'surahs',q:'أي سورة ورد فيها مطلع «قُلْ هُوَ اللَّهُ أَحَدٌ»؟',options:['الإخلاص','الفلق','الناس','الكوثر'],answer:'الإخلاص',explanation:'هذا مطلع سورة الإخلاص، الآية الأولى منها.',source:'القرآن الكريم — الإخلاص 112:1',sourceUrl:'https://chat.dalail.ai/mushaf/page/604'},
-  {topic:'ayahs',q:'في أي شهر يذكر القرآن أن القرآن أُنزل؟',options:['رمضان','محرم','رجب','شعبان'],answer:'رمضان',explanation:'تذكر الآية شهر رمضان صراحةً في سياق إنزال القرآن.',source:'القرآن الكريم — البقرة 2:185',sourceUrl:'https://chat.dalail.ai/mushaf/page/28'},
-  {topic:'ayahs',q:'ما العبادة التي تنص الآية 183 من سورة البقرة على فرضها؟',options:['الصيام','الحج','الزكاة','الاعتكاف'],answer:'الصيام',explanation:'تذكر الآية أن الصيام كُتب على المؤمنين كما كُتب على من قبلهم.',source:'القرآن الكريم — البقرة 2:183',sourceUrl:'https://chat.dalail.ai/mushaf/page/28'},
-  {topic:'ayahs',q:'إلى أي جهة تأمر الآية 144 من سورة البقرة بالتوجه؟',options:['المسجد الحرام','المسجد الأقصى','المسجد النبوي','جبل الطور'],answer:'المسجد الحرام',explanation:'تأمر الآية بتولية الوجه شطر المسجد الحرام.',source:'القرآن الكريم — البقرة 2:144',sourceUrl:'https://chat.dalail.ai/mushaf/page/22'},
-  {topic:'stories',q:'في أي سورة دعا الفتية: «رَبَّنَا آتِنَا مِن لَّدُنكَ رَحْمَةً»؟',options:['الكهف','مريم','يوسف','الأنبياء'],answer:'الكهف',explanation:'ورد دعاء الفتية عند إيوائهم إلى الكهف في الآية العاشرة.',source:'القرآن الكريم — الكهف 18:10',sourceUrl:'https://chat.dalail.ai/mushaf/page/294'},
-  {topic:'stories',q:'ماذا رأى يوسف عليه السلام في رؤياه كما في الآية 4 من سورة يوسف؟',options:['أحد عشر كوكباً والشمس والقمر','سبعة كواكب فقط','قمراً واحداً','نجماً واحداً'],answer:'أحد عشر كوكباً والشمس والقمر',explanation:'هذا هو ما ذكره يوسف لأبيه في مطلع السورة.',source:'القرآن الكريم — يوسف 12:4',sourceUrl:'https://chat.dalail.ai/mushaf/page/235'},
-  {topic:'stories',q:'أي نبي أُمر أن يضرب البحر بعصاه؟',options:['موسى عليه السلام','إبراهيم عليه السلام','نوح عليه السلام','يوسف عليه السلام'],answer:'موسى عليه السلام',explanation:'تذكر الآية أن الله أوحى إلى موسى أن يضرب البحر بعصاه.',source:'القرآن الكريم — الشعراء 26:63',sourceUrl:'https://chat.dalail.ai/mushaf/page/370'},
-  {topic:'stories',q:'لمن قيل: «يَا نَارُ كُونِي بَرْدًا وَسَلَامًا»؟',options:['إبراهيم عليه السلام','موسى عليه السلام','يوسف عليه السلام','نوح عليه السلام'],answer:'إبراهيم عليه السلام',explanation:'تسمي الآية إبراهيم عليه السلام صراحةً.',source:'القرآن الكريم — الأنبياء 21:69',sourceUrl:'https://chat.dalail.ai/mushaf/page/327'},
-  {topic:'ayahs',q:'بحسب الآية 286 من سورة البقرة، لا يكلّف الله نفساً إلا...',options:['وسعها','ما لا تطيق','مثل غيرها','أكثر من عملها'],answer:'وسعها',explanation:'تبدأ الآية ببيان أن التكليف يكون في حدود الوسع.',source:'القرآن الكريم — البقرة 2:286',sourceUrl:'https://chat.dalail.ai/mushaf/page/49'},
-  {topic:'ayahs',q:'في أي ليلة يذكر مطلع سورة القدر أن القرآن أُنزل؟',options:['ليلة القدر','ليلة الجمعة','ليلة النصف من شعبان','ليلة العيد'],answer:'ليلة القدر',explanation:'تنص الآية الأولى من سورة القدر على ذلك.',source:'القرآن الكريم — القدر 97:1',sourceUrl:'https://chat.dalail.ai/mushaf/page/598'},
-  {topic:'ayahs',q:'بماذا وصفت الآية 3 من سورة القدر ليلة القدر؟',options:['خير من ألف شهر','ليلة من ألف يوم','خير من سنة','ليلة مباركة فقط'],answer:'خير من ألف شهر',explanation:'هذا نص وصفها في الآية الثالثة من السورة.',source:'القرآن الكريم — القدر 97:3',sourceUrl:'https://chat.dalail.ai/mushaf/page/598'},
+  {topic:'ayahs',q:'في أي شهر يذكر القرآن أن القرآن أُنزل؟',passage:'شَهْرُ رَمَضَانَ ٱلَّذِىٓ أُنزِلَ فِيهِ ٱلْقُرْءَانُ هُدًى لِّلنَّاسِ وَبَيِّنَـٰتٍ مِّنَ ٱلْهُدَىٰ وَٱلْفُرْقَانِ ۚ فَمَن شَهِدَ مِنكُمُ ٱلشَّهْرَ فَلْيَصُمْهُ ۖ وَمَن كَانَ مَرِيضًا أَوْ عَلَىٰ سَفَرٍ فَعِدَّةٌ مِّنْ أَيَّامٍ أُخَرَ ۗ يُرِيدُ ٱللَّهُ بِكُمُ ٱلْيُسْرَ وَلَا يُرِيدُ بِكُمُ ٱلْعُسْرَ وَلِتُكْمِلُوا۟ ٱلْعِدَّةَ وَلِتُكَبِّرُوا۟ ٱللَّهَ عَلَىٰ مَا هَدَىٰكُمْ وَلَعَلَّكُمْ تَشْكُرُونَ',options:['رمضان','محرم','رجب','شعبان'],answer:'رمضان',explanation:'تذكر الآية شهر رمضان صراحةً في سياق إنزال القرآن.',source:'القرآن الكريم — البقرة 2:185',sourceUrl:'https://chat.dalail.ai/mushaf/page/28'},
+  {topic:'ayahs',q:'ما العبادة المفروضة في هذه الآية؟',passage:'يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ كُتِبَ عَلَيْكُمُ ٱلصِّيَامُ كَمَا كُتِبَ عَلَى ٱلَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ',options:['الصيام','الحج','الزكاة','الاعتكاف'],answer:'الصيام',explanation:'تنص الآية على أن الصيام كُتب على المؤمنين كما كُتب على من قبلهم.',source:'القرآن الكريم — البقرة 2:183',sourceUrl:'https://chat.dalail.ai/mushaf/page/28'},
+  {topic:'ayahs',q:'إلى أي جهة تأمر هذه الآية بالتوجه؟',passage:'قَدْ نَرَىٰ تَقَلُّبَ وَجْهِكَ فِى ٱلسَّمَآءِ ۖ فَلَنُوَلِّيَنَّكَ قِبْلَةً تَرْضَىٰهَا ۚ فَوَلِّ وَجْهَكَ شَطْرَ ٱلْمَسْجِدِ ٱلْحَرَامِ ۚ وَحَيْثُ مَا كُنتُمْ فَوَلُّوا۟ وُجُوهَكُمْ شَطْرَهُۥ ۗ وَإِنَّ ٱلَّذِينَ أُوتُوا۟ ٱلْكِتَـٰبَ لَيَعْلَمُونَ أَنَّهُ ٱلْحَقُّ مِن رَّبِّهِمْ ۗ وَمَا ٱللَّهُ بِغَـٰفِلٍ عَمَّا يَعْمَلُونَ',options:['المسجد الحرام','المسجد الأقصى','المسجد النبوي','جبل الطور'],answer:'المسجد الحرام',explanation:'تأمر الآية بتولية الوجه شطر المسجد الحرام.',source:'القرآن الكريم — البقرة 2:144',sourceUrl:'https://chat.dalail.ai/mushaf/page/22'},
+  {topic:'stories',q:'في أي سورة دعا الفتية بهذا الدعاء؟',passage:'إِذْ أَوَى ٱلْفِتْيَةُ إِلَى ٱلْكَهْفِ فَقَالُوا۟ رَبَّنَآ ءَاتِنَا مِن لَّدُنكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا',options:['الكهف','مريم','يوسف','الأنبياء'],answer:'الكهف',explanation:'ورد دعاء الفتية عند إيوائهم إلى الكهف في الآية العاشرة.',source:'القرآن الكريم — الكهف 18:10',sourceUrl:'https://chat.dalail.ai/mushaf/page/294'},
+  {topic:'stories',q:'ماذا رأى يوسف عليه السلام في رؤياه؟',passage:'إِذْ قَالَ يُوسُفُ لِأَبِيهِ يَـٰٓأَبَتِ إِنِّى رَأَيْتُ أَحَدَ عَشَرَ كَوْكَبًا وَٱلشَّمْسَ وَٱلْقَمَرَ رَأَيْتُهُمْ لِى سَـٰجِدِينَ',options:['أحد عشر كوكباً والشمس والقمر','سبعة كواكب فقط','قمراً واحداً','نجماً واحداً'],answer:'أحد عشر كوكباً والشمس والقمر',explanation:'هذا هو ما ذكره يوسف لأبيه في مطلع السورة.',source:'القرآن الكريم — يوسف 12:4',sourceUrl:'https://chat.dalail.ai/mushaf/page/235'},
+  {topic:'stories',q:'أي نبي أُمر أن يضرب البحر بعصاه؟',passage:'فَأَوْحَيْنَآ إِلَىٰ مُوسَىٰٓ أَنِ ٱضْرِب بِّعَصَاكَ ٱلْبَحْرَ ۖ فَٱنفَلَقَ فَكَانَ كُلُّ فِرْقٍ كَٱلطَّوْدِ ٱلْعَظِيمِ',options:['موسى عليه السلام','إبراهيم عليه السلام','نوح عليه السلام','يوسف عليه السلام'],answer:'موسى عليه السلام',explanation:'تذكر الآية أن الله أوحى إلى موسى أن يضرب البحر بعصاه.',source:'القرآن الكريم — الشعراء 26:63',sourceUrl:'https://chat.dalail.ai/mushaf/page/370'},
+  {topic:'stories',q:'لمن قيل هذا؟',passage:'قُلْنَا يَـٰنَارُ كُونِى بَرْدًا وَسَلَـٰمًا عَلَىٰٓ إِبْرَٰهِيمَ',options:['إبراهيم عليه السلام','موسى عليه السلام','يوسف عليه السلام','نوح عليه السلام'],answer:'إبراهيم عليه السلام',explanation:'تسمي الآية إبراهيم عليه السلام صراحةً.',source:'القرآن الكريم — الأنبياء 21:69',sourceUrl:'https://chat.dalail.ai/mushaf/page/327'},
+  {topic:'ayahs',q:'بحسب هذه الآية، لا يكلّف الله نفساً إلا...',passage:'لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا ٱكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَآ إِصْرًا كَمَا حَمَلْتَهُۥ عَلَى ٱلَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِۦ ۖ وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ ۚ أَنتَ مَوْلَىٰنَا فَٱنصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَـٰفِرِينَ',options:['وسعها','ما لا تطيق','مثل غيرها','أكثر من عملها'],answer:'وسعها',explanation:'تبدأ الآية ببيان أن التكليف يكون في حدود الوسع.',source:'القرآن الكريم — البقرة 2:286',sourceUrl:'https://chat.dalail.ai/mushaf/page/49'},
+  {topic:'ayahs',q:'في أي ليلة أُنزل القرآن بحسب هذه الآية؟',passage:'إِنَّآ أَنزَلْنَـٰهُ فِى لَيْلَةِ ٱلْقَدْرِ',options:['ليلة القدر','ليلة الجمعة','ليلة النصف من شعبان','ليلة العيد'],answer:'ليلة القدر',explanation:'تنص الآية الأولى من سورة القدر على ذلك.',source:'القرآن الكريم — القدر 97:1',sourceUrl:'https://chat.dalail.ai/mushaf/page/598'},
+  {topic:'ayahs',q:'بماذا وصفت هذه الآية ليلة القدر؟',passage:'لَيْلَةُ ٱلْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ',options:['خير من ألف شهر','ليلة من ألف يوم','خير من سنة','ليلة مباركة فقط'],answer:'خير من ألف شهر',explanation:'هذا نص وصفها في الآية الثالثة من السورة.',source:'القرآن الكريم — القدر 97:3',sourceUrl:'https://chat.dalail.ai/mushaf/page/598'},
   {topic:'surahs',q:'ما عدد آيات سورة القدر وفق بيانات السورة؟',options:['5','4','6','7'],answer:'5',explanation:'تذكر بيانات سورة القدر في دلائل أنها خمس آيات.',source:'دلائل — بيانات سورة القدر',sourceUrl:'https://chat.dalail.ai/mushaf/page/598'},
-  {topic:'ayahs',q:'ما العبارة التي تلي «قُلْ هُوَ اللَّهُ أَحَدٌ» في سورة الإخلاص؟',options:['اللَّهُ الصَّمَدُ','مَالِكِ يَوْمِ الدِّينِ','قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ','إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ'],answer:'اللَّهُ الصَّمَدُ',explanation:'هي الآية الثانية من سورة الإخلاص.',source:'القرآن الكريم — الإخلاص 112:2',sourceUrl:'https://chat.dalail.ai/mushaf/page/604'},
-  {topic:'ayahs',q:'في أي سورة وردت عبارة «وَلَمْ يُولَدْ»؟',options:['الإخلاص','الفاتحة','الفلق','الناس'],answer:'الإخلاص',explanation:'وردت العبارة في الآية الثالثة من سورة الإخلاص.',source:'القرآن الكريم — الإخلاص 112:3',sourceUrl:'https://chat.dalail.ai/mushaf/page/604'},
+  {topic:'ayahs',q:'ما العبارة التي تلي «قُلْ هُوَ اللَّهُ أَحَدٌ»؟',passage:'ٱللَّهُ ٱلصَّمَدُ',options:['اللَّهُ الصَّمَدُ','مَالِكِ يَوْمِ الدِّينِ','قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ','إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ'],answer:'اللَّهُ الصَّمَدُ',explanation:'هي الآية الثانية من سورة الإخلاص.',source:'القرآن الكريم — الإخلاص 112:2',sourceUrl:'https://chat.dalail.ai/mushaf/page/604'},
+  {topic:'ayahs',q:'في أي سورة وردت هذه العبارة؟',passage:'لَمْ يَلِدْ وَلَمْ يُولَدْ',options:['الإخلاص','الفاتحة','الفلق','الناس'],answer:'الإخلاص',explanation:'وردت العبارة في الآية الثالثة من سورة الإخلاص.',source:'القرآن الكريم — الإخلاص 112:3',sourceUrl:'https://chat.dalail.ai/mushaf/page/604'},
   {topic:'surahs',q:'أي سورة تقع بياناتها في الصفحة 187 وتبدأ دون بسملة قبلها؟',options:['التوبة','الأنفال','يونس','هود'],answer:'التوبة',explanation:'تسجل بيانات السورة في دلائل أن التوبة تبدأ في الصفحة 187 ولا تسبقها بسملة.',source:'دلائل — بيانات سورة التوبة',sourceUrl:'https://chat.dalail.ai/mushaf/page/187'},
-  {topic:'ayahs',q:'ما الأمران اللذان تنفيهما الآية 255 من سورة البقرة؟',options:['السِّنة والنوم','الجوع والعطش','النسيان والخطأ','الليل والنهار'],answer:'السِّنة والنوم',explanation:'تنفي الآية عن الله السِّنة والنوم.',source:'القرآن الكريم — البقرة 2:255',sourceUrl:'https://chat.dalail.ai/mushaf/page/42'}
+  {topic:'ayahs',q:'ما الأمران اللذان تنفيهما هذه الآية؟',passage:'ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُۥ مَا فِى ٱلسَّمَـٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ',options:['السِّنة والنوم','الجوع والعطش','النسيان والخطأ','الليل والنهار'],answer:'السِّنة والنوم',explanation:'تنفي الآية عن الله السِّنة والنوم.',source:'القرآن الكريم — البقرة 2:255',sourceUrl:'https://chat.dalail.ai/mushaf/page/42'},
+  {topic:'hadith',q:'بماذا تُوزن الأعمال بحسب الحديث؟',passage:'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى دُنْيَا يُصِيبُهَا، أَوْ إِلَى امْرَأَةٍ يَنْكِحُهَا، فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ.',options:['بالنيات','بكثرة السفر','بالأنساب','بالأماني'],answer:'بالنيات',explanation:'يذكر الحديث ارتباط العمل بالنية التي يقصدها صاحبه.',source:'صحيح البخاري (1، ترقيم البغا)',sourceUrl:'https://chat.dalail.ai/library/sh/735/page/3?page_id=13'},
+  {topic:'hadith',q:'ما صفة المسلم التي يذكرها الحديث؟',passage:'الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ، وَالْمُهَاجِرُ مَنْ هَجَرَ مَا نَهَى اللَّهُ عَنْهُ.',options:['يكفّ أذاه عن المسلمين','يهاجر من بلده','يكثر السفر','لا يتكلم مطلقاً'],answer:'يكفّ أذاه عن المسلمين',explanation:'يصف الحديث المسلم بأنه من يسلم المسلمون من أذى لسانه ويده.',source:'صحيح البخاري (10، ترقيم البغا)؛ صحيح مسلم (41، التركية)',sourceUrl:'https://chat.dalail.ai/library/sh/735/page/13?page_id=27'}
 ];
 
 function buildQuizJuzSelect(){ renderQuizJuzPicker(); }
@@ -2656,6 +2666,9 @@ function renderQuizQuestion(){
   const qs=quizState.questions; const i=quizState.index; const q=qs[i];
   document.getElementById('quizProgress').textContent = `سؤال ${i+1} / ${qs.length}`;
   document.getElementById('quizScore').textContent = `النتيجة: ${quizState.score}`;
+  const passage=document.getElementById('quizPassage');
+  passage.textContent=q.passage||'';
+  passage.hidden=!q.passage;
   document.getElementById('quizQuestion').textContent = q.q;
   const imgWrap=document.getElementById('quizImageWrap');
   const img=document.getElementById('quizImg');

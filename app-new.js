@@ -361,7 +361,9 @@ function nxRefresh(){
 
   const lp = state.lastPage || 1;
   document.getElementById('nxHomeLastPage').textContent = 'صفحة ' + n(lp);
-  document.getElementById('nxHomePlan').textContent = `اليوم: حفظ ${n(state.settings.dailyHifdh)} صفحة، مراجعة قريبة ${n(state.settings.dailyNear)}، مراجعة بعيدة ${n(state.settings.dailyFar)}`;
+  const todayPlan=getTodayPlan(false).filter(item=>!item.skipped);
+  const plannedCount=type=>todayPlan.filter(item=>item.type===type).length;
+  document.getElementById('nxHomePlan').textContent = `اليوم: حفظ ${n(plannedCount('h'))} صفحة، مراجعة قريبة ${n(plannedCount('n'))}، مراجعة بعيدة ${n(plannedCount('f'))}`;
   document.getElementById('nxHomeTilawa').textContent = (document.getElementById('kTilawa')?.textContent || '0%');
   document.getElementById('nxHomeHifdh').textContent = (document.getElementById('kHifdh')?.textContent || '0%');
   document.getElementById('nxHomeNear').textContent = (document.getElementById('kNear')?.textContent || '0%');
@@ -665,10 +667,32 @@ function nxRenderContent(force){
     return;
   }
   body.innerHTML = `
-    <button type="button" class="nx-menu-card" style="width:100%;margin-bottom:12px" onclick="nxGo('mushaf')"><span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24"><path d="M12 6v14m0-14c-2-2-5-2-9-1v13c4-1 7-1 9 1m0-13c2-2 5-2 9-1v13c-4-1-7-1-9 1"/></svg></span><div><h3>المصحف الشريف</h3><p>ثلاث نسخ برواية ورش • 604 صفحة • بدون إنترنت</p></div></button>
-    <button type="button" class="nx-setting-row" onclick="nxGo('settings')"><span>تعداد الحفظ والمراجعة</span><svg class="nx-icon nx-arrow" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
-    <button type="button" class="nx-setting-row" onclick="showTab('quiz')"><span>اختبار الحفظ</span><svg class="nx-icon nx-arrow" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
-    <button type="button" class="nx-setting-row" onclick="nxGo('settings')"><span>النسخ الاحتياطي والإعدادات</span><svg class="nx-icon nx-arrow" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+    <div class="nx-menu-intro">
+      <div><h2>مكتبتك وأدواتك</h2><p>كل ما تحتاجه للقراءة والمتابعة في مكان واحد.</p></div>
+      <span class="nx-menu-intro-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h7"/></svg></span>
+    </div>
+    <div class="nx-menu-grid">
+      <button type="button" class="nx-menu-card tall" onclick="nxGo('mushaf')">
+        <span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v14m0-14c-2-2-5-2-9-1v13c4-1 7-1 9 1m0-13c2-2 5-2 9-1v13c-4-1-7-1-9 1"/></svg></span>
+        <div><h3>المصحف الشريف</h3><p>ثلاث نسخ برواية ورش، 604 صفحة، متاح دون إنترنت.</p></div>
+        <span class="nx-menu-foot">متابعة القراءة <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+      <button type="button" class="nx-menu-card" onclick="nxGo('settings')">
+        <span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M7 15l4-4 3 3 6-7"/><path d="M16 7h4v4"/></svg></span>
+        <div><h3>الحفظ والمراجعة</h3><p>اضبط أهداف وردك اليومي.</p></div>
+        <span class="nx-menu-foot">إعداد الخطة <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+      <button type="button" class="nx-menu-card" onclick="showTab('quiz')">
+        <span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.2-1.8 2.7M12 17h.01"/></svg></span>
+        <div><h3>اختبار الحفظ</h3><p>اختبر معلوماتك بأسئلة من القرآن والحديث.</p></div>
+        <span class="nx-menu-foot">ابدأ الاختبار <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+      <button type="button" class="nx-menu-card wide" onclick="nxGo('settings')">
+        <span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M3 12h3m12 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/><circle cx="12" cy="12" r="4"/></svg></span>
+        <div class="nx-menu-copy"><h3>النسخ الاحتياطي والإعدادات</h3><p>إدارة التفضيلات وحفظ نسخة من بياناتك.</p></div>
+        <svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
     <p class="nx-source-box">المكتبة تجمع أدوات المتابعة الموجودة في التطبيق دون إضافة أي محتوى غير موثّق.</p>`;
 }
 function nxTextCard(it, id){
