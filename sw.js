@@ -1,8 +1,10 @@
-﻿const CACHE_NAME = 'quran-program-v14';
+﻿const CACHE_NAME = 'quran-program-v15';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ASSETS = [
   './',
   './index.html',
+  './style-new.css',
+  './app-new.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png'

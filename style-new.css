@@ -1,0 +1,512 @@
+/* ==========================================================================
+   Nouveau design — accueil, prières, Qibla, contenus, القائمة
+   Style épuré : fond #F2F3F5, cartes blanches 20-24px, vert Nusuk, accent doré
+   Charge AFTER les styles historiques dans index.html : ne touche pas au mushaf
+   ========================================================================== */
+:root{
+  --nbg:#F2F3F5;
+  --ncard:#ffffff;
+  --nink:#1B2A24;
+  --nmuted:#7A8781;
+  --ngreen:#0F5132;
+  --ngreen-deep:#0A3625;
+  --ngreen-mid:#166B4A;
+  --ngreen-soft:#E9F2ED;
+  --ngold:#C99A48;
+  --ngold-soft:#FBF3E2;
+  --nline:#EAECEF;
+  --nfont:'IBM Plex Sans Arabic','Tajawal',system-ui,-apple-system,sans-serif;
+  --ngold-accent:#C99A48;
+}
+.hidden{display:none !important}
+body.nx{
+  background:var(--nbg);
+  font-family:var(--nfont);
+  font-size:15px;
+  line-height:1.55;
+}
+body.nx .nx-only{display:block}
+.nx-only{display:none}
+.nx-icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.nx-icon-sm{width:18px;height:18px}
+.nx-icon-lg{width:26px;height:26px}
+.nx-hidden{display:none !important}
+
+/* ---------- New top header (en-tête vert dégradé, coins bas arrondis) ---------- */
+body.nx .app-header{
+  position:relative;
+  background:linear-gradient(155deg,#0A3625 0%,#0F5132 48%,#186E4C 100%);
+  border-radius:0 0 28px 28px;
+  box-shadow:none;
+  padding:0;
+  padding-top:env(safe-area-inset-top);
+  overflow:hidden;
+  color:#fff;
+}
+body.nx .app-header::after{
+  content:"";
+  position:absolute;
+  left:-70px; top:-90px;
+  width:240px; height:240px;
+  border-radius:50%;
+  background:rgba(255,255,255,.05);
+  pointer-events:none;
+}
+.nx-head-inner{max-width:520px;margin:0 auto;padding:20px 20px 0;position:relative;z-index:1}
+.nx-head-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nx-head-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.nx-logo{
+  width:44px;height:44px;flex:none;
+  display:grid;place-items:center;
+  border-radius:14px;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.18);
+  color:#fff;
+}
+.nx-logo svg{width:26px;height:26px}
+.nx-head-titles{min-width:0}
+.nx-head-title{margin:0;font-size:19px;font-weight:600;color:#fff;line-height:1.3;letter-spacing:0}
+.nx-head-sub{margin:2px 0 0;font-size:11.5px;font-weight:400;color:#C7E2D5;line-height:1.4}
+.nx-head-left{display:flex;align-items:center;gap:10px;flex:none}
+.nx-profile{
+  width:42px;height:42px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.55);
+  background:rgba(255,255,255,.16);
+  color:#fff;
+  display:grid;place-items:center;
+  padding:0;cursor:pointer;overflow:hidden;
+  font-family:var(--nfont);
+}
+.nx-profile img{width:100%;height:100%;object-fit:cover;display:block}
+.nx-profile svg{width:22px;height:22px}
+.nx-head-status{position:relative;z-index:1;display:flex;justify-content:flex-end;gap:8px;padding:0 20px;min-height:0}
+.nx-head-status:empty{display:none}
+.nx-head-status .offline-ind{background:rgba(0,0,0,.18);border-color:rgba(255,230,173,.35);color:#FFE6AD;font-size:11px}
+.nx-head-status .save-ind{color:#C7E2D5;font-size:11px}
+.nx-head-status .update-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:none}
+.nx-shortcuts{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  margin-top:18px;
+  padding:14px 0 16px;
+  border-top:1px solid rgba(255,255,255,.16);
+}
+.nx-shortcut{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  min-height:62px;padding:6px 2px;
+  border:0;background:transparent;color:#fff;
+  font-family:var(--nfont);font-size:12.5px;font-weight:500;
+  cursor:pointer;position:relative;
+  transition:background .18s ease;
+  border-radius:12px;
+}
+.nx-shortcut:not(:last-child)::after{
+  content:"";position:absolute;left:0;top:14px;bottom:14px;
+  width:1px;background:rgba(255,255,255,.24);
+}
+.nx-shortcut:hover{background:rgba(255,255,255,.09)}
+.nx-shortcut svg{width:23px;height:23px;stroke-width:1.6}
+
+/* ---------- Bottom nav (4 onglets, accent doré) ---------- */
+body.nx .tabs{
+  bottom:0;left:0;right:0;transform:none;
+  width:100%;max-width:100%;
+  border:0;border-top:1px solid var(--nline);
+  border-radius:22px 22px 0 0;
+  background:#fff;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  box-shadow:0 -4px 22px rgba(20,45,34,.06);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  z-index:60;
+}
+body.nx .tab{min-height:58px;color:#8B9691;font-size:11.5px;font-weight:500;gap:4px;border-radius:14px}
+body.nx .tab-icon{width:28px;height:28px;border-radius:0;background:transparent !important;box-shadow:none !important}
+body.nx .tab-icon svg{width:23px;height:23px;stroke-width:1.65}
+body.nx .tab.active{background:transparent;color:var(--ngold);box-shadow:none}
+body.nx .tab.active .tab-icon{color:var(--ngold)}
+body.nx .tab.active .tab-label{font-weight:700}
+body.nx .tab:hover:not(.active){background:#F6F7F8;color:#4C5B55}
+
+/* ---------- Main container ---------- */
+body.nx main{
+  max-width:520px;
+  margin:0 auto;
+  padding:16px 16px calc(104px + env(safe-area-inset-bottom));
+}
+body.nx .section.active{animation:none}
+.nx-card{
+  background:var(--ncard);
+  border:0;
+  border-radius:22px;
+  padding:18px;
+  margin-bottom:14px;
+  box-shadow:0 2px 10px rgba(20,45,34,.025);
+}
+.nx-card-tight{padding:14px 16px}
+.nx-card-title{margin:0;font-size:16px;font-weight:600;color:var(--nink);line-height:1.4}
+.nx-muted{font-size:12.5px;color:var(--nmuted);line-height:1.7}
+.nx-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--ngreen-soft);color:var(--ngreen);
+  border-radius:999px;padding:5px 12px;
+  font-size:12px;font-weight:600;
+}
+.nx-pill.gold{background:var(--ngold-soft);color:#9B6F23}
+.nx-btn-ghost{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid var(--nline);background:#fff;color:var(--nink);
+  font-family:var(--nfont);font-size:13px;font-weight:500;
+  border-radius:14px;min-height:42px;padding:8px 14px;cursor:pointer;
+}
+.nx-btn-ghost:hover{background:#F8F9FA}
+.nx-btn-green{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:0;background:var(--ngreen);color:#fff;
+  font-family:var(--nfont);font-size:14px;font-weight:600;
+  border-radius:14px;min-height:46px;padding:10px 18px;cursor:pointer;
+}
+.nx-btn-green:hover{background:var(--ngreen-mid)}
+
+/* ---------- Home : prochaine prière ---------- */
+.nx-prayer-card{
+  background:#fff;border-radius:22px;padding:16px 18px;
+  margin-bottom:14px;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  box-shadow:0 2px 10px rgba(20,45,34,.025);
+  border:0;cursor:pointer;width:100%;text-align:right;font-family:var(--nfont);
+}
+.nx-prayer-card::before{
+  content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--ngreen),var(--ngold));
+}
+.nx-prayer-info{min-width:0;flex:1}
+.nx-prayer-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.nx-prayer-label{font-size:12.5px;font-weight:500;color:var(--nmuted)}
+.nx-prayer-name{font-size:22px;font-weight:600;color:var(--nink);line-height:1.3}
+.nx-prayer-meta{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+.nx-prayer-time{font-size:16px;font-weight:600;color:var(--ngreen);display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.nx-prayer-remain{font-size:12.5px;color:var(--nmuted)}
+.nx-mini-compass{
+  width:62px;height:62px;flex:none;border-radius:50%;
+  background:linear-gradient(145deg,#F4F9F6,#E7F1EC);
+  border:1px solid #D8E8E0;
+  display:grid;place-items:center;position:relative;
+}
+.nx-mini-compass svg{width:44px;height:44px}
+.nx-mini-compass .nx-needle{transform-origin:24px 24px;transition:transform .25s ease}
+.nx-mini-compass-label{
+  position:absolute;bottom:-19px;left:50%;transform:translateX(-50%);
+  font-size:10px;color:var(--nmuted);white-space:nowrap;
+}
+
+/* ---------- Home : rangée de tuiles carrées ---------- */
+.nx-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.nx-tile{
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  border:0;background:transparent;padding:0;cursor:pointer;
+  font-family:var(--nfont);color:var(--nink);
+}
+.nx-tile-icon{
+  width:100%;aspect-ratio:1/1;
+  background:#E9ECEF;border:1px solid #E2E6E9;
+  border-radius:18px;
+  display:grid;place-items:center;
+  color:var(--ngreen);
+  box-shadow:0 2px 8px rgba(20,45,34,.025);
+  transition:transform .15s ease,background .15s ease;
+}
+.nx-tile-icon svg{width:24px;height:24px;stroke-width:1.6}
+.nx-tile:hover .nx-tile-icon{background:var(--ngreen-soft);transform:translateY(-2px)}
+.nx-tile-label{font-size:11.5px;font-weight:500;color:#384740;white-space:nowrap}
+
+/* ---------- Home : carte وردك الآن ---------- */
+.nx-wird-card{
+  background:linear-gradient(135deg,#0F5132 0%,#176B4A 100%);
+  border:0;border-radius:22px;padding:18px;color:#fff;
+  margin-bottom:14px;box-shadow:0 6px 18px rgba(15,81,50,.14);
+}
+.nx-wird-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nx-wird-eyebrow{font-size:12px;color:#C4E3D4;margin:0 0 2px}
+.nx-wird-title{margin:0;font-size:19px;font-weight:600;color:#fff;line-height:1.35}
+.nx-wird-sub{margin:7px 0 0;font-size:12.5px;color:#D8EFE4;line-height:1.7}
+.nx-wird-btn{
+  margin-top:14px;width:100%;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;border:0;border-radius:14px;
+  background:#fff;color:var(--ngreen);
+  font-family:var(--nfont);font-size:14px;font-weight:700;cursor:pointer;
+}
+.nx-wird-btn:hover{background:#F1F9F5}
+.nx-wird-icon{
+  width:44px;height:44px;flex:none;border-radius:14px;
+  background:rgba(255,255,255,.15);display:grid;place-items:center;color:#fff;
+}
+.nx-wird-icon svg{width:24px;height:24px}
+
+/* ---------- Home : résumé du suivi (données existantes) ---------- */
+.nx-progress-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.nx-progress-bar{height:8px;border-radius:999px;background:#EDF0EE;overflow:hidden}
+.nx-progress-fill{height:100%;background:linear-gradient(90deg,#1A7658,#57B38E);border-radius:999px;width:0}
+.nx-stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.nx-stat{background:#F6F8F7;border-radius:14px;padding:11px 12px}
+.nx-stat-label{font-size:11.5px;color:var(--nmuted)}
+.nx-stat-value{font-size:20px;font-weight:600;color:var(--ngreen);font-variant-numeric:tabular-nums;line-height:1.3}
+
+/* ---------- Écran الصلاة (fond chaud dégradé) ---------- */
+body.nx #prayers.screen-active,
+body.nx #prayers.active{
+  background:linear-gradient(180deg,#F5E9D5 0%,#F8F0E2 38%,#F6F4EF 72%,#F2F3F5 100%);
+  min-height:100vh;
+}
+body.nx #prayers .nx-card{background:rgba(255,255,255,.92)}
+.nx-prayer-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:6px 2px 14px;
+}
+.nx-city-btn{
+  display:flex;align-items:center;gap:8px;
+  border:0;background:transparent;padding:4px 0;
+  font-family:var(--nfont);color:var(--nink);cursor:pointer;text-align:right;
+}
+.nx-city-btn svg{color:var(--ngreen);width:20px;height:20px}
+.nx-city-name{font-size:17px;font-weight:600;line-height:1.25}
+.nx-city-sub{display:block;font-size:11.5px;color:#8A7C67;font-weight:400}
+.nx-method-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  border:1px solid rgba(201,154,72,.35);background:rgba(255,255,255,.7);
+  color:#8C682B;border-radius:999px;padding:6px 11px;
+  font-family:var(--nfont);font-size:11.5px;font-weight:600;cursor:pointer;
+}
+.nx-compass-card{
+  background:#fff;border-radius:24px;padding:20px 18px;
+  text-align:center;margin-bottom:14px;
+  border:1px solid rgba(201,154,72,.14);
+}
+.nx-compass-wrap{
+  width:min(264px,72vw);height:min(264px,72vw);
+  margin:0 auto;position:relative;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 45%,#FFFDF8 0%,#FBF5E9 62%,#F3E9D6 100%);
+  border:2px solid #E9DCC4;
+  box-shadow:inset 0 0 0 8px rgba(255,255,255,.65);
+  display:grid;place-items:center;
+}
+.nx-compass-dial{position:absolute;inset:0;width:100%;height:100%}
+.nx-compass-needle{
+  position:absolute;inset:0;width:100%;height:100%;
+  transition:transform .2s ease-out;
+  pointer-events:none;
+}
+.nx-compass-needle svg{width:100%;height:100%}
+.nx-compass-center{
+  position:relative;z-index:2;
+  background:#fff;border:1px solid #E9DCC4;
+  border-radius:16px;padding:10px 16px;
+  box-shadow:0 4px 12px rgba(120,90,40,.08);
+}
+.nx-compass-deg{font-size:21px;font-weight:600;color:var(--ngreen);font-variant-numeric:tabular-nums;line-height:1.2}
+.nx-compass-dir{font-size:11px;color:#968365}
+.nx-qibla-hint{
+  margin:14px 0 0;
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--ngold-soft);color:#8C682B;
+  padding:7px 14px;border-radius:999px;
+  font-size:13px;font-weight:600;
+}
+.nx-qibla-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.nx-qibla-fact{background:#F8F8F6;border-radius:14px;padding:9px 6px}
+.nx-qibla-fact span{display:block;font-size:10.5px;color:var(--nmuted)}
+.nx-qibla-fact strong{display:block;font-size:13px;color:var(--nink);font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.nx-dates{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;margin-bottom:14px;
+  background:rgba(255,255,255,.86);border-radius:18px;
+}
+.nx-date-item{text-align:center;flex:1}
+.nx-date-item span{display:block;font-size:11px;color:var(--nmuted)}
+.nx-date-item strong{display:block;font-size:14px;color:var(--nink);font-weight:600;margin-top:2px}
+.nx-date-sep{width:1px;height:28px;background:#E5E7EA}
+.nx-prayer-list{display:grid;gap:9px}
+.nx-prayer-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:#fff;border-radius:18px;padding:13px 16px;
+  border:1px solid transparent;
+}
+.nx-prayer-row.next{
+  background:#fff;border-color:rgba(201,154,72,.42);
+  box-shadow:0 4px 14px rgba(160,120,50,.08);
+}
+.nx-prayer-row-name{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--nink)}
+.nx-prayer-row-name svg{width:19px;height:19px;color:var(--ngreen);stroke-width:1.6}
+.nx-prayer-row.next .nx-prayer-row-name svg{color:var(--ngold)}
+.nx-prayer-row-right{display:flex;align-items:center;gap:10px}
+.nx-next-badge{
+  background:#fff;border:1px solid var(--ngold);color:#9B6F23;
+  font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:999px;
+}
+.nx-prayer-row-time{font-size:16px;font-weight:600;color:var(--ngreen);font-variant-numeric:tabular-nums}
+.nx-notif-btn{
+  width:34px;height:34px;border-radius:11px;border:1px solid var(--nline);
+  background:#FAFBFB;color:#9AA6A0;display:grid;place-items:center;cursor:pointer;
+  font-family:var(--nfont);padding:0;
+}
+.nx-notif-btn svg{width:16px;height:16px}
+.nx-notif-btn.on{background:var(--ngreen-soft);border-color:#C8E2D5;color:var(--ngreen)}
+.nx-source-note{font-size:11px;color:#8A948F;line-height:1.8;margin:12px 4px 0;text-align:center}
+
+/* ---------- القائمة : filtres + grille asymétrique ---------- */
+.nx-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.nx-chips::-webkit-scrollbar{display:none}
+.nx-chip{
+  flex:none;border:1px solid #E2E6E4;background:#fff;color:#55635C;
+  border-radius:999px;padding:8px 15px;
+  font-family:var(--nfont);font-size:12.5px;font-weight:500;cursor:pointer;
+}
+.nx-chip.active{background:var(--ngreen);border-color:var(--ngreen);color:#fff}
+.nx-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.nx-menu-card{
+  position:relative;overflow:hidden;
+  background:#fff;border:0;border-radius:22px;
+  padding:16px;min-height:118px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  text-align:right;cursor:pointer;font-family:var(--nfont);color:var(--nink);
+  box-shadow:0 2px 10px rgba(20,45,34,.025);
+}
+.nx-menu-card:hover{transform:translateY(-1px)}
+.nx-menu-card .nx-menu-icon{
+  width:42px;height:42px;border-radius:14px;
+  background:var(--ngreen-soft);color:var(--ngreen);
+  display:grid;place-items:center;
+}
+.nx-menu-card .nx-menu-icon svg{width:22px;height:22px}
+.nx-menu-card h3{margin:10px 0 0;font-size:15px;font-weight:600;color:var(--nink)}
+.nx-menu-card p{margin:2px 0 0;font-size:11.5px;color:var(--nmuted);line-height:1.5}
+.nx-menu-card.tall{grid-row:span 2;min-height:248px;background:linear-gradient(160deg,#0F5132 0%,#186E4C 100%);color:#fff}
+.nx-menu-card.tall .nx-menu-icon{background:rgba(255,255,255,.16);color:#fff;width:48px;height:48px}
+.nx-menu-card.tall h3{color:#fff;font-size:19px}
+.nx-menu-card.tall p{color:#D1E9DD}
+.nx-menu-card.wide{grid-column:span 2;min-height:116px;background:linear-gradient(120deg,#FBF5E9 0%,#FFFDF9 100%);border:1px solid #EFE2C9}
+.nx-menu-card.wide .nx-menu-icon{background:var(--ngold-soft);color:#9B6F23}
+.nx-menu-card.wide h3{color:#7A5A24}
+.nx-settings-list{display:grid;gap:9px}
+.nx-setting-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:#fff;border-radius:16px;padding:13px 16px;
+  border:0;cursor:pointer;width:100%;text-align:right;
+  font-family:var(--nfont);font-size:14px;font-weight:500;color:var(--nink);
+  box-shadow:0 2px 8px rgba(20,45,34,.02);
+}
+.nx-setting-row .nx-setting-left{display:flex;align-items:center;gap:10px}
+.nx-setting-row .nx-setting-left svg{width:19px;height:19px;color:var(--ngreen)}
+.nx-setting-row .nx-arrow{width:18px;height:18px;color:#A5B0AA}
+
+/* ---------- Panneaux / modales génériques ---------- */
+.nx-sheet{
+  position:fixed;inset:0;z-index:120;
+  background:rgba(10,30,22,.45);
+  display:none;align-items:flex-end;justify-content:center;
+  padding:0;
+}
+.nx-sheet.show{display:flex}
+.nx-sheet-body{
+  width:100%;max-width:520px;max-height:86vh;overflow:auto;
+  background:#fff;border-radius:24px 24px 0 0;
+  padding:20px 18px calc(24px + env(safe-area-inset-bottom));
+  box-shadow:0 -10px 40px rgba(10,30,22,.16);
+}
+.nx-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.nx-sheet-head h3{margin:0;font-size:18px;font-weight:600;color:var(--nink)}
+.nx-sheet-close{
+  width:34px;height:34px;border-radius:50%;border:1px solid var(--nline);
+  background:#F8F9F9;color:#64716B;display:grid;place-items:center;cursor:pointer;
+}
+.nx-sheet-close svg{width:18px;height:18px}
+.nx-field{margin-bottom:12px}
+.nx-field label{display:block;font-size:12.5px;font-weight:600;color:#5D6A63;margin-bottom:6px;font-family:var(--nfont)}
+.nx-field input,.nx-field select{
+  width:100%;padding:11px 12px;border-radius:13px;
+  border:1px solid #DFE5E1;background:#FAFBFB;
+  font-family:var(--nfont);font-size:14px;color:var(--nink);min-height:44px;
+}
+.nx-list-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:100%;padding:12px 14px;border:1px solid var(--nline);
+  border-radius:14px;background:#fff;color:var(--nink);
+  font-family:var(--nfont);font-size:14px;font-weight:500;cursor:pointer;margin-bottom:8px;text-align:right;
+}
+.nx-list-btn.active{background:var(--ngreen-soft);border-color:#B8DAC9;color:var(--ngreen)}
+
+/* ---------- Contenus (الأذكار / الأدعية / الرقية / المكتبة…) ---------- */
+.nx-content-search{
+  display:flex;align-items:center;gap:8px;
+  background:#fff;border:1px solid var(--nline);border-radius:14px;
+  padding:0 12px;margin-bottom:12px;
+}
+.nx-content-search svg{width:18px;height:18px;color:#9AA6A0}
+.nx-content-search input{
+  flex:1;border:0;outline:0;background:transparent;
+  font-family:var(--nfont);font-size:14px;color:var(--nink);min-height:44px;
+}
+.nx-dua-card{
+  background:#fff;border-radius:20px;padding:16px 18px;margin-bottom:12px;
+  box-shadow:0 2px 8px rgba(20,45,34,.025);
+}
+.nx-dua-text{font-size:19px;line-height:2.05;color:#1B2A24;margin:0;font-weight:400}
+.nx-dua-ref{font-size:11.5px;color:var(--ngreen);background:var(--ngreen-soft);display:inline-block;padding:4px 10px;border-radius:999px;margin-top:10px}
+.nx-dua-fr{font-size:13px;color:var(--nmuted);line-height:1.8;margin:8px 0 0}
+.nx-dua-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.nx-dua-actions button{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--nline);background:#FAFBFB;color:#4E5C55;
+  border-radius:11px;padding:7px 11px;min-height:36px;
+  font-family:var(--nfont);font-size:12px;cursor:pointer;
+}
+.nx-dua-actions button.fav{color:var(--ngold);border-color:#EAD9B8;background:var(--ngold-soft)}
+.nx-dua-actions button svg{width:15px;height:15px}
+.nx-tasbih-counter{
+  text-align:center;padding:26px 16px;
+  background:linear-gradient(155deg,#0F5132,#1A7658);
+  border-radius:24px;color:#fff;margin-bottom:14px;
+}
+.nx-tasbih-num{font-size:56px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.nx-tasbih-label{font-size:13px;color:#D0E9DC;margin:4px 0 16px}
+.nx-tasbih-btn{
+  width:136px;height:136px;border-radius:50%;
+  border:4px solid rgba(255,255,255,.5);
+  background:rgba(255,255,255,.14);color:#fff;
+  font-family:var(--nfont);font-size:18px;font-weight:600;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.12);
+}
+.nx-tasbih-btn:active{transform:scale(.97)}
+.nx-source-box{
+  background:#F8F9F8;border:1px solid var(--nline);border-radius:14px;
+  padding:12px 14px;font-size:11.5px;color:#6D7A73;line-height:1.85;margin-top:12px;
+}
+
+/* ---------- Dark mode adjustments ---------- */
+body.nx.dark{--nbg:#141A18;--ncard:#1C2522;--nink:#E7EFEA;--nmuted:#A2B0A9;--nline:#2C3A35;--ngreen-soft:#1A332B;--ngold-soft:#2C261A}
+body.nx.dark .nx-tile-icon,body.nx.dark .nx-prayer-card,body.nx.dark .nx-wird-card,
+body.nx.dark .nx-card,body.nx.dark .nx-menu-card,body.nx.dark .nx-setting-row,
+body.nx.dark .nx-dua-card,body.nx.dark .nx-chip,body.nx.dark .nx-prayer-row,
+body.nx.dark .nx-dates,body.nx.dark .nx-compass-card,body.nx.dark .nx-content-search,
+body.nx.dark .nx-sheet-body{background:var(--ncard);color:var(--nink)}
+body.nx.dark .nx-wird-card,body.nx.dark .nx-menu-card.tall,body.nx.dark .nx-tasbih-counter{background:linear-gradient(155deg,#0B3324,#14523D);color:#fff}
+body.nx.dark .nx-prayer-label,body.nx.dark .nx-prayer-remain,body.nx.dark .nx-muted,body.nx.dark .nx-tile-label,
+body.nx.dark .nx-menu-card p,body.nx.dark .nx-date-item span,body.nx.dark .nx-qibla-fact span{color:var(--nmuted)}
+body.nx.dark .nx-prayer-name,body.nx.dark .nx-card-title,body.nx.dark .nx-menu-card h3,
+body.nx.dark .nx-date-item strong,body.nx.dark .nx-qibla-fact strong,body.nx.dark .nx-dua-text{color:var(--nink)}
+body.nx.dark .nx-prayer-time,body.nx.dark .nx-prayer-row-time,body.nx.dark .nx-stat-value,
+body.nx.dark .nx-compass-deg{color:#7BD3AD}
+body.nx.dark .nx-stat,body.nx.dark .nx-qibla-fact,body.nx.dark .nx-source-box,body.nx.dark .nx-progress-bar{background:#24302C}
+body.nx.dark .nx-mini-compass,body.nx.dark .nx-compass-wrap{background:radial-gradient(circle,#26302C,#1D2723);border-color:#3B4A44}
+body.nx.dark .nx-compass-center{background:#1C2522;border-color:#3B4A44}
+body.nx.dark #prayers.active{background:linear-gradient(180deg,#2B251B 0%,#202721 55%,#141A18 100%)}
+
+@media(max-width:400px){
+  .nx-tiles{gap:6px}
+  .nx-tile-icon{border-radius:15px}
+  .nx-tile-icon svg{width:21px;height:21px}
+  .nx-tile-label{font-size:10.5px}
+  .nx-prayer-name{font-size:20px}
+  .nx-mini-compass{width:54px;height:54px}
+  .nx-mini-compass svg{width:38px;height:38px}
+}

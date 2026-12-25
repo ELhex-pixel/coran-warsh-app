@@ -15,6 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style-new.css" />
   <style>
     :root{
       --bg:#f6f8f6;
@@ -712,26 +714,50 @@
     }
   </style>
 </head>
-<body>
+<body class="nx">
   <header class="app-header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3 4.5 6.5V11c0 4.5 3.2 7.8 7.5 9.5 4.3-1.7 7.5-5 7.5-9.5V6.5L12 3Z"/>
-            <path d="m9 11 2 2 4-5"/>
-          </svg>
+    <div class="nx-head-inner">
+      <div class="nx-head-top">
+        <div class="nx-head-brand">
+          <div class="nx-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3 4.5 6.5V11c0 4.5 3.2 7.8 7.5 9.5 4.3-1.7 7.5-5 7.5-9.5V6.5L12 3Z"/>
+              <path d="m9 11 2 2 4-5"/>
+            </svg>
+          </div>
+          <div class="nx-head-titles">
+            <p class="nx-head-title">قرآني</p>
+            <p class="nx-head-sub" id="nxHeadDate">السلام عليكم ورحمة الله</p>
+          </div>
         </div>
-        <div class="brand-text">
-          <p class="brand-eyebrow">&#1585;&#1601;&#1610;&#1602;&#1603; &#1575;&#1604;&#1610;&#1608;&#1605;&#1610; &#1604;&#1604;&#1602;&#1585;&#1570;&#1606;</p>
-          <h1>&#1576;&#1585;&#1606;&#1575;&#1605;&#1580; &#1575;&#1604;&#1602;&#1585;&#1570;&#1606;</h1>
-          <p class="sub">&#1581;&#1601;&#1592; &#1608;&#1605;&#1585;&#1575;&#1580;&#1593;&#1577; &#1608;&#1578;&#1604;&#1575;&#1608;&#1577; &#1576;&#1585;&#1608;&#1575;&#1610;&#1577; &#1608;&#1585;&#1588;</p>
+        <div class="nx-head-left">
+          <button type="button" class="nx-profile" id="nxProfileBtn" onclick="nxOpenProfile()" aria-label="الملف الشخصي">
+            <svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+          </button>
         </div>
       </div>
-      <div class="header-actions" aria-live="polite">
+      <div class="nx-head-status" aria-live="polite">
         <div class="save-ind" id="saveInd">&#1605;&#1581;&#1601;&#1608;&#1592; &#10003;</div>
         <span class="offline-ind hidden" id="offlineInd" role="status">دون إنترنت</span>
         <button type="button" class="btn small update-btn hidden" id="updateAppBtn" onclick="updateApp()">&#1578;&#1581;&#1583;&#1610;&#1579; &#1575;&#1604;&#1578;&#1591;&#1576;&#1610;&#1602;</button>
+      </div>
+      <div class="nx-shortcuts" role="navigation" aria-label="اختصارات سريعة">
+        <button type="button" class="nx-shortcut" onclick="nxGo('prayers')">
+          <svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>المواقيت</span>
+        </button>
+        <button type="button" class="nx-shortcut" onclick="nxGo('mushaf')">
+          <svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v14m0-14c-2-2-5-2-9-1v13c4-1 7-1 9 1m0-13c2-2 5-2 9-1v13c-4-1-7-1-9 1"/></svg>
+          <span>المصحف</span>
+        </button>
+        <button type="button" class="nx-shortcut" onclick="nxGo('content',{view:'adhkar'})">
+          <svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-2-1-5-1-8 0v15c3-1 6-1 8 0m0-15c2-1 5-1 8 0v15c-3-1-6-1-8 0"/><path d="M8 8h1m6 0h1M8 12h1m6 0h1"/></svg>
+          <span>الأذكار</span>
+        </button>
+        <button type="button" class="nx-shortcut" onclick="nxGo('prayers',{focus:'qibla'})">
+          <svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 4 2.2 6.8L21 13l-6.8 2.2L12 22l-2.2-6.8L3 13l6.8-2.2L12 4Z"/></svg>
+          <span>القبلة</span>
+        </button>
       </div>
     </div>
   </header>
@@ -741,22 +767,220 @@
       <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg></span>
       <span class="tab-label">الرئيسية</span>
     </button>
-    <button class="tab" data-tab="mushaf">
+    <button class="tab" data-tab="ward">
       <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v14m0-14c-2-2-5-2-9-1v13c4-1 7-1 9 1m0-13c2-2 5-2 9-1v13c-4-1-7-1-9 1"/></svg></span>
-      <span class="tab-label">المصحف</span>
+      <span class="tab-label">وردي</span>
     </button>
-    <button class="tab" data-tab="quiz">
-      <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 10h6M9 14h6M9 18h3"/></svg></span>
-      <span class="tab-label">اختبار</span>
+    <button class="tab" data-tab="content">
+      <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg></span>
+      <span class="tab-label">المحتوى</span>
     </button>
-    <button class="tab" data-tab="settings">
-      <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v2m0 13v2m8.5-8.5h-2m-13 0h-2m14.5-6-1.4 1.4m-9.2 9.2L6 18m12 0-1.4-1.4m-9.2-9.2L6 6"/></svg></span>
-      <span class="tab-label">الإعدادات</span>
+    <button class="tab" data-tab="menu">
+      <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span>
+      <span class="tab-label">القائمة</span>
     </button>
   </nav>
 
   <main>
-    <section class="section active" id="home">
+    <!-- ========== NOUVEL ACCUEIL ========== -->
+    <section class="section active" id="homeNew">
+      <button type="button" class="nx-prayer-card" onclick="nxGo('prayers')" aria-label="عرض المواقيت والقبلة">
+        <span class="nx-prayer-info">
+          <span class="nx-prayer-top">
+            <span class="nx-prayer-label">الصلاة القادمة</span>
+            <span class="nx-pill" id="nxHomeCity">الجزائر</span>
+          </span>
+          <span class="nx-prayer-name" id="nxHomeNextName">الفجر</span>
+          <span class="nx-prayer-meta">
+            <span class="nx-prayer-time"><svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="nxHomeNextTime">--:--</span></span>
+            <span class="nx-prayer-remain" id="nxHomeNextRemain">--</span>
+          </span>
+        </span>
+        <span class="nx-mini-compass" aria-label="اتجاه القبلة">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" stroke="#D6E6DE" stroke-width="1.4"/>
+            <path d="M24 5v4M24 39v4M5 24h4M39 24h4" stroke="#9BB8AA" stroke-width="1.4" stroke-linecap="round"/>
+            <g id="nxHomeNeedle" class="nx-needle">
+              <path d="M24 10 27.5 24 24 21.5 20.5 24 24 10Z" fill="#0F5132"/>
+              <path d="M24 38 20.5 24 24 26.5 27.5 24 24 38Z" fill="#C99A48"/>
+            </g>
+            <circle cx="24" cy="24" r="2" fill="#0F5132"/>
+          </svg>
+          <span class="nx-mini-compass-label">القبلة</span>
+        </span>
+      </button>
+
+      <div class="nx-tiles" role="navigation" aria-label="أدوات سريعة">
+        <button type="button" class="nx-tile" onclick="nxGo('content',{view:'tasbih'})">
+          <span class="nx-tile-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="1.6"/><circle cx="17" cy="6.5" r="1.6"/><circle cx="19.5" cy="12" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="4.5" cy="12" r="1.6"/><circle cx="7" cy="6.5" r="1.6"/></svg></span>
+          <span class="nx-tile-label">السبحة</span>
+        </button>
+        <button type="button" class="nx-tile" onclick="nxGo('content',{view:'live'})">
+          <span class="nx-tile-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="m10 9 5 3.5-5 3.5V9Z"/></svg></span>
+          <span class="nx-tile-label">البث المباشر</span>
+        </button>
+        <button type="button" class="nx-tile" onclick="nxGo('content',{view:'ruqya'})">
+          <span class="nx-tile-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.2-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.8-7 10-7 10Z"/><path d="M9 12h2l1-2 1 4 1-2h1"/></svg></span>
+          <span class="nx-tile-label">الرقية</span>
+        </button>
+        <button type="button" class="nx-tile" onclick="nxGo('content',{view:'dua'})">
+          <span class="nx-tile-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9m0 0-4-4m4 4 4-4"/><path d="M5 15c0 3 3.1 5 7 5s7-2 7-5"/></svg></span>
+          <span class="nx-tile-label">الدعاء</span>
+        </button>
+        <button type="button" class="nx-tile" onclick="nxGo('content',{view:'friday'})">
+          <span class="nx-tile-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 10h14"/><path d="M7 10 5 16h4L7 10Zm10 0-2 6h4l-2-6Z"/></svg></span>
+          <span class="nx-tile-label">الجمعة</span>
+        </button>
+      </div>
+
+      <div class="nx-wird-card">
+        <div class="nx-wird-top">
+          <div>
+            <p class="nx-wird-eyebrow">خطة اليوم</p>
+            <h2 class="nx-wird-title">وردك الآن</h2>
+            <p class="nx-wird-sub" id="nxWirdSub">تابع حفظك ومراجعتك برواية ورش</p>
+          </div>
+          <span class="nx-wird-icon" aria-hidden="true">
+            <svg class="nx-icon nx-icon-lg" viewBox="0 0 24 24"><path d="M5 4h11a2 2 0 0 1 2 2v14l-4-2.5L10 20V6a2 2 0 0 0-2-2Z"/><path d="M8 4H6a2 2 0 0 0-2 2v14l4-2.5"/></svg>
+          </span>
+        </div>
+        <button type="button" class="nx-wird-btn" onclick="showTab('home')">افتح ورد اليوم</button>
+      </div>
+
+      <div class="nx-card">
+        <div class="nx-progress-row">
+          <h3 class="nx-card-title">تقدم الحفظ</h3>
+          <span class="nx-pill" id="nxHomeStreak">0 يوم مواظبة</span>
+        </div>
+        <p class="nx-muted" id="nxHomePlan" style="margin:0 0 10px">-</p>
+        <div class="nx-progress-bar"><div class="nx-progress-fill" id="nxHomeBar"></div></div>
+        <div class="nx-stat-grid">
+          <div class="nx-stat"><div class="nx-stat-label">التلاوة</div><div class="nx-stat-value" id="nxHomeTilawa">0%</div></div>
+          <div class="nx-stat"><div class="nx-stat-label">الحفظ</div><div class="nx-stat-value" id="nxHomeHifdh">0%</div></div>
+          <div class="nx-stat"><div class="nx-stat-label">مراجعة قريبة</div><div class="nx-stat-value" id="nxHomeNear">0%</div></div>
+          <div class="nx-stat"><div class="nx-stat-label">مراجعة بعيدة</div><div class="nx-stat-value" id="nxHomeFar">0%</div></div>
+        </div>
+      </div>
+
+      <div class="nx-card nx-card-tight">
+        <button type="button" class="nx-setting-row" style="box-shadow:none;padding:4px 2px" onclick="nxGo('mushaf')">
+          <span class="nx-setting-left">
+            <svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v14m0-14c-2-2-5-2-9-1v13c4-1 7-1 9 1m0-13c2-2 5-2 9-1v13c-4-1-7-1-9 1"/></svg>
+            <span>المصحف (ورش) — <span id="nxHomeLastPage">صفحة 1</span></span>
+          </span>
+          <svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== ÉCRAN الصلاة (مواقيت + القبلة) ========== -->
+    <section class="section" id="prayers">
+      <div class="nx-prayer-head">
+        <button type="button" class="nx-city-btn" onclick="nxOpenCity()">
+          <svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          <span><span class="nx-city-name" id="nxCityName">الجزائر</span><span class="nx-city-sub" id="nxCitySub">اضغط لتغيير المدينة أو تفعيل الموقع</span></span>
+        </button>
+        <button type="button" class="nx-method-btn" onclick="nxOpenMethod()"><span id="nxMethodLabel">UOIF</span><svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div>
+
+      <div class="nx-compass-card" id="nxQiblaCard">
+        <div class="nx-compass-wrap" id="nxCompassWrap">
+          <svg class="nx-compass-dial" viewBox="0 0 240 240" aria-hidden="true">
+            <circle cx="120" cy="120" r="112" fill="none" stroke="#E5D6BC" stroke-width="1"/>
+            <circle cx="120" cy="120" r="92" fill="none" stroke="#EDE2CE" stroke-width="1" stroke-dasharray="3 5"/>
+            <text x="120" y="24" text-anchor="middle" fill="#9B835E" font-size="12" font-weight="600">N</text>
+            <text x="218" y="124" text-anchor="middle" fill="#B2A084" font-size="11">E</text>
+            <text x="120" y="226" text-anchor="middle" fill="#B2A084" font-size="11">S</text>
+            <text x="22" y="124" text-anchor="middle" fill="#B2A084" font-size="11">W</text>
+          </svg>
+          <div class="nx-compass-needle" id="nxCompassNeedle">
+            <svg viewBox="0 0 240 240" aria-hidden="true">
+              <defs><linearGradient id="nxNeedleGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F5132"/><stop offset="1" stop-color="#1C8A63"/></linearGradient></defs>
+              <path d="M120 24 132 120 120 108 108 120 120 24Z" fill="url(#nxNeedleGrad)"/>
+              <path d="M120 216 108 120 120 132 132 120 120 216Z" fill="#C99A48" opacity=".85"/>
+              <circle cx="120" cy="120" r="5" fill="#0F5132"/>
+            </svg>
+          </div>
+          <div class="nx-compass-center">
+            <div class="nx-compass-deg" id="nxQiblaAngle">--°</div>
+            <div class="nx-compass-dir">اتجاه القبلة</div>
+          </div>
+        </div>
+        <p class="nx-qibla-hint" id="nxQiblaHint"><svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.5 9.5 12 3l7.5 6.5"/></svg><span>فعّل اتجاه الجهاز لمعايرة البوصلة</span></p>
+        <div class="nx-qibla-facts">
+          <div class="nx-qibla-fact"><span>المسافة إلى الكعبة</span><strong id="nxQiblaDist">-- كم</strong></div>
+          <div class="nx-qibla-fact"><span>الارتفاع</span><strong id="nxQiblaAlt">-- م</strong></div>
+          <div class="nx-qibla-fact"><span>خط العرض / الطول</span><strong id="nxQiblaCoords">--</strong></div>
+        </div>
+        <button type="button" class="nx-btn-ghost" style="margin-top:12px;width:100%" onclick="nxEnableCompass()"><svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4 4-2Z"/></svg><span>معايرة البوصلة</span></button>
+      </div>
+
+      <div class="nx-dates">
+        <div class="nx-date-item"><span>التاريخ الميلادي</span><strong id="nxDateGreg">--</strong></div>
+        <div class="nx-date-sep"></div>
+        <div class="nx-date-item"><span>التاريخ الهجري</span><strong id="nxDateHijri">--</strong></div>
+      </div>
+
+      <div class="nx-prayer-list" id="nxPrayerList"></div>
+      <p class="nx-source-note" id="nxPrayerSource">الحساب محلي بدون إنترنت • المرجع:_method_</p>
+    </section>
+
+    <!-- ========== ÉCRAN المحتوى ========== -->
+    <section class="section" id="content">
+      <div class="nx-chips" id="nxContentChips"></div>
+      <div id="nxContentBody"></div>
+    </section>
+
+    <!-- ========== ÉCRAN القائمة ========== -->
+    <section class="section" id="menu">
+      <div class="nx-chips" id="nxMenuChips">
+        <button type="button" class="nx-chip active" data-filter="all" onclick="nxMenuFilter('all')">الكل</button>
+        <button type="button" class="nx-chip" data-filter="quran" onclick="nxMenuFilter('quran')">القرآن</button>
+        <button type="button" class="nx-chip" data-filter="worship" onclick="nxMenuFilter('worship')">العبادات</button>
+        <button type="button" class="nx-chip" data-filter="media" onclick="nxMenuFilter('media')">الوسائط</button>
+      </div>
+      <div class="nx-menu-grid" id="nxMenuGrid">
+        <button type="button" class="nx-menu-card tall" data-cat="quran" onclick="nxGo('mushaf')">
+          <span class="nx-menu-icon"><svg class="nx-icon nx-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v14m0-14c-2-2-5-2-9-1v13c4-1 7-1 9 1m0-13c2-2 5-2 9-1v13c-4-1-7-1-9 1"/></svg></span>
+          <div><h3>المصحف</h3><p>ورش عن نافع • 604 صفحة • ثلاث نسخ</p></div>
+        </button>
+        <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('content',{view:'adhkar'})">
+          <span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-2-1-5-1-8 0v15c3-1 6-1 8 0m0-15c2-1 5-1 8 0v15c-3-1-6-1-8 0"/><path d="M8 8h1m6 0h1M8 12h1m6 0h1"/></svg></span>
+          <div><h3>الأذكار</h3><p>أذكار الصباح والمساء</p></div>
+        </button>
+        <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('prayers')">
+          <span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <div><h3>الصلاة</h3><p>المواقيت اليومية</p></div>
+        </button>
+        <button type="button" class="nx-menu-card" data-cat="quran" onclick="nxGo('content',{view:'library'})">
+          <span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg></span>
+          <div><h3>المكتبة</h3><p>الاختبار والنسخ والمتابعة</p></div>
+        </button>
+        <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('content',{view:'tasbih'})">
+          <span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="1.5"/><circle cx="19" cy="8" r="1.5"/><circle cx="19" cy="16" r="1.5"/><circle cx="12" cy="20" r="1.5"/><circle cx="5" cy="16" r="1.5"/><circle cx="5" cy="8" r="1.5"/></svg></span>
+          <div><h3>السبحة</h3><p>عدّاد الأذكار</p></div>
+        </button>
+        <button type="button" class="nx-menu-card wide" data-cat="worship" onclick="nxGo('prayers',{focus:'qibla'})">
+          <span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 4 2.2 6.8L21 13l-6.8 2.2L12 22l-2.2-6.8L3 13l6.8-2.2L12 4Z"/></svg></span>
+          <div><h3>القبلة</h3><p>اتجاه الكعبة المشرفة والمسافة والارتفاع</p></div>
+        </button>
+        <button type="button" class="nx-menu-card" data-cat="media" onclick="nxGo('content',{view:'live'})">
+          <span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="m10 9 5 3.5-5 3.5V9Z"/></svg></span>
+          <div><h3>البث المباشر</h3><p>قنوات قرآنية رسمية</p></div>
+        </button>
+      </div>
+      <div class="nx-settings-list">
+        <button type="button" class="nx-setting-row" onclick="nxOpenInfo('lang')"><span class="nx-setting-left"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span>اللغة</span></span><svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button type="button" class="nx-setting-row" onclick="nxGo('settings')"><span class="nx-setting-left"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-2 2-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21h-2.8v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1-2-2 .1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3v-2.8h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1 2-2 .1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3h2.8v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1 2 2-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21v2.8h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg><span>الإعدادات</span></span><svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button type="button" class="nx-setting-row" onclick="nxOpenInfo('help')"><span class="nx-setting-left"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.5 1.5c-1 1-2 1.3-2 2.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>المساعدة</span></span><svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button type="button" class="nx-setting-row" onclick="nxOpenInfo('terms')"><span class="nx-setting-left"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3Z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span>الشروط</span></span><svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button type="button" class="nx-setting-row" onclick="nxOpenInfo('privacy')"><span class="nx-setting-left"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 3 8.2 7 10 4-1.8 7-5.4 7-10V6l-7-3Z"/><path d="m9.5 12 1.8 1.8L15 10"/></svg><span>سياسة الخصوصية</span></span><svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button type="button" class="nx-setting-row" onclick="nxLogout()"><span class="nx-setting-left"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg><span>تسجيل الخروج</span></span><svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+      </div>
+    </section>
+
+    <!-- ========== ANCIENS ÉCRANS CONSERVÉS (intacts) ========== -->
+    <section class="section" id="home">
       <div class="home-hero">
         <div class="home-hero-top">
           <div>
@@ -1122,6 +1346,18 @@
     </section>
   </main>
 
+  <!-- ========== Panneaux du nouveau design ========== -->
+  <div class="nx-sheet" id="nxSheet" role="dialog" aria-modal="true" aria-labelledby="nxSheetTitle">
+    <div class="nx-sheet-body">
+      <div class="nx-sheet-head">
+        <h3 id="nxSheetTitle">-</h3>
+        <button type="button" class="nx-sheet-close" onclick="nxCloseSheet()" aria-label="إغلاق"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div id="nxSheetBody"></div>
+    </div>
+  </div>
+  <input type="file" id="nxAvatarFile" accept="image/*" class="hidden" onchange="nxAvatarPicked(event)" />
+
   <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-msg" id="toastMsg"></span><button type="button" class="toast-action" id="toastAction" style="display:none"></button></div>
   <div class="quality-sheet" id="qualitySheet" role="dialog" aria-modal="false" aria-live="polite">
     <div class="quality-title" id="qualityTitle">كيف كان تذكّر الصفحة؟</div>
@@ -1133,6 +1369,7 @@
     </div>
   </div>
 
+<script src="app-new.js"></script>
 <script>
 const JUZ_START = [1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582,605];
 const JUZ_NAMES = ["آلم","سَيَقُول","تِلْكَ الرُّسُل","لَنْ تَنَالُوا","وَالْمُحْصَنَات","لَا يُحِبُّ اللَّه","وَإِذَا سَمِعُوا","وَلَوْ أَنَّنَا","قَالَ الْمَلَأ","وَاعْلَمُوا","يَعْتَذِرُون","وَمَا مِنْ دَابَّة","وَمَا أُبَرِّئُ","رُبَمَا","سُبْحَانَ الَّذِي","قَالَ أَلَمْ","اقْتَرَبَ","قَدْ أَفْلَحَ","وَقَالَ الَّذِينَ","أَمَّنْ خَلَقَ","اتْلُ مَا أُوحِيَ","وَمَنْ يَقْنُتْ","وَمَا لِيَ","فَمَنْ أَظْلَمُ","إِلَيْهِ يُرَدُّ","حم","قَالَ فَمَا خَطْبُكُمْ","قَدْ سَمِعَ","تَبَارَكَ الَّذِي","عَمَّ"];
@@ -1201,6 +1438,7 @@ function loadState(){
     const labels={t:'تلاوة',h:'حفظ',n:'مراجعة قريبة',f:'مراجعة بعيدة'};
     st.planDay = isRecord(st.planDay) ? {date:(typeof st.planDay.date==='string'?st.planDay.date:todayStr()), items:normalizePlanItems(st.planDay.items,labels)} : {date:todayStr(),items:[]};
     st.reviewPlanDay = isRecord(st.reviewPlanDay) ? {date:(typeof st.reviewPlanDay.date==='string'?st.reviewPlanDay.date:todayStr()), items:normalizePlanItems(st.reviewPlanDay.items,{n:'مراجعة قريبة',f:'مراجعة بعيدة'})} : {date:todayStr(),items:[]};
+    if(typeof nxNormalizeState==='function') nxNormalizeState(st);
     return st;
   }catch(e){ return defaultState(); }
 }
@@ -1260,7 +1498,19 @@ function addDaysStr(iso, days){
 }
 function markActivity(){ state.activityDays[todayStr()]=true; }
 
-function showTab(id){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.tab===id;t.classList.toggle('active',active);if(active)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');}); if(id==='home'){ renderTodayPlan(); renderReviewPlan(); renderBookmarks(); } if(id==='mushaf'){ renderPages(); renderMushaf(); renderJuzMap(); } if(id==='quiz'){ buildQuizJuzSelect(); } window.scrollTo({top:0,behavior:'smooth'}); }
+function showTab(id){
+  const target = (id==='ward') ? 'home' : id;
+  const el = document.getElementById(target); if(!el) return;
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  const navKey = (typeof nxTabForSection==='function') ? nxTabForSection(target) : target;
+  document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.tab===navKey;t.classList.toggle('active',active);if(active)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
+  if(target==='home' || target==='homeNew'){ renderTodayPlan(); renderReviewPlan(); renderBookmarks(); }
+  if(target==='mushaf'){ renderPages(); renderMushaf(); renderJuzMap(); }
+  if(target==='quiz'){ buildQuizJuzSelect(); }
+  if(typeof nxRefresh==='function') nxRefresh();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.tab)));
 
 function percent(n,d){ return d? Math.round((n/d)*100):0; }
@@ -1361,6 +1611,7 @@ function refreshAll(){
   renderReview();
   const active=document.querySelector('.section.active');
   if(active && active.id==='mushaf'){ renderPages(); renderMushaf(); }
+  if(typeof nxRefresh==='function') nxRefresh();
 }
 
 
@@ -1940,6 +2191,8 @@ function normalizeBackup(data){
       if(/^\d{4}-\d{2}-\d{2}$/.test(day) && active) normalized.activityDays[day]=true;
     }
   }
+  if(isRecord(data.nx)) normalized.nx = data.nx;
+  if(typeof nxNormalizeState==='function') nxNormalizeState(normalized);
   return normalized;
 }
 function importData(ev){
@@ -2238,6 +2491,7 @@ window.addEventListener('offline', updateOfflineIndicator);
 
 function init(){
   applyTheme();
+  if(typeof nxInit==='function') nxInit();
   buildJuzSelect();
   buildQuizJuzSelect();
   selectedQuizJuz = juzForPage(parseInt(state.settings.startPage||1,10));
