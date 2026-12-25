@@ -8,6 +8,7 @@ const {
   doubleTapScale,
   pageFromSwipe,
   pinchScale,
+  shouldNotifyAppUpdate,
   updateAlignmentHysteresis
 } = require('../interaction-logic.js');
 
@@ -96,4 +97,11 @@ test('Mushaf pinch and double tap zoom stay within the supported scale range', (
   assert.equal(pinchScale(2, 0, 20), 2);
   assert.equal(doubleTapScale(1), 2);
   assert.equal(doubleTapScale(2), 1);
+});
+
+test('app update notification appears only once for each deployed version', () => {
+  assert.equal(shouldNotifyAppUpdate('', 'deploy-1'), true);
+  assert.equal(shouldNotifyAppUpdate('deploy-1', 'deploy-1'), false);
+  assert.equal(shouldNotifyAppUpdate('deploy-1', 'deploy-2'), true);
+  assert.equal(shouldNotifyAppUpdate('deploy-1', ''), false);
 });

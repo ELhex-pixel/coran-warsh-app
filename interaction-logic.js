@@ -57,5 +57,9 @@
     return scale > 1.01 ? 1 : 2;
   }
 
-  return { normalizePrayerPreferences, angularDifference, updateAlignmentHysteresis, pageFromSwipe, pinchScale, doubleTapScale };
+  function shouldNotifyAppUpdate(lastNotifiedVersion, currentVersion){
+    return !!currentVersion && currentVersion !== lastNotifiedVersion;
+  }
+
+  return { normalizePrayerPreferences, angularDifference, updateAlignmentHysteresis, pageFromSwipe, pinchScale, doubleTapScale, shouldNotifyAppUpdate };
 });

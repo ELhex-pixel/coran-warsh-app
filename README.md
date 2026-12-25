@@ -7,7 +7,7 @@ Application web installable (PWA) pour le suivi du Coran (Warsh) :
 - Quiz réglable (5, 10 ou 15 questions) : révision par pages/parties et culture coranique filtrable (sourates, versets, récits), avec explications et références Dalail
 - Mode clair / sombre, bouton d'installation PWA et indicateur hors ligne
 - Fonctionne hors ligne après la première visite; les pages du mushaf doivent être téléchargées dans les paramètres (cache persistant conservé lors des mises à jour)
-- Détecte les nouvelles versions en ligne et affiche un bouton « تحديث التطبيق » pour recharger l'application
+- Signale une seule fois chaque nouvelle version en ligne et n'installe la mise à jour qu'après un clic sur « تحديث التطبيق »
 
 ## Nouvelle interface (accueil, prières, Qibla, contenus)
 - Accueil épuré (fond `#F2F3F5`, cartes blanches, IBM Plex Sans Arabic, icônes Lucide) : 4 raccourcis, carte « prochaine prière » avec mini-boussole, tuiles السبحة / البث المباشر / الرقية / الدعاء / الجمعة, carte « وردك الآن » ouvrant l'écran de suivi existant, navigation basse الرئيسية / وردي / المحتوى / القائمة (accent doré)
