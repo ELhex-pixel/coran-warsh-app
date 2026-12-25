@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-      <meta name="theme-color" content="#0f3d2e" />
+      <meta name="theme-color" content="#33445f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -16,27 +16,26 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style-new.css" />
   <style>
     :root{
-      --bg:#f6f8f6;
-      --bg-warm:#f3f7f5;
+      --bg:#f2f2f1;
+      --bg-warm:#f6f0e6;
       --card:#ffffff;
-      --ink:#1a2b22;
-      --muted:#6f7f77;
-      --green:#0f5132;
-      --green-2:#1a7a55;
-      --green-soft:#e9f3ee;
-      --green-pale:#f2f8f5;
-      --gold:#b68a35;
-      --gold-soft:#fbf6ea;
+      --ink:#23262d;
+      --muted:#747982;
+      --green:#9b682f;
+      --green-2:#bd8544;
+      --green-soft:#f7eddf;
+      --green-pale:#fcf8f1;
+      --gold:#c3924d;
+      --gold-soft:#fbf3e5;
       --danger:#c84b4b;
-      --border:#e3eae6;
-      --border-light:#ebf0ed;
-      --radius:20px;
-      --radius-sm:14px;
-      --shadow:0 6px 24px rgba(16,50,36,.06);
-      --shadow-lg:0 16px 40px rgba(16,50,36,.10);
+      --border:#e8e5df;
+      --border-light:#efede8;
+      --radius:22px;
+      --radius-sm:15px;
+      --shadow:0 6px 24px rgba(48,40,29,.055);
+      --shadow-lg:0 16px 40px rgba(48,40,29,.10);
       --font:'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
     }
     *{box-sizing:border-box}
@@ -726,6 +725,7 @@
       *,*::before,*::after{scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important}
     }
   </style>
+  <link rel="stylesheet" href="style-new.css" />
 </head>
 <body class="nx">
   <header class="app-header">
@@ -926,7 +926,11 @@
           <div class="nx-qibla-fact"><span>خط العرض / الطول</span><strong id="nxQiblaCoords">--</strong></div>
         </div>
         <button type="button" class="nx-btn-ghost" style="margin-top:12px;width:100%" onclick="nxEnableCompass()"><svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4 4-2Z"/></svg><span>معايرة البوصلة</span></button>
-        <label class="nx-qibla-vibrate"><input type="checkbox" id="nxQiblaVibrateSwitch" onchange="nxSetQiblaVibrate(this.checked)"><span>اهتزاز عند القبلة</span></label>
+        <div class="nx-qibla-controls">
+          <label class="nx-qibla-vibrate"><input type="checkbox" id="nxQiblaVibrateSwitch" onchange="nxSetQiblaVibrate(this.checked)"><span>اهتزاز عند القبلة</span></label>
+          <button type="button" class="nx-qibla-test" onclick="nxTestQiblaVibration()">اختبار الاهتزاز</button>
+        </div>
+        <p class="nx-qibla-support">اهتزاز الويب غير متاح على iPhone؛ سيبقى مؤشر القبلة الأخضر يعمل.</p>
       </div>
 
       <div class="nx-dates">

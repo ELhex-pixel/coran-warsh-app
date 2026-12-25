@@ -33,6 +33,17 @@
     return Math.abs(delta);
   }
 
+  function compassHeadingFromEvent(event){
+    if(!event || typeof event !== 'object') return null;
+    if(Number.isFinite(event.webkitCompassHeading)){
+      return ((event.webkitCompassHeading % 360) + 360) % 360;
+    }
+    if(event.absolute === true && Number.isFinite(event.alpha)){
+      return ((360 - event.alpha) % 360 + 360) % 360;
+    }
+    return null;
+  }
+
   function updateAlignmentHysteresis(armed, difference){
     const aligned = difference < 3;
     const rearmed = difference > 8 ? true : armed;
@@ -61,5 +72,5 @@
     return !!currentVersion && currentVersion !== lastNotifiedVersion;
   }
 
-  return { normalizePrayerPreferences, angularDifference, updateAlignmentHysteresis, pageFromSwipe, pinchScale, doubleTapScale, shouldNotifyAppUpdate };
+  return { normalizePrayerPreferences, angularDifference, compassHeadingFromEvent, updateAlignmentHysteresis, pageFromSwipe, pinchScale, doubleTapScale, shouldNotifyAppUpdate };
 });

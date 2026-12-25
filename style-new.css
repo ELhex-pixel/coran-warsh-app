@@ -1,22 +1,22 @@
 /* ==========================================================================
    Nouveau design — accueil, prières, Qibla, contenus, القائمة
    Style épuré : fond #F2F3F5, cartes blanches 20-24px, vert Nusuk, accent doré
-   Charge AFTER les styles historiques dans index.html : ne touche pas au mushaf
+   Charge après les styles historiques : préserve les pages du mushaf, modernise ses commandes
    ========================================================================== */
 :root{
   --nbg:#F2F3F5;
   --ncard:#ffffff;
-  --nink:#1B2A24;
-  --nmuted:#7A8781;
-  --ngreen:#0F5132;
-  --ngreen-deep:#0A3625;
-  --ngreen-mid:#166B4A;
-  --ngreen-soft:#E9F2ED;
-  --ngold:#C99A48;
-  --ngold-soft:#FBF3E2;
-  --nline:#EAECEF;
+  --nink:#23262D;
+  --nmuted:#747982;
+  --ngreen:#9B682F;
+  --ngreen-deep:#70471F;
+  --ngreen-mid:#BD8544;
+  --ngreen-soft:#F7EDDF;
+  --ngold:#C3924D;
+  --ngold-soft:#FBF3E5;
+  --nline:#E8E5DF;
   --nfont:'IBM Plex Sans Arabic','Tajawal',system-ui,-apple-system,sans-serif;
-  --ngold-accent:#C99A48;
+  --ngold-accent:#C3924D;
 }
 .hidden{display:none !important}
 body.nx{
@@ -35,7 +35,9 @@ body.nx .nx-only{display:block}
 /* ---------- New top header (en-tête vert dégradé, coins bas arrondis) ---------- */
 body.nx .app-header{
   position:relative;
-  background:linear-gradient(155deg,#0A3625 0%,#0F5132 48%,#186E4C 100%);
+  background:
+    radial-gradient(ellipse at 14% 100%,rgba(205,159,95,.34),transparent 48%),
+    linear-gradient(145deg,#26344d 0%,#3d4e68 56%,#68717d 100%);
   border-radius:0 0 28px 28px;
   box-shadow:none;
   padding:0;
@@ -49,7 +51,7 @@ body.nx .app-header::after{
   left:-70px; top:-90px;
   width:240px; height:240px;
   border-radius:50%;
-  background:rgba(255,255,255,.05);
+  background:rgba(255,255,255,.075);
   pointer-events:none;
 }
 .nx-head-inner{max-width:520px;margin:0 auto;padding:20px 20px 0;position:relative;z-index:1}
@@ -547,7 +549,7 @@ body.nx #prayers .nx-card{background:rgba(255,255,255,.92)}
 }
 
 /* ---------- Dark mode adjustments ---------- */
-body.nx.dark{--nbg:#141A18;--ncard:#1C2522;--nink:#E7EFEA;--nmuted:#A2B0A9;--nline:#2C3A35;--ngreen-soft:#1A332B;--ngold-soft:#2C261A}
+body.nx.dark{--nbg:#171819;--ncard:#222326;--nink:#F0EEE9;--nmuted:#B4B0A7;--nline:#3A3937;--ngreen-soft:#3C3023;--ngold-soft:#392F20}
 body.nx.dark .nx-tile-icon,body.nx.dark .nx-prayer-card,body.nx.dark .nx-wird-card,
 body.nx.dark .nx-card,body.nx.dark .nx-menu-card,body.nx.dark .nx-setting-row,
 body.nx.dark .nx-dua-card,body.nx.dark .nx-chip,body.nx.dark .nx-prayer-row,
@@ -567,7 +569,7 @@ body.nx.dark .nx-mode-indicator.audio{background:#1D3A30;color:#7BD3AD}
 body.nx.dark .nx-mode-indicator.vibrate{background:#403522;color:#E3BF76}
 body.nx.dark .nx-compass-wrap.aligned{border-color:#42A878}
 body.nx.dark .nx-compass-center{background:#1C2522;border-color:#3B4A44}
-body.nx.dark #prayers.active{background:linear-gradient(180deg,#2B251B 0%,#202721 55%,#141A18 100%)}
+body.nx.dark #prayers.active{background:linear-gradient(180deg,#352B20 0%,#242322 55%,#171819 100%)}
 
 @media(max-width:400px){
   .nx-tiles{gap:6px}
@@ -578,3 +580,194 @@ body.nx.dark #prayers.active{background:linear-gradient(180deg,#2B251B 0%,#20272
   .nx-mini-compass{width:54px;height:54px}
   .nx-mini-compass svg{width:38px;height:38px}
 }
+
+/* Consistent warm, soft visual language across legacy and new screens. */
+body.nx{
+  --nbg:#F2F2F1;
+  --ncard:#FFFFFF;
+  --nink:#23262D;
+  --nmuted:#747982;
+  --ngreen:#9B682F;
+  --ngreen-deep:#70471F;
+  --ngreen-mid:#BD8544;
+  --ngreen-soft:#F7EDDF;
+  --ngold:#C3924D;
+  --ngold-soft:#FBF3E5;
+  --nline:#E8E5DF;
+  background:var(--nbg);
+  color:var(--nink);
+}
+body.nx .app-header{
+  background:
+    radial-gradient(ellipse at 14% 100%,rgba(205,159,95,.34),transparent 48%),
+    linear-gradient(145deg,#26344D 0%,#3D4E68 56%,#68717D 100%);
+  box-shadow:0 10px 30px rgba(34,42,55,.16);
+}
+body.nx .nx-head-sub{color:#E3E6EA}
+body.nx .nx-logo{background:rgba(223,184,126,.2);border-color:rgba(255,255,255,.24)}
+body.nx .nx-head-status .update-btn{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.32)}
+body.nx .tabs{
+  border:1px solid rgba(226,222,214,.9);
+  box-shadow:0 -5px 24px rgba(48,40,29,.08);
+}
+body.nx .tab.active,
+body.nx .tab.active .tab-icon{color:var(--ngold)}
+body.nx .nx-card,
+body.nx .nx-prayer-card,
+body.nx .nx-menu-card,
+body.nx .nx-setting-row,
+body.nx .nx-prayer-row,
+body.nx .nx-dua-card,
+body.nx .nx-compass-card,
+body.nx .nx-dates{
+  box-shadow:0 5px 20px rgba(48,40,29,.045);
+}
+body.nx .nx-wird-card,
+body.nx .nx-menu-card.tall,
+body.nx .nx-tasbih-counter,
+body.nx .home-hero{
+  background:
+    radial-gradient(ellipse at 12% 100%,rgba(205,159,95,.24),transparent 52%),
+    linear-gradient(145deg,#26344D 0%,#3D4E68 64%,#515A68 100%);
+  box-shadow:0 10px 26px rgba(37,47,65,.14);
+}
+body.nx .nx-wird-eyebrow,
+body.nx .nx-wird-sub,
+body.nx .nx-menu-card.tall p,
+body.nx .hero-sub,
+body.nx .hero-last{color:#E3E6EA}
+body.nx .nx-tile-icon{
+  background:#F7F6F4;
+  border-color:#EEEBE5;
+  color:#303642;
+  box-shadow:0 5px 16px rgba(48,40,29,.05);
+}
+body.nx .nx-tile:hover .nx-tile-icon{background:var(--ngold-soft);color:var(--ngreen)}
+body.nx .nx-tile-label{color:#343740}
+body.nx .nx-prayer-card::before{background:linear-gradient(180deg,var(--ngold),#E4C18C)}
+body.nx .nx-mini-compass{background:linear-gradient(145deg,#FCF7EF,#F3E7D4);border-color:#E9DCC8}
+body.nx .nx-pill{background:var(--ngreen-soft);color:var(--ngreen)}
+body.nx .nx-pill.gold,
+body.nx .nx-next-badge{background:var(--ngold-soft);color:#81551E;border-color:#E9D5B7}
+body.nx .nx-btn-green,
+body.nx .btn{
+  background:linear-gradient(135deg,#986126,#BA8240);
+  color:#fff;
+  border:0;
+  border-radius:16px;
+  box-shadow:0 7px 18px rgba(143,91,35,.18);
+}
+body.nx .nx-btn-green:hover,
+body.nx .btn:hover{background:linear-gradient(135deg,#89551E,#AA7434);filter:none}
+body.nx .btn.alt,
+body.nx .btn.light,
+body.nx .nx-btn-ghost{
+  background:#fff;
+  border:1px solid #E7E1D6;
+  color:#383A40;
+  box-shadow:none;
+}
+body.nx .btn.alt:hover,
+body.nx .btn.light:hover,
+body.nx .nx-btn-ghost:hover{background:#FBF7F0;color:#79501F}
+body.nx .nx-wird-btn{background:#fff;color:#70471F}
+body.nx .nx-setting-row:hover,
+body.nx .nx-prayer-row:hover,
+body.nx .nx-menu-card:hover{box-shadow:0 9px 24px rgba(48,40,29,.09)}
+body.nx .nx-chip.active,
+body.nx .nx-mode-btn.active{background:var(--ngreen);border-color:var(--ngreen);color:#fff}
+body.nx .nx-list-btn.active{background:var(--ngreen-soft);border-color:#E8D3B4;color:#80551F}
+body.nx .nx-qibla-vibrate{background:#FBF7F0;border-color:#EAE1D3}
+body.nx .nx-compass-wrap{
+  background:radial-gradient(circle at 50% 43%,#FFFDF9 0%,#FAF1E4 64%,#F0E0C8 100%);
+  border-color:#E4D2B4;
+}
+body.nx .nx-compass-wrap.aligned{border-color:#42A878}
+body.nx .nx-qibla-controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+body.nx .nx-qibla-controls .nx-qibla-vibrate{width:auto;margin:0;padding:9px 12px}
+body.nx .nx-qibla-test{
+  min-height:40px;padding:7px 12px;border:1px solid #E7D8C1;border-radius:13px;
+  background:#fff;color:#80551F;font:600 12px var(--nfont);cursor:pointer;
+}
+body.nx .nx-qibla-test:hover{background:var(--ngold-soft)}
+body.nx .nx-qibla-support{margin:7px 0 0;color:var(--nmuted);font-size:11px;line-height:1.6;text-align:center}
+body.nx input[type="text"],
+body.nx input[type="number"],
+body.nx input[type="time"],
+body.nx input[type="search"],
+body.nx select,
+body.nx textarea{
+  border-color:#E6E0D5;
+  border-radius:15px;
+  background:#FFFEFC;
+  color:var(--nink);
+}
+body.nx input:focus,
+body.nx select:focus,
+body.nx textarea:focus{border-color:#C3924D;box-shadow:0 0 0 4px rgba(195,146,77,.14)}
+body.nx button{
+  font-family:var(--nfont);
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+body.nx button:focus-visible,
+body.nx a:focus-visible,
+body.nx input:focus-visible,
+body.nx select:focus-visible,
+body.nx textarea:focus-visible{
+  outline:3px solid rgba(195,146,77,.42);
+  outline-offset:2px;
+}
+body.nx .mushaf-wrap{background:#FAF8F3;border-color:#E7E1D6}
+body.nx .mushaf-img{box-shadow:0 8px 24px rgba(48,40,29,.12)}
+body.nx .mushaf-opt{border-color:#E7E1D6}
+body.nx .mushaf-opt:hover{border-color:#D7BE9A;background:#FBF7F0}
+body.nx .mushaf-opt.active{border-color:#D2AA70;background:linear-gradient(135deg,#FBF4E9,#FFFCF7);box-shadow:0 4px 14px rgba(143,91,35,.08)}
+body.nx .check-chip{border-color:#E7E1D6;background:#fff;color:#383A40}
+body.nx .check-chip.done{border-color:#D6B783;background:#FBF4E9;color:#79501F}
+body.nx.mushaf-fullscreen{background:#141820}
+body.nx.mushaf-fullscreen #mushaf.section.active,
+body.nx.mushaf-fullscreen #mushaf>.card:first-child{background:#141820}
+body.nx.mushaf-fullscreen #mushaf .mushaf-topbar{
+  background:rgba(38,52,77,.96);
+  border-color:rgba(223,184,126,.38);
+  box-shadow:0 12px 32px rgba(0,0,0,.22);
+}
+body.nx.mushaf-fullscreen #mushafPageBadge{background:#3B4659;color:#F4E6D1;border-color:#8A704D}
+body.nx.mushaf-fullscreen #mushafFullscreenBtn{background:linear-gradient(135deg,#986126,#BA8240);color:#fff;border-color:rgba(255,255,255,.24)}
+body.nx.mushaf-fullscreen .mushaf-fullscreen-select{background:#35435A;color:#fff;border-color:rgba(223,184,126,.4)}
+body.nx.mushaf-fullscreen .mushaf-fullscreen-checks .check-chip{background:rgba(38,52,77,.96);border-color:rgba(223,184,126,.4);color:#F4E6D1}
+body.nx.mushaf-fullscreen .mushaf-fullscreen-checks .check-chip.done{background:#51402B;border-color:#D0A269;color:#FFF3DF}
+body.nx.dark{
+  --nbg:#171819;
+  --ncard:#222326;
+  --nink:#F0EEE9;
+  --nmuted:#B4B0A7;
+  --ngreen:#D0A269;
+  --ngreen-mid:#D0A269;
+  --ngreen-soft:#3C3023;
+  --ngold:#D0A269;
+  --ngold-soft:#392F20;
+  --nline:#3A3937;
+}
+body.nx.dark .app-header{background:linear-gradient(145deg,#202B3D,#343D4B)}
+body.nx.dark .nx-tile-icon,
+body.nx.dark .nx-qibla-vibrate,
+body.nx.dark .nx-qibla-test,
+body.nx.dark .nx-btn-ghost{background:#292A2D;border-color:#414044;color:#E8D1AE}
+body.nx.dark .btn.alt,
+body.nx.dark .btn.light{background:#292A2D;border-color:#414044;color:#E8D1AE}
+body.nx.dark .btn,
+body.nx.dark .nx-btn-green{background:linear-gradient(135deg,#815522,#A87336);color:#fff}
+body.nx.dark .mushaf-wrap{background:#242528;border-color:#414044}
+body.nx.dark .mushaf-opt{background:#252629;border-color:#414044;color:var(--nink)}
+body.nx.dark .mushaf-opt.active{background:#342D23;border-color:#9B7545}
+body.nx.dark .check-chip{background:#292A2D;border-color:#414044;color:#E8D1AE}
+body.nx.dark .check-chip.done{background:#392F20;border-color:#9B7545;color:#F1D7AC}
+body.nx.dark .nx-qibla-support{color:#B4B0A7}
+body.nx.dark input[type="text"],
+body.nx.dark input[type="number"],
+body.nx.dark input[type="time"],
+body.nx.dark input[type="search"],
+body.nx.dark select,
+body.nx.dark textarea{background:#252629;border-color:#444247;color:var(--nink)}
