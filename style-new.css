@@ -434,6 +434,16 @@ body.nx #prayers .nx-card{background:rgba(255,255,255,.92)}
   font-family:var(--nfont);font-size:14px;font-weight:500;cursor:pointer;margin-bottom:8px;text-align:right;
 }
 .nx-list-btn.active{background:var(--ngreen-soft);border-color:#B8DAC9;color:var(--ngreen)}
+.nx-adhan-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;border:1px solid var(--nline);border-radius:14px;background:#fff}
+.nx-adhan-row.active{border-color:#B8DAC9;background:var(--ngreen-soft)}
+.nx-adhan-row .nx-list-btn{margin:0;border:0;background:transparent}
+.nx-adhan-row .nx-list-btn.active{background:transparent}
+.nx-adhan-play{
+  width:40px;height:40px;flex:none;margin-left:6px;
+  display:grid;place-items:center;border:0;border-radius:11px;
+  background:var(--ngreen-soft);color:var(--ngreen);cursor:pointer;
+}
+.nx-adhan-play:active{transform:scale(.94)}
 
 /* ---------- Contenus (الأذكار / الأدعية / الرقية / المكتبة…) ---------- */
 .nx-content-search{

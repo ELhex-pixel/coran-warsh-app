@@ -6,6 +6,8 @@
 'use strict';
 
 const NX_KAABA = { lat: 21.422487, lon: 39.826206 };
+const NX_ADHAN_COUNT = 15;
+function nxAdhanUrl(i){ return 'Adhan%20mp3/azan' + i + '.mp3'; }
 const NX_PRAYERS = [
   { key: 'fajr',    name: 'الفجر',   icon: '<path d="M12 3v2M4.2 4.2l1.4 1.4M19.8 4.2l-1.4 1.4M2 12h2M20 12h2M5 19h14M8 22h8"/>' },
   { key: 'sunrise', name: 'الشروق', icon: '<path d="M12 3v4M5.6 5.6l2.8 2.8M18.4 5.6l-2.8 2.8M3 16h18M7 16a5 5 0 0 1 10 0"/>' },
@@ -119,7 +121,7 @@ function nxDefault(){
     cityKey:'alger', cityName:'الجزائر', lat:36.7538, lon:3.0588, tz:1, elevation:null, gps:false,
     method:'UOIF', asr:'standard', adjust:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},
     alerts:{fajr:true,sunrise:false,dhuhr:true,asr:true,maghrib:true,isha:true},
-    lastAlertDay:'', favs:[], avatar:'', tasbihCount:0, tasbihPhrase:0, contentView:'adhkar', menuFilter:'all', heading:null
+    adhan:1, fired:{}, favs:[], avatar:'', tasbihCount:0, tasbihPhrase:0, contentView:'adhkar', menuFilter:'all', heading:null
   };
 }
 function nxNum(v, fallback, min, max){
@@ -151,7 +153,15 @@ function nxNormalizeState(st){
   out.heading = (nx.heading === null || !Number.isFinite(Number(nx.heading))) ? null : nxNum(nx.heading,0,0,360);
   out.cityName = typeof nx.cityName === 'string' && nx.cityName.trim() ? nx.cityName.slice(0,60) : d.cityName;
   out.cityKey = typeof nx.cityKey === 'string' ? nx.cityKey.slice(0,40) : d.cityKey;
-  out.lastAlertDay = typeof nx.lastAlertDay === 'string' ? nx.lastAlertDay : '';
+  out.adhan = Math.max(0, Math.min(NX_ADHAN_COUNT, Math.floor(nxNum(nx.adhan, 1, 0, NX_ADHAN_COUNT))));
+  const today = new Date();
+  const keepDay = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  out.fired = {};
+  if(nx.fired && typeof nx.fired === 'object'){
+    for(const [k,v] of Object.entries(nx.fired)){
+      if(v && typeof k === 'string' && k.startsWith(keepDay + ':')) out.fired[k] = true;
+    }
+  }
   st.nx = out;
 }
 
@@ -193,7 +203,9 @@ function nxMinutesToHM(min){
 }
 function nxCalcPrayers(date, nx){
   const method = NX_METHODS[nx.method] || NX_METHODS.UOIF;
-  const jd = nxJulian(date);
+  // Midi local fixe : évite toute dérive des horaires au fil de la journée
+  const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+  const jd = nxJulian(noon);
   const { decl, eqt } = nxSunPosition(jd);
   const lat = nx.lat, lon = nx.lon, tz = nx.tz;
   const dhuhr = 12 + tz - lon / 15 - eqt / 60;
@@ -344,6 +356,7 @@ function nxRefresh(){
   document.getElementById('nxHomeBar').style.width = (document.getElementById('overallBar')?.style.width || '0%');
   document.getElementById('nxHomeStreak').textContent = n(calcStreak()) + ' يوم مواظبة';
   nxRenderPrayers(prayers, now, bearing);
+  nxUpdateAdhanLabel();
   nxRenderContent();
   nxRenderAvatar();
 }
@@ -669,38 +682,75 @@ function nxMenuFilter(cat){
   document.querySelectorAll('#nxMenuGrid .nx-menu-card').forEach(c=>c.classList.toggle('nx-hidden', cat!=='all' && c.dataset.cat!==cat));
 }
 
-/* ---------- Notifications d'Adhan (audio downloads/adhan.mp3 si présent) ---------- */
+/* ---------- صوت الأذان : 15 مقطعاً محلياً + تنبيه واهتزاز ---------- */
 let nxAdhanAudio = null;
-function nxPlayAdhan(){
-  try{
-    if(!nxAdhanAudio) nxAdhanAudio = new Audio('downloads/adhan.mp3');
-    nxAdhanAudio.currentTime = 0;
-    nxAdhanAudio.play().catch(()=>{});
-  }catch(e){}
+function nxStopAdhan(){
+  if(nxAdhanAudio){ try{ nxAdhanAudio.pause(); nxAdhanAudio.currentTime = 0; }catch(e){} }
+}
+function nxPlayAdhan(num){
+  const idx = (num === undefined) ? state.nx.adhan : num;
+  nxStopAdhan();
+  if(idx > 0){
+    try{
+      nxAdhanAudio = new Audio(nxAdhanUrl(idx));
+      nxAdhanAudio.play().catch(()=>{});
+    }catch(e){}
+  }
   if(navigator.vibrate) navigator.vibrate([300,150,300]);
+}
+function nxUpdateAdhanLabel(){
+  const el = document.getElementById('nxAdhanLabel');
+  if(!el) return;
+  el.textContent = state.nx.adhan > 0 ? `الأذان ${n(state.nx.adhan)}` : 'تنبيه بدون صوت';
+}
+function nxOpenAdhan(){
+  const cur = state.nx.adhan;
+  let rows = `<button type="button" class="nx-list-btn ${cur===0?'active':''}" onclick="nxChooseAdhan(0)"><span>تنبيه واهتزاز بدون صوت</span><span class="nx-muted">${cur===0?'مختار':''}</span></button>`;
+  for(let i=1;i<=NX_ADHAN_COUNT;i++){
+    rows += `<div class="nx-adhan-row ${cur===i?'active':''}">
+      <button type="button" class="nx-list-btn ${cur===i?'active':''}" onclick="nxChooseAdhan(${i})" style="flex:1;border:0;background:transparent"><span>الأذان ${n(i)}</span><span class="nx-muted">${cur===i?'مختار':'اختيار'}</span></button>
+      <button type="button" class="nx-adhan-play" onclick="nxPreviewAdhan(${i})" aria-label="استماع الأذان ${n(i)}"><svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6V6Z"/></svg></button>
+    </div>`;
+  }
+  nxShowSheet('صوت الأذان', rows + `<p class="nx-source-box">مقاطع الأذان محفوظة داخل التطبيق وتعمل بدون إنترنت بعد أول تشغيل. يمكنك اختيار المقطع المناسب أو الاكتفاء بالتنبيه والاهتزاز.</p>`);
+}
+function nxPreviewAdhan(i){
+  if(i < 1 || i > NX_ADHAN_COUNT) return;
+  nxPlayAdhan(i);
+  showToast(`الأذان ${n(i)}`);
+}
+function nxChooseAdhan(i){
+  state.nx.adhan = Math.max(0, Math.min(NX_ADHAN_COUNT, parseInt(i,10)||0));
+  saveState(); nxCloseSheet(); nxUpdateAdhanLabel();
+  // تحميل المقطع مسبقاً ليكون متاحاً بدون إنترنت
+  if(state.nx.adhan > 0 && 'caches' in window){
+    fetch(nxAdhanUrl(state.nx.adhan)).then(r=>{ if(r.ok) return caches.open('quran-adhan-audio').then(c=>c.put(nxAdhanUrl(state.nx.adhan), r.clone())); }).catch(()=>{});
+  }
+  showToast(state.nx.adhan > 0 ? `تم اختيار الأذان ${n(state.nx.adhan)} ✓` : 'تم إيقاف صوت الأذان');
 }
 function nxCheckPrayerAlerts(){
   if(!state.nx) return;
   const nx = state.nx;
   const now = new Date();
   const today = todayStr();
-  if(nx.lastAlertDay === today) return;
+  const nowMin = now.getHours() * 60 + now.getMinutes();
   const prayers = nxCalcPrayers(now, nx);
   for(const p of NX_PRAYERS){
     if(!nx.alerts[p.key]) continue;
     const t = prayers[p.key];
-    if(now.getHours() === t.h && now.getMinutes() === t.m){
-      nx.lastAlertDay = today;
-      saveState();
-      const msg = `حان وقت صلاة ${p.name} — ${nx.cityName}`;
-      if('Notification' in window && Notification.permission === 'granted'){
-        try{ navigator.serviceWorker.ready.then(reg=>reg.showNotification('مواقيت الصلاة', { body:msg, icon:'icons/icon-192.png', badge:'icons/icon-192.png', dir:'rtl', lang:'ar' })).catch(()=>new Notification('مواقيت الصلاة',{body:msg})); }
-        catch(e){ try{ new Notification('مواقيت الصلاة',{body:msg}); }catch(_){} }
-      }
-      nxPlayAdhan();
-      showToast(msg);
-      break;
+    const tMin = t.h * 60 + t.m;
+    const key = today + ':' + p.key;
+    if(nx.fired[key] || nowMin < tMin || nowMin > tMin + 2) continue;
+    nx.fired[key] = true;
+    if(Object.keys(nx.fired).length > 40) nx.fired = { [key]: true };
+    saveState();
+    const msg = `حان وقت صلاة ${p.name} — ${nx.cityName}`;
+    if('Notification' in window && Notification.permission === 'granted'){
+      try{ navigator.serviceWorker.ready.then(reg=>reg.showNotification('مواقيت الصلاة', { body:msg, icon:'icons/icon-192.png', badge:'icons/icon-192.png', dir:'rtl', lang:'ar' })).catch(()=>new Notification('مواقيت الصلاة',{body:msg})); }
+      catch(e){ try{ new Notification('مواقيت الصلاة',{body:msg}); }catch(_){} }
     }
+    nxPlayAdhan();
+    showToast(msg);
   }
 }
 function nxRequestNotifications(){

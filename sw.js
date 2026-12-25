@@ -1,5 +1,6 @@
-﻿const CACHE_NAME = 'quran-program-v15';
+﻿const CACHE_NAME = 'quran-program-v16';
 const PAGES_CACHE = 'quran-mushaf-pages';
+const ADHAN_CACHE = 'quran-adhan-audio';
 const ASSETS = [
   './',
   './index.html',
@@ -9,10 +10,14 @@ const ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
+const DEFAULT_ADHAN = './Adhan%20mp3/azan1.mp3';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+  event.waitUntil(Promise.all([
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)),
+    caches.open(ADHAN_CACHE).then((cache) => cache.add(DEFAULT_ADHAN).catch(() => {}))
+  ]));
 });
 
 self.addEventListener('activate', (event) => {
@@ -62,10 +67,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Mushaf images: dedicated persistent cache so downloaded pages survive app updates.
+  // Mushaf images & Adhan audio: persistent caches surviving app updates.
   const isMushafImage = /\/pages_(asbahani|tajwid|shatibiyya)\/\d{3}\.webp$/.test(url.pathname);
+  const isAdhanAudio = /\/Adhan(%20| )mp3\/azan\d{1,2}\.mp3$/.test(url.pathname);
 
   event.respondWith((async () => {
+    if (isAdhanAudio) {
+      const audioCache = await caches.open(ADHAN_CACHE);
+      const saved = await audioCache.match(event.request);
+      if (saved) return saved;
+      try {
+        const response = await fetch(event.request);
+        if (response && response.status === 200) {
+          try { await audioCache.put(event.request, response.clone()); } catch (e) {}
+        }
+        return response;
+      } catch (error) {
+        return new Response('', { status: 504 });
+      }
+    }
     const pageCache = await caches.open(PAGES_CACHE);
     if (isMushafImage) {
       const saved = await pageCache.match(event.request);
