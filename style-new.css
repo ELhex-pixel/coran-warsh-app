@@ -771,3 +771,43 @@ body.nx.dark input[type="time"],
 body.nx.dark input[type="search"],
 body.nx.dark select,
 body.nx.dark textarea{background:#252629;border-color:#444247;color:var(--nink)}
+
+/* Daily plan cards use neutral surfaces and legible text in both themes. */
+body.nx .task-group-title{color:#26344D}
+body.nx .group-count{background:#F7EDDF;color:#70471F}
+body.nx .group-dot{background:#9B682F}
+body.nx .task-card{
+  background:#FFFFFF;
+  border-color:#E8E5DF;
+  box-shadow:0 4px 14px rgba(48,40,29,.045);
+}
+body.nx .task-card:hover{background:#FCF8F1;border-color:#D7BE9A}
+body.nx .task-card.done{background:#FBF7F0;border-color:#E5D5BB}
+body.nx .task-card .task-title{color:#26344D}
+body.nx .task-card.done .task-title{color:#75654F}
+body.nx .task-card .task-meta{color:#747982}
+body.nx .task-check{background:#FFFFFF;border-color:#C3924D}
+body.nx .task-check input:checked + .check-mark{background:#9B682F}
+body.nx .task-check input:focus-visible + .check-mark{outline-color:rgba(195,146,77,.45)}
+body.nx .task-icon.new{background:#F7EDDF;color:#8A5A24}
+body.nx .task-menu summary{background:#FFFFFF;border-color:#E8E5DF;color:#747982}
+body.nx .task-menu[open] summary{background:#FBF3E5;color:#80551F;border-color:#E5D5BB}
+body.nx .task-menu-pop{background:#FFFFFF;border-color:#E8E5DF}
+body.nx .task-menu-pop button{color:#343740}
+body.nx .task-menu-pop button:hover{background:#FBF7F0}
+body.nx.dark .task-group-title{color:#F0EEE9}
+body.nx.dark .group-count{background:#392F20;color:#E8D1AE}
+body.nx.dark .task-card{background:#252629;border-color:#414044;box-shadow:none}
+body.nx.dark .task-card:hover{background:#302F2B;border-color:#6D5838}
+body.nx.dark .task-card.done{background:#302A21;border-color:#574830}
+body.nx.dark .task-card .task-title{color:#F0EEE9}
+body.nx.dark .task-card.done .task-title{color:#D0C5B3}
+body.nx.dark .task-card .task-meta{color:#B4B0A7}
+body.nx.dark .task-check{background:#252629;border-color:#9B7545}
+body.nx.dark .task-check input:checked + .check-mark{background:#A87336}
+body.nx.dark .task-icon.new{background:#392F20;color:#E8D1AE}
+body.nx.dark .task-menu summary{background:#292A2D;border-color:#414044;color:#E8D1AE}
+body.nx.dark .task-menu[open] summary{background:#392F20;border-color:#6D5838;color:#E8D1AE}
+body.nx.dark .task-menu-pop{background:#252629;border-color:#414044}
+body.nx.dark .task-menu-pop button{color:#E8D1AE}
+body.nx.dark .task-menu-pop button:hover{background:#302F2B}

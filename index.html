@@ -424,6 +424,7 @@
     .bookmark-actions{display:flex; gap:6px}
     .bookmark-actions .btn{min-height:36px; padding:7px 10px; font-size:12px}
     .mushaf-checks{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+    .mushaf-fullscreen-checks{display:none}
     .check-chip{
       display:inline-flex; align-items:center; gap:8px;
       min-height:42px; padding:8px 14px;
@@ -639,8 +640,14 @@
     body.dark .home-quick-card{background:var(--card)}
     body.dark .mushaf-wrap{background:#18201d; border-color:#33423c}
     body.dark .bookmark-item{background:#1a2320}
-    body.dark .seg-card,.juz-cell,.mushaf-opt,.quiz-opt,.task-card,.q-btn{background:#1c2522; border-color:#364540; color:var(--ink)}
-    body.dark .seg-card.active,.mushaf-opt.active{background:#1a332b; border-color:#3f7a63}
+    body.dark .seg-card,
+    body.dark .juz-cell,
+    body.dark .mushaf-opt,
+    body.dark .quiz-opt,
+    body.dark .task-card,
+    body.dark .q-btn{background:#1c2522; border-color:#364540; color:var(--ink)}
+    body.dark .seg-card.active,
+    body.dark .mushaf-opt.active{background:#1a332b; border-color:#3f7a63}
     body.dark .picker-card{background:linear-gradient(135deg,#1b2a25,#23261f); border-color:#364540}
     body.dark .picker-nav,.picker-toggle{background:#1c2522; color:#bfe6d3; border-color:#3a4a44}
     body.dark .week-strip{background:#18201d; border-color:#31403a}
