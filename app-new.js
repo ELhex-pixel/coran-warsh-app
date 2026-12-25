@@ -7,6 +7,9 @@
 
 const NX_KAABA = { lat: 21.422487, lon: 39.826206 };
 const NX_ADHAN_COUNT = 15;
+const QuranInteraction = window.QuranInteraction;
+let nxQiblaHapticArmed = true;
+let nxQiblaAligned = false;
 function nxAdhanUrl(i){ return 'Adhan%20mp3/azan' + i + '.mp3'; }
 const NX_PRAYERS = [
   { key: 'fajr',    name: 'الفجر',   icon: '<path d="M12 3v2M4.2 4.2l1.4 1.4M19.8 4.2l-1.4 1.4M2 12h2M20 12h2M5 19h14M8 22h8"/>' },
@@ -117,13 +120,14 @@ const NX_LIVE = [
 
 /* ---------- Normalisation de state.nx (sans toucher aux champs existants) ---------- */
 function nxDefault(){
+  const prayerPreferences = QuranInteraction.normalizePrayerPreferences({}, true);
   return {
     cityKey:'alger', cityName:'الجزائر', lat:36.7538, lon:3.0588, tz:1, elevation:null, gps:false,
     method:'UOIF', asr:'standard', adjust:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},
     alerts:{fajr:true,sunrise:false,dhuhr:true,asr:true,maghrib:true,isha:true},
-    modes:{fajr:'audio',sunrise:'vibrate',dhuhr:'audio',asr:'audio',maghrib:'audio',isha:'audio'},
-    adhans:{},
-    adhan:1, fired:{}, favs:[], avatar:'', tasbihCount:0, tasbihPhrase:0, contentView:'adhkar', menuFilter:'all', heading:null
+    modes:prayerPreferences.modes, adhans:prayerPreferences.adhans,
+    adhan:1, fired:{}, favs:[], avatar:'', tasbihCount:0, tasbihPhrase:0, contentView:'adhkar', menuFilter:'all', heading:null,
+    qiblaVibrate:false
   };
 }
 function nxNum(v, fallback, min, max){
@@ -133,7 +137,8 @@ function nxNum(v, fallback, min, max){
 function nxNormalizeState(st){
   if(!st || typeof st !== 'object') return;
   const d = nxDefault();
-  const nx = (st.nx && typeof st.nx === 'object') ? st.nx : {};
+  const hasSavedNx = !!(st.nx && typeof st.nx === 'object');
+  const nx = hasSavedNx ? st.nx : {};
   const out = Object.assign({}, d, nx);
   out.lat = nxNum(nx.lat, d.lat, -90, 90);
   out.lon = nxNum(nx.lon, d.lon, -180, 180);
@@ -144,20 +149,13 @@ function nxNormalizeState(st){
   out.adjust = Object.assign({}, d.adjust);
   for(const k of Object.keys(d.adjust)) out.adjust[k] = Math.round(nxNum(nx.adjust && nx.adjust[k], 0, -60, 60));
   out.alerts = Object.assign({}, d.alerts);
-  out.modes = Object.assign({}, d.modes);
+  const prayerPreferences = QuranInteraction.normalizePrayerPreferences(nx, !hasSavedNx);
+  out.modes = prayerPreferences.modes;
   for(const p of NX_PRAYERS){
-    out.alerts[p.key] = !!(nx.alerts && nx.alerts[p.key]);
-    out.modes[p.key] = ['audio','vibrate','silent'].includes(nx.modes && nx.modes[p.key]) ? nx.modes[p.key] : 'audio';
+    out.alerts[p.key] = hasSavedNx ? !!(nx.alerts && nx.alerts[p.key]) : !!d.alerts[p.key];
   }
-  out.adhans = {};
-  if(nx.adhans && typeof nx.adhans === 'object'){
-    for(const p of NX_PRAYERS){
-      const v = nx.adhans[p.key];
-      if(v === null || v === undefined || v === '' || v === 'default') continue;
-      const num = Math.floor(nxNum(v, -1, 0, NX_ADHAN_COUNT));
-      if(num >= 0) out.adhans[p.key] = num;
-    }
-  }
+  out.adhans = prayerPreferences.adhans;
+  out.qiblaVibrate = nx.qiblaVibrate === true;
   out.gps = !!nx.gps;
   out.favs = Array.isArray(nx.favs) ? nx.favs.filter(x=>typeof x==='string').slice(0,200) : [];
   out.avatar = typeof nx.avatar === 'string' && nx.avatar.startsWith('data:image/') ? nx.avatar.slice(0,250000) : '';
@@ -399,6 +397,11 @@ function nxRenderPrayers(prayers, now, bearing){
   const angleEl = document.getElementById('nxQiblaAngle');
   if(angleEl) angleEl.textContent = n(Math.round(bearing)) + '°';
   const needle = document.getElementById('nxCompassNeedle');
+  const compassWrap = document.getElementById('nxCompassWrap');
+  if(compassWrap) compassWrap.classList.toggle('aligned', nxQiblaAligned);
+  if(angleEl) angleEl.classList.toggle('aligned', nxQiblaAligned);
+  const hapticSwitch = document.getElementById('nxQiblaVibrateSwitch');
+  if(hapticSwitch) hapticSwitch.checked = nx.qiblaVibrate;
   if(needle){
     const rot = nx.heading === null ? bearing : bearing - nx.heading;
     needle.style.transform = `rotate(${rot.toFixed(1)}deg)`;
@@ -418,16 +421,17 @@ function nxRenderPrayers(prayers, now, bearing){
     const t = prayers[p.key];
     const isNext = next.key === p.key;
     const on = !!nx.alerts[p.key];
-    return `<div class="nx-prayer-row ${isNext?'next':''}">
+    const mode = nx.modes[p.key] || 'silent';
+    const modeChoice = NX_MODES.find(m=>m.key===mode) || NX_MODES[2];
+    const modeLabel = modeChoice.key === 'audio' ? `صوت واهتزاز، ${nxAdhanName(nxPrayerAdhan(p.key))}` : modeChoice.key === 'vibrate' ? 'اهتزاز فقط' : 'صامت';
+    return `<button type="button" class="nx-prayer-row ${isNext?'next':''}" onclick="nxOpenPrayerAlerts('${p.key}')" aria-label="إعدادات ${p.name}: ${modeLabel}${on?'، التنبيه مفعّل':'، التنبيه متوقف'}">
       <span class="nx-prayer-row-name"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true">${p.icon}</svg><span>${p.name}</span></span>
       <span class="nx-prayer-row-right">
         ${isNext ? '<span class="nx-next-badge">القادمة</span>' : ''}
         <span class="nx-prayer-row-time">${n(t.str)}</span>
-        <button type="button" class="nx-notif-btn ${on?'on':''}" onclick="nxToggleAlert('${p.key}')" aria-label="تنبيه ${p.name}" aria-pressed="${on}">
-          <svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9Z"/><path d="M10 21h4"/></svg>
-        </button>
+        <span class="nx-mode-indicator ${modeChoice.key}" title="${modeLabel}" aria-hidden="true"><svg class="nx-icon" viewBox="0 0 24 24">${modeChoice.icon}</svg></span>
       </span>
-    </div>`;
+    </button>`;
   }).join('');
 }
 function nxToggleAlert(key){
@@ -504,9 +508,18 @@ function nxEnableCompass(){
       if(typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
       if(typeof h === 'number' && Number.isFinite(h)){
         state.nx.heading = ((h % 360) + 360) % 360;
+        const bearing = nxQiblaBearing(state.nx.lat, state.nx.lon);
+        const difference = QuranInteraction.angularDifference(state.nx.heading, bearing);
+        const transition = QuranInteraction.updateAlignmentHysteresis(nxQiblaHapticArmed, difference);
+        nxQiblaAligned = transition.aligned;
+        nxQiblaHapticArmed = transition.armed;
+        if(transition.shouldVibrate && state.nx.qiblaVibrate && typeof navigator.vibrate === 'function'){
+          if(navigator.vibrate(250) === false) showToast('تعذر الاهتزاز على هذا الجهاز');
+        }
         nxRefresh();
       }
     };
+    if(nxCompassHandler) window.removeEventListener('deviceorientation', nxCompassHandler, true);
     window.addEventListener('deviceorientation', handler, true);
     nxCompassHandler = handler;
     showToast('تم تفعيل بوصلة الجهاز ✓');
@@ -516,6 +529,16 @@ function nxEnableCompass(){
   } else start();
 }
 let nxCompassHandler = null;
+function nxSetQiblaVibrate(enabled){
+  state.nx.qiblaVibrate = !!enabled;
+  nxQiblaHapticArmed = true;
+  saveState();
+  if(enabled && typeof navigator.vibrate !== 'function'){
+    showToast('الاهتزاز غير مدعوم في هذا المتصفح أو الجهاز');
+  }else{
+    showToast(enabled ? 'تم تفعيل الاهتزاز عند القبلة' : 'تم إيقاف الاهتزاز عند القبلة');
+  }
+}
 
 /* ---------- Panneaux / modales ---------- */
 let nxSheetBackFn = null;
@@ -718,11 +741,11 @@ function nxMenuFilter(cat){
 /* ---------- الأذان : 15 مقطعاً + اختيار صوت / اهتزاز / صامت لكل صلاة ---------- */
 let nxAdhanAudio = null;
 const NX_MODES = [
-  { key:'audio',   label:'صوت',    icon:'<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>' },
-  { key:'vibrate', label:'اهتزاز', icon:'<rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4 9v6M20 9v6"/>' },
+  { key:'audio',   label:'صوت واهتزاز',    icon:'<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>' },
+  { key:'vibrate', label:'اهتزاز فقط', icon:'<rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4 9v6M20 9v6"/>' },
   { key:'silent',  label:'صامت',   icon:'<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6m0-6-5 6"/>' }
 ];
-function nxModeLabel(mode){ const m = NX_MODES.find(x=>x.key===mode); return m ? m.label : 'صوت'; }
+function nxModeLabel(mode){ const m = NX_MODES.find(x=>x.key===mode); return m ? m.label : 'صوت واهتزاز'; }
 function nxPrayerAdhan(key){
   const v = state.nx.adhans && state.nx.adhans[key];
   return (v === undefined || v === null) ? state.nx.adhan : v;
@@ -746,8 +769,11 @@ function nxPlayAdhan(num, mode){
     if(idx > 0){
       try{
         nxAdhanAudio = new Audio(nxAdhanUrl(idx));
-        nxAdhanAudio.play().catch(()=>{});
-      }catch(e){}
+        nxAdhanAudio.play().catch(()=>showToast('تعذر تشغيل الأذان. تحقق من إعدادات الصوت أو اتصالك بالإنترنت.'));
+      }catch(error){
+        console.error('تعذر تشغيل الأذان:',error);
+        showToast('تعذر تشغيل الأذان في هذا المتصفح.');
+      }
     }
   }
   if(navigator.vibrate) navigator.vibrate([300,150,300]);
@@ -796,6 +822,7 @@ function nxOpenPrayerAlerts(focusKey){
     const modesHtml = NX_MODES.map(m=>`<button type="button" class="nx-mode-btn ${mode===m.key?'active':''}" onclick="nxSetPrayerMode('${p.key}','${m.key}')"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true">${m.icon}</svg><span>${m.label}</span></button>`).join('');
     let tracks = `<button type="button" class="nx-list-btn ${inherited?'active':''}" onclick="nxSetPrayerAdhan('${p.key}','default')"><span>الافتراضي (${nxAdhanName(nx.adhan)})</span><span class="nx-muted">${inherited?'مختار':''}</span></button>`;
     tracks += nxAdhanRows(inherited ? -1 : track, i => `nxSetPrayerAdhan('${p.key}',${i})`);
+    const trackPicker = mode === 'audio' ? `<div class="nx-field"><label>مقطع الأذان لهذه الصلاة</label>${tracks}</div>` : '';
     const html = `
       <div class="nx-alert-card" style="margin-bottom:14px">
         <div class="nx-alert-card-head">
@@ -805,9 +832,9 @@ function nxOpenPrayerAlerts(focusKey){
         <p class="nx-muted" style="margin:4px 0 0;font-size:12.5px">${nx.alerts[p.key]?'التنبيه مفعّل':'التنبيه متوقف — لا صوت ولا اهتزاز'}</p>
         <div class="nx-field" style="margin:12px 0 4px"><label>طريقة التنبيه</label><div class="nx-mode-row">${modesHtml}</div></div>
       </div>
-      <div class="nx-field"><label>مقطع الأذان لهذه الصلاة</label>${tracks}</div>
+      ${trackPicker}
       <button type="button" class="nx-btn-ghost" style="width:100%;margin-bottom:10px" onclick="nxApplyPrayerToAll('${p.key}')">تطبيق إعدادات ${p.name} على جميع الصلوات</button>
-      <p class="nx-source-box">« صوت » يشغّل المقطع المختار مع اهتزاز، « اهتزاز » يكتفي بالاهتزاز، و« صامت » يكتفي بإشعار مرئي بلا صوت ولا اهتزاز.</p>`;
+      <p class="nx-source-box">« صوت واهتزاز » يشغّل المقطع المختار مع اهتزاز، « اهتزاز فقط » يكتفي بالاهتزاز، و« صامت » يكتفي بإشعار مرئي بلا صوت ولا اهتزاز.</p>`;
     nxShowSheet(`إعدادات ${p.name}`, html, nxOpenPrayerAlerts);
     nxSheetDetailKey = p.key;
     return;

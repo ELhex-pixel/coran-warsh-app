@@ -1,10 +1,11 @@
-﻿const CACHE_NAME = 'quran-program-v17';
+﻿const CACHE_NAME = 'quran-program-v19';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const ASSETS = [
   './',
   './index.html',
   './style-new.css',
+  './interaction-logic.js',
   './app-new.js',
   './manifest.json',
   './icons/icon-192.png',
@@ -13,7 +14,6 @@ const ASSETS = [
 const DEFAULT_ADHAN = './Adhan%20mp3/azan1.mp3';
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
   event.waitUntil(Promise.all([
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)),
     caches.open(ADHAN_CACHE).then((cache) => cache.add(DEFAULT_ADHAN).catch(() => {}))

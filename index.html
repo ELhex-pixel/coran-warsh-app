@@ -440,16 +440,29 @@
     body.mushaf-fullscreen header,body.mushaf-fullscreen nav.tabs{display:none}
     body.mushaf-fullscreen main{max-width:none; height:100dvh; padding:0; margin:0}
     body.mushaf-fullscreen #mushaf.section.active{position:fixed; inset:0; z-index:100; display:block; overflow:auto; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background:#0b100d; animation:none}
-    body.mushaf-fullscreen #mushaf>.card:first-child{display:flex; flex-direction:column; width:100%; height:100%; min-height:0; margin:0; padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left)); border:0; border-radius:0; background:#0b100d; box-shadow:none}
+    body.mushaf-fullscreen #mushaf>.card:first-child{display:flex; flex-direction:column; width:100%; height:100%; min-height:0; margin:0; padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left)); border:0; border-radius:0; background:#0b100d; box-shadow:none; position:relative}
     body.mushaf-fullscreen #mushaf>.card:not(:first-child),body.mushaf-fullscreen #mushafOptionsField,body.mushaf-fullscreen #mushafMeta,body.mushaf-fullscreen #mushafViewer .page-jump{display:none !important}
-    body.mushaf-fullscreen #mushaf .row-between:first-child{flex:0 0 auto; margin-bottom:8px}
+    body.mushaf-fullscreen #mushaf .mushaf-topbar{position:absolute; z-index:5; inset:calc(env(safe-area-inset-top) + 8px) max(10px,env(safe-area-inset-right)) auto max(10px,env(safe-area-inset-left)); margin:0; padding:10px; border:1px solid rgba(255,255,255,.12); border-radius:16px; background:rgba(11,16,13,.92); opacity:0; pointer-events:none; transform:translateY(-8px); transition:opacity .18s ease,transform .18s ease}
+    body.mushaf-fullscreen.mushaf-controls-visible #mushaf .mushaf-topbar{opacity:1; pointer-events:auto; transform:translateY(0)}
     body.mushaf-fullscreen #mushaf h2{color:#f3f7f3; font-size:18px}
     body.mushaf-fullscreen #mushafPageBadge{background:#173f34; color:#eaf4ef; border-color:#295f4c}
-    body.mushaf-fullscreen #mushafViewer{display:flex; flex:1; flex-direction:column; min-height:0}
-    body.mushaf-fullscreen #mushafViewer .mushaf-wrap{display:flex; flex:1; align-items:center; justify-content:center; min-height:0; margin:0; padding:0; border:0; border-radius:10px; background:#111814; overflow:auto}
-    body.mushaf-fullscreen #mushafImg{width:auto; height:auto; max-width:100%; max-height:100%; object-fit:contain}
-    body.mushaf-fullscreen #mushafViewer .nav-pages{flex:0 0 auto; margin-top:8px}
+    body.mushaf-fullscreen #mushafViewer{display:flex; flex:1; flex-direction:column; min-height:0; position:relative}
+    body.mushaf-fullscreen #mushafViewer .mushaf-wrap{display:flex; flex:1; align-items:center; justify-content:center; min-height:0; margin:0; padding:0; border:0; border-radius:10px; background:#111814; overflow:hidden; touch-action:none}
+    body.mushaf-fullscreen #mushafImg{width:auto; height:auto; max-width:100%; max-height:100%; object-fit:contain; transform-origin:center; will-change:transform; user-select:none; -webkit-user-drag:none}
+    body.mushaf-fullscreen #mushafViewer .nav-pages,body.mushaf-fullscreen #mushafChecks{display:none}
+    body.mushaf-fullscreen #mushaf .mushaf-fullscreen-checks{display:none; position:absolute; z-index:5; inset:auto max(10px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 8px) max(10px,env(safe-area-inset-left)); margin:0; justify-content:center; opacity:0; pointer-events:none; transition:opacity .18s ease}
+    body.mushaf-fullscreen.mushaf-controls-visible #mushaf .mushaf-fullscreen-checks{display:flex; opacity:1; pointer-events:auto}
+    body.mushaf-fullscreen #mushaf .mushaf-fullscreen-select{display:block}
     body.mushaf-fullscreen #mushafFullscreenBtn{background:#183f34; color:#fff; border:1px solid rgba(255,255,255,.18); box-shadow:none}
+    .mushaf-fullscreen-select{display:none; min-height:38px; max-width:190px; border:1px solid rgba(255,255,255,.22); border-radius:10px; padding:6px 8px; background:#183f34; color:#fff; font:700 12px var(--font)}
+    .mushaf-fullscreen-checks .check-chip{background:rgba(20,43,33,.94); border-color:rgba(255,255,255,.22); color:#f3f7f3}
+    .mushaf-fullscreen-checks .check-chip.done{background:#14513f; border-color:#6cb18d}
+    @media(max-width:520px){
+      body.mushaf-fullscreen #mushaf .mushaf-topbar{gap:6px}
+      body.mushaf-fullscreen #mushaf .mushaf-topbar h2{display:none}
+      body.mushaf-fullscreen .mushaf-actions{gap:5px}
+      .mushaf-fullscreen-select{max-width:130px}
+    }
 
     .mushaf-switch{display:grid; grid-template-columns:1fr; gap:10px}
     .mushaf-opt{display:flex; align-items:center; gap:12px; width:100%; padding:14px; border:1px solid #dbe7e1; background:#fff; border-radius:16px; cursor:pointer; text-align:right; transition:all .18s ease; min-height:64px; font-family:var(--font); position:relative}
@@ -913,6 +926,7 @@
           <div class="nx-qibla-fact"><span>خط العرض / الطول</span><strong id="nxQiblaCoords">--</strong></div>
         </div>
         <button type="button" class="nx-btn-ghost" style="margin-top:12px;width:100%" onclick="nxEnableCompass()"><svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4 4-2Z"/></svg><span>معايرة البوصلة</span></button>
+        <label class="nx-qibla-vibrate"><input type="checkbox" id="nxQiblaVibrateSwitch" onchange="nxSetQiblaVibrate(this.checked)"><span>اهتزاز عند القبلة</span></label>
       </div>
 
       <div class="nx-dates">
@@ -1090,10 +1104,15 @@
 
     <section class="section" id="mushaf">
       <div class="card">
-        <div class="row-between">
+        <div class="row-between mushaf-topbar">
           <h2 style="margin:0">المصحف (ورش)</h2>
           <div class="mushaf-actions">
             <span class="score-pill" id="mushafPageBadge">صفحة 1</span>
+            <select class="mushaf-fullscreen-select" id="mushafFullscreenSelect" aria-label="اختر المصحف" onchange="changeMushaf(this.value)">
+              <option value="asbahani">الأصبهاني</option>
+              <option value="tajwid">التجويد الملون</option>
+              <option value="shatibiyya">الشاطبية</option>
+            </select>
             <button type="button" class="btn light small bookmark-btn" id="bookmarkPageBtn" aria-label="حفظ الصفحة في الصفحات المحفوظة" aria-pressed="false" title="حفظ الصفحة" onclick="toggleBookmark()">
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg>
             </button>
@@ -1140,6 +1159,7 @@
             <button class="btn" onclick="jumpToPage()">فتح</button>
           </div>
           <div class="mushaf-checks" id="mushafChecks"></div>
+          <div class="mushaf-checks mushaf-fullscreen-checks" id="mushafFullscreenChecks"></div>
         </div>
       </div>
 
@@ -1380,6 +1400,7 @@
     </div>
   </div>
 
+<script src="interaction-logic.js"></script>
 <script src="app-new.js"></script>
 <script>
 const JUZ_START = [1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582,605];
@@ -1512,12 +1533,18 @@ function markActivity(){ state.activityDays[todayStr()]=true; }
 function showTab(id){
   const target = (id==='ward') ? 'home' : id;
   const el = document.getElementById(target); if(!el) return;
+  if(target!=='mushaf' && document.body.classList.contains('mushaf-fullscreen')) toggleMushafFullscreen(false);
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   el.classList.add('active');
   const navKey = (typeof nxTabForSection==='function') ? nxTabForSection(target) : target;
   document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.tab===navKey;t.classList.toggle('active',active);if(active)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
   if(target==='home' || target==='homeNew'){ renderTodayPlan(); renderReviewPlan(); renderBookmarks(); }
-  if(target==='mushaf'){ renderPages(); renderMushaf(); renderJuzMap(); }
+  if(target==='mushaf'){
+    currentPage = Math.max(1, Math.min(604, parseInt(state.lastPage||state.currentPage||1,10)));
+    state.currentPage = currentPage;
+    renderPages(); renderMushaf(); renderJuzMap();
+    toggleMushafFullscreen(true);
+  }
   if(target==='quiz'){ buildQuizJuzSelect(); }
   if(typeof nxRefresh==='function') nxRefresh();
   window.scrollTo({top:0,behavior:'smooth'});
@@ -1992,6 +2019,8 @@ function syncMushafUI(){
     el.classList.toggle('active', on);
     el.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  const select=document.getElementById('mushafFullscreenSelect');
+  if(select) select.value=k;
 }
 function changeMushaf(v){ if(!MUSHAFS[v]) return; state.settings.mushaf=v; saveState(); renderMushaf(); syncMushafUI(); showToast('تم تغيير المصحف'); }
 function setCurrentPage(p, openTab){
@@ -1999,6 +2028,7 @@ function setCurrentPage(p, openTab){
   state.currentPage = currentPage;
   state.lastPage = currentPage;
   saveState();
+  resetMushafZoom();
   renderMushaf();
   if(openTab) showTab('mushaf');
 }
@@ -2077,13 +2107,123 @@ function removeBookmark(page){
   renderBookmarks();
   showToast('تم حذف الصفحة المحفوظة');
 }
-function toggleMushafFullscreen(){
-  const active=document.body.classList.toggle('mushaf-fullscreen');
+function toggleMushafFullscreen(desiredState){
+  const wasActive=document.body.classList.contains('mushaf-fullscreen');
+  const active=typeof desiredState==='boolean' ? desiredState : !wasActive;
+  if(active && !wasActive) resetMushafZoom();
+  document.body.classList.toggle('mushaf-fullscreen',active);
   const button=document.getElementById('mushafFullscreenBtn');
   button.setAttribute('aria-pressed',String(active));
-  button.querySelector('.mushaf-fullscreen-label').textContent=active?'إنهاء ملء الشاشة':'ملء الشاشة';
-  if(active) document.getElementById('mushaf').scrollTop=0;
-  else window.scrollTo({top:0,behavior:'smooth'});
+  button.querySelector('.mushaf-fullscreen-label').textContent=active?'إغلاق':'ملء الشاشة';
+  button.setAttribute('aria-label',active?'إغلاق المصحف':'فتح المصحف بملء الشاشة');
+  if(active){
+    document.getElementById('mushaf').scrollTop=0;
+    syncMushafUI();
+    showMushafControls();
+  }else{
+    document.body.classList.remove('mushaf-controls-visible');
+    clearTimeout(mushafControlsTimer);
+    mushafGesture=null;
+    resetMushafZoom();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+let mushafControlsTimer=null;
+function showMushafControls(){
+  if(!document.body.classList.contains('mushaf-fullscreen')) return;
+  document.body.classList.add('mushaf-controls-visible');
+  clearTimeout(mushafControlsTimer);
+  mushafControlsTimer=setTimeout(()=>document.body.classList.remove('mushaf-controls-visible'),3500);
+}
+let mushafScale=1;
+let mushafPanX=0;
+let mushafPanY=0;
+let mushafGesture=null;
+let mushafLastTap=null;
+function resetMushafZoom(){
+  mushafScale=1; mushafPanX=0; mushafPanY=0;
+  const img=document.getElementById('mushafImg');
+  if(img) img.style.transform='';
+}
+function updateMushafTransform(){
+  const img=document.getElementById('mushafImg');
+  const wrap=img && img.parentElement;
+  if(!img || !wrap) return;
+  const maxX=Math.max(0,(img.offsetWidth*mushafScale-wrap.clientWidth)/2);
+  const maxY=Math.max(0,(img.offsetHeight*mushafScale-wrap.clientHeight)/2);
+  mushafPanX=Math.max(-maxX,Math.min(maxX,mushafPanX));
+  mushafPanY=Math.max(-maxY,Math.min(maxY,mushafPanY));
+  img.style.transform=`translate3d(${mushafPanX}px,${mushafPanY}px,0) scale(${mushafScale})`;
+}
+function mushafDistance(a,b){ return Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY); }
+function mushafMidpoint(a,b){ return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}; }
+function initMushafGestures(){
+  const wrap=document.querySelector('#mushafViewer .mushaf-wrap');
+  if(!wrap) return;
+  const isControl=target=>target.closest && target.closest('.mushaf-topbar,.mushaf-fullscreen-checks,.mushaf-checks,.nav-pages,.page-jump');
+  wrap.addEventListener('click',event=>{
+    if(document.body.classList.contains('mushaf-fullscreen') && !isControl(event.target)) showMushafControls();
+  });
+  wrap.addEventListener('touchstart',event=>{
+    if(!document.body.classList.contains('mushaf-fullscreen') || isControl(event.target)) return;
+    event.preventDefault();
+    const touches=event.touches;
+    if(touches.length>=2){
+      const a=touches[0], b=touches[1], midpoint=mushafMidpoint(a,b);
+      mushafGesture={kind:'pinch',distance:mushafDistance(a,b),scale:mushafScale,midpoint,panX:mushafPanX,panY:mushafPanY};
+    }else if(touches.length===1){
+      const t=touches[0];
+      mushafGesture={kind:'single',startX:t.clientX,startY:t.clientY,lastX:t.clientX,lastY:t.clientY,scale:mushafScale,panX:mushafPanX,panY:mushafPanY};
+    }
+  },{passive:false});
+  wrap.addEventListener('touchmove',event=>{
+    if(!mushafGesture || !document.body.classList.contains('mushaf-fullscreen')) return;
+    event.preventDefault();
+    if(event.touches.length>=2 && mushafGesture.kind==='pinch'){
+      const a=event.touches[0], b=event.touches[1], midpoint=mushafMidpoint(a,b);
+      mushafScale=QuranInteraction.pinchScale(mushafGesture.scale,mushafGesture.distance,mushafDistance(a,b));
+      mushafPanX=mushafGesture.panX+midpoint.x-mushafGesture.midpoint.x;
+      mushafPanY=mushafGesture.panY+midpoint.y-mushafGesture.midpoint.y;
+      if(mushafScale===1){mushafPanX=0;mushafPanY=0;}
+      updateMushafTransform();
+    }else if(event.touches.length===1 && mushafGesture.kind==='single'){
+      const t=event.touches[0];
+      mushafGesture.lastX=t.clientX;mushafGesture.lastY=t.clientY;
+      if(mushafGesture.scale>1.01 || mushafScale>1.01){
+        mushafPanX=mushafGesture.panX+t.clientX-mushafGesture.startX;
+        mushafPanY=mushafGesture.panY+t.clientY-mushafGesture.startY;
+        updateMushafTransform();
+      }
+    }
+  },{passive:false});
+  wrap.addEventListener('touchend',event=>{
+    if(!mushafGesture) return;
+    const gesture=mushafGesture;
+    if(gesture.kind==='pinch'){
+      mushafGesture=null; showMushafControls(); return;
+    }
+    if(event.changedTouches.length){
+      const t=event.changedTouches[0], dx=t.clientX-gesture.startX, dy=t.clientY-gesture.startY;
+      if(gesture.scale<=1.01 && Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)){
+        const page=QuranInteraction.pageFromSwipe(currentPage,dx,mushafScale);
+        if(page!==null && page!==currentPage){
+          if(page>currentPage) nextPage(); else prevPage();
+        }
+        mushafGesture=null; showMushafControls(); return;
+      }
+      if(Math.abs(dx)<12 && Math.abs(dy)<12){
+        const now=Date.now();
+        if(mushafLastTap && now-mushafLastTap.time<320 && Math.hypot(t.clientX-mushafLastTap.x,t.clientY-mushafLastTap.y)<36){
+          mushafScale=QuranInteraction.doubleTapScale(mushafScale);
+          if(mushafScale===1){mushafPanX=0;mushafPanY=0;}
+          mushafLastTap=null;
+          updateMushafTransform();
+        }else mushafLastTap={time:now,x:t.clientX,y:t.clientY};
+      }
+    }
+    mushafGesture=null; showMushafControls();
+  },{passive:false});
+  wrap.addEventListener('touchcancel',()=>{mushafGesture=null;});
 }
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape' && document.body.classList.contains('mushaf-fullscreen')) toggleMushafFullscreen();
@@ -2097,9 +2237,15 @@ function renderMushafChecks(){
     {field:'n',on:st.showNear,done:s.n,label:'مراجعة قريبة'},
     {field:'f',on:st.showFar,done:s.f,label:'مراجعة بعيدة'}
   ];
-  box.innerHTML = checks.filter(c=>c.on).map(c=>
+  const render=(items,includeHidden)=>items.filter(c=>includeHidden || c.on).map(c=>
     `<label class="check-chip ${c.done?'done':''}"><input type="checkbox" ${c.done?'checked':''} onchange="toggle(${p},'${c.field}',this.checked)"><span>${c.label}</span></label>`
   ).join('');
+  box.innerHTML=render(checks);
+  const fullscreenBox=document.getElementById('mushafFullscreenChecks');
+  if(fullscreenBox){
+    const fullscreenChecks=checks.filter(c=>['t','h','n'].includes(c.field)).map(c=>c.field==='n'?Object.assign({},c,{label:'مراجعة'}):c);
+    fullscreenBox.innerHTML=render(fullscreenChecks,true);
+  }
 }
 function prevPage(){ setCurrentPage(currentPage-1,false); refreshAll(); renderMushaf(); }
 function nextPage(){ setCurrentPage(currentPage+1,false); refreshAll(); renderMushaf(); }
@@ -2248,8 +2394,29 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
+const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
+let updateNoticeShown=false;
+let appUpdateInProgress=false;
+function showAppUpdate(version){
+  updateAvailable=true;
+  const btn=document.getElementById('updateAppBtn');
+  if(btn) btn.classList.remove('hidden');
+  if(updateNoticeShown) return;
+  let shouldNotify=true;
+  try{
+    const lastNotified=localStorage.getItem(APP_UPDATE_NOTICE_KEY)||'';
+    shouldNotify=QuranInteraction.shouldNotifyAppUpdate(lastNotified,version);
+    if(shouldNotify) localStorage.setItem(APP_UPDATE_NOTICE_KEY,version);
+  }catch(error){
+    console.error('تعذر حفظ إصدار التحديث الذي تم عرضه:',error);
+  }
+  if(shouldNotify){
+    updateNoticeShown=true;
+    showToast('يتوفر تحديث جديد للتطبيق');
+  }
+}
 async function checkForAppUpdate(){
   if(updateCheckRunning || updateAvailable || location.protocol==='file:') return;
   updateCheckRunning=true;
@@ -2260,12 +2427,22 @@ async function checkForAppUpdate(){
     ));
     const failed=responses.find(response=>!response.ok);
     if(failed) throw new Error('HTTP '+failed.status);
+    const versions=responses.map(response=>[
+      response.headers.get('ETag')||'',
+      response.headers.get('Last-Modified')||''
+    ].join(':'));
     const latest=Math.max(...responses.map(response=>Date.parse(response.headers.get('Last-Modified')||'')).filter(Number.isFinite));
+    const pageModified=Date.parse(responses[0].headers.get('Last-Modified')||'');
     const loaded=Date.parse(document.lastModified);
-    if(Number.isFinite(latest) && Number.isFinite(loaded) && latest>loaded){
-      updateAvailable=true;
-      document.getElementById('updateAppBtn').classList.remove('hidden');
-      showToast('يتوفر تحديث جديد للتطبيق');
+    let workerUpdatePending=false;
+    if('serviceWorker' in navigator){
+      const registration=await navigator.serviceWorker.getRegistration();
+      workerUpdatePending=!!(registration && (registration.waiting || (navigator.serviceWorker.controller && registration.installing)));
+    }
+    const pageUpdatePending=Number.isFinite(pageModified) && Number.isFinite(loaded) && pageModified>loaded;
+    if(pageUpdatePending || workerUpdatePending){
+      const version=versions.join('|')||String(latest);
+      showAppUpdate(version);
     }
   }catch(error){
     if(navigator.onLine) console.error('تعذر التحقق من تحديث التطبيق:',error);
@@ -2273,22 +2450,58 @@ async function checkForAppUpdate(){
     updateCheckRunning=false;
   }
 }
+function waitForAppWorker(registration){
+  if(registration.waiting) return Promise.resolve(registration.waiting);
+  const worker=registration.installing;
+  if(!worker) return Promise.resolve(null);
+  return new Promise((resolve,reject)=>{
+    const onStateChange=()=>{
+      if(worker.state==='installed'){
+        worker.removeEventListener('statechange',onStateChange);
+        resolve(registration.waiting || worker);
+      }else if(worker.state==='activated'){
+        worker.removeEventListener('statechange',onStateChange);
+        resolve(registration.waiting);
+      }else if(worker.state==='redundant'){
+        worker.removeEventListener('statechange',onStateChange);
+        reject(new Error('تعذر تثبيت تحديث التطبيق'));
+      }
+    };
+    worker.addEventListener('statechange',onStateChange);
+    onStateChange();
+  });
+}
 async function updateApp(){
+  if(appUpdateInProgress) return;
+  appUpdateInProgress=true;
   const btn = document.getElementById('updateAppBtn');
   if(btn){ btn.disabled = true; btn.textContent = '... جاري التحديث'; }
   try{
+    let worker=null;
     if('serviceWorker' in navigator){
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map(async (reg) => {
-        try{ await reg.update(); }catch(e){}
-        if(reg.waiting){ try{ reg.waiting.postMessage({type:'SKIP_WAITING'}); }catch(e){} }
-      }));
+      const registration=await navigator.serviceWorker.getRegistration();
+      if(registration){
+        worker=registration.waiting;
+        if(!worker){
+          if(!registration.installing) await registration.update();
+          worker=registration.waiting || await waitForAppWorker(registration);
+        }
+      }
     }
-    if(window.caches && caches.keys){
-      const keys = await caches.keys();
-      await Promise.all(keys.filter(k=>k.startsWith('quran-program-')).map(k=>caches.delete(k)));
+    if(worker){
+      navigator.serviceWorker.addEventListener('controllerchange',()=>reloadApp(),{once:true});
+      worker.postMessage({type:'SKIP_WAITING'});
+      return;
     }
-  }catch(e){}
+    reloadApp();
+  }catch(error){
+    appUpdateInProgress=false;
+    if(btn){ btn.disabled=false; btn.textContent='تحديث التطبيق'; }
+    console.error('تعذر تحديث التطبيق:',error);
+    showToast('تعذر تحديث التطبيق. تحقق من الاتصال ثم أعد المحاولة.');
+  }
+}
+function reloadApp(){
   const url = new URL(window.location.href);
   url.searchParams.set('v', Date.now().toString());
   window.location.replace(url.toString());
@@ -2515,34 +2728,14 @@ function init(){
   renderTodayPlan();
   renderReviewPlan();
   renderMushaf();
+  initMushafGestures();
   renderJuzMap();
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').then((reg) => {
       reg.update().catch(() => {});
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
-      window.addEventListener('focus', () => reg.update().catch(() => {}));
-      if (reg.waiting) { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); }
-      reg.addEventListener('updatefound', () => {
-        const nw = reg.installing;
-        if (!nw) return;
-        nw.addEventListener('statechange', () => {
-          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-            showToast('يتوفر تحديث جديد... سيتم التحديث');
-          }
-        });
-      });
     }).catch((error) => console.error('تعذر تفعيل العمل دون إنترنت:', error));
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing) return;
-      refreshing = true;
-      window.location.reload();
-    });
   }
   setTimeout(checkForAppUpdate,1500);
-  setInterval(checkForAppUpdate,30000);
-  window.addEventListener('focus',checkForAppUpdate);
-  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') checkForAppUpdate(); });
   setInterval(checkReminder, 30000);
   setTimeout(checkReminder, 1500);
 }
