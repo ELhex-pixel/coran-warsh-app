@@ -5,6 +5,7 @@ const vm = require('node:vm');
 const QuranInteraction = require('../interaction-logic.js');
 const {
   angularDifference,
+  compassHeadingFromEvent,
   doubleTapScale,
   pageFromSwipe,
   pinchScale,
@@ -65,6 +66,13 @@ test('Qibla angle comparison handles north and wraparound', () => {
   assert.equal(angularDifference(359, 1), 2);
   assert.equal(angularDifference(1, 359), 2);
   assert.equal(angularDifference(180, 0), 180);
+});
+
+test('Qibla compass heading normalizes iOS and absolute orientation readings', () => {
+  assert.equal(compassHeadingFromEvent({ webkitCompassHeading: 361, alpha: 12, absolute: true }), 1);
+  assert.equal(compassHeadingFromEvent({ alpha: 90, absolute: true }), 270);
+  assert.equal(compassHeadingFromEvent({ alpha: 0, absolute: false }), null);
+  assert.equal(compassHeadingFromEvent(null), null);
 });
 
 test('Qibla haptics fire once until alignment moves beyond the re-arm threshold', () => {

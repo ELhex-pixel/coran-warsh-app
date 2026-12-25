@@ -504,10 +504,9 @@ function nxEnableCompass(){
       showToast('هذا الجهاز لا يدعم مستشعر الاتجاه'); return;
     }
     let handler = (e)=>{
-      let h = e.absolute ? e.alpha : e.webkitCompassHeading;
-      if(typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
-      if(typeof h === 'number' && Number.isFinite(h)){
-        state.nx.heading = ((h % 360) + 360) % 360;
+      const heading = QuranInteraction.compassHeadingFromEvent(e);
+      if(heading !== null){
+        state.nx.heading = heading;
         const bearing = nxQiblaBearing(state.nx.lat, state.nx.lon);
         const difference = QuranInteraction.angularDifference(state.nx.heading, bearing);
         const transition = QuranInteraction.updateAlignmentHysteresis(nxQiblaHapticArmed, difference);
@@ -530,14 +529,25 @@ function nxEnableCompass(){
 }
 let nxCompassHandler = null;
 function nxSetQiblaVibrate(enabled){
+  if(enabled && typeof navigator.vibrate !== 'function'){
+    state.nx.qiblaVibrate = false;
+    nxQiblaHapticArmed = true;
+    saveState();
+    nxRefresh();
+    showToast('الاهتزاز غير مدعوم في هذا المتصفح؛ لا يدعمه iPhone داخل تطبيق الويب');
+    return;
+  }
   state.nx.qiblaVibrate = !!enabled;
   nxQiblaHapticArmed = true;
   saveState();
-  if(enabled && typeof navigator.vibrate !== 'function'){
-    showToast('الاهتزاز غير مدعوم في هذا المتصفح أو الجهاز');
-  }else{
-    showToast(enabled ? 'تم تفعيل الاهتزاز عند القبلة' : 'تم إيقاف الاهتزاز عند القبلة');
+  showToast(enabled ? 'تم تفعيل الاهتزاز عند القبلة' : 'تم إيقاف الاهتزاز عند القبلة');
+}
+function nxTestQiblaVibration(){
+  if(typeof navigator.vibrate !== 'function'){
+    showToast('الاهتزاز غير مدعوم في هذا المتصفح؛ لا يدعمه iPhone داخل تطبيق الويب');
+    return;
   }
+  showToast(navigator.vibrate(120) === false ? 'تعذر تشغيل الاهتزاز على هذا الجهاز' : 'تم اختبار الاهتزاز ✓');
 }
 
 /* ---------- Panneaux / modales ---------- */
