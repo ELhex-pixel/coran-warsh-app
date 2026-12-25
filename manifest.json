@@ -2,6 +2,8 @@
   "name": "برنامج القرآن الكريم - ورش",
   "short_name": "قرآن ورش",
   "description": "متابعة التلاوة والحفظ والمراجعة برواية ورش عن نافع مع صفحات المصحف",
+  "id": "./index.html",
+  "categories": ["education", "religion"],
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

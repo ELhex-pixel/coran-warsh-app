@@ -3,9 +3,10 @@
 Application web installable (PWA) pour le suivi du Coran (Warsh) :
 - 3 mushafs au choix (الأصبهاني / التجويد الملون / الشاطبية)
 - Suivi تلاوة / حفظ / مراجعة قريبة / مراجعة بعيدة
-- Cartes automatiques "وردك الآن", générées selon les objectifs quotidiens
-- Quiz (révision + informations islamiques)
-- Fonctionne hors ligne après la première visite; les pages du mushaf doivent être téléchargées dans les paramètres
+- Cartes automatiques « وردك اليوم », générées selon les objectifs quotidiens, avec marquage direct depuis le mushaf
+- Quiz réglable (5, 10 ou 15 questions) : révision par pages/parties et culture coranique filtrable (sourates, versets, récits), avec explications et références Dalail
+- Mode clair / sombre, bouton d'installation PWA et indicateur hors ligne
+- Fonctionne hors ligne après la première visite; les pages du mushaf doivent être téléchargées dans les paramètres (cache persistant conservé lors des mises à jour)
 - Détecte les nouvelles versions en ligne et affiche un bouton « تحديث التطبيق » pour recharger l'application
 
 ## Utilisation

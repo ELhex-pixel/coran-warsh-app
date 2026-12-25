@@ -1,4 +1,5 @@
-﻿const CACHE_NAME = 'quran-program-v13';
+﻿const CACHE_NAME = 'quran-program-v14';
+const PAGES_CACHE = 'quran-mushaf-pages';
 const ASSETS = [
   './',
   './index.html',
@@ -59,15 +60,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Mushaf images / icons / other assets: cache-first for speed/offline
+  // Mushaf images: dedicated persistent cache so downloaded pages survive app updates.
+  const isMushafImage = /\/pages_(asbahani|tajwid|shatibiyya)\/\d{3}\.webp$/.test(url.pathname);
+
   event.respondWith((async () => {
+    const pageCache = await caches.open(PAGES_CACHE);
+    if (isMushafImage) {
+      const saved = await pageCache.match(event.request);
+      if (saved) return saved;
+    }
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(event.request);
     if (cached) return cached;
     try {
       const response = await fetch(event.request);
       if (response && response.status === 200) {
-        try { await cache.put(event.request, response.clone()); } catch (e) {}
+        try { await (isMushafImage ? pageCache : cache).put(event.request, response.clone()); } catch (e) {}
       }
       return response;
     } catch (error) {
@@ -75,4 +83,3 @@ self.addEventListener('fetch', (event) => {
     }
   })());
 });
-

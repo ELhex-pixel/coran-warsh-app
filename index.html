@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0f3d2e" />
+      <meta name="theme-color" content="#0f3d2e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -95,6 +95,7 @@
     }
     .header-actions{display:flex; align-items:center; gap:10px; flex-shrink:0; padding-top:4px}
     .save-ind{font-size:12px; color:#cfe6da; min-height:18px; font-weight:700; white-space:nowrap}
+    .offline-ind{font-size:12px; color:#ffe6ad; font-weight:800; white-space:nowrap; background:rgba(0,0,0,.18); border:1px solid rgba(255,230,173,.35); padding:4px 10px; border-radius:999px}
     .update-btn{
       background:#fff; color:var(--green);
       box-shadow:0 4px 12px rgba(0,0,0,.12);
@@ -318,6 +319,7 @@
     }
     .btn:hover{filter:brightness(1.04); box-shadow:0 8px 20px rgba(23,107,82,.20); transform:translateY(-1px)}
     .btn:active{transform:translateY(0)}
+    .btn:disabled{opacity:.58; cursor:not-allowed; transform:none; filter:none; box-shadow:none}
     .btn.alt{background:#f4efe4; color:#5a4620; box-shadow:none; border:1px solid #efe6d2}
     .btn.light{background:var(--green-soft); color:#185a43; box-shadow:none; border:1px solid #d5e7de}
     .btn.light:hover{background:#e3f0e9; filter:none}
@@ -420,6 +422,17 @@
     .bookmark-page{font-size:14px; font-weight:800; color:#243b32}
     .bookmark-actions{display:flex; gap:6px}
     .bookmark-actions .btn{min-height:36px; padding:7px 10px; font-size:12px}
+    .mushaf-checks{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+    .check-chip{
+      display:inline-flex; align-items:center; gap:8px;
+      min-height:42px; padding:8px 14px;
+      border:1px solid #d5e4dc; border-radius:12px;
+      background:#fff; color:#2b4b3e;
+      font-family:var(--font); font-size:14px; font-weight:800;
+      cursor:pointer; user-select:none; transition:all .16s ease;
+    }
+    .check-chip input{width:18px; height:18px; margin:0; accent-color:var(--green); cursor:pointer}
+    .check-chip.done{background:#eaf5ef; border-color:#9fcbb5; color:#14513f}
 
     body.mushaf-fullscreen{overflow:hidden; background:#0b100d}
     body.mushaf-fullscreen header,body.mushaf-fullscreen nav.tabs{display:none}
@@ -515,6 +528,7 @@
 
     /* ===== Wird today redesign ===== */
     .wird-card{padding-top:22px}
+    .wird-done-anim{border-color:#a7d6bf; box-shadow:0 8px 28px rgba(26,133,95,.12)}
     .wird-head{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:16px}
     .wird-sub{margin:6px 0 0; color:var(--muted); font-size:14px}
     .streak-pill{background:#eef7f2; color:#14513F; border:1px solid #d6e8df; padding:8px 14px; border-radius:999px; font-weight:800; font-size:13px; white-space:nowrap}
@@ -643,6 +657,16 @@
     body.dark .quality-sub{color:#d8ccb2}
     body.dark .hint{background:#2a271f; border-color:#4a4228; color:#e8ddb8}
     body.dark .install-help{border-top-color:#33423c}
+    body.dark .check-chip{background:#1c2522; border-color:#3a4a44; color:#d8e7df}
+    body.dark .check-chip.done{background:#1a332b; border-color:#3f7a63; color:#bfe6d3}
+    body.dark .wird-done-anim{border-color:#3f7a63}
+    body.dark .daily-task,body.dark .daily-menu summary,body.dark .daily-check{background:#1c2522; border-color:#364540; color:var(--ink)}
+    body.dark .daily-task.done{background:#1a2d27; border-color:#355247}
+    body.dark .daily-menu-popover{background:#1e2926; border-color:#3a4843}
+    body.dark .daily-menu-popover button:hover{background:#283632}
+    body.dark .chip-btn{background:#1c2522; border-color:#364540; color:#d8e7df}
+    body.dark .chip-btn.active{background:#1a332b; border-color:#3f7a63; color:#bfe6d3}
+    body.dark .footer-note{color:#8fa49a}
 
     /* ===== Responsive ===== */
     @media(max-width:700px){
@@ -706,6 +730,7 @@
       </div>
       <div class="header-actions" aria-live="polite">
         <div class="save-ind" id="saveInd">&#1605;&#1581;&#1601;&#1608;&#1592; &#10003;</div>
+        <span class="offline-ind hidden" id="offlineInd" role="status">دون إنترنت</span>
         <button type="button" class="btn small update-btn hidden" id="updateAppBtn" onclick="updateApp()">&#1578;&#1581;&#1583;&#1610;&#1579; &#1575;&#1604;&#1578;&#1591;&#1576;&#1610;&#1602;</button>
       </div>
     </div>
@@ -758,6 +783,9 @@
       </div>
 
       <div class="card home-quick-card">
+        <div class="home-quick-row">
+          <button type="button" class="btn light block hidden" id="installAppBtn" onclick="installApp()">تثبيت التطبيق على الشاشة الرئيسية</button>
+        </div>
         <div class="home-quick-row">
           <a class="quick-link" href="downloads/coran-warsh.apk" download>
             <span class="quick-link-icon">
@@ -877,6 +905,7 @@
             </div>
             <button class="btn" onclick="jumpToPage()">فتح</button>
           </div>
+          <div class="mushaf-checks" id="mushafChecks"></div>
         </div>
       </div>
 
@@ -935,8 +964,8 @@
 
     <section class="section" id="quiz">
       <div class="card">
-        <h2>اختبار لطيف</h2>
-        <p class="muted" style="margin-top:0">حدد نوع الاختبار ثم اضغط زر البدء. أسئلة بسيطة ومناسبة للمراجعة.</p>
+        <h2>اختبار ومراجعة</h2>
+        <p class="muted" style="margin-top:0">اختر مراجعة الورد أو الجزء، أو اختبر معلوماتك القرآنية بأسئلة موثقة.</p>
 
         <div class="field">
           <label>نوع الاختبار</label>
@@ -953,7 +982,7 @@
             </button>
             <button type="button" class="seg-card" data-qmode="general" onclick="setQuizMode('general')">
               <div class="seg-icon">✨</div>
-              <div><div class="seg-title">معلومات إسلامية</div><div class="seg-sub">أسئلة عامة متنوعة</div></div>
+              <div><div class="seg-title">ثقافة قرآنية</div><div class="seg-sub">أسئلة موثقة من القرآن وبيانات السور</div></div>
               <div class="seg-check">✓</div>
             </button>
             <button type="button" class="seg-card" data-qmode="all" onclick="setQuizMode('all')">
@@ -962,6 +991,16 @@
               <div class="seg-check">✓</div>
             </button>
           </div>
+        </div>
+
+        <div class="field" id="quizTopicField" style="display:none">
+          <label for="quizTopic">محور الثقافة القرآنية</label>
+          <select id="quizTopic" onchange="updateQuizStartLabel()">
+            <option value="all">كل المحاور</option>
+            <option value="surahs">السور وبياناتها</option>
+            <option value="ayahs">الآيات والعبادات</option>
+            <option value="stories">قصص القرآن</option>
+          </select>
         </div>
 
         <div class="field" id="quizJuzField" style="display:none">
@@ -981,7 +1020,16 @@
           </div>
         </div>
 
-        <button class="btn block" onclick="startQuiz()">ابدأ الاختبار (5 أسئلة)</button>
+        <div class="field" style="margin-top:14px">
+          <label for="quizQuestionCount">عدد الأسئلة</label>
+          <select id="quizQuestionCount" onchange="updateQuizStartLabel()">
+            <option value="5">5 أسئلة</option>
+            <option value="10">10 أسئلة</option>
+            <option value="15">15 سؤالاً</option>
+          </select>
+        </div>
+        <p class="small-note" style="margin:8px 0 12px">في الثقافة القرآنية، تظهر إجابة مختصرة ورابط المصدر بعد كل سؤال.</p>
+        <button class="btn block" id="quizStartBtn" onclick="startQuiz()">ابدأ الاختبار — 5 أسئلة</button>
       </div>
 
       <div class="card" id="quizCard" style="display:none">
@@ -994,7 +1042,7 @@
           <img id="quizImg" class="mushaf-img" src="" alt="صفحة للاختبار" loading="lazy" />
         </div>
         <div id="quizOptions" class="quiz-opts"></div>
-        <div id="quizFeedback" class="hint" style="margin-top:12px;display:none"></div>
+        <div id="quizFeedback" class="hint" aria-live="polite" style="margin-top:12px;display:none"></div>
         <button class="btn light block" id="quizNextBtn" style="margin-top:12px;display:none" onclick="nextQuizQuestion()">السؤال التالي</button>
       </div>
     </section>
@@ -1009,11 +1057,11 @@
         <div class="field">
           <label>عدد صفحات المراجعة القريبة يومياً (آخر الحفظ)</label>
           <input type="number" id="dailyNear" min="0" max="40" value="2" />
-          </div>
-          <div class="field">
-            <label>عدد صفحات المراجعة البعيدة يومياً (الحفظ القديم)</label>
-            <input type="number" id="dailyFar" min="0" max="40" value="2" />
-          </div>
+        </div>
+        <div class="field">
+          <label>عدد صفحات المراجعة البعيدة يومياً (الحفظ القديم)</label>
+          <input type="number" id="dailyFar" min="0" max="40" value="2" />
+        </div>
         <div class="field">
           <label>صفحة البداية للحفظ</label>
           <input type="number" id="startPage" min="1" max="604" value="1" />
@@ -1028,6 +1076,11 @@
         <div class="toggle-row"><span>المراجعة القريبة</span><input class="switch" type="checkbox" id="showNear" checked></div>
         <div class="toggle-row"><span>المراجعة البعيدة</span><input class="switch" type="checkbox" id="showFar" checked></div>
         <button class="btn light block" style="margin-top:14px" onclick="saveSettings()">حفظ الاختيارات</button>
+      </div>
+
+      <div class="card">
+        <h2>المظهر</h2>
+        <div class="toggle-row"><span>الوضع الداكن</span><input class="switch" type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this.checked)"></div>
       </div>
 
       <div class="card">
@@ -1069,14 +1122,14 @@
     </section>
   </main>
 
-  <div class="toast" id="toast"><span class="toast-msg" id="toastMsg"></span><button type="button" class="toast-action" id="toastAction" style="display:none"></button></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-msg" id="toastMsg"></span><button type="button" class="toast-action" id="toastAction" style="display:none"></button></div>
   <div class="quality-sheet" id="qualitySheet" role="dialog" aria-modal="false" aria-live="polite">
-    <div class="quality-title" id="qualityTitle">??? ??? ????? ??? ???????</div>
-    <div class="quality-sub" id="qualitySub">???? ???? ??????? ?????? ???? ??????? ???????.</div>
+    <div class="quality-title" id="qualityTitle">كيف كان تذكّر الصفحة؟</div>
+    <div class="quality-sub" id="qualitySub">اختر تقييمك ليساعد ذلك على ضبط موعد المراجعة القادمة.</div>
     <div class="quality-actions">
-      <button type="button" class="q-btn easy" onclick="answerReviewQuality('easy')">???</button>
-      <button type="button" class="q-btn mid" onclick="answerReviewQuality('mid')">?????</button>
-      <button type="button" class="q-btn hard" onclick="answerReviewQuality('hard')">???</button>
+      <button type="button" class="q-btn easy" onclick="answerReviewQuality('easy')">سهل</button>
+      <button type="button" class="q-btn mid" onclick="answerReviewQuality('mid')">متوسط</button>
+      <button type="button" class="q-btn hard" onclick="answerReviewQuality('hard')">صعب</button>
     </div>
   </div>
 
@@ -1096,6 +1149,8 @@ function boundedInt(value, fallback, min, max){
 }
 
 const STORE_KEY='quran_program_v4';
+const CACHE_NAME='quran-program-v14';
+const PAGES_CACHE='quran-mushaf-pages';
 let state = loadState();
 let currentPage = 1;
 const MUSHAFS = {
@@ -1103,7 +1158,7 @@ const MUSHAFS = {
   tajwid:   { name: 'مصحف التجويد الملون برواية ورش عن نافع', dir: 'pages_tajwid' },
   shatibiyya: { name: 'ورش عن نافع من طريق الشاطبية', dir: 'pages_shatibiyya' }
 };
-function defaultState(){ return { pages:{}, bookmarks:[], settings:{dailyHifdh:1,dailyNear:2,dailyFar:2,startPage:1,showTilawa:true,showHifdh:true,showNear:true,showFar:true,reminderOn:false,reminderTime:'20:00',lastReminderDay:'',mushaf:'asbahani'}, lastPage:1, currentPage:1, activityDays:{}, reviewMeta:{}, planDay:{date:todayStr(),items:[]}, reviewPlanDay:{date:todayStr(),items:[]} }; }
+function defaultState(){ return { pages:{}, bookmarks:[], settings:{dailyHifdh:1,dailyNear:2,dailyFar:2,startPage:1,showTilawa:true,showHifdh:true,showNear:true,showFar:true,reminderOn:false,reminderTime:'20:00',lastReminderDay:'',mushaf:'asbahani',theme:'light'}, lastPage:1, currentPage:1, activityDays:{}, reviewMeta:{}, planDay:{date:todayStr(),items:[]}, reviewPlanDay:{date:todayStr(),items:[]} }; }
 function normalizeReviewMeta(meta){
   const out={};
   if(!isRecord(meta)) return out;
@@ -1128,14 +1183,24 @@ function loadState(){
   try{
     const raw=localStorage.getItem(STORE_KEY); if(!raw) return migrateOld() || defaultState();
     const st=JSON.parse(raw); if(!st.pages) st.pages={}; if(!st.settings) st.settings={};
-    const d=defaultState(); st.settings={...d.settings,...st.settings}; if(!st.lastPage) st.lastPage=1; if(!st.currentPage) st.currentPage=st.lastPage; if(!st.activityDays) st.activityDays={};
+    const d=defaultState(); st.settings={...d.settings,...st.settings};
+    st.settings.dailyHifdh=boundedInt(st.settings.dailyHifdh,1,1,20);
+    st.settings.dailyNear=boundedInt(st.settings.dailyNear,2,0,40);
+    st.settings.dailyFar=boundedInt(st.settings.dailyFar,2,0,40);
+    st.settings.startPage=boundedInt(st.settings.startPage,1,1,604);
+    const validMushafs=['asbahani','tajwid','shatibiyya'];
+    st.settings.mushaf=(st.settings.mushaf==='noor'?'shatibiyya':(validMushafs.includes(st.settings.mushaf)?st.settings.mushaf:'asbahani'));
+    st.settings.theme=st.settings.theme==='dark'?'dark':'light';
+    st.lastPage=boundedInt(st.lastPage,1,1,604);
+    st.currentPage=boundedInt(st.currentPage,st.lastPage,1,604);
+    if(!st.activityDays) st.activityDays={};
     st.bookmarks=normalizeBookmarks(st.bookmarks);
     if(st.settings.dailyMuraja!==undefined && st.settings.dailyNear===undefined){ st.settings.dailyNear=st.settings.dailyMuraja; st.settings.dailyFar=st.settings.dailyMuraja; }
     if(st.settings.showMuraja!==undefined && st.settings.showNear===undefined){ st.settings.showNear=!!st.settings.showMuraja; st.settings.showFar=!!st.settings.showMuraja; }
     st.reviewMeta = normalizeReviewMeta(st.reviewMeta);
-    const labels={t:'?????',h:'???',n:'?????? ?????',f:'?????? ?????'};
+    const labels={t:'تلاوة',h:'حفظ',n:'مراجعة قريبة',f:'مراجعة بعيدة'};
     st.planDay = isRecord(st.planDay) ? {date:(typeof st.planDay.date==='string'?st.planDay.date:todayStr()), items:normalizePlanItems(st.planDay.items,labels)} : {date:todayStr(),items:[]};
-    st.reviewPlanDay = isRecord(st.reviewPlanDay) ? {date:(typeof st.reviewPlanDay.date==='string'?st.reviewPlanDay.date:todayStr()), items:normalizePlanItems(st.reviewPlanDay.items,{n:'?????? ?????',f:'?????? ?????'})} : {date:todayStr(),items:[]};
+    st.reviewPlanDay = isRecord(st.reviewPlanDay) ? {date:(typeof st.reviewPlanDay.date==='string'?st.reviewPlanDay.date:todayStr()), items:normalizePlanItems(st.reviewPlanDay.items,{n:'مراجعة قريبة',f:'مراجعة بعيدة'})} : {date:todayStr(),items:[]};
     return st;
   }catch(e){ return defaultState(); }
 }
@@ -1173,9 +1238,13 @@ function saveState(){
 }
 function getPage(p){ const s=state.pages[String(p)]||{}; return {t:s.t?1:0,h:s.h?1:0,n:(s.n!==undefined?s.n:s.m)?1:0,f:(s.f!==undefined?s.f:s.m)?1:0,d:s.d||""}; }
 function setPage(p, patch){ const k=String(p); const cur=getPage(p); state.pages[k]={...cur,...patch}; state.lastPage=p; markActivity(); saveState(); refreshAll(); }
-const AR_NUM = '??????????';
+const AR_NUM = '٠١٢٣٤٥٦٧٨٩';
+const FA_NUM = '۰۱۲۳۴۵۶۷۸۹';
 function toLatinDigits(value){
-  return String(value ?? '').replace(/[?-?]/g, d => String(AR_NUM.indexOf(d)));
+  return String(value ?? '').replace(/[٠-٩۰-۹]/g, d => {
+    const idx = AR_NUM.indexOf(d);
+    return String(idx >= 0 ? idx : FA_NUM.indexOf(d));
+  });
 }
 function n(value){ return toLatinDigits(value); }
 function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -1205,7 +1274,7 @@ function showToast(msg, opts){
   _toastActionHandler = opts && typeof opts.onAction === 'function' ? opts.onAction : null;
   if(btn){
     if(_toastActionHandler){
-      btn.textContent = toLatinDigits((opts && opts.actionLabel) || '?????');
+      btn.textContent = toLatinDigits((opts && opts.actionLabel) || 'تراجع');
       btn.style.display='inline-flex';
       btn.onclick = () => { const fn=_toastActionHandler; hideToast(); if(fn) fn(); };
     } else {
@@ -1224,6 +1293,24 @@ function calcStreak(){
   if(!days[key]){ d.setDate(d.getDate()-1); key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   while(days[key]){ count++; d.setDate(d.getDate()-1); key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   return count;
+}
+
+function applyTheme(){
+  const dark = state.settings && state.settings.theme === 'dark';
+  document.body.classList.toggle('dark', dark);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', dark ? '#0c2f24' : '#0f3d2e');
+  const toggle = document.getElementById('darkModeToggle');
+  if(toggle) toggle.checked = dark;
+}
+function toggleDarkMode(on){
+  state.settings.theme = on ? 'dark' : 'light';
+  applyTheme();
+  saveState();
+}
+function updateOfflineIndicator(){
+  const el = document.getElementById('offlineInd');
+  if(el) el.classList.toggle('hidden', navigator.onLine !== false);
 }
 
 function refreshAll(){
@@ -1267,6 +1354,8 @@ function refreshAll(){
   document.getElementById('showFar').checked=!!st.showFar;
   document.getElementById('reminderOn').checked=!!st.reminderOn;
   document.getElementById('reminderTime').value=st.reminderTime||'20:00';
+  applyTheme();
+  updateOfflineIndicator();
   updateReminderStatus();
 
   renderReview();
@@ -1659,7 +1748,7 @@ function renderMushaf(){
   document.getElementById('mushafPageBadge').textContent = 'صفحة ' + p;
   document.getElementById('mushafMeta').textContent = `سورة ${surahForPage(p)} — الجزء ${juzForPage(p)} — صفحة ${p} من 604 — ${MUSHAFS[currentMushafKey()].name}`;
   document.getElementById('jumpPageInput').value = p;
-  
+  renderMushafChecks();
   renderBookmarks();
 }
 function renderBookmarks(){
@@ -1738,19 +1827,22 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Escape' && document.body.classList.contains('mushaf-fullscreen')) toggleMushafFullscreen();
 });
 function renderMushafChecks(){
+  const box=document.getElementById('mushafChecks'); if(!box) return;
   const p=currentPage; const s=getPage(p); const st=state.settings;
-  const box=document.getElementById('mushafChecks');
-  box.innerHTML = `
-    ${st.showTilawa?`<label class="check ${s.t?'done':''}"><input type="checkbox" ${s.t?'checked':''} onchange="toggle(${p},'t',this.checked)"> تلاوة</label>`:''}
-    ${st.showHifdh?`<label class="check ${s.h?'done':''}"><input type="checkbox" ${s.h?'checked':''} onchange="toggle(${p},'h',this.checked)"> حفظ</label>`:''}
-    ${st.showNear?`<label class="check ${s.n?'done':''}"><input type="checkbox" ${s.n?'checked':''} onchange="toggle(${p},'n',this.checked)"> مراجعة قريبة</label>`:''}
-    ${st.showFar?`<label class="check ${s.f?'done':''}"><input type="checkbox" ${s.f?'checked':''} onchange="toggle(${p},'f',this.checked)"> مراجعة بعيدة</label>`:''}
-  `;
+  const checks=[
+    {field:'t',on:st.showTilawa,done:s.t,label:'تلاوة'},
+    {field:'h',on:st.showHifdh,done:s.h,label:'حفظ'},
+    {field:'n',on:st.showNear,done:s.n,label:'مراجعة قريبة'},
+    {field:'f',on:st.showFar,done:s.f,label:'مراجعة بعيدة'}
+  ];
+  box.innerHTML = checks.filter(c=>c.on).map(c=>
+    `<label class="check-chip ${c.done?'done':''}"><input type="checkbox" ${c.done?'checked':''} onchange="toggle(${p},'${c.field}',this.checked)"><span>${c.label}</span></label>`
+  ).join('');
 }
 function prevPage(){ setCurrentPage(currentPage-1,false); refreshAll(); renderMushaf(); }
 function nextPage(){ setCurrentPage(currentPage+1,false); refreshAll(); renderMushaf(); }
 function jumpToPage(){ setCurrentPage(document.getElementById('jumpPageInput').value,false); refreshAll(); renderMushaf(); }
-function goPage(p){ setCurrentPage(p,true); const j=juzForPage(p); setJuz(j); setTimeout(()=>{ const row=document.getElementById('page-'+p); if(row){ row.scrollIntoView({behavior:'smooth',block:'center'}); row.style.outline='3px solid #1f6f5b'; setTimeout(()=>row.style.outline='none',1600); } },120); }
+function goPage(p){ setCurrentPage(p,true); setJuz(juzForPage(p)); }
 function goToday(){ const p = nextUnmarked('h') || parseInt(state.settings.startPage||1,10); goPage(p); }
 function goLast(){ goPage(state.lastPage||1); }
 
@@ -1830,9 +1922,19 @@ function normalizeBackup(data){
   normalized.settings.reminderTime=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(settings.reminderTime)?settings.reminderTime:'20:00';
   normalized.settings.lastReminderDay=typeof settings.lastReminderDay==='string'?settings.lastReminderDay:'';
   normalized.settings.mushaf=settings.mushaf==='noor'?'shatibiyya':(Object.prototype.hasOwnProperty.call(MUSHAFS,settings.mushaf)?settings.mushaf:'asbahani');
+  normalized.settings.theme=settings.theme==='dark'?'dark':'light';
   normalized.lastPage=boundedInt(data.lastPage,1,1,604);
   normalized.currentPage=boundedInt(data.currentPage,normalized.lastPage,1,604);
   normalized.bookmarks=normalizeBookmarks(data.bookmarks);
+  normalized.reviewMeta=normalizeReviewMeta(data.reviewMeta);
+  const planLabels={t:'تلاوة',h:'حفظ',n:'مراجعة قريبة',f:'مراجعة بعيدة'};
+  const reviewLabels={n:'مراجعة قريبة',f:'مراجعة بعيدة'};
+  if(isRecord(data.planDay)){
+    normalized.planDay={date:(typeof data.planDay.date==='string'?data.planDay.date:todayStr()), items:normalizePlanItems(data.planDay.items,planLabels)};
+  }
+  if(isRecord(data.reviewPlanDay)){
+    normalized.reviewPlanDay={date:(typeof data.reviewPlanDay.date==='string'?data.reviewPlanDay.date:todayStr()), items:normalizePlanItems(data.reviewPlanDay.items,reviewLabels)};
+  }
   if(isRecord(data.activityDays)){
     for(const [day,active] of Object.entries(data.activityDays)){
       if(/^\d{4}-\d{2}-\d{2}$/.test(day) && active) normalized.activityDays[day]=true;
@@ -1860,10 +1962,10 @@ async function cacheAllPages(){
   const m = MUSHAFS[currentMushafKey()];
   status.textContent='جاري تجهيز صفحات ' + m.name + ' ... 0 / 604';
   try{
-    const cache = await caches.open('quran-program-v8');
+    const cache = await caches.open(PAGES_CACHE);
     let done=0;
     for(let i=1;i<=604;i++){
-      const url = m.dir + '/' + String(i).padStart(3,'0') + '.webp';
+      const url = new URL(m.dir + '/' + String(i).padStart(3,'0') + '.webp', location.href).href;
       const exists = await cache.match(url);
       if(!exists){
         const resp = await fetch(url, {cache:'no-cache'});
@@ -1909,7 +2011,7 @@ async function checkForAppUpdate(){
 }
 async function updateApp(){
   const btn = document.getElementById('updateAppBtn');
-  if(btn){ btn.disabled = true; btn.textContent = '... ???? ???????'; }
+  if(btn){ btn.disabled = true; btn.textContent = '... جاري التحديث'; }
   try{
     if('serviceWorker' in navigator){
       const regs = await navigator.serviceWorker.getRegistrations();
@@ -1931,36 +2033,24 @@ async function updateApp(){
 let selectedQuizMode='today';
 let selectedQuizJuz=1;
 const GENERAL_QUIZ = [
-  {q:'كم عدد سور القرآن الكريم؟', options:['114','110','120','99'], answer:'114'},
-  {q:'كم عدد أجزاء القرآن الكريم؟', options:['30','25','20','40'], answer:'30'},
-  {q:'كم عدد صفحات المصحف تقريباً (المصحف المطبوع الشائع)؟', options:['604','500','450','700'], answer:'604'},
-  {q:'في أي شهر نزل القرآن الكريم؟', options:['رمضان','رجب','شعبان','محرم'], answer:'رمضان'},
-  {q:'ما هي أول سورة في المصحف؟', options:['الفاتحة','البقرة','الناس','الإخلاص'], answer:'الفاتحة'},
-  {q:'ما هي أطول سورة في القرآن؟', options:['البقرة','آل عمران','النساء','الأعراف'], answer:'البقرة'},
-  {q:'ما هي أقصر سورة في القرآن؟', options:['الكوثر','الإخلاص','الفلق','الناس'], answer:'الكوثر'},
-  {q:'كم عدد أركان الإسلام؟', options:['5','6','4','7'], answer:'5'},
-  {q:'كم عدد أركان الإيمان؟', options:['6','5','7','4'], answer:'6'},
-  {q:'كم عدد الصلوات المفروضة في اليوم؟', options:['5','3','4','6'], answer:'5'},
-  {q:'ما اسم نبي الإسلام صلى الله عليه وسلم؟', options:['محمد','عيسى','موسى','إبراهيم'], answer:'محمد'},
-  {q:'إلى أين كان يتجه المسلمون في الصلاة؟', options:['الكعبة','المدينة','القدس','جبل أحد'], answer:'الكعبة'},
-  {q:'ما هي قبلة المسلمين؟', options:['الكعبة في مكة','المسجد النبوي','المسجد الأقصى','جبل النور'], answer:'الكعبة في مكة'},
-  {q:'في أي مدينة وُلد النبي صلى الله عليه وسلم؟', options:['مكة','المدينة','الطائف','القدس'], answer:'مكة'},
-  {q:'في أي مدينة توجد الكعبة المشرفة؟', options:['مكة','المدينة','جدة','الرياض'], answer:'مكة'},
-  {q:'ما اسم الكتاب الذي أنزل على النبي محمد صلى الله عليه وسلم؟', options:['القرآن الكريم','التوراة','الإنجيل','الزبور'], answer:'القرآن الكريم'},
-  {q:'كم عدد ركعات صلاة الفجر؟', options:['2','3','4','1'], answer:'2'},
-  {q:'كم عدد ركعات صلاة المغرب؟', options:['3','2','4','5'], answer:'3'},
-  {q:'كم عدد ركعات صلاة الظهر؟', options:['4','2','3','5'], answer:'4'},
-  {q:'كم عدد ركعات صلاة العصر؟', options:['4','2','3','5'], answer:'4'},
-  {q:'كم عدد ركعات صلاة العشاء؟', options:['4','2','3','5'], answer:'4'},
-  {q:'ما السورة التي تُسمى قلب القرآن؟', options:['يس','الرحمن','الملك','البقرة'], answer:'يس'},
-  {q:'ما السورة التي تبدأ بـ "قل هو الله أحد"؟', options:['الإخلاص','الفلق','الناس','الكوثر'], answer:'الإخلاص'},
-  {q:'ما السورة التي تُقرأ في كل ركعة من الصلاة؟', options:['الفاتحة','الإخلاص','الكوثر','الناس'], answer:'الفاتحة'},
-  {q:'من هو أول نبي؟', options:['آدم عليه السلام','نوح عليه السلام','إبراهيم عليه السلام','موسى عليه السلام'], answer:'آدم عليه السلام'},
-  {q:'من هو خاتم الأنبياء؟', options:['محمد صلى الله عليه وسلم','عيسى عليه السلام','موسى عليه السلام','إبراهيم عليه السلام'], answer:'محمد صلى الله عليه وسلم'},
-  {q:'كم مرة حج النبي صلى الله عليه وسلم؟', options:['مرة واحدة','مرتين','ثلاث مرات','أربع مرات'], answer:'مرة واحدة'},
-  {q:'ما اسم ليلة نزول القرآن؟', options:['ليلة القدر','ليلة الإسراء','ليلة النصف','ليلة الجمعة'], answer:'ليلة القدر'},
-  {q:'في أي جزء تقع سورة الفاتحة؟', options:['الجزء 1','الجزء 2','الجزء 30','الجزء 10'], answer:'الجزء 1'},
-  {q:'في أي جزء تقع سورة الناس؟', options:['الجزء 30','الجزء 29','الجزء 28','الجزء 1'], answer:'الجزء 30'}
+  {topic:'surahs',q:'كم عدد آيات سورة الفاتحة؟',options:['7','5','6','8'],answer:'7',explanation:'بيانات سورة الفاتحة في دلائل تذكر أنها سبع آيات.',source:'دلائل — بيانات سورة الفاتحة',sourceUrl:'https://chat.dalail.ai/mushaf/page/1'},
+  {topic:'surahs',q:'كم عدد آيات سورة الإخلاص؟',options:['4','3','5','7'],answer:'4',explanation:'تذكر بيانات سورة الإخلاص في دلائل أنها أربع آيات.',source:'دلائل — بيانات سورة الإخلاص',sourceUrl:'https://chat.dalail.ai/mushaf/page/604'},
+  {topic:'surahs',q:'أي سورة ورد فيها مطلع «قُلْ هُوَ اللَّهُ أَحَدٌ»؟',options:['الإخلاص','الفلق','الناس','الكوثر'],answer:'الإخلاص',explanation:'هذا مطلع سورة الإخلاص، الآية الأولى منها.',source:'القرآن الكريم — الإخلاص 112:1',sourceUrl:'https://chat.dalail.ai/mushaf/page/604'},
+  {topic:'ayahs',q:'في أي شهر يذكر القرآن أن القرآن أُنزل؟',options:['رمضان','محرم','رجب','شعبان'],answer:'رمضان',explanation:'تذكر الآية شهر رمضان صراحةً في سياق إنزال القرآن.',source:'القرآن الكريم — البقرة 2:185',sourceUrl:'https://chat.dalail.ai/mushaf/page/28'},
+  {topic:'ayahs',q:'ما العبادة التي تنص الآية 183 من سورة البقرة على فرضها؟',options:['الصيام','الحج','الزكاة','الاعتكاف'],answer:'الصيام',explanation:'تذكر الآية أن الصيام كُتب على المؤمنين كما كُتب على من قبلهم.',source:'القرآن الكريم — البقرة 2:183',sourceUrl:'https://chat.dalail.ai/mushaf/page/28'},
+  {topic:'ayahs',q:'إلى أي جهة تأمر الآية 144 من سورة البقرة بالتوجه؟',options:['المسجد الحرام','المسجد الأقصى','المسجد النبوي','جبل الطور'],answer:'المسجد الحرام',explanation:'تأمر الآية بتولية الوجه شطر المسجد الحرام.',source:'القرآن الكريم — البقرة 2:144',sourceUrl:'https://chat.dalail.ai/mushaf/page/22'},
+  {topic:'stories',q:'في أي سورة دعا الفتية: «رَبَّنَا آتِنَا مِن لَّدُنكَ رَحْمَةً»؟',options:['الكهف','مريم','يوسف','الأنبياء'],answer:'الكهف',explanation:'ورد دعاء الفتية عند إيوائهم إلى الكهف في الآية العاشرة.',source:'القرآن الكريم — الكهف 18:10',sourceUrl:'https://chat.dalail.ai/mushaf/page/294'},
+  {topic:'stories',q:'ماذا رأى يوسف عليه السلام في رؤياه كما في الآية 4 من سورة يوسف؟',options:['أحد عشر كوكباً والشمس والقمر','سبعة كواكب فقط','قمراً واحداً','نجماً واحداً'],answer:'أحد عشر كوكباً والشمس والقمر',explanation:'هذا هو ما ذكره يوسف لأبيه في مطلع السورة.',source:'القرآن الكريم — يوسف 12:4',sourceUrl:'https://chat.dalail.ai/mushaf/page/235'},
+  {topic:'stories',q:'أي نبي أُمر أن يضرب البحر بعصاه؟',options:['موسى عليه السلام','إبراهيم عليه السلام','نوح عليه السلام','يوسف عليه السلام'],answer:'موسى عليه السلام',explanation:'تذكر الآية أن الله أوحى إلى موسى أن يضرب البحر بعصاه.',source:'القرآن الكريم — الشعراء 26:63',sourceUrl:'https://chat.dalail.ai/mushaf/page/370'},
+  {topic:'stories',q:'لمن قيل: «يَا نَارُ كُونِي بَرْدًا وَسَلَامًا»؟',options:['إبراهيم عليه السلام','موسى عليه السلام','يوسف عليه السلام','نوح عليه السلام'],answer:'إبراهيم عليه السلام',explanation:'تسمي الآية إبراهيم عليه السلام صراحةً.',source:'القرآن الكريم — الأنبياء 21:69',sourceUrl:'https://chat.dalail.ai/mushaf/page/327'},
+  {topic:'ayahs',q:'بحسب الآية 286 من سورة البقرة، لا يكلّف الله نفساً إلا...',options:['وسعها','ما لا تطيق','مثل غيرها','أكثر من عملها'],answer:'وسعها',explanation:'تبدأ الآية ببيان أن التكليف يكون في حدود الوسع.',source:'القرآن الكريم — البقرة 2:286',sourceUrl:'https://chat.dalail.ai/mushaf/page/49'},
+  {topic:'ayahs',q:'في أي ليلة يذكر مطلع سورة القدر أن القرآن أُنزل؟',options:['ليلة القدر','ليلة الجمعة','ليلة النصف من شعبان','ليلة العيد'],answer:'ليلة القدر',explanation:'تنص الآية الأولى من سورة القدر على ذلك.',source:'القرآن الكريم — القدر 97:1',sourceUrl:'https://chat.dalail.ai/mushaf/page/598'},
+  {topic:'ayahs',q:'بماذا وصفت الآية 3 من سورة القدر ليلة القدر؟',options:['خير من ألف شهر','ليلة من ألف يوم','خير من سنة','ليلة مباركة فقط'],answer:'خير من ألف شهر',explanation:'هذا نص وصفها في الآية الثالثة من السورة.',source:'القرآن الكريم — القدر 97:3',sourceUrl:'https://chat.dalail.ai/mushaf/page/598'},
+  {topic:'surahs',q:'ما عدد آيات سورة القدر وفق بيانات السورة؟',options:['5','4','6','7'],answer:'5',explanation:'تذكر بيانات سورة القدر في دلائل أنها خمس آيات.',source:'دلائل — بيانات سورة القدر',sourceUrl:'https://chat.dalail.ai/mushaf/page/598'},
+  {topic:'ayahs',q:'ما العبارة التي تلي «قُلْ هُوَ اللَّهُ أَحَدٌ» في سورة الإخلاص؟',options:['اللَّهُ الصَّمَدُ','مَالِكِ يَوْمِ الدِّينِ','قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ','إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ'],answer:'اللَّهُ الصَّمَدُ',explanation:'هي الآية الثانية من سورة الإخلاص.',source:'القرآن الكريم — الإخلاص 112:2',sourceUrl:'https://chat.dalail.ai/mushaf/page/604'},
+  {topic:'ayahs',q:'في أي سورة وردت عبارة «وَلَمْ يُولَدْ»؟',options:['الإخلاص','الفاتحة','الفلق','الناس'],answer:'الإخلاص',explanation:'وردت العبارة في الآية الثالثة من سورة الإخلاص.',source:'القرآن الكريم — الإخلاص 112:3',sourceUrl:'https://chat.dalail.ai/mushaf/page/604'},
+  {topic:'surahs',q:'أي سورة تقع بياناتها في الصفحة 187 وتبدأ دون بسملة قبلها؟',options:['التوبة','الأنفال','يونس','هود'],answer:'التوبة',explanation:'تسجل بيانات السورة في دلائل أن التوبة تبدأ في الصفحة 187 ولا تسبقها بسملة.',source:'دلائل — بيانات سورة التوبة',sourceUrl:'https://chat.dalail.ai/mushaf/page/187'},
+  {topic:'ayahs',q:'ما الأمران اللذان تنفيهما الآية 255 من سورة البقرة؟',options:['السِّنة والنوم','الجوع والعطش','النسيان والخطأ','الليل والنهار'],answer:'السِّنة والنوم',explanation:'تنفي الآية عن الله السِّنة والنوم.',source:'القرآن الكريم — البقرة 2:255',sourceUrl:'https://chat.dalail.ai/mushaf/page/42'}
 ];
 
 function buildQuizJuzSelect(){ renderQuizJuzPicker(); }
@@ -1978,6 +2068,18 @@ function setQuizJuz(j, keepGrid){
 }
 function stepQuizJuz(delta){ setQuizJuz(selectedQuizJuz + delta); }
 function toggleQuizJuzGrid(){ const g=document.getElementById('quizJuzGrid'); const t=document.getElementById('quizJuzGridToggle'); if(!g) return; const open=g.classList.toggle('open'); if(t) t.textContent = open ? 'إغلاق القائمة ▴' : 'اختيار جزء آخر ▾'; }
+function updateQuizStartLabel(){
+  const count=document.getElementById('quizQuestionCount');
+  const button=document.getElementById('quizStartBtn');
+  if(!count || !button) return;
+  const requested=boundedInt(count.value,5,5,15);
+  const topic=document.getElementById('quizTopic');
+  const available=selectedQuizMode==='general'
+    ? GENERAL_QUIZ.filter(item=>!topic || topic.value==='all' || item.topic===topic.value).length
+    : requested;
+  const actual=Math.min(requested,available);
+  button.textContent='ابدأ الاختبار — '+actual+(actual===15?' سؤالاً':' أسئلة');
+}
 function setQuizMode(mode){
   selectedQuizMode=mode;
   document.querySelectorAll('[data-qmode]').forEach(el=>{
@@ -1985,6 +2087,8 @@ function setQuizMode(mode){
     el.classList.toggle('active', on);
   });
   document.getElementById('quizJuzField').style.display = (mode==='juz') ? 'block' : 'none';
+  document.getElementById('quizTopicField').style.display = (mode==='general') ? 'block' : 'none';
+  updateQuizStartLabel();
 }
 function toggleQuizJuz(){ setQuizMode(selectedQuizMode); }
 function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
@@ -1998,11 +2102,13 @@ let quizState={questions:[],index:0,score:0,answered:false};
 function startQuiz(){
   const scope=selectedQuizMode;
   const questions=[];
+  const requestedCount=boundedInt(document.getElementById('quizQuestionCount').value,5,5,15);
   if(scope==='general'){
-    const pool = shuffle(GENERAL_QUIZ.slice());
-    for(let i=0;i<Math.min(5,pool.length);i++){
+    const topic=document.getElementById('quizTopic').value;
+    const pool = shuffle(GENERAL_QUIZ.filter(item=>topic==='all'||item.topic===topic));
+    for(let i=0;i<Math.min(requestedCount,pool.length);i++){
       const it=pool[i];
-      questions.push({q:it.q, options:shuffle(it.options.slice()), answer:it.answer, showImage:false, p:null});
+      questions.push({...it, options:shuffle(it.options.slice()), showImage:false, p:null});
     }
   } else {
     let start=1,end=604;
@@ -2016,7 +2122,7 @@ function startQuiz(){
     const usedPages=new Set();
     function pickPage(){ const avail=pool.filter(p=>!usedPages.has(p)); const list=avail.length?avail:pool; const p=list[Math.floor(Math.random()*list.length)]; usedPages.add(p); return p; }
     const types=['surah','juz','next','prev','surah'];
-    for(let i=0;i<5;i++){
+    for(let i=0;i<Math.min(requestedCount,pool.length);i++){
       const p=pickPage();
       const type=types[i%types.length];
       let q='', options=[], answer='', showImage=false;
@@ -2068,8 +2174,25 @@ function answerQuiz(opt, btn){
   const buttons=[...document.querySelectorAll('.quiz-opt')];
   buttons.forEach(b=>{ b.disabled=true; if(b.textContent===q.answer) b.classList.add('good'); });
   const fb=document.getElementById('quizFeedback'); fb.style.display='block';
-  if(opt===q.answer){ quizState.score++; fb.textContent='إجابة صحيحة! أحسنت 🌿'; showToast('إجابة صحيحة 🌿'); }
-  else { btn.classList.add('bad'); fb.textContent=`إجابة غير صحيحة. الجواب الصحيح: ${q.answer}`; }
+  fb.textContent=opt===q.answer ? 'إجابة صحيحة! أحسنت 🌿' : `إجابة غير صحيحة. الجواب الصحيح: ${q.answer}`;
+  if(opt===q.answer){ quizState.score++; showToast('إجابة صحيحة 🌿'); }
+  if(q.explanation){
+    const explanation=document.createElement('p');
+    explanation.style.margin='8px 0 0';
+    explanation.textContent=q.explanation;
+    fb.appendChild(explanation);
+  }
+  if(q.sourceUrl && q.source){
+    const source=document.createElement('a');
+    source.href=q.sourceUrl;
+    source.target='_blank';
+    source.rel='noopener noreferrer';
+    source.textContent='المصدر: '+q.source;
+    source.style.display='inline-block';
+    source.style.marginTop='8px';
+    fb.appendChild(source);
+  }
+  if(opt!==q.answer) btn.classList.add('bad');
   document.getElementById('quizScore').textContent = `النتيجة: ${quizState.score}`;
   const next=document.getElementById('quizNextBtn');
   next.style.display='block';
@@ -2083,12 +2206,38 @@ function nextQuizQuestion(){
     document.getElementById('quizImageWrap').style.display='none';
     document.getElementById('quizOptions').innerHTML='';
     document.getElementById('quizFeedback').style.display='block';
-    document.getElementById('quizFeedback').textContent = score>=4 ? 'ما شاء الله! أداء ممتاز 🌿' : (score>=2 ? 'جيد، واصل المراجعة.' : 'لا بأس، أعد المحاولة وستتحسن بإذن الله.');
+    const percentScore=total?Math.round(score/total*100):0;
+    document.getElementById('quizFeedback').textContent = percentScore>=80 ? 'ما شاء الله! أداء ممتاز 🌿' : (percentScore>=50 ? 'نتيجة جيدة، واصل المراجعة.' : 'يمكنك إعادة الاختبار ومراجعة المصادر.');
     document.getElementById('quizNextBtn').style.display='none';
   }
 }
 
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  const btn = document.getElementById('installAppBtn');
+  if(btn) btn.classList.remove('hidden');
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const btn = document.getElementById('installAppBtn');
+  if(btn) btn.classList.add('hidden');
+  showToast('تم تثبيت التطبيق ✓');
+});
+async function installApp(){
+  if(!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  try{ await deferredInstallPrompt.userChoice; }catch(e){}
+  deferredInstallPrompt = null;
+  const btn = document.getElementById('installAppBtn');
+  if(btn) btn.classList.add('hidden');
+}
+window.addEventListener('online', updateOfflineIndicator);
+window.addEventListener('offline', updateOfflineIndicator);
+
 function init(){
+  applyTheme();
   buildJuzSelect();
   buildQuizJuzSelect();
   selectedQuizJuz = juzForPage(parseInt(state.settings.startPage||1,10));
