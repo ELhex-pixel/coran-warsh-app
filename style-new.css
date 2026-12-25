@@ -304,7 +304,18 @@ body.nx #prayers .nx-card{background:rgba(255,255,255,.92)}
   box-shadow:0 4px 12px rgba(120,90,40,.08);
 }
 .nx-compass-deg{font-size:21px;font-weight:600;color:var(--ngreen);font-variant-numeric:tabular-nums;line-height:1.2}
+.nx-compass-wrap.aligned{border-color:#42A878;box-shadow:0 0 0 4px rgba(48,158,105,.12),inset 0 0 0 8px rgba(255,255,255,.65)}
+.nx-compass-wrap.aligned .nx-compass-needle svg path:first-child{fill:#28A66C}
+.nx-compass-wrap.aligned .nx-compass-needle svg circle{fill:#28A66C}
+.nx-compass-deg.aligned{color:#198754}
 .nx-compass-dir{font-size:11px;color:#968365}
+.nx-qibla-vibrate{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  width:max-content;max-width:100%;margin:12px auto 0;
+  padding:9px 14px;border:1px solid var(--nline);border-radius:13px;
+  background:#FAFBFB;color:var(--nink);font-size:13px;font-weight:600;cursor:pointer
+}
+.nx-qibla-vibrate input{width:18px;height:18px;margin:0;accent-color:var(--ngreen)}
 .nx-qibla-hint{
   margin:14px 0 0;
   display:inline-flex;align-items:center;gap:7px;
@@ -329,8 +340,10 @@ body.nx #prayers .nx-card{background:rgba(255,255,255,.92)}
 .nx-prayer-row{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   background:#fff;border-radius:18px;padding:13px 16px;
-  border:1px solid transparent;
+  border:1px solid transparent;width:100%;color:inherit;text-align:inherit;
+  font-family:var(--nfont);cursor:pointer;
 }
+.nx-prayer-row:focus-visible{outline:2px solid var(--ngreen);outline-offset:2px}
 .nx-prayer-row.next{
   background:#fff;border-color:rgba(201,154,72,.42);
   box-shadow:0 4px 14px rgba(160,120,50,.08);
@@ -344,6 +357,11 @@ body.nx #prayers .nx-card{background:rgba(255,255,255,.92)}
   font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:999px;
 }
 .nx-prayer-row-time{font-size:16px;font-weight:600;color:var(--ngreen);font-variant-numeric:tabular-nums}
+.nx-mode-indicator{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#F4F6F5;color:#77847D;flex:none}
+.nx-mode-indicator svg{width:18px;height:18px}
+.nx-mode-indicator.audio{background:var(--ngreen-soft);color:var(--ngreen)}
+.nx-mode-indicator.vibrate{background:#FFF4DD;color:#9B6F23}
+.nx-mode-indicator.silent{background:#F4F6F5;color:#87928D}
 .nx-notif-btn{
   width:34px;height:34px;border-radius:11px;border:1px solid var(--nline);
   background:#FAFBFB;color:#9AA6A0;display:grid;place-items:center;cursor:pointer;
@@ -544,6 +562,10 @@ body.nx.dark .nx-prayer-time,body.nx.dark .nx-prayer-row-time,body.nx.dark .nx-s
 body.nx.dark .nx-compass-deg{color:#7BD3AD}
 body.nx.dark .nx-stat,body.nx.dark .nx-qibla-fact,body.nx.dark .nx-source-box,body.nx.dark .nx-progress-bar{background:#24302C}
 body.nx.dark .nx-mini-compass,body.nx.dark .nx-compass-wrap{background:radial-gradient(circle,#26302C,#1D2723);border-color:#3B4A44}
+body.nx.dark .nx-qibla-vibrate,body.nx.dark .nx-mode-indicator{background:#24302C;border-color:#3B4A44;color:var(--nmuted)}
+body.nx.dark .nx-mode-indicator.audio{background:#1D3A30;color:#7BD3AD}
+body.nx.dark .nx-mode-indicator.vibrate{background:#403522;color:#E3BF76}
+body.nx.dark .nx-compass-wrap.aligned{border-color:#42A878}
 body.nx.dark .nx-compass-center{background:#1C2522;border-color:#3B4A44}
 body.nx.dark #prayers.active{background:linear-gradient(180deg,#2B251B 0%,#202721 55%,#141A18 100%)}
 

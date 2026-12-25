@@ -1,10 +1,11 @@
-﻿const CACHE_NAME = 'quran-program-v17';
+﻿const CACHE_NAME = 'quran-program-v18';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const ASSETS = [
   './',
   './index.html',
   './style-new.css',
+  './interaction-logic.js',
   './app-new.js',
   './manifest.json',
   './icons/icon-192.png',
