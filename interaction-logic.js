@@ -45,7 +45,7 @@
   }
 
   function updateAlignmentHysteresis(armed, difference){
-    const aligned = difference < 3;
+    const aligned = difference <= 3; // ±3° autour de la Qibla
     const rearmed = difference > 8 ? true : armed;
     return {
       aligned,

@@ -34,7 +34,8 @@ body.nx .nx-only{display:block}
 
 /* ---------- New top header (en-tête vert dégradé, coins bas arrondis) ---------- */
 body.nx .app-header{
-  position:relative;
+  --nx-collapse:0;
+  position:sticky;top:0;z-index:55;
   background:
     radial-gradient(ellipse at 14% 100%,rgba(205,159,95,.34),transparent 48%),
     linear-gradient(145deg,#26344d 0%,#3d4e68 56%,#68717d 100%);
@@ -44,6 +45,11 @@ body.nx .app-header{
   padding-top:env(safe-area-inset-top);
   overflow:hidden;
   color:#fff;
+  transition:box-shadow .2s ease,border-radius .2s ease;
+}
+body.nx .app-header.compact{
+  border-radius:0 0 16px 16px;
+  box-shadow:0 6px 20px rgba(20,32,48,.18);
 }
 body.nx .app-header::after{
   content:"";
@@ -54,9 +60,11 @@ body.nx .app-header::after{
   background:rgba(255,255,255,.075);
   pointer-events:none;
 }
-.nx-head-inner{max-width:520px;margin:0 auto;padding:20px 20px 0;position:relative;z-index:1}
+.nx-head-inner{max-width:520px;margin:0 auto;padding:calc(20px - var(--nx-collapse) * 8px) 20px 0;position:relative;z-index:1}
 .nx-head-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.nx-head-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.nx-head-brand{display:flex;align-items:center;gap:11px;min-width:0;max-width:320px;overflow:hidden;transition:opacity .15s ease,max-width .18s ease}
+body.nx .app-header.compact .nx-head-brand{opacity:0;max-width:0}
+body.nx .app-header.compact .nx-head-status{display:none}
 .nx-logo{
   width:44px;height:44px;flex:none;
   display:grid;place-items:center;
@@ -69,7 +77,7 @@ body.nx .app-header::after{
 .nx-head-titles{min-width:0}
 .nx-head-title{margin:0;font-size:19px;font-weight:600;color:#fff;line-height:1.3;letter-spacing:0}
 .nx-head-sub{margin:2px 0 0;font-size:11.5px;font-weight:400;color:#C7E2D5;line-height:1.4}
-.nx-head-left{display:flex;align-items:center;gap:10px;flex:none}
+.nx-head-left{display:flex;align-items:center;gap:10px;flex:none;opacity:var(--nx-collapse);transition:opacity .15s ease}
 .nx-profile{
   width:42px;height:42px;border-radius:50%;
   border:2px solid rgba(255,255,255,.55);
@@ -86,10 +94,73 @@ body.nx .app-header::after{
 .nx-head-status .offline-ind{background:rgba(0,0,0,.18);border-color:rgba(255,230,173,.35);color:#FFE6AD;font-size:11px}
 .nx-head-status .save-ind{color:#C7E2D5;font-size:11px}
 .nx-head-status .update-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:none}
+/* ---------- Grand en-tête réductible (arc de progression + barre compacte) ---------- */
+.nx-hero{
+  display:flex;align-items:center;gap:14px;
+  max-height:calc(180px * (1 - var(--nx-collapse)));
+  opacity:calc(1 - var(--nx-collapse) * 1.35);
+  transform:translateY(calc(var(--nx-collapse) * -10px));
+  overflow:hidden;
+  margin-top:calc(16px * (1 - var(--nx-collapse)));
+  transition:opacity .12s linear;
+}
+.nx-hero-ring{position:relative;width:86px;height:86px;flex:none;display:grid;place-items:center}
+.nx-hero-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.nx-ring-track{fill:none;stroke:rgba(255,255,255,.22);stroke-width:6}
+.nx-ring-arc{
+  fill:none;stroke:#E4C18C;stroke-width:6;stroke-linecap:round;
+  stroke-dasharray:364.42;stroke-dashoffset:364.42;
+  transition:stroke-dashoffset .5s ease;
+}
+.nx-hero-avatar{
+  width:64px;height:64px;border-width:2px;
+  background:rgba(255,255,255,.18);
+}
+.nx-hero-info{min-width:0;flex:1}
+.nx-hero-eyebrow{
+  margin:0 0 4px;font-size:11.5px;color:#D8E7DF;
+  display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+}
+.nx-hero-eyebrow .ic{width:15px;height:15px}
+.nx-hero-prayer{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.nx-hero-name{font-size:24px;font-weight:700;color:#fff;line-height:1.25}
+.nx-hero-time{
+  font-size:24px;font-weight:700;color:#FFE6AD;
+  font-variant-numeric:tabular-nums;letter-spacing:.5px;
+}
+.nx-hero-remain{margin:3px 0 0;font-size:12.5px;color:#D8E7DF}
+.nx-hero-link{
+  margin-top:7px;border:0;background:rgba(255,255,255,.14);color:#fff;
+  font-family:var(--nfont);font-size:11.5px;font-weight:600;
+  padding:5px 10px;border-radius:999px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:3px;
+}
+.nx-hero-qibla{width:46px;height:46px;flex:none;display:block;opacity:.9}
+.nx-hero-qibla svg{width:100%;height:100%}
+.nx-hero-qibla .nx-needle{transform-origin:24px 24px;transition:transform .25s ease}
+.nx-compact-bar{
+  max-height:calc(58px * var(--nx-collapse));
+  opacity:var(--nx-collapse);
+  overflow:hidden;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:calc(6px * var(--nx-collapse));
+  font-size:13px;
+}
+.nx-compact-name{font-weight:700;color:#fff}
+.nx-compact-time{font-weight:700;color:#FFE6AD;font-variant-numeric:tabular-nums}
+.nx-compact-remain{font-size:11.5px;color:#D8E7DF;margin-inline-start:auto}
+.nx-compact-track{
+  position:absolute;inset-inline:0;bottom:0;height:3px;
+  background:rgba(255,255,255,.18);
+}
+.nx-compact-fill{display:block;height:100%;width:0;background:#E4C18C;transition:width .5s ease}
 .nx-shortcuts{
   display:grid;grid-template-columns:repeat(4,1fr);
-  margin-top:18px;
-  padding:14px 0 16px;
+  max-height:calc(96px * (1 - var(--nx-collapse)));
+  opacity:calc(1 - var(--nx-collapse) * 1.35);
+  overflow:hidden;
+  margin-top:calc(18px * (1 - var(--nx-collapse)));
+  padding:calc(14px * (1 - var(--nx-collapse))) 0 calc(16px * (1 - var(--nx-collapse)));
   border-top:1px solid rgba(255,255,255,.16);
 }
 .nx-shortcut{
@@ -244,6 +315,44 @@ body.nx .section.active{animation:none}
 }
 .nx-wird-icon svg{width:24px;height:24px}
 
+/* ---------- Accueil : cartes البث (مكة / المدينة، مصادر رسمية) ---------- */
+.nx-live-section{margin-bottom:14px}
+.nx-live-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 9px}
+.nx-live-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nx-live-card{
+  background:var(--ncard);border:1px solid var(--nline);border-radius:20px;
+  padding:14px 12px;display:flex;flex-direction:column;gap:8px;
+  box-shadow:0 4px 16px rgba(48,40,29,.04);min-width:0;
+}
+.nx-live-card-top{display:flex;align-items:center;gap:9px}
+.nx-live-icon{
+  width:38px;height:38px;flex:none;border-radius:12px;
+  background:var(--ngreen-soft);color:var(--ngreen);
+  display:grid;place-items:center;
+}
+.nx-live-icon .ic{width:22px;height:22px}
+.nx-live-card strong{display:block;font-size:13.5px;font-weight:700;color:var(--nink);line-height:1.35}
+.nx-live-card small{display:block;font-size:11px;color:var(--nmuted);line-height:1.5;margin-top:2px}
+.nx-live-status{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#F6F4F0;color:#7B6E5B;border-radius:10px;
+  padding:6px 9px;font-size:11px;font-weight:600;line-height:1.4;
+}
+.nx-live-status::before{content:"";width:7px;height:7px;border-radius:50%;background:#C4B39A;flex:none}
+.nx-live-status.offline{background:#FBECEB;color:#A34B42}
+.nx-live-status.offline::before{background:#D97066}
+.nx-live-link{
+  margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid #E7E1D6;background:#fff;color:var(--ngreen);
+  font-family:var(--nfont);font-size:12px;font-weight:600;
+  border-radius:11px;min-height:34px;padding:6px 8px;text-decoration:none;
+}
+.nx-live-link:hover{background:var(--ngold-soft)}
+.nx-live-note{margin:9px 4px 0;font-size:11px;color:var(--nmuted);line-height:1.6;text-align:center}
+@media(max-width:360px){
+  .nx-live-grid{grid-template-columns:1fr}
+}
+
 /* ---------- Home : résumé du suivi (données existantes) ---------- */
 .nx-progress-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .nx-progress-bar{height:8px;border-radius:999px;background:#EDF0EE;overflow:hidden}
@@ -284,32 +393,47 @@ body.nx #prayers .nx-card{background:rgba(255,255,255,.92)}
   border:1px solid rgba(201,154,72,.14);
 }
 .nx-compass-wrap{
-  width:min(264px,72vw);height:min(264px,72vw);
+  width:min(320px,86vw);height:min(320px,86vw);
   margin:0 auto;position:relative;
   border-radius:50%;
   background:radial-gradient(circle at 50% 45%,#FFFDF8 0%,#FBF5E9 62%,#F3E9D6 100%);
   border:2px solid #E9DCC4;
-  box-shadow:inset 0 0 0 8px rgba(255,255,255,.65);
+  box-shadow:inset 0 0 0 8px rgba(255,255,255,.65),0 8px 24px rgba(120,90,40,.08);
   display:grid;place-items:center;
+  transition:border-color .15s ease,box-shadow .15s ease;
 }
-.nx-compass-dial{position:absolute;inset:0;width:100%;height:100%}
-.nx-compass-needle{
+.nx-compass-rose,.nx-compass-needle{
   position:absolute;inset:0;width:100%;height:100%;
-  transition:transform .2s ease-out;
   pointer-events:none;
 }
-.nx-compass-needle svg{width:100%;height:100%}
+.nx-compass-rose{transition:transform .12s linear}
+.nx-compass-rose svg{width:100%;height:100%;display:block}
+.nx-rose-cardinal{fill:#9B835E;font-family:var(--nfont);font-size:13px;font-weight:700;text-anchor:middle}
+.nx-rose-cardinal.major{font-size:16px;fill:#7D6038}
+.nx-compass-needle{transition:transform .12s linear}
+.nx-compass-needle svg{width:100%;height:100%;display:block}
+.nx-kaaba-marker{
+  position:absolute;top:3%;left:50%;transform:translateX(-50%);
+  width:14%;height:14%;border-radius:50%;
+  background:linear-gradient(145deg,#FFFDF8,#F1E2C9);
+  border:2px solid #C3924D;color:#70471F;
+  display:grid;place-items:center;
+  box-shadow:0 3px 10px rgba(120,90,40,.18);
+}
+.nx-kaaba-marker .ic{width:70%;height:70%;display:block}
 .nx-compass-center{
   position:relative;z-index:2;
   background:#fff;border:1px solid #E9DCC4;
-  border-radius:16px;padding:10px 16px;
+  border-radius:16px;padding:9px 18px;
   box-shadow:0 4px 12px rgba(120,90,40,.08);
 }
-.nx-compass-deg{font-size:21px;font-weight:600;color:var(--ngreen);font-variant-numeric:tabular-nums;line-height:1.2}
-.nx-compass-wrap.aligned{border-color:#42A878;box-shadow:0 0 0 4px rgba(48,158,105,.12),inset 0 0 0 8px rgba(255,255,255,.65)}
-.nx-compass-wrap.aligned .nx-compass-needle svg path:first-child{fill:#28A66C}
-.nx-compass-wrap.aligned .nx-compass-needle svg circle{fill:#28A66C}
-.nx-compass-deg.aligned{color:#198754}
+.nx-compass-deg{font-size:22px;font-weight:600;color:var(--ngreen);font-variant-numeric:tabular-nums;line-height:1.2}
+.nx-compass-wrap.aligned{border-color:#28A66C;box-shadow:0 0 0 5px rgba(40,166,108,.16),inset 0 0 0 8px rgba(232,250,240,.8)}
+.nx-compass-wrap.aligned .nx-arrow-main{fill:#28A66C !important}
+.nx-compass-wrap.aligned .nx-arrow-hub{fill:#28A66C !important}
+.nx-compass-wrap.aligned .nx-kaaba-marker{border-color:#28A66C;color:#168554;background:#F0FBF5}
+.nx-compass-deg.aligned{color:#168554}
+.nx-qibla-hint.aligned{background:#E7F7EF;color:#168554}
 .nx-compass-dir{font-size:11px;color:#968365}
 .nx-qibla-vibrate{
   display:flex;align-items:center;justify-content:center;gap:9px;
@@ -455,6 +579,20 @@ body.nx #prayers .nx-card{background:rgba(255,255,255,.92)}
 }
 .nx-sheet-head h3{flex:1}
 .nx-mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 10px}
+.nx-mode-row.two{grid-template-columns:repeat(2,1fr)}
+.nx-mode-row .nx-list-btn{margin:0;justify-content:center;text-align:center;padding:10px 8px;font-size:13px}
+.nx-adjust-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 11px;border:1px solid var(--nline);border-radius:12px;
+  background:#fff;margin-bottom:7px;font-size:13.5px;
+}
+.nx-adjust-name{display:flex;align-items:center;gap:7px;color:var(--nink)}
+.nx-adjust-controls{display:flex;align-items:center;gap:8px;flex:none}
+.nx-adjust-controls button{
+  width:32px;height:32px;border-radius:9px;border:1px solid var(--nline);
+  background:var(--ngreen-soft);color:var(--ngreen);font-size:17px;font-weight:700;cursor:pointer;
+}
+.nx-adjust-controls strong{min-width:32px;text-align:center;font-size:13.5px;color:var(--nink)}
 .nx-mode-btn{
   border:1px solid var(--nline);background:#fff;color:#5D6A63;
   font-family:var(--nfont);font-size:12.5px;font-weight:600;
@@ -577,6 +715,12 @@ body.nx.dark .nx-mode-indicator.audio{background:#1D3A30;color:#7BD3AD}
 body.nx.dark .nx-mode-indicator.vibrate{background:#403522;color:#E3BF76}
 body.nx.dark .nx-compass-wrap.aligned{border-color:#42A878}
 body.nx.dark .nx-compass-center{background:#1C2522;border-color:#3B4A44}
+body.nx.dark .nx-kaaba-marker{background:#332C23;border-color:#C3924D;color:#E5C690}
+body.nx.dark .nx-live-card,body.nx.dark .nx-live-link{background:var(--ncard);border-color:var(--nline);color:var(--nink)}
+body.nx.dark .nx-live-icon{background:#3C3023;color:#E3BF76}
+body.nx.dark .nx-live-status{background:#2C2E2E;color:#C8C2B8}
+body.nx.dark .nx-rose-cardinal{fill:#C4B39A}
+body.nx.dark .nx-rose-cardinal.major{fill:#E3BF76}
 body.nx.dark #prayers.active{background:linear-gradient(180deg,#352B20 0%,#242322 55%,#171819 100%)}
 
 @media(max-width:400px){

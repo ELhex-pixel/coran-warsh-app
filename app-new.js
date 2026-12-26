@@ -20,18 +20,52 @@ const NX_PRAYERS = [
   { key: 'isha',    name: 'العشاء', icon: 'isha' }
 ];
 
-/* Angles solaires par méthode (source : AlAdhan API / méthodes standardisées) */
-const NX_METHODS = {
-  UOIF:    { label: 'UOIF',              fajr: 12,   isha: 12,   source: 'اتحاد المنظمات الإسلامية في فرنسا (12° / 12°)' },
-  ALGERIA: { label: 'الجزائر',           fajr: 18,   isha: 17,   source: 'وزارة الشؤون الدينية الجزائرية (18° / 17°)' },
-  MWL:     { label: 'رابطة العالم الإسلامي', fajr: 18, isha: 17, source: 'رابطة العالم الإسلامي (18° / 17°)' },
-  MAKKAH:  { label: 'أم القرى',          fajr: 18.5, ishaMin: 90, source: 'جامعة أم القرى بمكة (18.5° / 90 دقيقة)' },
-  EGYPT:   { label: 'الهيئة المصرية',    fajr: 19.5, isha: 17.5, source: 'الهيئة المصرية العامة للمساحة (19.5° / 17.5°)' },
-  MOROCCO: { label: 'المغرب / الحبوس',   fajr: 19,   isha: 17,   source: 'وزارة الأوقاف والشؤون الإسلامية بالمغرب (19° / 17°)' },
-  KARACHI: { label: 'جامعة كراتشي',      fajr: 18,   isha: 18,   source: 'جامعة العلوم الإسلامية بكراتشي (18° / 18°)' },
-  ISNA:    { label: 'الجمعية الإسلامية بأمريكا الشمالية', fajr: 15, isha: 15, source: 'الجمعية الإسلامية بأمريكا الشمالية (15° / 15°)' },
-  CUSTOM:  { label: 'مخصصة',             fajr: 18,   isha: 17,   source: 'زوايا مخصصة من المستخدم' }
-};
+/* Table pays -> méthode et définitions : fichier de configuration unique */
+const PRAYER_CONFIG = window.PRAYER_METHODS_CONFIG;
+const NX_METHODS = PRAYER_CONFIG.METHODS;
+
+/* Code pays ISO depuis les coordonnées GPS, hors ligne (@rapideditor/country-coder) */
+function nxCountryCode(lat, lon){
+  if(!window.countryCoder || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  try{
+    const code = window.countryCoder.iso1A2Code([lon, lat]);
+    return typeof code === 'string' && code.length === 2 ? code.toUpperCase() : null;
+  }catch(error){ return null; }
+}
+let nxCountryDisplayNames = null;
+function nxCountryName(code){
+  if(!code) return '';
+  try{
+    if(!nxCountryDisplayNames) nxCountryDisplayNames = new Intl.DisplayNames(['ar'], { type:'region' });
+    const name = nxCountryDisplayNames.of(code);
+    return name && name !== code ? name : code;
+  }catch(error){ return code; }
+}
+/* Ville connue à proximité (affichée seulement si disponible) */
+function nxNearestKnownCity(lat, lon, maxKm){
+  let best = null, bestKm = maxKm || 30;
+  for(const c of NX_CITIES){
+    const dLat = (c.lat - lat) * NX_RAD, dLon = (c.lon - lon) * NX_RAD;
+    const a = Math.sin(dLat/2)**2 + Math.cos(lat*NX_RAD)*Math.cos(c.lat*NX_RAD)*Math.sin(dLon/2)**2;
+    const km = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    if(km < bestKm){ bestKm = km; best = c; }
+  }
+  return best;
+}
+function nxEffectiveMethod(nx){
+  if(nx.autoMethod !== false){
+    return PRAYER_CONFIG.methodForCountry(nx.countryCode || nxCountryCode(nx.lat, nx.lon));
+  }
+  return PRAYER_CONFIG.resolveMethod(nx.method);
+}
+function nxMethodDef(nx){
+  return NX_METHODS[nxEffectiveMethod(nx)] || NX_METHODS[PRAYER_CONFIG.DEFAULT_METHOD];
+}
+function nxDistanceMeters(lat1, lon1, lat2, lon2){
+  const dLat = (lat2 - lat1) * NX_RAD, dLon = (lon2 - lon1) * NX_RAD;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*NX_RAD)*Math.cos(lat2*NX_RAD)*Math.sin(dLon/2)**2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
 
 /* مدن أساسية (إحداثيات معتمدة) + إمكانية تحديد الموقع تلقائياً */
 const NX_CITIES = [
@@ -112,17 +146,55 @@ const NX_TASBIH_PHRASES = [
   'لَا إِلَهَ إِلَّا اللَّهُ',
   'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ'
 ];
+/* بطاقات البث : مكة المكرمة والمدينة المنورة من المصادر الرسمية فقط.
+   لا يوجد بث مدمج في التطبيق (يعمل دون إنترنت)؛ يُعرض تنبيه واضح عند غياب البث. */
 const NX_LIVE = [
-  { name:'قناة القرآن الكريم', url:'https://www.youtube.com/@AlQuranAlKareemTV', desc:'بث مباشر لتلاوة القرآن الكريم' },
-  { name:'قناة اقرأ', url:'https://www.youtube.com/@iqraatv', desc:'قناة اقرأ الإسلامية' },
-  { name:'قناة القرآن والتفسير', url:'https://www.youtube.com/@QuranTafsir', desc:'برامج تلاوة وتفسير' }
+  {
+    key:'makkah', name:'مكة المكرمة', place:'المسجد الحرام',
+    source:'الرئاسة العامة لشؤون المسجد الحرام والمسجد النبوي • قناة القرآن الكريم',
+    url:'https://www.alharamain.gov.sa/', icon:'kaaba',
+    video:'https://www.youtube.com/@AlQuranAlKareemTV'
+  },
+  {
+    key:'medina', name:'المدينة المنورة', place:'المسجد النبوي',
+    source:'الرئاسة العامة لشؤون المسجد الحرام والمسجد النبوي • قناة القرآن الكريم',
+    url:'https://www.alharamain.gov.sa/', icon:'mosque',
+    video:'https://www.youtube.com/@AlQuranAlKareemTV'
+  }
 ];
+const NX_NO_LIVE_MSG = 'لا يوجد بث مباشر حالياً داخل التطبيق';
+function nxLiveCardsHtml(){
+  return NX_LIVE.map(l=>`<div class="nx-live-card" data-live="${l.key}">
+    <div class="nx-live-card-top">
+      <span class="nx-live-icon" aria-hidden="true"><span class="ic ic-${l.icon}"></span></span>
+      <span><strong>${l.name}</strong><small>${l.place}</small></span>
+    </div>
+    <span class="nx-live-status" data-live-status="${l.key}">${NX_NO_LIVE_MSG}</span>
+    <small>${l.source}</small>
+    <a class="nx-live-link" href="${l.url}" target="_blank" rel="noopener noreferrer">المصدر الرسمي <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+  </div>`).join('');
+}
+function nxRenderLiveStatus(){
+  const offline = navigator.onLine === false;
+  document.querySelectorAll('[data-live-status]').forEach(el=>{
+    el.textContent = offline ? 'أنت دون إنترنت — لا يوجد بث مباشر' : NX_NO_LIVE_MSG;
+    el.classList.toggle('offline', offline);
+  });
+  const msg = offline
+    ? 'لا يتوفر بث مباشر دون اتصال بالإنترنت؛ بقية ميزات التطبيق تعمل محلياً.'
+    : 'لا يوجد بث مباشر مدمج في التطبيق؛ تُفتح المصادر الرسمية عند توفرها، ويعمل التطبيق بالكامل دون إنترنت.';
+  ['nxLiveNote','nxLiveNoteContent'].forEach(id=>{
+    const note = document.getElementById(id);
+    if(note) note.textContent = msg;
+  });
+}
 
 /* ---------- Normalisation de state.nx (sans toucher aux champs existants) ---------- */
 function nxDefault(){
   const prayerPreferences = QuranInteraction.normalizePrayerPreferences({}, true);
   return {
     cityKey:'alger', cityName:'الجزائر', lat:36.7538, lon:3.0588, tz:1, elevation:null, gps:false,
+    autoMethod:true, countryCode:null, countryName:'', lastPosition:null,
     method:'UOIF', asr:'standard', adjust:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},
     alerts:{fajr:true,sunrise:false,dhuhr:true,asr:true,maghrib:true,isha:true},
     modes:prayerPreferences.modes, adhans:prayerPreferences.adhans,
@@ -144,7 +216,8 @@ function nxNormalizeState(st){
   out.lon = nxNum(nx.lon, d.lon, -180, 180);
   out.tz  = nxNum(nx.tz, d.tz, -12, 14);
   out.elevation = (nx.elevation === null || nx.elevation === undefined || !Number.isFinite(Number(nx.elevation))) ? null : nxNum(nx.elevation,0,-500,9000);
-  out.method = Object.prototype.hasOwnProperty.call(NX_METHODS, nx.method) ? nx.method : 'UOIF';
+  out.method = PRAYER_CONFIG.resolveMethod(nx.method);
+  out.autoMethod = nx.autoMethod !== false;
   out.asr = nx.asr === 'hanafi' ? 'hanafi' : 'standard';
   out.adjust = Object.assign({}, d.adjust);
   for(const k of Object.keys(d.adjust)) out.adjust[k] = Math.round(nxNum(nx.adjust && nx.adjust[k], 0, -60, 60));
@@ -157,6 +230,26 @@ function nxNormalizeState(st){
   out.adhans = prayerPreferences.adhans;
   out.qiblaVibrate = nx.qiblaVibrate === true;
   out.gps = !!nx.gps;
+  out.countryCode = typeof nx.countryCode === 'string' && /^[A-Z]{2}$/.test(nx.countryCode.toUpperCase()) ? nx.countryCode.toUpperCase() : null;
+  out.countryName = typeof nx.countryName === 'string' ? nx.countryName.slice(0,60) : '';
+  const lp = nx.lastPosition;
+  out.lastPosition = (lp && Number.isFinite(Number(lp.lat)) && Number.isFinite(Number(lp.lon)))
+    ? {
+        lat: nxNum(lp.lat, out.lat, -90, 90), lon: nxNum(lp.lon, out.lon, -180, 180),
+        altitude: (lp.altitude === null || lp.altitude === undefined) ? null : nxNum(lp.altitude, 0, -500, 9000),
+        accuracy: Number.isFinite(Number(lp.accuracy)) ? Math.max(0, Number(lp.accuracy)) : null,
+        countryCode: typeof lp.countryCode === 'string' && /^[A-Z]{2}$/.test(lp.countryCode.toUpperCase()) ? lp.countryCode.toUpperCase() : null,
+        countryName: typeof lp.countryName === 'string' ? lp.countryName.slice(0,60) : '',
+        cityName: typeof lp.cityName === 'string' ? lp.cityName.slice(0,60) : '',
+        at: Number.isFinite(Number(lp.at)) ? Number(lp.at) : null
+      }
+    : null;
+  if(!out.countryCode && out.lastPosition && out.lastPosition.countryCode) out.countryCode = out.lastPosition.countryCode;
+  if(!out.countryName && out.countryCode) out.countryName = nxCountryName(out.countryCode);
+  if(!out.countryCode){
+    out.countryCode = nxCountryCode(out.lat, out.lon);
+    if(out.countryCode) out.countryName = nxCountryName(out.countryCode);
+  }
   out.favs = Array.isArray(nx.favs) ? nx.favs.filter(x=>typeof x==='string').slice(0,200) : [];
   out.avatar = typeof nx.avatar === 'string' && nx.avatar.startsWith('data:image/') ? nx.avatar.slice(0,250000) : '';
   out.tasbihCount = Math.floor(nxNum(nx.tasbihCount,0,0,1000000));
@@ -214,35 +307,27 @@ function nxMinutesToHM(min){
   const h = Math.floor(norm / 60), mm = norm % 60;
   return { h, m: mm, day, str: String(h).padStart(2,'0') + ':' + String(mm).padStart(2,'0') };
 }
+/* Calcul avec la bibliothèque `adhan` : fuseau et heure d'été du téléphone
+   (les Date retournées sont lues en heure locale), hautes latitudes et cercle
+   polaire gérés par la bibliothèque, corrections minutes par prière incluses. */
 function nxCalcPrayers(date, nx){
-  const method = NX_METHODS[nx.method] || NX_METHODS.UOIF;
+  const method = nxEffectiveMethod(nx);
+  const params = PRAYER_CONFIG.createParams(method, {
+    lat: nx.lat, lon: nx.lon, asr: nx.asr, adjust: nx.adjust
+  });
   // Midi local fixe : évite toute dérive des horaires au fil de la journée
   const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
-  const jd = nxJulian(noon);
-  const { decl, eqt } = nxSunPosition(jd);
-  const lat = nx.lat, lon = nx.lon, tz = nx.tz;
-  const dhuhr = 12 + tz - lon / 15 - eqt / 60;
-  const sunrise = nxSunAngleTime(lat, decl, 90.833, tz, eqt, lon, false) ?? (12 + tz - lon/15 - eqt/60 - 6);
-  // Dépression solaire au coucher 0,95° (réfraction + rayon solaire) : aligne le Maghrib sur la référence UOIF / AlAdhan
-  const maghrib = nxSunAngleTime(lat, decl, 90.95, tz, eqt, lon, true) ?? (12 + tz - lon/15 - eqt/60 + 6);
-  const fajr = nxSunAngleTime(lat, decl, 90 + method.fajr, tz, eqt, lon, false);
-  let isha;
-  if(method.ishaMin) isha = maghrib + method.ishaMin / 60;
-  else isha = nxSunAngleTime(lat, decl, 90 + method.isha, tz, eqt, lon, true);
-
-  // Asr : hauteur du soleil lorsque l'ombre = facteur × hauteur (1 = Shafi'i/Maliki/Hanbali, 2 = Hanafi)
-  const factor = nx.asr === 'hanafi' ? 2 : 1;
-  const altAsr = Math.atan(1 / (factor + Math.tan(Math.abs(lat - decl) * NX_RAD)));
-  const cosHAsr = (Math.sin(altAsr) - Math.sin(lat * NX_RAD) * Math.sin(decl * NX_RAD)) / (Math.cos(lat * NX_RAD) * Math.cos(decl * NX_RAD));
-  const hasr = Math.max(0, Math.acos(Math.max(-1, Math.min(1, cosHAsr))) * NX_DEG);
-  const asr = dhuhr + hasr / 15;
-
-  const vals = { fajr, sunrise, dhuhr, asr, maghrib, isha };
+  const times = new adhan.PrayerTimes(new adhan.Coordinates(nx.lat, nx.lon), noon, params);
   const out = {};
   for(const p of NX_PRAYERS){
-    let v = vals[p.key];
-    if(v === null || !Number.isFinite(v)) v = dhuhr;
-    out[p.key] = nxMinutesToHM((v * 60) + (nx.adjust[p.key] || 0));
+    const d = times[p.key];
+    if(!(d instanceof Date) || isNaN(d.getTime())){
+      out[p.key] = { h:12, m:0, day:0, str:'12:00' };
+      continue;
+    }
+    const h = d.getHours(), m = d.getMinutes();
+    const day = d.getDate() !== noon.getDate() ? (d.getTime() > noon.getTime() ? 1 : -1) : 0;
+    out[p.key] = { h, m, day, str: String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') };
   }
   return out;
 }
@@ -340,20 +425,91 @@ function nxTabForSection(id){
   return 'home';
 }
 
+/* Libellé du lieu : ville si disponible, pays et méthode utilisée */
+function nxPlaceLabel(nx){
+  const code = nx.countryCode || nxCountryCode(nx.lat, nx.lon);
+  const country = nx.countryName || nxCountryName(code);
+  const city = nx.cityName && nx.cityName !== 'موقعي الحالي' ? nx.cityName : '';
+  const main = city || country || 'موقعي الحالي';
+  const sub = [country, nx.gps ? 'موقع تلقائي (GPS)' : 'اختيار يدوي', nxMethodDef(nx).label].filter(Boolean).join(' • ');
+  return { main, sub, country, code };
+}
+
+/* Progression de l'intervalle entre la prière précédente et la prochaine */
+function nxHeroProgress(prayers, now){
+  const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  const mins = NX_PRAYERS.map(p=>prayers[p.key].h * 60 + prayers[p.key].m + prayers[p.key].day * 1440);
+  const timeline = [mins[5] - 1440, ...mins, mins[0] + 1440];
+  for(let i=0;i<timeline.length-1;i++){
+    if(nowMin >= timeline[i] && nowMin < timeline[i+1]){
+      return Math.max(0, Math.min(1, (nowMin - timeline[i]) / Math.max(1, timeline[i+1] - timeline[i])));
+    }
+  }
+  return 0;
+}
+/* Réduction douce de l'en-tête en barre fixe au défilement */
+function nxHeaderScroll(){
+  const header = document.getElementById('nxAppHeader');
+  if(!header) return;
+  const p = Math.max(0, Math.min(1, (window.scrollY || 0) / 150));
+  header.style.setProperty('--nx-collapse', p.toFixed(3));
+  header.classList.toggle('compact', p > 0.92);
+}
+/* Cadran de la Qibla : roses des vents et graduations en arabe */
+function nxBuildCompassRose(){
+  const rose = document.getElementById('nxCompassRose');
+  if(!rose || rose.dataset.ready) return;
+  rose.dataset.ready = '1';
+  let ticks = '';
+  for(let deg=0;deg<360;deg+=5){
+    const major = deg % 30 === 0, mid = deg % 15 === 0;
+    const r1 = major ? 130 : (mid ? 137 : 142), r2 = 148;
+    const rad = deg * Math.PI / 180;
+    const x1 = 160 + r1 * Math.sin(rad), y1 = 160 - r1 * Math.cos(rad);
+    const x2 = 160 + r2 * Math.sin(rad), y2 = 160 - r2 * Math.cos(rad);
+    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${major?'#B49770':'#D7C5A9'}" stroke-width="${major?2:1}"/>`;
+  }
+  rose.innerHTML = `<svg viewBox="0 0 320 320" aria-hidden="true">
+    <circle cx="160" cy="160" r="148" fill="none" stroke="#E5D6BC" stroke-width="1"/>
+    <circle cx="160" cy="160" r="122" fill="none" stroke="#EDE2CE" stroke-width="1" stroke-dasharray="3 5"/>
+    ${ticks}
+    <text x="160" y="47" class="nx-rose-cardinal major">شمال</text>
+    <text x="275" y="165" class="nx-rose-cardinal">شرق</text>
+    <text x="160" y="283" class="nx-rose-cardinal">جنوب</text>
+    <text x="45" y="165" class="nx-rose-cardinal">غرب</text>
+  </svg>`;
+}
+
 /* ---------- Mise à jour de l'accueil ---------- */
+let nxLastCalcDay = '';
 function nxRefresh(){
   if(!state.nx) nxNormalizeState(state);
   const nx = state.nx;
   const now = new Date();
+  const dayKey = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+  if(nxLastCalcDay && nxLastCalcDay !== dayKey) nx.fired = {};
+  nxLastCalcDay = dayKey;
   const prayers = nxCalcPrayers(now, nx);
   const next = nxNextPrayer(prayers, now);
   const target = document.getElementById('nxHomeNextName');
   if(!target) return; // écran non chargé
 
-  document.getElementById('nxHomeCity').textContent = nx.cityName;
+  const remain = (next.tomorrow ? 'غداً، ' : '') + nxFormatRemain(next.diff);
+  document.getElementById('nxHomeCity').textContent = nxPlaceLabel(nx).main;
   target.textContent = next.name;
   document.getElementById('nxHomeNextTime').textContent = next.time.str;
-  document.getElementById('nxHomeNextRemain').textContent = (next.tomorrow ? 'غداً، ' : '') + nxFormatRemain(next.diff);
+  document.getElementById('nxHomeNextRemain').textContent = remain;
+  const progress = nxHeroProgress(prayers, now);
+  const arc = document.getElementById('nxHeroArc');
+  if(arc) arc.style.strokeDashoffset = (364.42 * (1 - progress)).toFixed(1);
+  const compactNext = document.getElementById('nxCompactNext');
+  if(compactNext){
+    compactNext.textContent = next.name;
+    document.getElementById('nxCompactTime').textContent = next.time.str;
+    document.getElementById('nxCompactRemain').textContent = remain;
+    document.getElementById('nxCompactFill').style.width = (progress * 100).toFixed(1) + '%';
+  }
+  nxHeaderScroll();
   const bearing = nxQiblaBearing(nx.lat, nx.lon);
   const needle = document.getElementById('nxHomeNeedle');
   if(needle) needle.style.transform = `rotate(${bearing.toFixed(1)}deg)`;
@@ -373,45 +529,61 @@ function nxRefresh(){
   document.getElementById('nxHomeStreak').textContent = n(calcStreak()) + ' يوم مواظبة';
   nxRenderPrayers(prayers, now, bearing);
   nxUpdateAdhanLabel();
+  nxBuildCompassRose();
+  const liveCards = document.getElementById('nxLiveCards');
+  if(liveCards && !liveCards.children.length) liveCards.innerHTML = nxLiveCardsHtml();
+  nxRenderLiveStatus();
   nxRenderContent();
   nxRenderAvatar();
 }
 function nxRenderAvatar(){
-  const btn = document.getElementById('nxProfileBtn');
-  if(!btn) return;
-  const existing = btn.querySelector('img');
-  if(state.nx.avatar){
-    if(!existing){ const img=document.createElement('img'); img.alt='الصورة الشخصية'; btn.innerHTML=''; btn.appendChild(img); }
-    btn.querySelector('img').src = state.nx.avatar;
-  } else if(existing){
-    btn.innerHTML = '<span class="ic ic-user-beard" aria-hidden="true"></span>';
-  }
+  ['nxProfileBtn','nxCompactProfileBtn'].forEach(id=>{
+    const btn = document.getElementById(id);
+    if(!btn) return;
+    const existing = btn.querySelector('img');
+    if(state.nx.avatar){
+      if(!existing){ const img=document.createElement('img'); img.alt='الصورة الشخصية'; btn.innerHTML=''; btn.appendChild(img); }
+      btn.querySelector('img').src = state.nx.avatar;
+    } else if(existing){
+      btn.innerHTML = '<span class="ic ic-user-beard" aria-hidden="true"></span>';
+    }
+  });
 }
 
 /* ---------- Écran الصلاة ---------- */
 function nxRenderPrayers(prayers, now, bearing){
   const nx = state.nx;
   const next = nxNextPrayer(prayers, now);
-  const m = NX_METHODS[nx.method] || NX_METHODS.UOIF;
-  document.getElementById('nxCityName').textContent = nx.cityName + (nx.gps ? ' (موقع تلقائي)' : '');
+  const m = nxMethodDef(nx);
+  const place = nxPlaceLabel(nx);
+  document.getElementById('nxCityName').textContent = place.main;
+  const sub = document.getElementById('nxCitySub');
+  if(sub) sub.textContent = place.sub;
   document.getElementById('nxMethodLabel').textContent = m.label;
-  document.getElementById('nxPrayerSource').textContent = 'الحساب محلي بدون إنترنت • المرجع: ' + m.source;
+  document.getElementById('nxPrayerSource').textContent = 'الحساب محلي بدون إنترنت • ' + (place.country || place.code || '') + ' • المرجع: ' + m.source;
 
   const angleEl = document.getElementById('nxQiblaAngle');
   if(angleEl) angleEl.textContent = n(Math.round(bearing)) + '°';
   const needle = document.getElementById('nxCompassNeedle');
   const compassWrap = document.getElementById('nxCompassWrap');
+  const rose = document.getElementById('nxCompassRose');
   if(compassWrap) compassWrap.classList.toggle('aligned', nxQiblaAligned);
   if(angleEl) angleEl.classList.toggle('aligned', nxQiblaAligned);
   const hapticSwitch = document.getElementById('nxQiblaVibrateSwitch');
   if(hapticSwitch) hapticSwitch.checked = nx.qiblaVibrate;
+  if(rose) rose.style.transform = `rotate(${(nx.heading === null ? 0 : -nx.heading).toFixed(1)}deg)`;
   if(needle){
     const rot = nx.heading === null ? bearing : bearing - nx.heading;
     needle.style.transform = `rotate(${rot.toFixed(1)}deg)`;
   }
   const hint = document.getElementById('nxQiblaHint');
-  const hintSpan = hint && hint.querySelector('span');
-  if(hintSpan) hintSpan.textContent = nxTurnInstruction(bearing, nx.heading);
+  const hintSpan = hint && hint.querySelector('span:not(.ic)');
+  if(hintSpan){
+    hintSpan.textContent = nx.heading === null
+      ? 'فعّل اتجاه الجهاز لمعايرة البوصلة'
+      : nxTurnInstruction(bearing, nx.heading);
+  }
+  if(hint) hint.classList.toggle('aligned', nxQiblaAligned && nx.heading !== null);
   document.getElementById('nxQiblaDist').textContent = n(nxDistanceKm(nx.lat, nx.lon)) + ' كم';
   document.getElementById('nxQiblaAlt').textContent = nx.elevation === null ? 'غير متاح' : n(Math.round(nx.elevation)) + ' م';
   document.getElementById('nxQiblaCoords').textContent = n(nx.lat.toFixed(2)) + '° / ' + n(nx.lon.toFixed(2)) + '°';
@@ -447,6 +619,57 @@ function nxToggleAlert(key){
   }
   showToast(state.nx.alerts[key] ? `تم تفعيل تنبيه ${NX_PRAYERS.find(p=>p.key===key).name}` : 'تم إيقاف التنبيه');
 }
+/* ---------- الموقع التلقائي، الدولة، الطريقة، تصحيح الدقائق ---------- */
+const NX_LOCATION_MOVE_METERS = 10000; // إعادة الحساب عند تحرّك واضح ≥ 10 كم أو تغيّر الدولة
+let nxLocationWatchId = null;
+
+function nxApplyPosition(lat, lon, altitude, accuracy, fromGps){
+  const nx = state.nx;
+  const code = nxCountryCode(lat, lon);
+  const country = nxCountryName(code);
+  const near = nxNearestKnownCity(lat, lon, 30);
+  const oldMethod = nxEffectiveMethod(nx);
+  const alt = Number.isFinite(altitude) ? altitude : null;
+  Object.assign(nx, {
+    lat, lon, tz: -new Date().getTimezoneOffset() / 60, elevation: alt,
+    countryCode: code, countryName: country,
+    cityKey: fromGps ? 'gps' : (near ? near.key : nx.cityKey),
+    cityName: fromGps ? (near ? near.name : 'موقعي الحالي') : (nx.cityName || country || 'موقعي الحالي'),
+    gps: !!fromGps,
+    lastPosition: {
+      lat, lon, altitude: alt,
+      accuracy: Number.isFinite(accuracy) ? Math.max(0, accuracy) : null,
+      countryCode: code, countryName: country,
+      cityName: fromGps ? (near ? near.name : 'موقعي الحالي') : (nx.cityName || ''),
+      at: Date.now()
+    }
+  });
+  saveState(); nxRefresh();
+  return { methodChanged: nxEffectiveMethod(nx) !== oldMethod, code, country };
+}
+function nxStartLocationWatch(){
+  if(!('geolocation' in navigator) || nxLocationWatchId !== null) return;
+  nxLocationWatchId = navigator.geolocation.watchPosition(pos=>{
+    const { latitude, longitude, altitude, accuracy } = pos.coords;
+    const nx = state.nx;
+    const moved = nxDistanceMeters(nx.lat, nx.lon, latitude, longitude) >= NX_LOCATION_MOVE_METERS;
+    const countryChanged = nxCountryCode(latitude, longitude) !== nx.countryCode;
+    if(moved || countryChanged || !nx.lastPosition){
+      const res = nxApplyPosition(latitude, longitude, altitude, accuracy, true);
+      if(res.methodChanged) showToast('الطريقة: ' + nxMethodDef(nx).label);
+    }
+  }, ()=>{ /* يُحتفظ بالموقع الأخير للعمل بدون إنترنت */ },
+  { enableHighAccuracy:false, maximumAge:300000, timeout:20000 });
+}
+function nxMaybeStartLocationWatch(){
+  if(state.nx.autoMethod === false) return;
+  if(state.nx.gps){ nxStartLocationWatch(); return; }
+  if(navigator.permissions && typeof navigator.permissions.query === 'function'){
+    navigator.permissions.query({name:'geolocation'}).then(r=>{
+      if(r.state === 'granted') nxStartLocationWatch();
+    }).catch(()=>{});
+  }
+}
 function nxOpenCity(){
   const cities = NX_CITIES.map(c=>`<button type="button" class="nx-list-btn ${state.nx.cityKey===c.key?'active':''}" onclick="nxChooseCity('${c.key}')"><span>${c.name}</span><span class="nx-muted">${n(c.lat.toFixed(2))}°, ${n(c.lon.toFixed(2))}°</span></button>`).join('');
   nxShowSheet('اختيار المدينة', `
@@ -456,8 +679,8 @@ function nxOpenCity(){
     </button>
     <div class="nx-field"><label>أو ابحث عن مدينة</label><input type="text" id="nxCitySearch" placeholder="اكتب اسم المدينة..." oninput="nxFilterCities()" /></div>
     <div id="nxCityList">${cities}</div>
-    <p class="nx-source-box">يعمل الحساب بدون إنترنت. عند اختيار مدينة يُضبط التوقيت المحلي تلقائياً حسب المنطقة الزمنية للمدينة.</p>
-  `);
+    <p class="nx-source-box">تُحدَّد الدولة والطريقة تلقائياً من الإحداثيات بدون إنترنت بواسطة @rapideditor/country-coder. عند رفض الموقع يمكنك اختيار مدينة يدوياً.</p>
+  `, nxOpenSettings);
 }
 function nxFilterCities(){
   const q = (document.getElementById('nxCitySearch')?.value || '').trim();
@@ -468,38 +691,92 @@ function nxFilterCities(){
 function nxChooseCity(key){
   const c = NX_CITIES.find(x=>x.key===key);
   if(!c) return;
-  Object.assign(state.nx, { cityKey:c.key, cityName:c.name, lat:c.lat, lon:c.lon, tz:c.tz, gps:false });
-  saveState(); nxCloseSheet(); nxRefresh();
-  showToast('تم ضبط المدينة: ' + c.name);
+  Object.assign(state.nx, { cityKey:c.key, cityName:c.name, gps:false, tz:c.tz });
+  const res = nxApplyPosition(c.lat, c.lon, null, null, false);
+  nxCloseSheet();
+  showToast('تم ضبط المدينة: ' + c.name + ' • ' + (res.country || nxMethodDef(state.nx).label));
 }
 function nxDetectLocation(){
-  if(!('geolocation' in navigator)){ showToast('الموقع غير مدعوم في هذا المتصفح'); return; }
+  if(!('geolocation' in navigator)){ showToast('الموقع غير مدعوم في هذا المتصفح، اختر مدينة'); nxOpenCity(); return; }
   showToast('جاري تحديد الموقع...');
   navigator.geolocation.getCurrentPosition(pos=>{
-    const { latitude, longitude, altitude } = pos.coords;
-    const tz = -new Date().getTimezoneOffset() / 60;
-    Object.assign(state.nx, {
-      cityKey:'gps', cityName:'موقعي الحالي', lat:latitude, lon:longitude,
-      tz, elevation: Number.isFinite(altitude) ? altitude : null, gps:true
-    });
-    saveState(); nxCloseSheet(); nxRefresh();
-    showToast('تم تحديد موقعك بنجاح ✓');
+    const { latitude, longitude, altitude, accuracy } = pos.coords;
+    const res = nxApplyPosition(latitude, longitude, altitude, accuracy, true);
+    nxStartLocationWatch();
+    nxCloseSheet();
+    showToast('تم تحديد الموقع ✓ ' + (res.country || '') + ' • ' + nxMethodDef(state.nx).label);
   }, err=>{
-    let msg = 'تعذر تحديد الموقع، اختر مدينة يدوياً';
-    if(err && err.code === 1) msg = 'يرجى السماح بالوصول للموقع من إعدادات المتصفح';
+    const msg = (err && err.code === 1)
+      ? 'تم رفض الموقع؛ يمكنك اختيار مدينة يدوياً'
+      : 'تعذر تحديد الموقع، اختر مدينة يدوياً';
     showToast(msg);
+    nxOpenCity();
   }, { enableHighAccuracy:true, timeout:12000, maximumAge:120000 });
 }
-function nxOpenMethod(){
-  const cur = state.nx;
-  const opts = Object.entries(NX_METHODS).map(([k,v])=>`<button type="button" class="nx-list-btn ${cur.method===k?'active':''}" onclick="nxChooseMethod('${k}')"><span>${v.label}</span><span class="nx-muted">${v.ishaMin ? v.ishaMin+' د' : v.fajr+'° / '+v.isha+'°'}</span></button>`).join('');
-  nxShowSheet('طريقة حساب المواقيت', opts + `<p class="nx-source-box">الطريقة الافتراضية UOIF، ويمكنك اختيار الجزائر (18°/17°) أو أي طريقة أخرى. تُحفظ اختياراتك على جهازك.</p>`);
+function nxSetAutoMethod(enabled){
+  state.nx.autoMethod = !!enabled;
+  saveState(); nxRefresh(); nxOpenSettings();
+  showToast(enabled ? 'الطريقة تلقائية حسب الدولة' : 'الطريقة يدوية');
 }
+function nxOpenMethod(){ nxOpenSettings(); }
 function nxChooseMethod(key){
   if(!NX_METHODS[key]) return;
-  state.nx.method = key;
-  saveState(); nxCloseSheet(); nxRefresh();
-  showToast('الطريقة: ' + NX_METHODS[key].label);
+  state.nx.autoMethod = false;
+  state.nx.method = PRAYER_CONFIG.resolveMethod(key);
+  saveState(); nxRefresh(); nxOpenSettings();
+  showToast('الطريقة: ' + NX_METHODS[state.nx.method].label);
+}
+function nxAdjustPrayer(key, delta){
+  if(!Object.prototype.hasOwnProperty.call(state.nx.adjust, key)) return;
+  state.nx.adjust[key] = Math.max(-60, Math.min(60, (state.nx.adjust[key] || 0) + delta));
+  saveState(); nxRefresh(); nxOpenSettings();
+}
+function nxResetAdjustments(){
+  for(const p of NX_PRAYERS) state.nx.adjust[p.key] = 0;
+  saveState(); nxRefresh(); nxOpenSettings();
+  showToast('تمت إعادة التصحيح إلى الصفر');
+}
+function nxOpenSettings(){
+  const nx = state.nx;
+  const place = nxPlaceLabel(nx);
+  const m = nxMethodDef(nx);
+  const auto = nx.autoMethod !== false;
+  const prayers = nxCalcPrayers(new Date(), nx);
+  const methods = Object.entries(NX_METHODS).map(([k,v])=>
+    `<button type="button" class="nx-list-btn ${nx.method===k?'active':''}" onclick="nxChooseMethod('${k}')"><span>${v.label}</span><span class="nx-muted">${v.angles ? v.angles[0]+'° / '+v.angles[1]+'°' : ''}</span></button>`
+  ).join('');
+  const adjustRows = NX_PRAYERS.map(p=>{
+    const a = nx.adjust[p.key] || 0;
+    return `<div class="nx-adjust-row">
+      <span class="nx-adjust-name"><span class="ic ic-${p.icon} ic-sm" aria-hidden="true"></span>${p.name} <span class="nx-muted">${n(prayers[p.key].str)}</span></span>
+      <span class="nx-adjust-controls">
+        <button type="button" onclick="nxAdjustPrayer('${p.key}',-1)" aria-label="إنقاص دقيقة">−</button>
+        <strong>${a > 0 ? '+' + n(a) : n(a)}</strong>
+        <button type="button" onclick="nxAdjustPrayer('${p.key}',1)" aria-label="زيادة دقيقة">+</button>
+      </span>
+    </div>`;
+  }).join('');
+  nxShowSheet('إعدادات المواقيت', `
+    <div class="nx-source-box" style="margin-bottom:12px">
+      <strong>الموقع:</strong> ${place.main}${place.country && place.main !== place.country ? ' — ' + place.country : ''}${place.code ? ' (' + place.code + ')' : ''}<br>
+      <strong>الطريقة المستخدمة:</strong> ${m.label}<br>
+      <span class="nx-muted">${m.source}</span>
+    </div>
+    <div class="nx-mode-row two" style="margin-bottom:12px">
+      <button type="button" class="nx-list-btn ${auto?'active':''}" onclick="nxSetAutoMethod(true)">تلقائي حسب الموقع</button>
+      <button type="button" class="nx-list-btn ${!auto?'active':''}" onclick="nxSetAutoMethod(false)">اختيار يدوي</button>
+    </div>
+    <button type="button" class="nx-btn-green" style="width:100%;margin-bottom:8px" onclick="nxDetectLocation()">
+      <span class="ic ic-map-pin-kaaba ic-sm" aria-hidden="true"></span>
+      تحديد موقعي تلقائياً (GPS)
+    </button>
+    <button type="button" class="nx-btn-ghost" style="width:100%;margin-bottom:14px" onclick="nxOpenCity()">اختيار مدينة (عند رفض الموقع)</button>
+    ${auto ? '' : `<div class="nx-field" style="margin-bottom:14px"><label>طريقة الحساب</label>${methods}</div>`}
+    <div class="nx-field" style="margin-bottom:10px"><label>تصحيح الدقائق لكل صلاة</label>${adjustRows}
+      <button type="button" class="nx-btn-ghost" style="width:100%;margin-top:8px" onclick="nxResetAdjustments()">إعادة التصحيح إلى الصفر</button>
+    </div>
+    <p class="nx-source-box">تُحسب المواقيت محلياً بدون إنترنت بمكتبة adhan، والدولة من الإحداثيات بمكتبة @rapideditor/country-coder. تُعرض الأوقات حسب توقيت الجهاز بما فيه التوقيت الصيفي، وتُحفظ آخر إحداثيات للعمل بدون إنترنت.</p>
+  `);
 }
 function nxEnableCompass(){
   const start = ()=>{
@@ -516,7 +793,7 @@ function nxEnableCompass(){
         nxQiblaAligned = transition.aligned;
         nxQiblaHapticArmed = transition.armed;
         if(transition.shouldVibrate && state.nx.qiblaVibrate && typeof navigator.vibrate === 'function'){
-          if(navigator.vibrate(250) === false) showToast('تعذر الاهتزاز على هذا الجهاز');
+          if(navigator.vibrate(80) === false) showToast('تعذر الاهتزاز على هذا الجهاز');
         }
         nxRefresh();
       }
@@ -669,9 +946,10 @@ function nxRenderContent(force){
     return;
   }
   if(view === 'live'){
-    body.innerHTML = nxContentHead(view) + `<p class="nx-muted" style="margin:0 0 12px">روابط لقنوات تلاوة القرآن الرسمية (تتطلب اتصالاً بالإنترنت):</p>` +
-      NX_LIVE.map(l=>`<a class="nx-list-btn" href="${l.url}" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><span><strong>${l.name}</strong><small class="nx-muted" style="display:block">${l.desc}</small></span><svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>`).join('') +
-      `<p class="nx-source-box">التطبيق لا يستضيف بثاً مباشراً ولا يضمن استمرار الروابط الخارجية؛ تُفتح القنوات الرسمية في المتصفح.</p>`;
+    body.innerHTML = nxContentHead(view) + `<p class="nx-muted" style="margin:0 0 12px">مكة المكرمة والمدينة المنورة — مصادر رسمية (تتطلب اتصالاً بالإنترنت):</p>` +
+      `<div class="nx-live-grid">${nxLiveCardsHtml()}</div>` +
+      `<p class="nx-source-box">التطبيق لا يستضيف بثاً مباشراً ولا يضمن استمرار الروابط الخارجية؛ تُفتح المصادر الرسمية في المتصفح.</p>`;
+    nxRenderLiveStatus();
     return;
   }
   body.innerHTML = nxContentHead(view) + `
@@ -975,8 +1253,17 @@ function nxInit(){
   nxNormalizeState(state);
   nxRenderAvatar();
   nxMenuFilter(state.nx.menuFilter);
+  nxBuildCompassRose();
+  nxHeaderScroll();
   nxRefresh();
   nxCheckPrayerAlerts();
+  nxMaybeStartLocationWatch();
   setInterval(nxRefresh, 30000);
   setInterval(nxCheckPrayerAlerts, 15000);
+  window.addEventListener('scroll', nxHeaderScroll, {passive:true});
+  document.addEventListener('visibilitychange', ()=>{
+    if(!document.hidden){ nxRefresh(); nxCheckPrayerAlerts(); nxMaybeStartLocationWatch(); }
+  });
+  window.addEventListener('online', ()=>{ nxRefresh(); nxRenderLiveStatus(); nxMaybeStartLocationWatch(); });
+  window.addEventListener('offline', nxRenderLiveStatus);
 }
