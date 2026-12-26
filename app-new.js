@@ -447,13 +447,31 @@ function nxHeroProgress(prayers, now){
   }
   return 0;
 }
-/* Réduction douce de l'en-tête en barre fixe au défilement */
-function nxHeaderScroll(){
+/* Réduction douce de l'en-tête fixe au défilement, sans décaler le contenu */
+function nxHeaderScrollNow(){
   const header = document.getElementById('nxAppHeader');
   if(!header) return;
   const p = Math.max(0, Math.min(1, (window.scrollY || 0) / 150));
   header.style.setProperty('--nx-collapse', p.toFixed(3));
   header.classList.toggle('compact', p > 0.92);
+}
+let nxHeaderRaf = 0;
+function nxHeaderScroll(){
+  if(nxHeaderRaf) return;
+  nxHeaderRaf = requestAnimationFrame(()=>{ nxHeaderRaf = 0; nxHeaderScrollNow(); });
+}
+/* Hauteur de l'en-tête déployé → espace réservé constant (évite tout saut au scroll) */
+function nxSyncHeaderSpacer(){
+  const header = document.getElementById('nxAppHeader');
+  const spacer = document.getElementById('nxHeaderSpacer');
+  if(!header || !spacer) return;
+  const prev = header.style.getPropertyValue('--nx-collapse');
+  const wasCompact = header.classList.contains('compact');
+  header.style.setProperty('--nx-collapse','0');
+  header.classList.remove('compact');
+  spacer.style.height = Math.ceil(header.getBoundingClientRect().height) + 'px';
+  header.style.setProperty('--nx-collapse', prev || '0');
+  header.classList.toggle('compact', wasCompact);
 }
 /* Cadran de la Qibla : roses des vents et graduations en arabe */
 function nxBuildCompassRose(){
@@ -498,7 +516,8 @@ function nxRefresh(){
   document.getElementById('nxHomeCity').textContent = nxPlaceLabel(nx).main;
   target.textContent = next.name;
   document.getElementById('nxHomeNextTime').textContent = next.time.str;
-  document.getElementById('nxHomeNextRemain').textContent = remain;
+  const remainEl = document.getElementById('nxHomeNextRemain');
+  if(remainEl.textContent !== remain){ remainEl.textContent = remain; nxSyncHeaderSpacer(); }
   const progress = nxHeroProgress(prayers, now);
   const arc = document.getElementById('nxHeroArc');
   if(arc) arc.style.strokeDashoffset = (364.42 * (1 - progress)).toFixed(1);
@@ -509,7 +528,7 @@ function nxRefresh(){
     document.getElementById('nxCompactRemain').textContent = remain;
     document.getElementById('nxCompactFill').style.width = (progress * 100).toFixed(1) + '%';
   }
-  nxHeaderScroll();
+  nxHeaderScrollNow();
   const bearing = nxQiblaBearing(nx.lat, nx.lon);
   const needle = document.getElementById('nxHomeNeedle');
   if(needle) needle.style.transform = `rotate(${bearing.toFixed(1)}deg)`;
@@ -1254,13 +1273,16 @@ function nxInit(){
   nxRenderAvatar();
   nxMenuFilter(state.nx.menuFilter);
   nxBuildCompassRose();
-  nxHeaderScroll();
+  nxSyncHeaderSpacer();
+  nxHeaderScrollNow();
   nxRefresh();
   nxCheckPrayerAlerts();
   nxMaybeStartLocationWatch();
   setInterval(nxRefresh, 30000);
   setInterval(nxCheckPrayerAlerts, 15000);
   window.addEventListener('scroll', nxHeaderScroll, {passive:true});
+  window.addEventListener('resize', ()=>{ nxSyncHeaderSpacer(); nxHeaderScrollNow(); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(nxSyncHeaderSpacer);
   document.addEventListener('visibilitychange', ()=>{
     if(!document.hidden){ nxRefresh(); nxCheckPrayerAlerts(); nxMaybeStartLocationWatch(); }
   });

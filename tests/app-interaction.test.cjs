@@ -17,7 +17,7 @@ const {
 
 function loadPrayerNormalizer(){
   const context = {
-    window:{ QuranInteraction },
+    window:{ QuranInteraction, adhan:{} },
     document:{
       addEventListener(){},
       getElementById(){ return { addEventListener(){} }; }
@@ -27,6 +27,8 @@ function loadPrayerNormalizer(){
     setTimeout
   };
   vm.createContext(context);
+  const config = fs.readFileSync(require.resolve('../prayer-methods-config.js'), 'utf8');
+  vm.runInContext(config, context);
   const source = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
   vm.runInContext(`${source}\nglobalThis.__normalizePrayerState=nxNormalizeState;`, context);
   return context.__normalizePrayerState;
@@ -88,7 +90,9 @@ test('Qibla haptics fire once until alignment moves beyond the re-arm threshold'
   assert.deepEqual(updateAlignmentHysteresis(notRearmed.armed, 8.1), {
     aligned:false, armed:true, shouldVibrate:false
   });
-  assert.equal(updateAlignmentHysteresis(true, 3).shouldVibrate, false);
+  assert.deepEqual(updateAlignmentHysteresis(true, 3), {
+    aligned:false, armed:true, shouldVibrate:false
+  });
 });
 
 test('daily learning starts reading and memorization together on page one without premature reviews', () => {

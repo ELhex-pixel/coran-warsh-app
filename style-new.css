@@ -35,7 +35,7 @@ body.nx .nx-only{display:block}
 /* ---------- New top header (en-tête vert dégradé, coins bas arrondis) ---------- */
 body.nx .app-header{
   --nx-collapse:0;
-  position:sticky;top:0;z-index:55;
+  position:fixed;top:0;left:0;right:0;z-index:55;
   background:
     radial-gradient(ellipse at 14% 100%,rgba(205,159,95,.34),transparent 48%),
     linear-gradient(145deg,#26344d 0%,#3d4e68 56%,#68717d 100%);
@@ -51,6 +51,8 @@ body.nx .app-header.compact{
   border-radius:0 0 16px 16px;
   box-shadow:0 6px 20px rgba(20,32,48,.18);
 }
+/* Espace réservé de hauteur constante : la réduction de l'en-tête ne décale jamais le contenu */
+.nx-header-spacer{width:100%;height:347px;pointer-events:none}
 body.nx .app-header::after{
   content:"";
   position:absolute;
@@ -62,8 +64,8 @@ body.nx .app-header::after{
 }
 .nx-head-inner{max-width:520px;margin:0 auto;padding:calc(20px - var(--nx-collapse) * 8px) 20px 0;position:relative;z-index:1}
 .nx-head-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.nx-head-brand{display:flex;align-items:center;gap:11px;min-width:0;max-width:320px;overflow:hidden;transition:opacity .15s ease,max-width .18s ease}
-body.nx .app-header.compact .nx-head-brand{opacity:0;max-width:0}
+.nx-head-brand{display:flex;align-items:center;gap:11px;min-width:0;max-width:320px;overflow:hidden}
+body.nx .app-header.compact .nx-head-brand,
 body.nx .app-header.compact .nx-head-status{display:none}
 .nx-logo{
   width:44px;height:44px;flex:none;
@@ -75,9 +77,13 @@ body.nx .app-header.compact .nx-head-status{display:none}
 }
 .nx-logo svg{width:26px;height:26px}
 .nx-head-titles{min-width:0}
-.nx-head-title{margin:0;font-size:19px;font-weight:600;color:#fff;line-height:1.3;letter-spacing:0}
-.nx-head-sub{margin:2px 0 0;font-size:11.5px;font-weight:400;color:#C7E2D5;line-height:1.4}
-.nx-head-left{display:flex;align-items:center;gap:10px;flex:none;opacity:var(--nx-collapse);transition:opacity .15s ease}
+.nx-head-title{margin:0;font-size:19px;font-weight:600;color:#fff;line-height:1.3;letter-spacing:0;white-space:nowrap}
+.nx-head-sub{margin:2px 0 0;font-size:11.5px;font-weight:400;color:#C7E2D5;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-head-left{display:flex;align-items:center;gap:10px;flex:none;opacity:var(--nx-collapse)}
+/* S'assurer que les icônes principales restent visibles pendant le collapse */
+.nx-head-left .ic,
+.nx-profile .ic,
+.nx-hero-ring .ic{opacity:1;transition:opacity .15s ease}
 .nx-profile{
   width:42px;height:42px;border-radius:50%;
   border:2px solid rgba(255,255,255,.55);
@@ -102,7 +108,6 @@ body.nx .app-header.compact .nx-head-status{display:none}
   transform:translateY(calc(var(--nx-collapse) * -10px));
   overflow:hidden;
   margin-top:calc(16px * (1 - var(--nx-collapse)));
-  transition:opacity .12s linear;
 }
 .nx-hero-ring{position:relative;width:86px;height:86px;flex:none;display:grid;place-items:center}
 .nx-hero-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
