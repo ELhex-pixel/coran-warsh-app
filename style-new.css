@@ -825,3 +825,19 @@ body.nx.dark .task-menu[open] summary{background:#392F20;border-color:#6D5838;co
 body.nx.dark .task-menu-pop{background:#252629;border-color:#414044}
 body.nx.dark .task-menu-pop button{color:#E8D1AE}
 body.nx.dark .task-menu-pop button:hover{background:#302F2B}
+
+/* ---------- En-tête de vue avec icône @islamicons/svg ---------- */
+body.nx .nx-content-head{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+body.nx .nx-content-head-icon{width:44px;height:44px;border-radius:14px;background:var(--ngreen-soft);color:var(--ngreen);display:grid;place-items:center;flex:none}
+body.nx .nx-content-head-icon .ic,body.nx .nx-content-head-icon .nx-icon{width:26px;height:26px}
+body.nx .nx-content-head h2{margin:0;font-size:18px;font-weight:600;color:var(--nink)}
+body.nx.dark .nx-content-head-icon{background:#392F20;color:#E8D1AE}
+body.nx.dark .nx-content-head h2{color:#F0EEE9}
+body.nx .nx-tasbih-icon{margin-bottom:8px;color:var(--ngreen)}
+body.nx.dark .nx-tasbih-icon{color:#E8D1AE}
+body.nx .nx-mode-indicator .ic{width:18px;height:18px}
+body.nx .nx-mode-btn .ic{width:16px;height:16px}
+body.nx .nx-bell-toggle .ic{width:18px;height:18px}
+body.nx .nx-adhan-play .ic{width:18px;height:18px}
+body.nx .nx-content-search .ic{width:18px;height:18px;color:#9AA6A0}
+body.nx .nx-prayer-time .ic,body.nx .nx-qibla-hint .ic,body.nx .nx-method-btn .ic{width:18px;height:18px}

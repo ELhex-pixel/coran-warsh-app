@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" overflow="visible" class="islamicon islamicon-adhkar-travel-arc">
+  <circle cx="4.13" cy="16.4998" r="1.1275"/>
+  <circle cx="7.86" cy="18.4134" r="1.1275"/>
+  <circle cx="12" cy="19.0725" r="1.1275"/>
+  <circle cx="16.14" cy="18.4134" r="1.1275"/>
+  <circle cx="19.87" cy="16.4998" r="1.1275"/>
+  <path d="M12 20.2c-0.205 0.82 -0.7175 1.5375 -1.5375 2.05"/>
+  <path d="M12 20.2c0.205 0.82 0.7175 1.5375 1.5375 2.05"/>
+  <path d="M9.745 5.235V2.57A0.82 0.82 0 0 1 10.565 1.75H13.435A0.82 0.82 0 0 1 14.255 2.57V5.235"/>
+  <path d="M8.31 5.235H15.69V12.82H8.31Z" fill="currentColor"/>
+  <path d="M5.1325 5.235V12.82H4.21A0.9225 0.9225 0 0 1 3.2875 11.8975V6.1575A0.9225 0.9225 0 0 1 4.21 5.235Z" fill="currentColor"/>
+  <path d="M18.8675 5.235V12.82H19.79A0.9225 0.9225 0 0 0 20.7125 11.8975V6.1575A0.9225 0.9225 0 0 0 19.79 5.235Z" fill="currentColor"/>
+</svg>

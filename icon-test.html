@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار أيقونات @islamicons/svg</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#23262D;--muted:#747982;--green:#9B682F;--tile:#ECEEF1;--bg:#F2F3F5;--dark:#1B2330;--darktile:#2A3442;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding:24px 16px 48px}
+  h1{margin:0 0 6px;font-size:22px;font-weight:600}
+  p.lead{margin:0 0 22px;color:var(--muted);font-size:14px;line-height:1.7}
+  .section{background:#fff;border-radius:22px;padding:20px;margin-bottom:18px;box-shadow:0 2px 10px rgba(20,30,40,.04)}
+  .section h2{margin:0 0 14px;font-size:15px;font-weight:600}
+  .grid-all{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:18px 10px;justify-items:center}
+  .icon-card{display:flex;flex-direction:column;align-items:center;gap:7px;width:104px;text-align:center}
+  .tile{width:64px;height:64px;border-radius:20px;background:var(--tile);display:grid;place-items:center;color:var(--green)}
+  .tile.dark{background:var(--darktile);color:#F2D7A6}
+  .label{font-size:13px;font-weight:600;line-height:1.3}
+  .file{font-size:10.5px;color:var(--muted);direction:ltr;unicode-bidi:isolate}
+  .dark-wrap{background:var(--dark);border-radius:18px;padding:18px}
+  .dark-wrap .label{color:#EAF0F6}
+  .dark-wrap .file{color:#9BA8BA}
+  .size-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .size-item{display:flex;flex-direction:column;align-items:center;gap:8px;width:150px}
+  .size-box{display:grid;place-items:center;color:var(--green);background:var(--tile);border-radius:14px}
+  .size-box.s24{width:44px;height:44px}.size-box.s28{width:52px;height:52px}.size-box.s48{width:78px;height:78px}
+  .dark-wrap .size-box{background:var(--darktile);color:#F2D7A6}
+  .sizes-note{font-size:11px;color:var(--muted)}
+  .dark-wrap .sizes-note{color:#9BA8BA}
+  svg.islamicon{display:block;flex:none}
+  .missing{background:#FFF6E8;border:1px solid #F0D9AE;border-radius:14px;padding:12px 16px;font-size:13px;line-height:1.8;color:#7A5120}
+  .missing code{direction:ltr;unicode-bidi:isolate;background:#FBEBD0;padding:1px 5px;border-radius:5px}
+</style>
+</head>
+<body>
+<h1>اختبار أيقونات <span dir="ltr">@islamicons/svg</span> v1.8.0</h1>
+<p class="lead">الملفات الأصلية كما هي في الحزمة، بدون أي رسم أو تعديل: <span dir="ltr">viewBox 24×24، stroke 1.5، currentColor</span>. المعروض: 28px داخل مربّع 64px + المقاسات 24 / 28 / 48 على خلفية فاتحة وداكنة.</p>
+
+<div class="missing" id="missingBox"></div>
+
+<div class="section">
+  <h2>١) خلفية فاتحة — 28px داخل مربّع 64px</h2>
+  <div class="grid-all" id="lightGrid"></div>
+</div>
+
+<div class="section">
+  <h2>٢) خلفية داكنة — نفس الأيقونات</h2>
+  <div class="dark-wrap"><div class="grid-all" id="darkGrid"></div></div>
+</div>
+
+<div class="section">
+  <h2>٣) المقاسات 24 / 28 / 48 px — خلفية فاتحة</h2>
+  <div class="size-row" id="sizesLight"></div>
+</div>
+
+<div class="section">
+  <h2>٤) المقاسات 24 / 28 / 48 px — خلفية داكنة</h2>
+  <div class="dark-wrap"><div class="size-row" id="sizesDark"></div></div>
+</div>
+
+<script>
+/* أسماء الملفات الحقيقية من node_modules/@islamicons/svg/icons.json — لا اختراع، لا إعادة رسم */
+const ICONS = [
+  { group:'الأذكار',      label:'الأذكار (كفّان)',  file:'dua-palms.svg' },
+  { group:'الدعاء',       label:'الدعاء (يدان)',    file:'dua.svg' },
+  { group:'المصحف',       label:'المصحف',           file:'quran.svg' },
+  { group:'المصحف',       label:'مصحف مفتوح',       file:'quran-open.svg' },
+  { group:'رحل',          label:'رحل',              file:'rehal.svg' },
+  { group:'القبلة',       label:'الكعبة',           file:'kaaba.svg' },
+  { group:'القبلة',       label:'بوصلة القبلة',     file:'qibla-compass.svg' },
+  { group:'القبلة',       label:'سهم القبلة',       file:'qibla-arrow.svg' },
+  { group:'المواقيت',     label:'سجادة الصلاة',     file:'prayer-mat.svg' },
+  { group:'المواقيت',     label:'مواقيت الصلاة',    file:'prayer-times.svg' },
+  { group:'السبحة',       label:'السبحة',           file:'prayer-beads.svg' },
+  { group:'الجمعة',       label:'مسجد',             file:'mosque.svg' },
+  { group:'الجمعة',       label:'الجمعة',           file:'jumaa.svg' },
+  { group:'الرقية',       label:'الرقية',           file:'ruqyah.svg' }
+];
+const BASE = 'node_modules/@islamicons/svg/icons/';
+const cache = {};
+async function loadSvg(file){
+  if(!cache[file]) cache[file] = fetch(BASE + file).then(r => { if(!r.ok) throw new Error(file); return r.text(); });
+  return cache[file];
+}
+function card(item, dark){
+  const d = document.createElement('div');
+  d.className = 'icon-card';
+  d.innerHTML = `<div class="tile ${dark?'dark':''}" data-file="${item.file}"></div><div class="label">${item.label}</div><div class="file">${item.file}</div>`;
+  loadSvg(item.file).then(svg => { d.querySelector('.tile').innerHTML = svg; }).catch(()=>{ d.querySelector('.tile').textContent='缺席'; });
+  return d;
+}
+function sizeItem(item, dark){
+  const d = document.createElement('div');
+  d.className = 'size-item';
+  d.innerHTML = `<div class="size-row">
+    <div class="size-box s24" data-s="24"></div>
+    <div class="size-box s28" data-s="28"></div>
+    <div class="size-box s48" data-s="48"></div>
+  </div><div class="sizes-note">${item.label}</div><div class="file">${item.file}</div>`;
+  loadSvg(item.file).then(svg => {
+    d.querySelectorAll('.size-box').forEach(box => {
+      const s = Number(box.dataset.s);
+      box.innerHTML = svg.replace('width="24" height="24"', `width="${s}" height="${s}"`);
+    });
+  }).catch(()=>{});
+  return d;
+}
+document.getElementById('lightGrid').append(...ICONS.map(i=>card(i,false)));
+document.getElementById('darkGrid').append(...ICONS.map(i=>card(i,true)));
+document.getElementById('sizesLight').append(...ICONS.map(i=>sizeItem(i,false)));
+document.getElementById('sizesDark').append(...ICONS.map(i=>sizeItem(i,true)));
+document.getElementById('missingBox').innerHTML =
+  '<b>ملاحظات من <span dir="ltr">icons.json</span>:</b><br>' +
+  '• لا يوجد ملف <code>adhkar.svg</code> مستقل، بل ملفات مخصّصة مثل <code>adhkar-morning.svg</code>، <code>adhkar-evening.svg</code>، <code>adhkar-prayer.svg</code> ...<br>' +
+  '• لا توجد أيقونة بث مباشر / موجات (<code>live</code>، <code>broadcast</code>) في الحزمة.<br>' +
+  '• «مصحف» = <code>quran.svg</code> أو <code>quran-open.svg</code> + <code>rehal.svg</code>، «القبلة» = <code>kaaba.svg</code> / <code>qibla-compass.svg</code> / <code>qibla-arrow.svg</code>، «الصلاة/المواقيت» = <code>prayer-mat.svg</code> / <code>prayer-times.svg</code>.';
+</script>
+</body>
+</html>

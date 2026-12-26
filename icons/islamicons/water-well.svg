@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" overflow="visible" class="islamicon islamicon-water-well">
+  <rect x="2.775" y="19.175" width="18.45" height="3.075" rx="1.025"/>
+  <path d="M9.4375 19.175V7.9A1.5375 1.5375 0 0 1 10.975 6.3625H13.025A1.5375 1.5375 0 0 1 14.5625 7.9V19.175"/>
+  <path d="M14.5625 8.4125H18.15A1.025 1.025 0 0 1 19.175 9.4375"/>
+  <path d="M12 6.3625V3.2875"/>
+  <path d="M12 3.2875L3.2875 1.75"/>
+  <path d="M19.175 12.5125C19.8925 13.435 20.405 14.1525 20.405 14.7675A1.2298 1.2298 0 0 1 17.945 14.7675C17.945 14.1525 18.4575 13.435 19.175 12.5125Z" fill="currentColor"/>
+</svg>
