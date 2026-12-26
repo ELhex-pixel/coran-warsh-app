@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quran-program-v39';
+﻿const CACHE_NAME = 'quran-program-v40';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const ICONS_CACHE = 'quran-islamicons-v1';
@@ -320,9 +320,9 @@ const ASSETS = [
   './vendor/adhan.umd.min.js',
   './vendor/country-coder.iife.min.js',
   './manifest.json',
-  './icons/qurani-mushaf-180-v39.png',
-  './icons/qurani-mushaf-192-v39.png',
-  './icons/qurani-mushaf-512-v39.png'
+  './icons/qurani-mushaf-180-v40.png',
+  './icons/qurani-mushaf-192-v40.png',
+  './icons/qurani-mushaf-512-v40.png'
 ];
 const DEFAULT_ADHAN = './Adhan%20mp3/azan1.mp3';
 

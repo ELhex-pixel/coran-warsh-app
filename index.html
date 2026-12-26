@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-title" content="قرآني" />
   <title>قرآني</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/qurani-mushaf-192-v39.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/qurani-mushaf-180-v39.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/qurani-mushaf-192-v40.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/qurani-mushaf-180-v40.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
@@ -745,7 +745,7 @@
     <div class="nx-head-inner">
       <div class="nx-head-top">
         <div class="nx-head-brand">
-          <div class="nx-logo" aria-hidden="true"><img src="icons/qurani-mushaf-192-v39.png" alt="" /></div>
+          <div class="nx-logo" aria-hidden="true"><img src="icons/qurani-mushaf-192-v40.png" alt="" /></div>
           <div class="nx-head-titles">
             <p class="nx-head-title">قرآني</p>
             <p class="nx-head-sub" id="nxHeadDate">السلام عليكم ورحمة الله</p>
@@ -2382,7 +2382,7 @@ function checkReminder(){
     st.lastReminderDay=today; saveState();
     const msg='حان وقت ورد القرآن 🌿';
     if('Notification' in window && Notification.permission==='granted'){
-      try{ navigator.serviceWorker.ready.then(reg=>{ reg.showNotification('قرآني', {body:msg, icon:'icons/qurani-mushaf-192-v39.png', badge:'icons/qurani-mushaf-192-v39.png', dir:'rtl', lang:'ar'}); }).catch(()=>new Notification('قرآني',{body:msg})); }catch(e){ try{ new Notification('قرآني',{body:msg}); }catch(_){} }
+      try{ navigator.serviceWorker.ready.then(reg=>{ reg.showNotification('قرآني', {body:msg, icon:'icons/qurani-mushaf-192-v40.png', badge:'icons/qurani-mushaf-192-v40.png', dir:'rtl', lang:'ar'}); }).catch(()=>new Notification('قرآني',{body:msg})); }catch(e){ try{ new Notification('قرآني',{body:msg}); }catch(_){} }
     }
     showToast(msg);
   }
