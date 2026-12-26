@@ -132,12 +132,24 @@ test('daily reviews only use pages that have actually been memorized', () => {
 });
 
 test('Mushaf swipe changes pages only when unzoomed and respects page bounds', () => {
-  assert.equal(pageFromSwipe(40, -60, 1), 41);
-  assert.equal(pageFromSwipe(40, 60, 1), 39);
+  assert.equal(pageFromSwipe(40, 60, 1), 41);
+  assert.equal(pageFromSwipe(40, -60, 1), 39);
   assert.equal(pageFromSwipe(40, -60, 1.5), null);
   assert.equal(pageFromSwipe(40, 20, 1), null);
-  assert.equal(pageFromSwipe(1, 60, 1), 1);
-  assert.equal(pageFromSwipe(604, -60, 1), 604);
+  assert.equal(pageFromSwipe(1, -60, 1), 1);
+  assert.equal(pageFromSwipe(604, 60, 1), 604);
+});
+
+test('all Mushaf editions open in an immersive full-screen viewer with controls shown on tap', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const tabMatch = html.match(/function showTab\(id\)\{([\s\S]*?)\n\}/);
+  const fullscreenMatch = html.match(/function toggleMushafFullscreen\(desiredState\)\{([\s\S]*?)\n\}/);
+  assert.ok(tabMatch && /toggleMushafFullscreen\(true\)/.test(tabMatch[1]));
+  assert.ok(fullscreenMatch);
+  assert.match(fullscreenMatch[1], /classList\.remove\('mushaf-controls-visible'\)/);
+  assert.doesNotMatch(fullscreenMatch[1], /showMushafControls\(\)/);
+  assert.match(html, /#mushafImg\{[^}]*max-width:100%; max-height:100%; object-fit:contain/);
+  assert.match(html, /function pageFile\(p\)\{ const m=MUSHAFS\[currentMushafKey\(\)\]/);
 });
 
 test('Mushaf pinch and double tap zoom stay within the supported scale range', () => {

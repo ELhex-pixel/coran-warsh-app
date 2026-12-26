@@ -56,7 +56,7 @@
 
   function pageFromSwipe(page, deltaX, scale, threshold){
     if(scale > 1.01 || Math.abs(deltaX) < (threshold || 48)) return null;
-    return Math.max(1, Math.min(604, page + (deltaX < 0 ? 1 : -1)));
+    return Math.max(1, Math.min(604, page + (deltaX > 0 ? 1 : -1)));
   }
 
   function pinchScale(startScale, startDistance, currentDistance){

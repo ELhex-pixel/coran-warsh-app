@@ -2138,7 +2138,8 @@ function toggleMushafFullscreen(desiredState){
   if(active){
     document.getElementById('mushaf').scrollTop=0;
     syncMushafUI();
-    showMushafControls();
+    document.body.classList.remove('mushaf-controls-visible');
+    clearTimeout(mushafControlsTimer);
   }else{
     document.body.classList.remove('mushaf-controls-visible');
     clearTimeout(mushafControlsTimer);
