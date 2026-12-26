@@ -1301,7 +1301,7 @@ function nxCheckPrayerAlerts(){
     saveState();
     const msg = `حان وقت صلاة ${p.name} — ${nx.cityName}`;
     if('Notification' in window && Notification.permission === 'granted'){
-      try{ navigator.serviceWorker.ready.then(reg=>reg.showNotification('مواقيت الصلاة', { body:msg, icon:'icons/icon-192.png', badge:'icons/icon-192.png', dir:'rtl', lang:'ar' })).catch(()=>new Notification('مواقيت الصلاة',{body:msg})); }
+      try{ navigator.serviceWorker.ready.then(reg=>reg.showNotification('مواقيت الصلاة', { body:msg, icon:'icons/qurani-mushaf-192-v39.png', badge:'icons/qurani-mushaf-192-v39.png', dir:'rtl', lang:'ar' })).catch(()=>new Notification('مواقيت الصلاة',{body:msg})); }
       catch(e){ try{ new Notification('مواقيت الصلاة',{body:msg}); }catch(_){} }
     }
     const mode = nx.modes[p.key] || 'silent';
