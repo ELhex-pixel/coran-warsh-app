@@ -11,6 +11,7 @@ const {
   pageFromSwipe,
   pinchScale,
   shouldNotifyAppUpdate,
+  sectionForTab,
   updateAlignmentHysteresis
 } = require('../interaction-logic.js');
 
@@ -153,6 +154,12 @@ test('app update notification appears only once for each deployed version', () =
   assert.equal(shouldNotifyAppUpdate('deploy-1', 'deploy-1'), false);
   assert.equal(shouldNotifyAppUpdate('deploy-1', 'deploy-2'), true);
   assert.equal(shouldNotifyAppUpdate('deploy-1', ''), false);
+});
+
+test('main navigation opens the dashboard and the Ward tab opens the daily plan', () => {
+  assert.equal(sectionForTab('home'), 'homeNew');
+  assert.equal(sectionForTab('ward'), 'home');
+  assert.equal(sectionForTab('content'), 'content');
 });
 
 test('Quran and hadith quiz questions include their sourced Arabic passages', () => {
