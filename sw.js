@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quran-program-v31';
+﻿const CACHE_NAME = 'quran-program-v33';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const ICON_ASSETS = [
@@ -277,6 +277,9 @@ const ASSETS = [
   './style-new.css',
   './interaction-logic.js',
   './app-new.js',
+  './prayer-methods-config.js',
+  './vendor/adhan.umd.min.js',
+  './vendor/country-coder.iife.min.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',

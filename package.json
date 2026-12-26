@@ -1,5 +1,7 @@
 {
   "dependencies": {
-    "@islamicons/svg": "^1.8.0"
+    "@islamicons/svg": "^1.8.0",
+    "@rapideditor/country-coder": "^6.0.0",
+    "adhan": "^4.4.6"
   }
 }

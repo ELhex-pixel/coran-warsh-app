@@ -738,7 +738,7 @@
   <link rel="stylesheet" href="icons/islamicons.css" />
 </head>
 <body class="nx">
-  <header class="app-header">
+  <header class="app-header" id="nxAppHeader">
     <div class="nx-head-inner">
       <div class="nx-head-top">
         <div class="nx-head-brand">
@@ -749,7 +749,7 @@
           </div>
         </div>
         <div class="nx-head-left">
-          <button type="button" class="nx-profile" id="nxProfileBtn" onclick="nxOpenProfile()" aria-label="الملف الشخصي">
+          <button type="button" class="nx-profile" id="nxCompactProfileBtn" onclick="nxOpenProfile()" aria-label="الملف الشخصي">
             <span class="ic ic-user-beard" aria-hidden="true"></span>
           </button>
         </div>
@@ -759,6 +759,48 @@
         <span class="offline-ind hidden" id="offlineInd" role="status">دون إنترنت</span>
         <button type="button" class="btn small update-btn hidden" id="updateAppBtn" onclick="updateApp()">&#1578;&#1581;&#1583;&#1610;&#1579; &#1575;&#1604;&#1578;&#1591;&#1576;&#1610;&#1602;</button>
       </div>
+
+      <!-- En-tête principal : صورة الملف + الصلاة القادمة + قوس التقدّم -->
+      <div class="nx-hero" id="nxHero">
+        <div class="nx-hero-ring">
+          <svg viewBox="0 0 132 132" aria-hidden="true">
+            <circle class="nx-ring-track" cx="66" cy="66" r="58"/>
+            <circle class="nx-ring-arc" id="nxHeroArc" cx="66" cy="66" r="58"/>
+          </svg>
+          <button type="button" class="nx-profile nx-hero-avatar" id="nxProfileBtn" onclick="nxOpenProfile()" aria-label="الصورة الشخصية">
+            <span class="ic ic-user-beard" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="nx-hero-info">
+          <p class="nx-hero-eyebrow"><span class="ic ic-map-pin-kaaba ic-sm" aria-hidden="true"></span><span id="nxHomeCity">الجزائر</span> • <span>الصلاة القادمة</span></p>
+          <div class="nx-hero-prayer">
+            <span class="nx-hero-name" id="nxHomeNextName">الفجر</span>
+            <span class="nx-hero-time" id="nxHomeNextTime">--:--</span>
+          </div>
+          <p class="nx-hero-remain" id="nxHomeNextRemain">--</p>
+          <button type="button" class="nx-hero-link" onclick="nxGo('prayers')">المواقيت والقبلة <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+        <span class="nx-hero-qibla" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="20" stroke="rgba(255,255,255,.4)" stroke-width="1.3"/>
+            <path d="M24 5v4M24 39v4M5 24h4M39 24h4" stroke="rgba(255,255,255,.55)" stroke-width="1.3" stroke-linecap="round"/>
+            <g id="nxHomeNeedle" class="nx-needle">
+              <path d="M24 10 27.5 24 24 21.5 20.5 24 24 10Z" fill="#FFF7E8"/>
+              <path d="M24 38 20.5 24 24 26.5 27.5 24 24 38Z" fill="rgba(255,255,255,.45)"/>
+            </g>
+            <circle cx="24" cy="24" r="2" fill="#FFF7E8"/>
+          </svg>
+        </span>
+      </div>
+
+      <!-- Barre compacte fixe apparaissant au défilement -->
+      <div class="nx-compact-bar" id="nxCompactBar" aria-hidden="true">
+        <span class="nx-compact-name" id="nxCompactNext">--</span>
+        <span class="nx-compact-time" id="nxCompactTime">--:--</span>
+        <span class="nx-compact-remain" id="nxCompactRemain">--</span>
+        <span class="nx-compact-track"><span class="nx-compact-fill" id="nxCompactFill"></span></span>
+      </div>
+
       <div class="nx-shortcuts" role="navigation" aria-label="اختصارات سريعة">
         <button type="button" class="nx-shortcut" onclick="nxGo('prayers')">
           <span class="ic ic-prayer-mat" aria-hidden="true"></span>
@@ -802,32 +844,6 @@
   <main>
     <!-- ========== NOUVEL ACCUEIL ========== -->
     <section class="section active" id="homeNew">
-      <button type="button" class="nx-prayer-card" onclick="nxGo('prayers')" aria-label="عرض المواقيت والقبلة">
-        <span class="nx-prayer-info">
-          <span class="nx-prayer-top">
-            <span class="nx-prayer-label">الصلاة القادمة</span>
-            <span class="nx-pill" id="nxHomeCity">الجزائر</span>
-          </span>
-          <span class="nx-prayer-name" id="nxHomeNextName">الفجر</span>
-          <span class="nx-prayer-meta">
-            <span class="nx-prayer-time"><span class="ic ic-prayer-times ic-sm" aria-hidden="true"></span><span id="nxHomeNextTime">--:--</span></span>
-            <span class="nx-prayer-remain" id="nxHomeNextRemain">--</span>
-          </span>
-        </span>
-        <span class="nx-mini-compass" aria-label="اتجاه القبلة">
-          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-            <circle cx="24" cy="24" r="20" stroke="#D6E6DE" stroke-width="1.4"/>
-            <path d="M24 5v4M24 39v4M5 24h4M39 24h4" stroke="#9BB8AA" stroke-width="1.4" stroke-linecap="round"/>
-            <g id="nxHomeNeedle" class="nx-needle">
-              <path d="M24 10 27.5 24 24 21.5 20.5 24 24 10Z" fill="#0F5132"/>
-              <path d="M24 38 20.5 24 24 26.5 27.5 24 24 38Z" fill="#C99A48"/>
-            </g>
-            <circle cx="24" cy="24" r="2" fill="#0F5132"/>
-          </svg>
-          <span class="nx-mini-compass-label">القبلة</span>
-        </span>
-      </button>
-
       <div class="nx-tiles" role="navigation" aria-label="أدوات سريعة">
         <button type="button" class="nx-tile" onclick="nxGo('content',{view:'tasbih'})">
           <span class="nx-tile-icon"><span class="ic ic-prayer-beads" aria-hidden="true"></span></span>
@@ -863,6 +879,16 @@
         <button type="button" class="nx-wird-btn" onclick="showTab('home')">افتح ورد اليوم</button>
       </div>
 
+      <!-- بطاقات البث المباشر : مكة المكرمة / المدينة المنورة (مصادر رسمية) -->
+      <div class="nx-live-section" id="nxLiveSection">
+        <div class="nx-live-head">
+          <h3 class="nx-card-title">البث المباشر</h3>
+          <span class="nx-muted">المصادر الرسمية</span>
+        </div>
+        <div class="nx-live-grid" id="nxLiveCards"></div>
+        <p class="nx-live-note" id="nxLiveNote">لا يوجد بث مباشر مدمج في التطبيق؛ تُفتح المصادر الرسمية عند توفرها، ويعمل التطبيق بالكامل دون إنترنت.</p>
+      </div>
+
       <div class="nx-card">
         <div class="nx-progress-row">
           <h3 class="nx-card-title">تقدم الحفظ</h3>
@@ -896,26 +922,22 @@
           <span class="ic ic-map-pin-kaaba" aria-hidden="true"></span>
           <span><span class="nx-city-name" id="nxCityName">الجزائر</span><span class="nx-city-sub" id="nxCitySub">اضغط لتغيير المدينة أو تفعيل الموقع</span></span>
         </button>
-        <button type="button" class="nx-method-btn" onclick="nxOpenMethod()"><span id="nxMethodLabel">UOIF</span><svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button type="button" class="nx-method-btn" onclick="nxOpenSettings()"><span id="nxMethodLabel">تلقائي</span><svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
 
       <div class="nx-compass-card" id="nxQiblaCard">
         <div class="nx-compass-wrap" id="nxCompassWrap">
-          <svg class="nx-compass-dial" viewBox="0 0 240 240" aria-hidden="true">
-            <circle cx="120" cy="120" r="112" fill="none" stroke="#E5D6BC" stroke-width="1"/>
-            <circle cx="120" cy="120" r="92" fill="none" stroke="#EDE2CE" stroke-width="1" stroke-dasharray="3 5"/>
-            <text x="120" y="24" text-anchor="middle" fill="#9B835E" font-size="12" font-weight="600">N</text>
-            <text x="218" y="124" text-anchor="middle" fill="#B2A084" font-size="11">E</text>
-            <text x="120" y="226" text-anchor="middle" fill="#B2A084" font-size="11">S</text>
-            <text x="22" y="124" text-anchor="middle" fill="#B2A084" font-size="11">W</text>
-          </svg>
+          <div class="nx-compass-rose" id="nxCompassRose" aria-hidden="true"></div>
           <div class="nx-compass-needle" id="nxCompassNeedle">
-            <svg viewBox="0 0 240 240" aria-hidden="true">
-              <defs><linearGradient id="nxNeedleGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F5132"/><stop offset="1" stop-color="#1C8A63"/></linearGradient></defs>
-              <path d="M120 24 132 120 120 108 108 120 120 24Z" fill="url(#nxNeedleGrad)"/>
-              <path d="M120 216 108 120 120 132 132 120 120 216Z" fill="#C99A48" opacity=".85"/>
-              <circle cx="120" cy="120" r="5" fill="#0F5132"/>
+            <svg viewBox="0 0 320 320" aria-hidden="true">
+              <defs><linearGradient id="nxNeedleGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#986126"/><stop offset="1" stop-color="#C3924D"/></linearGradient></defs>
+              <path class="nx-arrow-main" d="M160 56 175 160 160 146 145 160 160 56Z" fill="url(#nxNeedleGrad)"/>
+              <path class="nx-arrow-tail" d="M160 264 145 160 160 174 175 160 160 264Z" fill="#D8C3A5" opacity=".8"/>
+              <circle class="nx-arrow-hub" cx="160" cy="160" r="6" fill="#986126"/>
             </svg>
+            <div class="nx-kaaba-marker" title="الكعبة المشرفة" aria-label="الكعبة المشرفة">
+              <span class="ic ic-kaaba" aria-hidden="true"></span>
+            </div>
           </div>
           <div class="nx-compass-center">
             <div class="nx-compass-deg" id="nxQiblaAngle">--°</div>
@@ -923,17 +945,17 @@
           </div>
         </div>
         <p class="nx-qibla-hint" id="nxQiblaHint"><span class="ic ic-qibla-arrow ic-sm" aria-hidden="true"></span><span>فعّل اتجاه الجهاز لمعايرة البوصلة</span></p>
+        <button type="button" class="nx-btn-green" style="width:100%;margin-top:10px" onclick="nxEnableCompass()"><span class="ic ic-qibla-compass ic-sm" aria-hidden="true"></span><span>تفعيل بوصلة الجهاز</span></button>
         <div class="nx-qibla-facts">
           <div class="nx-qibla-fact"><span>المسافة إلى الكعبة</span><strong id="nxQiblaDist">-- كم</strong></div>
           <div class="nx-qibla-fact"><span>الارتفاع</span><strong id="nxQiblaAlt">-- م</strong></div>
           <div class="nx-qibla-fact"><span>خط العرض / الطول</span><strong id="nxQiblaCoords">--</strong></div>
         </div>
-        <button type="button" class="nx-btn-ghost" style="margin-top:12px;width:100%" onclick="nxEnableCompass()"><span class="ic ic-qibla-compass ic-sm" aria-hidden="true"></span><span>معايرة البوصلة</span></button>
         <div class="nx-qibla-controls">
           <label class="nx-qibla-vibrate"><input type="checkbox" id="nxQiblaVibrateSwitch" onchange="nxSetQiblaVibrate(this.checked)"><span>اهتزاز عند القبلة</span></label>
           <button type="button" class="nx-qibla-test" onclick="nxTestQiblaVibration()">اختبار الاهتزاز</button>
         </div>
-        <p class="nx-qibla-support">اهتزاز الويب غير متاح على iPhone؛ سيبقى مؤشر القبلة الأخضر يعمل.</p>
+        <p class="nx-qibla-support">عند المحاذاة يصبح المؤشر أخضر مع اهتزاز خفيف (خلال ±3°). اهتزاز الويب غير متاح على iPhone؛ سيبقى مؤشر القبلة الأخضر يعمل.</p>
       </div>
 
       <div class="nx-dates">
@@ -944,6 +966,10 @@
 
       <div class="nx-prayer-list" id="nxPrayerList"></div>
       <div class="nx-card nx-card-tight" style="margin-top:12px">
+        <button type="button" class="nx-setting-row" style="box-shadow:none;padding:4px 2px" onclick="nxOpenSettings()">
+          <span class="nx-setting-left"><span class="ic ic-prayer-times" aria-hidden="true"></span><span>الموقع والطريقة وتصحيح الدقائق</span></span>
+          <svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+        </button>
         <button type="button" class="nx-setting-row" style="box-shadow:none;padding:4px 2px" onclick="nxOpenAdhan()">
           <span class="nx-setting-left"><span class="ic ic-adhan" aria-hidden="true"></span><span>الأذان الافتراضي — <span id="nxAdhanLabel">الأذان 1</span></span></span>
           <svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
@@ -1409,6 +1435,9 @@
     </div>
   </div>
 
+<script src="vendor/adhan.umd.min.js"></script>
+<script src="vendor/country-coder.iife.min.js"></script>
+<script src="prayer-methods-config.js"></script>
 <script src="interaction-logic.js"></script>
 <script src="app-new.js"></script>
 <script>
