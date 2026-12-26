@@ -178,6 +178,19 @@ test('main navigation opens the dashboard and the Ward tab opens the daily plan'
   assert.equal(sectionForTab('content'), 'content');
 });
 
+test('collapsing the header keeps the app mark, date, profile, and fixed menu visible', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+  assert.match(html, /class="nx-logo"/);
+  assert.match(html, /id="nxHeadDate"/);
+  assert.match(html, /id="nxCompactProfileBtn"/);
+  assert.match(html, /<nav class="tabs"/);
+  assert.match(html, /\.tabs\s*\{\s*position:fixed/);
+  assert.match(css, /body\.nx \.app-header\.compact \.nx-head-brand\{[^}]*opacity:1/s);
+  assert.match(css, /body\.nx \.app-header\.compact \.nx-head-status\{display:none\}/);
+  assert.doesNotMatch(css, /body\.nx \.app-header\.compact \.nx-head-brand,\s*body\.nx \.app-header\.compact \.nx-head-status\{display:none\}/);
+});
+
 test('Quran and hadith quiz questions include their sourced Arabic passages', () => {
   const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
   const bankMatch = html.match(/const GENERAL_QUIZ = (\[[\s\S]*?\n\]);/);

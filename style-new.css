@@ -65,8 +65,18 @@ body.nx .app-header::after{
 .nx-head-inner{max-width:520px;margin:0 auto;padding:calc(20px - var(--nx-collapse) * 8px) 20px 0;position:relative;z-index:1}
 .nx-head-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .nx-head-brand{display:flex;align-items:center;gap:11px;min-width:0;max-width:320px;overflow:hidden}
-body.nx .app-header.compact .nx-head-brand,
 body.nx .app-header.compact .nx-head-status{display:none}
+body.nx .app-header.compact .nx-head-brand{
+  flex:1;
+  max-width:calc(100% - 56px);
+  opacity:1;
+}
+body.nx .app-header.compact .nx-head-top{gap:8px}
+body.nx .app-header.compact .nx-head-inner{padding-inline:14px}
+body.nx .app-header.compact .nx-logo{width:38px;height:38px;border-radius:12px}
+body.nx .app-header.compact .nx-logo .ic{font-size:21px}
+body.nx .app-header.compact .nx-head-title{font-size:16px}
+body.nx .app-header.compact .nx-head-sub{font-size:10px}
 .nx-logo{
   width:44px;height:44px;flex:none;
   display:grid;place-items:center;
