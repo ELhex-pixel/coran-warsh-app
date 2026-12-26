@@ -195,11 +195,22 @@ test('collapsing the header keeps the app mark, date, profile, and fixed menu vi
 test('install branding uses قرآني and the Mushaf has a refined page frame', () => {
   const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
   const manifest = JSON.parse(fs.readFileSync(require.resolve('../manifest.json'), 'utf8'));
+  const iconSvg = fs.readFileSync(require.resolve('../icons/app-icon.svg'), 'utf8');
+  const icon192 = fs.readFileSync(require.resolve('../icons/icon-192.png'));
+  const icon512 = fs.readFileSync(require.resolve('../icons/icon-512.png'));
+  const sw = fs.readFileSync(require.resolve('../sw.js'), 'utf8');
   assert.equal(manifest.name, 'قرآني');
   assert.equal(manifest.short_name, 'قرآني');
   assert.match(html, /<title>قرآني<\/title>/);
   assert.match(html, /name="apple-mobile-web-app-title" content="قرآني"/);
   assert.ok(manifest.icons.some(icon => icon.src === 'icons/icon-192.png'));
+  assert.match(iconSvg, /href="islamicons\/quran-open\.svg"/);
+  assert.equal(icon192.readUInt32BE(16), 192);
+  assert.equal(icon192.readUInt32BE(20), 192);
+  assert.equal(icon512.readUInt32BE(16), 512);
+  assert.equal(icon512.readUInt32BE(20), 512);
+  assert.match(sw, /'\.\/icons\/icon-192\.png'/);
+  assert.match(sw, /'\.\/icons\/icon-512\.png'/);
   assert.match(html, /\.mushaf-viewer \.mushaf-wrap\{[^}]*radial-gradient/);
   assert.match(html, /body\.mushaf-fullscreen #mushafImg\{[^}]*box-shadow/);
 });
