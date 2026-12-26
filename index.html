@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="&#1602;&#1585;&#1570;&#1606;&#1610;" />
-  <title>&#1576;&#1585;&#1606;&#1575;&#1605;&#1580; &#1575;&#1604;&#1602;&#1585;&#1570;&#1606; - &#1608;&#1585;&#1588;</title>
+  <meta name="apple-mobile-web-app-title" content="قرآني" />
+  <title>قرآني</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
@@ -408,6 +408,8 @@
     /* ===== Mushaf ===== */
     .mushaf-wrap{background:#f6f8f6; border:1px solid #e2e9e5; border-radius:20px; padding:10px; text-align:center; overflow:auto}
     .mushaf-img{width:100%; max-width:980px; height:auto; border-radius:10px; box-shadow:0 4px 18px rgba(20,45,34,.10); background:#fff}
+    .mushaf-viewer .mushaf-wrap{background:radial-gradient(ellipse at 50% 0%,#fff 0%,#f2f6f3 78%); border-color:#dce7e0; border-radius:22px; padding:clamp(10px,2vw,16px); box-shadow:0 12px 30px rgba(20,45,34,.07),inset 0 1px rgba(255,255,255,.9)}
+    .mushaf-viewer .mushaf-img{border-radius:8px; box-shadow:0 14px 34px rgba(25,45,35,.18); outline:1px solid rgba(31,66,50,.08); outline-offset:-1px}
     .nav-pages{display:flex; gap:10px; margin-top:12px}
     .nav-pages .btn{flex:1}
     .page-jump{display:flex; gap:10px; align-items:end; margin-top:12px}
@@ -449,6 +451,7 @@
     body.mushaf-fullscreen #mushafViewer{display:flex; flex:1; flex-direction:column; min-height:0; position:relative}
     body.mushaf-fullscreen #mushafViewer .mushaf-wrap{display:flex; flex:1; align-items:center; justify-content:center; min-height:0; margin:0; padding:0; border:0; border-radius:10px; background:#111814; overflow:hidden; touch-action:none}
     body.mushaf-fullscreen #mushafImg{width:auto; height:auto; max-width:100%; max-height:100%; object-fit:contain; transform-origin:center; will-change:transform; user-select:none; -webkit-user-drag:none}
+    body.mushaf-fullscreen #mushafImg{border-radius:3px; box-shadow:0 18px 56px rgba(0,0,0,.32)}
     body.mushaf-fullscreen #mushafViewer .nav-pages,body.mushaf-fullscreen #mushafChecks{display:none}
     body.mushaf-fullscreen #mushaf .mushaf-fullscreen-checks{display:none; position:absolute; z-index:5; inset:auto max(10px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 8px) max(10px,env(safe-area-inset-left)); margin:0; justify-content:center; opacity:0; pointer-events:none; transition:opacity .18s ease}
     body.mushaf-fullscreen.mushaf-controls-visible #mushaf .mushaf-fullscreen-checks{display:flex; opacity:1; pointer-events:auto}
@@ -742,7 +745,7 @@
     <div class="nx-head-inner">
       <div class="nx-head-top">
         <div class="nx-head-brand">
-          <div class="nx-logo" aria-hidden="true"><span class="ic ic-tawhid"></span></div>
+          <div class="nx-logo" aria-hidden="true"><img src="icons/icon-192.png" alt="" /></div>
           <div class="nx-head-titles">
             <p class="nx-head-title">قرآني</p>
             <p class="nx-head-sub" id="nxHeadDate">السلام عليكم ورحمة الله</p>
