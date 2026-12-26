@@ -84,7 +84,9 @@ body.nx .app-header.compact .nx-head-sub{font-size:10px}
   background:rgba(255,255,255,.13);
   border:1px solid rgba(255,255,255,.18);
   color:#fff;
+  overflow:hidden;
 }
+.nx-logo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .nx-logo svg{width:26px;height:26px}
 .nx-head-titles{min-width:0}
 .nx-head-title{margin:0;font-size:19px;font-weight:600;color:#fff;line-height:1.3;letter-spacing:0;white-space:nowrap}

@@ -182,6 +182,7 @@ test('collapsing the header keeps the app mark, date, profile, and fixed menu vi
   const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
   assert.match(html, /class="nx-logo"/);
+  assert.match(html, /<img src="icons\/icon-192\.png" alt="" \/>/);
   assert.match(html, /id="nxHeadDate"/);
   assert.match(html, /id="nxCompactProfileBtn"/);
   assert.match(html, /<nav class="tabs"/);
@@ -189,6 +190,18 @@ test('collapsing the header keeps the app mark, date, profile, and fixed menu vi
   assert.match(css, /body\.nx \.app-header\.compact \.nx-head-brand\{[^}]*opacity:1/s);
   assert.match(css, /body\.nx \.app-header\.compact \.nx-head-status\{display:none\}/);
   assert.doesNotMatch(css, /body\.nx \.app-header\.compact \.nx-head-brand,\s*body\.nx \.app-header\.compact \.nx-head-status\{display:none\}/);
+});
+
+test('install branding uses قرآني and the Mushaf has a refined page frame', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const manifest = JSON.parse(fs.readFileSync(require.resolve('../manifest.json'), 'utf8'));
+  assert.equal(manifest.name, 'قرآني');
+  assert.equal(manifest.short_name, 'قرآني');
+  assert.match(html, /<title>قرآني<\/title>/);
+  assert.match(html, /name="apple-mobile-web-app-title" content="قرآني"/);
+  assert.ok(manifest.icons.some(icon => icon.src === 'icons/icon-192.png'));
+  assert.match(html, /\.mushaf-viewer \.mushaf-wrap\{[^}]*radial-gradient/);
+  assert.match(html, /body\.mushaf-fullscreen #mushafImg\{[^}]*box-shadow/);
 });
 
 test('Quran and hadith quiz questions include their sourced Arabic passages', () => {
