@@ -13,13 +13,13 @@
   "dir": "rtl",
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "icons/qurani-mushaf-192-v39.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/qurani-mushaf-512-v39.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
