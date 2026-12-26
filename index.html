@@ -2077,18 +2077,36 @@ function setCurrentPage(p, openTab){
   saveState();
   resetMushafZoom();
   renderMushaf();
+  const lastHome = document.getElementById('nxHomeLastPage');
+  if(lastHome) lastHome.textContent = 'صفحة ' + n(currentPage);
+  const lastPlan = document.getElementById('lastPageText');
+  if(lastPlan) lastPlan.textContent = `آخر صفحة: ${n(currentPage)} — سورة ${surahForPage(currentPage)} (جزء ${n(juzForPage(currentPage))})`;
   if(openTab) showTab('mushaf');
+}
+const mushafPreloaders = [new Image(), new Image()];
+mushafPreloaders.forEach(im=>{ im.decoding='async'; });
+function preloadAdjacentPages(p){
+  const targets = [p + 1, p - 1].filter(x => x >= 1 && x <= 604);
+  targets.forEach((tp, idx)=>{
+    const url = pageFile(tp);
+    if(mushafPreloaders[idx].dataset.src !== url){
+      mushafPreloaders[idx].dataset.src = url;
+      mushafPreloaders[idx].src = url;
+    }
+  });
 }
 function renderMushaf(){
   const p=currentPage;
   const img=document.getElementById('mushafImg');
-  img.src = pageFile(p);
+  const nextSrc = pageFile(p);
+  if(img.getAttribute('src') !== nextSrc) img.src = nextSrc;
   img.alt = 'صفحة المصحف رقم ' + p;
   document.getElementById('mushafPageBadge').textContent = 'صفحة ' + p;
   document.getElementById('mushafMeta').textContent = `سورة ${surahForPage(p)} — الجزء ${juzForPage(p)} — صفحة ${p} من 604 — ${MUSHAFS[currentMushafKey()].name}`;
   document.getElementById('jumpPageInput').value = p;
   renderMushafChecks();
   renderBookmarks();
+  preloadAdjacentPages(p);
 }
 function renderBookmarks(){
   const saved=state.bookmarks||[];
@@ -2188,20 +2206,34 @@ let mushafPanX=0;
 let mushafPanY=0;
 let mushafGesture=null;
 let mushafLastTap=null;
+let mushafTransformRaf=0;
+let mushafBounds=null;
 function resetMushafZoom(){
-  mushafScale=1; mushafPanX=0; mushafPanY=0;
+  mushafScale=1; mushafPanX=0; mushafPanY=0; mushafBounds=null;
+  if(mushafTransformRaf){ cancelAnimationFrame(mushafTransformRaf); mushafTransformRaf=0; }
   const img=document.getElementById('mushafImg');
   if(img) img.style.transform='';
 }
-function updateMushafTransform(){
+function applyMushafTransformNow(){
   const img=document.getElementById('mushafImg');
   const wrap=img && img.parentElement;
   if(!img || !wrap) return;
-  const maxX=Math.max(0,(img.offsetWidth*mushafScale-wrap.clientWidth)/2);
-  const maxY=Math.max(0,(img.offsetHeight*mushafScale-wrap.clientHeight)/2);
+  const iw = mushafBounds ? mushafBounds.iw : img.offsetWidth;
+  const ih = mushafBounds ? mushafBounds.ih : img.offsetHeight;
+  const ww = mushafBounds ? mushafBounds.ww : wrap.clientWidth;
+  const wh = mushafBounds ? mushafBounds.wh : wrap.clientHeight;
+  const maxX=Math.max(0,(iw*mushafScale-ww)/2);
+  const maxY=Math.max(0,(ih*mushafScale-wh)/2);
   mushafPanX=Math.max(-maxX,Math.min(maxX,mushafPanX));
   mushafPanY=Math.max(-maxY,Math.min(maxY,mushafPanY));
-  img.style.transform=`translate3d(${mushafPanX}px,${mushafPanY}px,0) scale(${mushafScale})`;
+  img.style.transform=`translate3d(${mushafPanX.toFixed(1)}px,${mushafPanY.toFixed(1)}px,0) scale(${mushafScale.toFixed(3)})`;
+}
+function updateMushafTransform(){
+  if(mushafTransformRaf) return;
+  mushafTransformRaf=requestAnimationFrame(()=>{
+    mushafTransformRaf=0;
+    applyMushafTransformNow();
+  });
 }
 function mushafDistance(a,b){ return Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY); }
 function mushafMidpoint(a,b){ return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}; }
@@ -2215,6 +2247,8 @@ function initMushafGestures(){
   wrap.addEventListener('touchstart',event=>{
     if(!document.body.classList.contains('mushaf-fullscreen') || isControl(event.target)) return;
     event.preventDefault();
+    const img=document.getElementById('mushafImg');
+    mushafBounds=img ? {iw:img.offsetWidth,ih:img.offsetHeight,ww:wrap.clientWidth,wh:wrap.clientHeight} : null;
     const touches=event.touches;
     if(touches.length>=2){
       const a=touches[0], b=touches[1], midpoint=mushafMidpoint(a,b);
@@ -2295,9 +2329,9 @@ function renderMushafChecks(){
     fullscreenBox.innerHTML=render(fullscreenChecks,true);
   }
 }
-function prevPage(){ setCurrentPage(currentPage-1,false); refreshAll(); renderMushaf(); }
-function nextPage(){ setCurrentPage(currentPage+1,false); refreshAll(); renderMushaf(); }
-function jumpToPage(){ setCurrentPage(document.getElementById('jumpPageInput').value,false); refreshAll(); renderMushaf(); }
+function prevPage(){ setCurrentPage(currentPage-1,false); }
+function nextPage(){ setCurrentPage(currentPage+1,false); }
+function jumpToPage(){ setCurrentPage(document.getElementById('jumpPageInput').value,false); }
 function goPage(p){ setCurrentPage(p,true); setJuz(juzForPage(p)); }
 function goToday(){ const p = nextUnmarked('h') || parseInt(state.settings.startPage||1,10); goPage(p); }
 function goLast(){ goPage(state.lastPage||1); }

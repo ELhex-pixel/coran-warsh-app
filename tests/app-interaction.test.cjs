@@ -246,3 +246,52 @@ test('quiz quotes Quran passages and introduces hadith passages as prophetic spe
   context.renderQuizQuestion();
   assert.equal(elements.quizPassage.hidden, true);
 });
+
+test('prayer methods config resolves valid methods and has clean Turkey Arabic label', () => {
+  const path = require('path');
+  const adhan = require(path.join(__dirname, '..', 'vendor', 'adhan.umd.min.js'));
+  const configSrc = fs.readFileSync(require.resolve('../prayer-methods-config.js'), 'utf8');
+  const sandbox = { window: { adhan } };
+  vm.createContext(sandbox);
+  vm.runInContext(configSrc, sandbox);
+  const cfg = sandbox.window.PRAYER_METHODS_CONFIG;
+  assert.ok(cfg, 'PRAYER_METHODS_CONFIG should initialize');
+  assert.equal(cfg.METHODS.TURKEY.label, 'تركيا (ديانت)');
+  for (const [country, method] of Object.entries(cfg.COUNTRY_METHODS)) {
+    assert.ok(Object.prototype.hasOwnProperty.call(cfg.METHODS, method), `invalid method ${method} for ${country}`);
+  }
+  const params = cfg.createParams('UOIF', { lat: 48.85, lon: 2.35 });
+  assert.equal(params.fajrAngle, 12);
+  assert.equal(params.ishaAngle, 12);
+});
+
+test('service worker core assets and icons exist on disk', () => {
+  const path = require('path');
+  const root = path.join(__dirname, '..');
+  const sw = fs.readFileSync(require.resolve('../sw.js'), 'utf8');
+  const coreMatch = sw.match(/const CORE_ICONS = \[([\s\S]*?)\];/);
+  assert.ok(coreMatch, 'CORE_ICONS should be defined in sw.js');
+  const icons = [...coreMatch[1].matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
+  assert.ok(icons.length >= 30, 'expected core icons list');
+  for (const rel of icons) {
+    assert.ok(fs.existsSync(path.join(root, rel)), `missing icon asset: ${rel}`);
+  }
+  assert.match(sw, /const ICONS_CACHE = 'quran-islamicons-v1';/);
+  assert.match(sw, /const isIconAsset = /);
+});
+
+test('app-new.js keeps compass rAF-throttled, alert fallbacks consistent, and Arabic copy accurate', () => {
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  assert.doesNotMatch(app, /منشولة/);
+  assert.match(app, /منقولة من القرآن الكريم/);
+  assert.match(app, /const tMin = t\.h \* 60 \+ t\.m \+ \(t\.day \|\| 0\) \* 1440;/);
+  assert.match(app, /const mode = nx\.modes\[p\.key\] \|\| 'silent';/);
+  assert.doesNotMatch(app, /const mode = nx\.modes\[p\.key\] \|\| 'audio';/);
+  assert.match(app, /nxUpdateCompassUI\(nxQiblaBearing\(state\.nx\.lat, state\.nx\.lon\)\)/);
+  assert.match(app, /function nxSetPrayerMode[\s\S]*?nxRefresh\(\);/);
+  assert.match(app, /function nxSetPrayerAdhan[\s\S]*?nxRefresh\(\);/);
+  assert.match(app, /const modeSummary = mode === 'audio'/);
+  assert.match(html, /function prevPage\(\)\{ setCurrentPage\(currentPage-1,false\); \}/);
+  assert.match(html, /function nextPage\(\)\{ setCurrentPage\(currentPage\+1,false\); \}/);
+});

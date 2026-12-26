@@ -1,6 +1,45 @@
-﻿const CACHE_NAME = 'quran-program-v35';
+﻿const CACHE_NAME = 'quran-program-v37';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
+const ICONS_CACHE = 'quran-islamicons-v1';
+const CORE_ICONS = [
+  './icons/islamicons/adhan.svg',
+  './icons/islamicons/adhan-off.svg',
+  './icons/islamicons/asr.svg',
+  './icons/islamicons/ayah-search.svg',
+  './icons/islamicons/ayah-translation.svg',
+  './icons/islamicons/dhuhr.svg',
+  './icons/islamicons/dua.svg',
+  './icons/islamicons/dua-palms.svg',
+  './icons/islamicons/fajr.svg',
+  './icons/islamicons/fiqh-book.svg',
+  './icons/islamicons/hifz.svg',
+  './icons/islamicons/isha.svg',
+  './icons/islamicons/islamic-library.svg',
+  './icons/islamicons/jumaa.svg',
+  './icons/islamicons/kaaba.svg',
+  './icons/islamicons/khatm.svg',
+  './icons/islamicons/maghrib.svg',
+  './icons/islamicons/map-pin-kaaba.svg',
+  './icons/islamicons/mosque.svg',
+  './icons/islamicons/prayer-beads.svg',
+  './icons/islamicons/prayer-mat.svg',
+  './icons/islamicons/prayer-times.svg',
+  './icons/islamicons/prayer-tracker.svg',
+  './icons/islamicons/prayer-tracker-check.svg',
+  './icons/islamicons/qibla-arrow.svg',
+  './icons/islamicons/qibla-compass.svg',
+  './icons/islamicons/quran.svg',
+  './icons/islamicons/quran-open.svg',
+  './icons/islamicons/rehal.svg',
+  './icons/islamicons/ruqyah.svg',
+  './icons/islamicons/scholar.svg',
+  './icons/islamicons/sunrise.svg',
+  './icons/islamicons/tawhid.svg',
+  './icons/islamicons/tilawa.svg',
+  './icons/islamicons/user-beard.svg',
+  './icons/islamicons/wird.svg'
+];
 const ICON_ASSETS = [
   './icons/islamicons.css',
   // BEGIN_ISLAMICONS
@@ -282,14 +321,20 @@ const ASSETS = [
   './vendor/country-coder.iife.min.js',
   './manifest.json',
   './icons/icon-192.png',
-  './icons/icon-512.png',
-  ...ICON_ASSETS
+  './icons/icon-512.png'
 ];
 const DEFAULT_ADHAN = './Adhan%20mp3/azan1.mp3';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(Promise.all([
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)),
+    caches.open(ICONS_CACHE).then(async (cache) => {
+      const missing = [];
+      for (const icon of CORE_ICONS) {
+        if (!(await cache.match(icon))) missing.push(icon);
+      }
+      if (missing.length) await cache.addAll(missing).catch(() => {});
+    }),
     caches.open(ADHAN_CACHE).then((cache) => cache.add(DEFAULT_ADHAN).catch(() => {}))
   ]));
 });
@@ -341,11 +386,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Mushaf images & Adhan audio: persistent caches surviving app updates.
+  // Mushaf images, icons & Adhan audio: persistent caches surviving app updates.
   const isMushafImage = /\/pages_(asbahani|tajwid|shatibiyya)\/\d{3}\.webp$/.test(url.pathname);
   const isAdhanAudio = /\/Adhan(%20| )mp3\/azan\d{1,2}\.mp3$/.test(url.pathname);
+  const isIconAsset = /\/icons\/islamicons\/[a-z0-9-]+\.svg$/.test(url.pathname);
 
   event.respondWith((async () => {
+    if (isIconAsset) {
+      const iconCache = await caches.open(ICONS_CACHE);
+      const saved = await iconCache.match(event.request);
+      if (saved) return saved;
+      try {
+        const response = await fetch(event.request);
+        if (response && response.status === 200) {
+          try { await iconCache.put(event.request, response.clone()); } catch (e) {}
+        }
+        return response;
+      } catch (error) {
+        return new Response('', { status: 504 });
+      }
+    }
     if (isAdhanAudio) {
       const audioCache = await caches.open(ADHAN_CACHE);
       const saved = await audioCache.match(event.request);
