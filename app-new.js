@@ -461,6 +461,7 @@ function nxHeaderScroll(){
   nxHeaderRaf = requestAnimationFrame(()=>{ nxHeaderRaf = 0; nxHeaderScrollNow(); });
 }
 /* Hauteur de l'en-tête déployé → espace réservé constant (évite tout saut au scroll) */
+let nxLastHeaderH = 0;
 function nxSyncHeaderSpacer(){
   const header = document.getElementById('nxAppHeader');
   const spacer = document.getElementById('nxHeaderSpacer');
@@ -469,7 +470,11 @@ function nxSyncHeaderSpacer(){
   const wasCompact = header.classList.contains('compact');
   header.style.setProperty('--nx-collapse','0');
   header.classList.remove('compact');
-  spacer.style.height = Math.ceil(header.getBoundingClientRect().height) + 'px';
+  const h = Math.ceil(header.getBoundingClientRect().height);
+  if(h > 0 && h !== nxLastHeaderH){
+    nxLastHeaderH = h;
+    spacer.style.height = h + 'px';
+  }
   header.style.setProperty('--nx-collapse', prev || '0');
   header.classList.toggle('compact', wasCompact);
 }
@@ -500,7 +505,41 @@ function nxBuildCompassRose(){
 
 /* ---------- Mise à jour de l'accueil ---------- */
 let nxLastCalcDay = '';
+let nxPrayerListSig = '';
+let nxLastRemainText = '';
+let nxLastHeadDate = '';
+function nxUpdateCompassUI(bearing){
+  const nx = state.nx;
+  const b = Number.isFinite(bearing) ? bearing : nxQiblaBearing(nx.lat, nx.lon);
+  const angleEl = document.getElementById('nxQiblaAngle');
+  if(angleEl){
+    const txt = n(Math.round(b)) + '°';
+    if(angleEl.textContent !== txt) angleEl.textContent = txt;
+    angleEl.classList.toggle('aligned', nxQiblaAligned);
+  }
+  const homeNeedle = document.getElementById('nxHomeNeedle');
+  if(homeNeedle) homeNeedle.style.transform = `rotate(${b.toFixed(1)}deg)`;
+  const needle = document.getElementById('nxCompassNeedle');
+  const compassWrap = document.getElementById('nxCompassWrap');
+  const rose = document.getElementById('nxCompassRose');
+  if(compassWrap) compassWrap.classList.toggle('aligned', nxQiblaAligned);
+  if(rose) rose.style.transform = `rotate(${(nx.heading === null ? 0 : -nx.heading).toFixed(1)}deg)`;
+  if(needle){
+    const rot = nx.heading === null ? b : b - nx.heading;
+    needle.style.transform = `rotate(${rot.toFixed(1)}deg)`;
+  }
+  const hint = document.getElementById('nxQiblaHint');
+  const hintSpan = hint && hint.querySelector('span:not(.ic)');
+  if(hintSpan){
+    const htxt = nx.heading === null
+      ? 'فعّل اتجاه الجهاز لمعايرة البوصلة'
+      : nxTurnInstruction(b, nx.heading);
+    if(hintSpan.textContent !== htxt) hintSpan.textContent = htxt;
+  }
+  if(hint) hint.classList.toggle('aligned', nxQiblaAligned && nx.heading !== null);
+}
 function nxRefresh(){
+  if(document.hidden) return;
   if(!state.nx) nxNormalizeState(state);
   const nx = state.nx;
   const now = new Date();
@@ -513,33 +552,44 @@ function nxRefresh(){
   if(!target) return; // écran non chargé
 
   const remain = (next.tomorrow ? 'غداً، ' : '') + nxFormatRemain(next.diff);
-  document.getElementById('nxHomeCity').textContent = nxPlaceLabel(nx).main;
-  target.textContent = next.name;
-  document.getElementById('nxHomeNextTime').textContent = next.time.str;
+  const cityTxt = nxPlaceLabel(nx).main;
+  const cityEl = document.getElementById('nxHomeCity');
+  if(cityEl && cityEl.textContent !== cityTxt) cityEl.textContent = cityTxt;
+  if(target.textContent !== next.name) target.textContent = next.name;
+  const nextTimeEl = document.getElementById('nxHomeNextTime');
+  if(nextTimeEl && nextTimeEl.textContent !== next.time.str) nextTimeEl.textContent = next.time.str;
   const remainEl = document.getElementById('nxHomeNextRemain');
-  if(remainEl.textContent !== remain){ remainEl.textContent = remain; nxSyncHeaderSpacer(); }
+  if(remainEl && remainEl.textContent !== remain){
+    remainEl.textContent = remain;
+    if(nxLastRemainText && nxLastRemainText.length !== remain.length) nxSyncHeaderSpacer();
+    nxLastRemainText = remain;
+  }
   const progress = nxHeroProgress(prayers, now);
   const arc = document.getElementById('nxHeroArc');
   if(arc) arc.style.strokeDashoffset = (364.42 * (1 - progress)).toFixed(1);
   const compactNext = document.getElementById('nxCompactNext');
   if(compactNext){
-    compactNext.textContent = next.name;
-    document.getElementById('nxCompactTime').textContent = next.time.str;
-    document.getElementById('nxCompactRemain').textContent = remain;
-    document.getElementById('nxCompactFill').style.width = (progress * 100).toFixed(1) + '%';
+    if(compactNext.textContent !== next.name) compactNext.textContent = next.name;
+    const ct = document.getElementById('nxCompactTime');
+    if(ct && ct.textContent !== next.time.str) ct.textContent = next.time.str;
+    const cr = document.getElementById('nxCompactRemain');
+    if(cr && cr.textContent !== remain) cr.textContent = remain;
+    const cf = document.getElementById('nxCompactFill');
+    if(cf) cf.style.width = (progress * 100).toFixed(1) + '%';
   }
   nxHeaderScrollNow();
   const bearing = nxQiblaBearing(nx.lat, nx.lon);
-  const needle = document.getElementById('nxHomeNeedle');
-  if(needle) needle.style.transform = `rotate(${bearing.toFixed(1)}deg)`;
   const head = document.getElementById('nxHeadDate');
-  if(head) head.textContent = nxGregString(now) + ' • ' + nxHijriString(now);
+  const headDate = nxGregString(now) + ' • ' + nxHijriString(now);
+  if(head && headDate !== nxLastHeadDate){ head.textContent = headDate; nxLastHeadDate = headDate; }
 
   const lp = state.lastPage || 1;
-  document.getElementById('nxHomeLastPage').textContent = 'صفحة ' + n(lp);
+  const lastPageEl = document.getElementById('nxHomeLastPage');
+  if(lastPageEl) lastPageEl.textContent = 'صفحة ' + n(lp);
   const todayPlan=getTodayPlan(false).filter(item=>!item.skipped);
   const plannedCount=type=>todayPlan.filter(item=>item.type===type).length;
-  document.getElementById('nxHomePlan').textContent = `اليوم: حفظ ${n(plannedCount('h'))} صفحة، مراجعة قريبة ${n(plannedCount('n'))}، مراجعة بعيدة ${n(plannedCount('f'))}`;
+  const planEl = document.getElementById('nxHomePlan');
+  if(planEl) planEl.textContent = `اليوم: حفظ ${n(plannedCount('h'))} صفحة، مراجعة قريبة ${n(plannedCount('n'))}، مراجعة بعيدة ${n(plannedCount('f'))}`;
   document.getElementById('nxHomeTilawa').textContent = (document.getElementById('kTilawa')?.textContent || '0%');
   document.getElementById('nxHomeHifdh').textContent = (document.getElementById('kHifdh')?.textContent || '0%');
   document.getElementById('nxHomeNear').textContent = (document.getElementById('kNear')?.textContent || '0%');
@@ -551,8 +601,11 @@ function nxRefresh(){
   nxBuildCompassRose();
   const liveCards = document.getElementById('nxLiveCards');
   if(liveCards && !liveCards.children.length) liveCards.innerHTML = nxLiveCardsHtml();
-  nxRenderLiveStatus();
-  nxRenderContent();
+  const contentActive = document.getElementById('content')?.classList.contains('active');
+  if(contentActive || nxRenderedView === null){
+    nxRenderLiveStatus();
+    nxRenderContent();
+  }
   nxRenderAvatar();
 }
 function nxRenderAvatar(){
@@ -561,8 +614,9 @@ function nxRenderAvatar(){
     if(!btn) return;
     const existing = btn.querySelector('img');
     if(state.nx.avatar){
-      if(!existing){ const img=document.createElement('img'); img.alt='الصورة الشخصية'; btn.innerHTML=''; btn.appendChild(img); }
-      btn.querySelector('img').src = state.nx.avatar;
+      if(!existing){ const img=document.createElement('img'); img.alt='الصورة الشخصية'; img.decoding='async'; btn.innerHTML=''; btn.appendChild(img); }
+      const img = btn.querySelector('img');
+      if(img.src !== state.nx.avatar) img.src = state.nx.avatar;
     } else if(existing){
       btn.innerHTML = '<span class="ic ic-user-beard" aria-hidden="true"></span>';
     }
@@ -581,28 +635,9 @@ function nxRenderPrayers(prayers, now, bearing){
   document.getElementById('nxMethodLabel').textContent = m.label;
   document.getElementById('nxPrayerSource').textContent = 'الحساب محلي بدون إنترنت • ' + (place.country || place.code || '') + ' • المرجع: ' + m.source;
 
-  const angleEl = document.getElementById('nxQiblaAngle');
-  if(angleEl) angleEl.textContent = n(Math.round(bearing)) + '°';
-  const needle = document.getElementById('nxCompassNeedle');
-  const compassWrap = document.getElementById('nxCompassWrap');
-  const rose = document.getElementById('nxCompassRose');
-  if(compassWrap) compassWrap.classList.toggle('aligned', nxQiblaAligned);
-  if(angleEl) angleEl.classList.toggle('aligned', nxQiblaAligned);
   const hapticSwitch = document.getElementById('nxQiblaVibrateSwitch');
   if(hapticSwitch) hapticSwitch.checked = nx.qiblaVibrate;
-  if(rose) rose.style.transform = `rotate(${(nx.heading === null ? 0 : -nx.heading).toFixed(1)}deg)`;
-  if(needle){
-    const rot = nx.heading === null ? bearing : bearing - nx.heading;
-    needle.style.transform = `rotate(${rot.toFixed(1)}deg)`;
-  }
-  const hint = document.getElementById('nxQiblaHint');
-  const hintSpan = hint && hint.querySelector('span:not(.ic)');
-  if(hintSpan){
-    hintSpan.textContent = nx.heading === null
-      ? 'فعّل اتجاه الجهاز لمعايرة البوصلة'
-      : nxTurnInstruction(bearing, nx.heading);
-  }
-  if(hint) hint.classList.toggle('aligned', nxQiblaAligned && nx.heading !== null);
+  nxUpdateCompassUI(bearing);
   document.getElementById('nxQiblaDist').textContent = n(nxDistanceKm(nx.lat, nx.lon)) + ' كم';
   document.getElementById('nxQiblaAlt').textContent = nx.elevation === null ? 'غير متاح' : n(Math.round(nx.elevation)) + ' م';
   document.getElementById('nxQiblaCoords').textContent = n(nx.lat.toFixed(2)) + '° / ' + n(nx.lon.toFixed(2)) + '°';
@@ -611,6 +646,9 @@ function nxRenderPrayers(prayers, now, bearing){
 
   const list = document.getElementById('nxPrayerList');
   if(!list) return;
+  const sig = next.key + '|' + NX_PRAYERS.map(p=>`${p.key}:${prayers[p.key].str}:${nx.alerts[p.key]?1:0}:${nx.modes[p.key]||'silent'}:${nxPrayerAdhan(p.key)}`).join(',');
+  if(sig === nxPrayerListSig && list.children.length) return;
+  nxPrayerListSig = sig;
   list.innerHTML = NX_PRAYERS.map(p=>{
     const t = prayers[p.key];
     const isNext = next.key === p.key;
@@ -797,6 +835,7 @@ function nxOpenSettings(){
     <p class="nx-source-box">تُحسب المواقيت محلياً بدون إنترنت بمكتبة adhan، والدولة من الإحداثيات بمكتبة @rapideditor/country-coder. تُعرض الأوقات حسب توقيت الجهاز بما فيه التوقيت الصيفي، وتُحفظ آخر إحداثيات للعمل بدون إنترنت.</p>
   `);
 }
+let nxCompassRaf = 0;
 function nxEnableCompass(){
   const start = ()=>{
     if(typeof DeviceOrientationEvent === 'undefined'){
@@ -807,14 +846,19 @@ function nxEnableCompass(){
       if(heading !== null){
         state.nx.heading = heading;
         const bearing = nxQiblaBearing(state.nx.lat, state.nx.lon);
-        const difference = QuranInteraction.angularDifference(state.nx.heading, bearing);
+        const difference = QuranInteraction.angularDifference(heading, bearing);
         const transition = QuranInteraction.updateAlignmentHysteresis(nxQiblaHapticArmed, difference);
         nxQiblaAligned = transition.aligned;
         nxQiblaHapticArmed = transition.armed;
         if(transition.shouldVibrate && state.nx.qiblaVibrate && typeof navigator.vibrate === 'function'){
           if(navigator.vibrate(80) === false) showToast('تعذر الاهتزاز على هذا الجهاز');
         }
-        nxRefresh();
+        if(!nxCompassRaf){
+          nxCompassRaf = requestAnimationFrame(()=>{
+            nxCompassRaf = 0;
+            nxUpdateCompassUI(nxQiblaBearing(state.nx.lat, state.nx.lon));
+          });
+        }
       }
     };
     if(nxCompassHandler) window.removeEventListener('deviceorientation', nxCompassHandler, true);
@@ -961,7 +1005,7 @@ function nxRenderContent(force){
   if(data){
     body.innerHTML = nxContentHead(view) + `<div class="nx-content-search"><span class="ic ic-ayah-search" aria-hidden="true"></span><input type="text" id="nxContentSearch" placeholder="ابحث في النصوص..." oninput="nxFilterContent()" /></div>
       <div id="nxContentItems">${data.map((it,i)=>nxTextCard(it, view+'-'+i)).join('')}</div>
-      <p class="nx-source-box">جميع النصوص منشولة من القرآن الكريم أو من الأحاديث النبوية الصحيحة، والمصدر مذكور تحت كل نص. لا يوجد نص مؤلَّف أو مجهول المصدر.</p>`;
+      <p class="nx-source-box">جميع النصوص منقولة من القرآن الكريم أو من الأحاديث النبوية الصحيحة، والمصدر مذكور تحت كل نص. لا يوجد نص مؤلَّف أو مجهول المصدر.</p>`;
     return;
   }
   if(view === 'live'){
@@ -1065,7 +1109,7 @@ function nxTasbihTap(){
   state.nx.tasbihCount++;
   saveState();
   const el = document.getElementById('nxTasbihNum'); if(el) el.textContent = n(state.nx.tasbihCount);
-  if(navigator.vibrate) navigator.vibrate(12);
+  if(typeof navigator.vibrate === 'function') navigator.vibrate(12);
 }
 function nxTasbihPhrase(i){ state.nx.tasbihPhrase = Math.max(0, Math.min(NX_TASBIH_PHRASES.length-1, parseInt(i,10)||0)); saveState(); nxRenderTasbih(document.getElementById('nxContentBody')); }
 function nxTasbihReset(){ state.nx.tasbihCount=0; saveState(); nxRenderTasbih(document.getElementById('nxContentBody')); showToast('تم تصفير العدّاد'); }
@@ -1160,7 +1204,7 @@ function nxOpenPrayerAlerts(focusKey){
   if(detailKey){
     const p = NX_PRAYERS.find(x=>x.key===detailKey);
     const nx = state.nx;
-    const mode = nx.modes[p.key] || 'audio';
+    const mode = nx.modes[p.key] || 'silent';
     const track = nxPrayerAdhan(p.key);
     const inherited = nx.adhans[p.key] === undefined;
     const modesHtml = NX_MODES.map(m=>`<button type="button" class="nx-mode-btn ${mode===m.key?'active':''}" onclick="nxSetPrayerMode('${p.key}','${m.key}')">${nxModeIcon(m)}<span>${m.label}</span></button>`).join('');
@@ -1187,15 +1231,16 @@ function nxOpenPrayerAlerts(focusKey){
   const prayers = nxCalcPrayers(new Date(), nx);
   const cards = NX_PRAYERS.map(p=>{
     const on = !!nx.alerts[p.key];
-    const mode = nx.modes[p.key] || 'audio';
+    const mode = nx.modes[p.key] || 'silent';
     const track = nxPrayerAdhan(p.key);
+    const modeSummary = mode === 'audio' ? `${nxModeLabel(mode)} • ${nxAdhanName(track)}` : nxModeLabel(mode);
     return `<div class="nx-alert-card">
       <div class="nx-alert-card-head">
         <strong>${p.name}</strong><span class="nx-muted">${n(prayers[p.key].str)}</span>
         <button type="button" class="nx-bell-toggle ${on?'on':''}" onclick="nxToggleAlert('${p.key}')" aria-label="تفعيل تنبيه ${p.name}" aria-pressed="${on}"><span class="ic ic-${on?'adhan':'adhan-off'}" aria-hidden="true"></span></button>
       </div>
       <div class="nx-alert-line">
-        <span>${on ? `${nxModeLabel(mode)} • ${nxAdhanName(track)}` : 'التنبيه متوقف'}</span>
+        <span>${on ? modeSummary : 'التنبيه متوقف'}</span>
         <button type="button" onclick="nxOpenPrayerAlerts('${p.key}')">تخصيص ←</button>
       </div>
     </div>`;
@@ -1206,6 +1251,7 @@ function nxSetPrayerMode(key, mode){
   if(!['audio','vibrate','silent'].includes(mode)) return;
   state.nx.modes[key] = mode;
   saveState();
+  nxRefresh();
   nxOpenPrayerAlerts(key);
   showToast(`${NX_PRAYERS.find(p=>p.key===key).name}: ${nxModeLabel(mode)}`);
 }
@@ -1221,10 +1267,11 @@ function nxSetPrayerAdhan(key, val){
     showToast(num > 0 ? `تم اختيار ${nxAdhanName(num)} ✓` : 'بدون صوت لهذه الصلاة');
   }
   saveState();
+  nxRefresh();
   nxOpenPrayerAlerts(key);
 }
 function nxApplyPrayerToAll(key){
-  const mode = state.nx.modes[key] || 'audio';
+  const mode = state.nx.modes[key] || 'silent';
   const track = nxPrayerAdhan(key);
   state.nx.adhan = track;
   state.nx.adhans = {};
@@ -1246,7 +1293,7 @@ function nxCheckPrayerAlerts(){
   for(const p of NX_PRAYERS){
     if(!nx.alerts[p.key]) continue;
     const t = prayers[p.key];
-    const tMin = t.h * 60 + t.m;
+    const tMin = t.h * 60 + t.m + (t.day || 0) * 1440;
     const key = today + ':' + p.key;
     if(nx.fired[key] || nowMin < tMin || nowMin > tMin + 2) continue;
     nx.fired[key] = true;
@@ -1257,7 +1304,7 @@ function nxCheckPrayerAlerts(){
       try{ navigator.serviceWorker.ready.then(reg=>reg.showNotification('مواقيت الصلاة', { body:msg, icon:'icons/icon-192.png', badge:'icons/icon-192.png', dir:'rtl', lang:'ar' })).catch(()=>new Notification('مواقيت الصلاة',{body:msg})); }
       catch(e){ try{ new Notification('مواقيت الصلاة',{body:msg}); }catch(_){} }
     }
-    const mode = nx.modes[p.key] || 'audio';
+    const mode = nx.modes[p.key] || 'silent';
     nxPlayAdhan(nxPrayerAdhan(p.key), mode);
     showToast(msg);
   }

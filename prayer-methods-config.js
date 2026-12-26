@@ -26,7 +26,7 @@ window.PRAYER_METHODS_CONFIG = (function (adhan) {
     DUBAI:        { label: 'دبي',                          source: 'دائرة الشؤون الإسلامية بدبي (18.2° / 18.2°)', factory: 'Dubai' },
     QATAR:        { label: 'قطر',                          source: 'وزارة الأوقاف القطرية (18° / 90 دقيقة)', factory: 'Qatar' },
     KUWAIT:       { label: 'الكويت',                       source: 'وزارة الأوقاف الكويتية (18° / 17.5°)', factory: 'Kuwait' },
-    TURKEY:       { label: 'تركيا (ديانet)',               source: 'رئاسة الشؤون الدينية التركية (18° / 17°)', factory: 'Turkey' },
+    TURKEY:       { label: 'تركيا (ديانت)',                source: 'رئاسة الشؤون الدينية التركية (18° / 17°)', factory: 'Turkey' },
     TEHRAN:       { label: 'طهران',                        source: 'معهد الجيوفيزياء بجامعة طهران (17.7° / 14°)', factory: 'Tehran' },
     KARACHI:      { label: 'جامعة كراتشي',                 source: 'جامعة العلوم الإسلامية بكراتشي (18° / 18°)', factory: 'Karachi' },
     NORTH_AMERICA:{ label: 'أمريكا الشمالية (ISNA)',       source: 'الجمعية الإسلامية بأمريكا الشمالية (15° / 15°)', factory: 'NorthAmerica' },
