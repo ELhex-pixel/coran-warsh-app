@@ -1564,7 +1564,7 @@ function showTab(id){
   if(typeof nxRefresh==='function') nxRefresh();
   window.scrollTo({top:0,behavior:'smooth'});
 }
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.tab)));
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showTab(QuranInteraction.sectionForTab(t.dataset.tab))));
 
 function percent(n,d){ return d? Math.round((n/d)*100):0; }
 let _toastActionHandler = null;

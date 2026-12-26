@@ -157,5 +157,11 @@
     return !!currentVersion && currentVersion !== lastNotifiedVersion;
   }
 
-  return { normalizePrayerPreferences, angularDifference, compassHeadingFromEvent, updateAlignmentHysteresis, pageFromSwipe, pinchScale, doubleTapScale, buildTodayPlan, shouldNotifyAppUpdate };
+  function sectionForTab(tabKey){
+    if(tabKey === 'home') return 'homeNew';
+    if(tabKey === 'ward') return 'home';
+    return tabKey;
+  }
+
+  return { normalizePrayerPreferences, angularDifference, compassHeadingFromEvent, updateAlignmentHysteresis, pageFromSwipe, pinchScale, doubleTapScale, buildTodayPlan, shouldNotifyAppUpdate, sectionForTab };
 });
