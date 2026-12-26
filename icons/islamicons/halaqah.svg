@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" overflow="visible" class="islamicon islamicon-halaqah">
+  <path d="M12 10.3088C11.2313 9.54 10.155 9.1812 8.925 9.1812v4.51c1.23 0 2.3063 0.3588 3.075 1.1275c0.7688 -0.7687 1.845 -1.1275 3.075 -1.1275V9.1812c-1.23 0 -2.3063 0.3588 -3.075 1.1275Z"/>
+  <path d="M12 10.3088v4.51"/>
+  <circle cx="12" cy="3.595" r="1.5375" fill="currentColor"/>
+  <circle cx="19.2789" cy="7.7975" r="1.5375" fill="currentColor"/>
+  <circle cx="19.2789" cy="16.2025" r="1.5375" fill="currentColor"/>
+  <circle cx="12" cy="20.405" r="1.5375" fill="currentColor"/>
+  <circle cx="4.7211" cy="16.2025" r="1.5375" fill="currentColor"/>
+  <circle cx="4.7211" cy="7.7975" r="1.5375" fill="currentColor"/>
+</svg>

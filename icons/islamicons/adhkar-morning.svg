@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" overflow="visible" class="islamicon islamicon-adhkar-morning">
+  <circle cx="12" cy="2.8775" r="1.1275"/>
+  <circle cx="7.2399" cy="4.4242" r="1.1275"/>
+  <circle cx="4.2992" cy="8.473" r="1.1275"/>
+  <circle cx="4.2992" cy="13.477" r="1.1275"/>
+  <circle cx="7.2399" cy="17.5258" r="1.1275"/>
+  <circle cx="12" cy="19.0725" r="1.1275"/>
+  <circle cx="16.7601" cy="17.5258" r="1.1275"/>
+  <circle cx="19.7008" cy="13.477" r="1.1275"/>
+  <circle cx="19.7008" cy="8.473" r="1.1275"/>
+  <circle cx="16.7601" cy="4.4242" r="1.1275"/>
+  <path d="M12 20.2c-0.205 0.82 -0.7175 1.5375 -1.5375 2.05"/>
+  <path d="M12 20.2c0.205 0.82 0.7175 1.5375 1.5375 2.05"/>
+  <circle cx="12" cy="10.975" r="2.255" fill="currentColor"/>
+  <path d="M16.2025 10.975L16.6125 10.975"/>
+  <path d="M14.9715 8.0035L15.2616 7.7134"/>
+  <path d="M12 6.7725L12 6.3625"/>
+  <path d="M9.0285 8.0035L8.7385 7.7134"/>
+  <path d="M7.7975 10.975L7.3875 10.975"/>
+  <path d="M9.0285 13.9465L8.7385 14.2366"/>
+  <path d="M12 15.1775L12 15.5875"/>
+  <path d="M14.9715 13.9465L15.2616 14.2366"/>
+</svg>

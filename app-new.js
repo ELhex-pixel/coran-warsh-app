@@ -12,12 +12,12 @@ let nxQiblaHapticArmed = true;
 let nxQiblaAligned = false;
 function nxAdhanUrl(i){ return 'Adhan%20mp3/azan' + i + '.mp3'; }
 const NX_PRAYERS = [
-  { key: 'fajr',    name: 'الفجر',   icon: '<path d="M12 3v2M4.2 4.2l1.4 1.4M19.8 4.2l-1.4 1.4M2 12h2M20 12h2M5 19h14M8 22h8"/>' },
-  { key: 'sunrise', name: 'الشروق', icon: '<path d="M12 3v4M5.6 5.6l2.8 2.8M18.4 5.6l-2.8 2.8M3 16h18M7 16a5 5 0 0 1 10 0"/>' },
-  { key: 'dhuhr',   name: 'الظهر',  icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2"/>' },
-  { key: 'asr',     name: 'العصر',  icon: '<circle cx="12" cy="15" r="3.5"/><path d="M12 4v3M4 20h16M5.5 9.5l2 2M18.5 9.5l-2 2"/>' },
-  { key: 'maghrib', name: 'المغرب', icon: '<path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 3v3M5.5 6.5l2 2M18.5 6.5l-2 2M6 21h12"/>' },
-  { key: 'isha',    name: 'العشاء', icon: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/><path d="M17 4v3M15.5 5.5h3"/>' }
+  { key: 'fajr',    name: 'الفجر',   icon: 'fajr' },
+  { key: 'sunrise', name: 'الشروق', icon: 'sunrise' },
+  { key: 'dhuhr',   name: 'الظهر',  icon: 'dhuhr' },
+  { key: 'asr',     name: 'العصر',  icon: 'asr' },
+  { key: 'maghrib', name: 'المغرب', icon: 'maghrib' },
+  { key: 'isha',    name: 'العشاء', icon: 'isha' }
 ];
 
 /* Angles solaires par méthode (source : AlAdhan API / méthodes standardisées) */
@@ -223,7 +223,8 @@ function nxCalcPrayers(date, nx){
   const lat = nx.lat, lon = nx.lon, tz = nx.tz;
   const dhuhr = 12 + tz - lon / 15 - eqt / 60;
   const sunrise = nxSunAngleTime(lat, decl, 90.833, tz, eqt, lon, false) ?? (12 + tz - lon/15 - eqt/60 - 6);
-  const maghrib = nxSunAngleTime(lat, decl, 90.833, tz, eqt, lon, true) ?? (12 + tz - lon/15 - eqt/60 + 6);
+  // Dépression solaire au coucher 0,95° (réfraction + rayon solaire) : aligne le Maghrib sur la référence UOIF / AlAdhan
+  const maghrib = nxSunAngleTime(lat, decl, 90.95, tz, eqt, lon, true) ?? (12 + tz - lon/15 - eqt/60 + 6);
   const fajr = nxSunAngleTime(lat, decl, 90 + method.fajr, tz, eqt, lon, false);
   let isha;
   if(method.ishaMin) isha = maghrib + method.ishaMin / 60;
@@ -383,7 +384,7 @@ function nxRenderAvatar(){
     if(!existing){ const img=document.createElement('img'); img.alt='الصورة الشخصية'; btn.innerHTML=''; btn.appendChild(img); }
     btn.querySelector('img').src = state.nx.avatar;
   } else if(existing){
-    btn.innerHTML = '<svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>';
+    btn.innerHTML = '<span class="ic ic-user-beard" aria-hidden="true"></span>';
   }
 }
 
@@ -427,11 +428,11 @@ function nxRenderPrayers(prayers, now, bearing){
     const modeChoice = NX_MODES.find(m=>m.key===mode) || NX_MODES[2];
     const modeLabel = modeChoice.key === 'audio' ? `صوت واهتزاز، ${nxAdhanName(nxPrayerAdhan(p.key))}` : modeChoice.key === 'vibrate' ? 'اهتزاز فقط' : 'صامت';
     return `<button type="button" class="nx-prayer-row ${isNext?'next':''}" onclick="nxOpenPrayerAlerts('${p.key}')" aria-label="إعدادات ${p.name}: ${modeLabel}${on?'، التنبيه مفعّل':'، التنبيه متوقف'}">
-      <span class="nx-prayer-row-name"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true">${p.icon}</svg><span>${p.name}</span></span>
+      <span class="nx-prayer-row-name"><span class="ic ic-${p.icon}" aria-hidden="true"></span><span>${p.name}</span></span>
       <span class="nx-prayer-row-right">
         ${isNext ? '<span class="nx-next-badge">القادمة</span>' : ''}
         <span class="nx-prayer-row-time">${n(t.str)}</span>
-        <span class="nx-mode-indicator ${modeChoice.key}" title="${modeLabel}" aria-hidden="true"><svg class="nx-icon" viewBox="0 0 24 24">${modeChoice.icon}</svg></span>
+        <span class="nx-mode-indicator ${modeChoice.key}" title="${modeLabel}" aria-hidden="true">${nxModeIcon(modeChoice)}</span>
       </span>
     </button>`;
   }).join('');
@@ -450,7 +451,7 @@ function nxOpenCity(){
   const cities = NX_CITIES.map(c=>`<button type="button" class="nx-list-btn ${state.nx.cityKey===c.key?'active':''}" onclick="nxChooseCity('${c.key}')"><span>${c.name}</span><span class="nx-muted">${n(c.lat.toFixed(2))}°, ${n(c.lon.toFixed(2))}°</span></button>`).join('');
   nxShowSheet('اختيار المدينة', `
     <button type="button" class="nx-btn-green" style="width:100%;margin-bottom:14px" onclick="nxDetectLocation()">
-      <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+      <span class="ic ic-map-pin-kaaba ic-sm" aria-hidden="true"></span>
       تحديد موقعي تلقائياً (GPS)
     </button>
     <div class="nx-field"><label>أو ابحث عن مدينة</label><input type="text" id="nxCitySearch" placeholder="اكتب اسم المدينة..." oninput="nxFilterCities()" /></div>
@@ -584,7 +585,7 @@ function nxOpenProfile(){
   nxShowSheet('الملف الشخصي', `
     <div style="text-align:center;margin-bottom:16px">
       <div style="width:74px;height:74px;margin:0 auto;border-radius:50%;background:var(--ngreen-soft);color:var(--ngreen);display:grid;place-items:center;overflow:hidden">
-        ${state.nx.avatar ? `<img src="${state.nx.avatar}" alt="الصورة الشخصية" style="width:100%;height:100%;object-fit:cover">` : '<svg class="nx-icon nx-icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>'}
+        ${state.nx.avatar ? `<img src="${state.nx.avatar}" alt="الصورة الشخصية" style="width:100%;height:100%;object-fit:cover">` : '<span class="ic ic-user-beard ic-lg" aria-hidden="true"></span>'}
       </div>
     </div>
     <button type="button" class="nx-btn-green" style="width:100%;margin-bottom:8px" onclick="document.getElementById('nxAvatarFile').click()">اختيار صورة من الجهاز</button>
@@ -639,10 +640,17 @@ function nxClearProfile(){
 
 /* ---------- المحتوى : الأذكار، الأدعية، الرقية، الجمعة، السبحة، البث، المكتبة ---------- */
 const NX_CONTENT_VIEWS = [
-  { key:'adhkar', label:'الأذكار' }, { key:'dua', label:'الأدعية' }, { key:'ruqya', label:'الرقية' },
-  { key:'friday', label:'الجمعة' }, { key:'tasbih', label:'السبحة' }, { key:'live', label:'البث المباشر' },
-  { key:'library', label:'المكتبة' }
+  { key:'adhkar', label:'الأذكار', icon:'dua-palms' }, { key:'dua', label:'الأدعية', icon:'dua' },
+  { key:'ruqya', label:'الرقية', icon:'ruqyah' }, { key:'friday', label:'الجمعة', icon:'jumaa' },
+  { key:'tasbih', label:'السبحة', icon:'prayer-beads' }, { key:'live', label:'البث المباشر', icon:'' },
+  { key:'library', label:'المكتبة', icon:'islamic-library' }
 ];
+const NX_LIVE_ICON = '<svg class="nx-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12.8 8.8a4.5 4.5 0 0 1 0 6.4"/><path d="M16 6.2a8.2 8.2 0 0 1 0 11.6"/><path d="M6 8.8a4.5 4.5 0 0 0 0 6.4" opacity=".55"/></svg>';
+function nxContentHead(view){
+  const v = NX_CONTENT_VIEWS.find(x=>x.key===view);
+  const icon = v && v.icon ? `<span class="ic ic-${v.icon}" aria-hidden="true"></span>` : NX_LIVE_ICON;
+  return `<div class="nx-content-head"><span class="nx-content-head-icon">${icon}</span><h2>${v?v.label:''}</h2></div>`;
+}
 let nxRenderedView = null;
 function nxRenderContent(force){
   const chips = document.getElementById('nxContentChips');
@@ -655,35 +663,35 @@ function nxRenderContent(force){
   if(view === 'tasbih'){ nxRenderTasbih(body); return; }
   const data = view==='adhkar' ? NX_ADHKAR : view==='dua' ? NX_DUAS : view==='ruqya' ? NX_RUQYA : view==='friday' ? NX_FRIDAY : null;
   if(data){
-    body.innerHTML = `<div class="nx-content-search"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="nxContentSearch" placeholder="ابحث في النصوص..." oninput="nxFilterContent()" /></div>
+    body.innerHTML = nxContentHead(view) + `<div class="nx-content-search"><span class="ic ic-ayah-search" aria-hidden="true"></span><input type="text" id="nxContentSearch" placeholder="ابحث في النصوص..." oninput="nxFilterContent()" /></div>
       <div id="nxContentItems">${data.map((it,i)=>nxTextCard(it, view+'-'+i)).join('')}</div>
       <p class="nx-source-box">جميع النصوص منشولة من القرآن الكريم أو من الأحاديث النبوية الصحيحة، والمصدر مذكور تحت كل نص. لا يوجد نص مؤلَّف أو مجهول المصدر.</p>`;
     return;
   }
   if(view === 'live'){
-    body.innerHTML = `<p class="nx-muted" style="margin:0 0 12px">روابط لقنوات تلاوة القرآن الرسمية (تتطلب اتصالاً بالإنترنت):</p>` +
+    body.innerHTML = nxContentHead(view) + `<p class="nx-muted" style="margin:0 0 12px">روابط لقنوات تلاوة القرآن الرسمية (تتطلب اتصالاً بالإنترنت):</p>` +
       NX_LIVE.map(l=>`<a class="nx-list-btn" href="${l.url}" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><span><strong>${l.name}</strong><small class="nx-muted" style="display:block">${l.desc}</small></span><svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>`).join('') +
       `<p class="nx-source-box">التطبيق لا يستضيف بثاً مباشراً ولا يضمن استمرار الروابط الخارجية؛ تُفتح القنوات الرسمية في المتصفح.</p>`;
     return;
   }
-  body.innerHTML = `
+  body.innerHTML = nxContentHead(view) + `
     <div class="nx-menu-intro">
       <div><h2>مكتبتك وأدواتك</h2><p>كل ما تحتاجه للقراءة والمتابعة في مكان واحد.</p></div>
-      <span class="nx-menu-intro-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h7"/></svg></span>
+      <span class="nx-menu-intro-icon"><span class="ic ic-islamic-library" aria-hidden="true"></span></span>
     </div>
     <div class="nx-menu-grid">
       <button type="button" class="nx-menu-card tall" onclick="nxGo('mushaf')">
-        <span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v14m0-14c-2-2-5-2-9-1v13c4-1 7-1 9 1m0-13c2-2 5-2 9-1v13c-4-1-7-1-9 1"/></svg></span>
+        <span class="nx-menu-icon"><span class="ic ic-rehal ic-lg" aria-hidden="true"></span></span>
         <div><h3>المصحف الشريف</h3><p>ثلاث نسخ برواية ورش، 604 صفحة، متاح دون إنترنت.</p></div>
         <span class="nx-menu-foot">متابعة القراءة <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
       </button>
       <button type="button" class="nx-menu-card" onclick="nxGo('settings')">
-        <span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M7 15l4-4 3 3 6-7"/><path d="M16 7h4v4"/></svg></span>
+        <span class="nx-menu-icon"><span class="ic ic-wird" aria-hidden="true"></span></span>
         <div><h3>الحفظ والمراجعة</h3><p>اضبط أهداف وردك اليومي.</p></div>
         <span class="nx-menu-foot">إعداد الخطة <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
       </button>
       <button type="button" class="nx-menu-card" onclick="showTab('quiz')">
-        <span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.2-1.8 2.7M12 17h.01"/></svg></span>
+        <span class="nx-menu-icon"><span class="ic ic-hifz" aria-hidden="true"></span></span>
         <div><h3>اختبار الحفظ</h3><p>اختبر معلوماتك بأسئلة من القرآن والحديث.</p></div>
         <span class="nx-menu-foot">ابدأ الاختبار <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
       </button>
@@ -743,8 +751,9 @@ function nxFallbackCopy(text){
 }
 function nxRenderTasbih(body){
   const phrase = NX_TASBIH_PHRASES[state.nx.tasbihPhrase] || NX_TASBIH_PHRASES[0];
-  body.innerHTML = `
+  body.innerHTML = nxContentHead('tasbih') + `
     <div class="nx-tasbih-counter">
+      <div class="nx-tasbih-icon"><span class="ic ic-prayer-beads ic-lg" aria-hidden="true"></span></div>
       <div class="nx-tasbih-num" id="nxTasbihNum">${n(state.nx.tasbihCount)}</div>
       <p class="nx-tasbih-label">${phrase}</p>
       <button type="button" class="nx-tasbih-btn" onclick="nxTasbihTap()">اضغط للتسبيح</button>
@@ -775,11 +784,15 @@ function nxMenuFilter(cat){
 /* ---------- الأذان : 15 مقطعاً + اختيار صوت / اهتزاز / صامت لكل صلاة ---------- */
 let nxAdhanAudio = null;
 const NX_MODES = [
-  { key:'audio',   label:'صوت واهتزاز',    icon:'<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>' },
-  { key:'vibrate', label:'اهتزاز فقط', icon:'<rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4 9v6M20 9v6"/>' },
-  { key:'silent',  label:'صامت',   icon:'<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6m0-6-5 6"/>' }
+  { key:'audio',   label:'صوت واهتزاز', icon:'adhan' },
+  { key:'vibrate', label:'اهتزاز فقط', icon:'' },
+  { key:'silent',  label:'صامت',       icon:'adhan-off' }
 ];
 function nxModeLabel(mode){ const m = NX_MODES.find(x=>x.key===mode); return m ? m.label : 'صوت واهتزاز'; }
+function nxModeIcon(m){
+  if(m.icon) return `<span class="ic ic-${m.icon} ic-sm"></span>`;
+  return '<svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4 9v6M20 9v6"/></svg>';
+}
 function nxPrayerAdhan(key){
   const v = state.nx.adhans && state.nx.adhans[key];
   return (v === undefined || v === null) ? state.nx.adhan : v;
@@ -827,7 +840,7 @@ function nxAdhanRows(cur, clickAttr){
   for(let i=1;i<=NX_ADHAN_COUNT;i++){
     rows += `<div class="nx-adhan-row ${cur===i?'active':''}">
       <button type="button" class="nx-list-btn ${cur===i?'active':''}" onclick="${clickAttr(i)}" style="flex:1;border:0;background:transparent"><span>الأذان ${n(i)}</span><span class="nx-muted">${cur===i?'مختار':'اختيار'}</span></button>
-      <button type="button" class="nx-adhan-play" onclick="nxPreviewAdhan(${i})" aria-label="استماع الأذان ${n(i)}"><svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6V6Z"/></svg></button>
+      <button type="button" class="nx-adhan-play" onclick="nxPreviewAdhan(${i})" aria-label="استماع الأذان ${n(i)}"><span class="ic ic-adhan ic-sm" aria-hidden="true"></span></button>
     </div>`;
   }
   return rows;
@@ -853,7 +866,7 @@ function nxOpenPrayerAlerts(focusKey){
     const mode = nx.modes[p.key] || 'audio';
     const track = nxPrayerAdhan(p.key);
     const inherited = nx.adhans[p.key] === undefined;
-    const modesHtml = NX_MODES.map(m=>`<button type="button" class="nx-mode-btn ${mode===m.key?'active':''}" onclick="nxSetPrayerMode('${p.key}','${m.key}')"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true">${m.icon}</svg><span>${m.label}</span></button>`).join('');
+    const modesHtml = NX_MODES.map(m=>`<button type="button" class="nx-mode-btn ${mode===m.key?'active':''}" onclick="nxSetPrayerMode('${p.key}','${m.key}')">${nxModeIcon(m)}<span>${m.label}</span></button>`).join('');
     let tracks = `<button type="button" class="nx-list-btn ${inherited?'active':''}" onclick="nxSetPrayerAdhan('${p.key}','default')"><span>الافتراضي (${nxAdhanName(nx.adhan)})</span><span class="nx-muted">${inherited?'مختار':''}</span></button>`;
     tracks += nxAdhanRows(inherited ? -1 : track, i => `nxSetPrayerAdhan('${p.key}',${i})`);
     const trackPicker = mode === 'audio' ? `<div class="nx-field"><label>مقطع الأذان لهذه الصلاة</label>${tracks}</div>` : '';
@@ -861,7 +874,7 @@ function nxOpenPrayerAlerts(focusKey){
       <div class="nx-alert-card" style="margin-bottom:14px">
         <div class="nx-alert-card-head">
           <strong>${p.name}</strong>
-          <button type="button" class="nx-bell-toggle ${nx.alerts[p.key]?'on':''}" onclick="nxToggleAlert('${p.key}')" aria-label="تفعيل تنبيه ${p.name}" aria-pressed="${!!nx.alerts[p.key]}"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9Z"/><path d="M10 21h4"/></svg></button>
+          <button type="button" class="nx-bell-toggle ${nx.alerts[p.key]?'on':''}" onclick="nxToggleAlert('${p.key}')" aria-label="تفعيل تنبيه ${p.name}" aria-pressed="${!!nx.alerts[p.key]}"><span class="ic ic-${nx.alerts[p.key]?'adhan':'adhan-off'}" aria-hidden="true"></span></button>
         </div>
         <p class="nx-muted" style="margin:4px 0 0;font-size:12.5px">${nx.alerts[p.key]?'التنبيه مفعّل':'التنبيه متوقف — لا صوت ولا اهتزاز'}</p>
         <div class="nx-field" style="margin:12px 0 4px"><label>طريقة التنبيه</label><div class="nx-mode-row">${modesHtml}</div></div>
@@ -882,7 +895,7 @@ function nxOpenPrayerAlerts(focusKey){
     return `<div class="nx-alert-card">
       <div class="nx-alert-card-head">
         <strong>${p.name}</strong><span class="nx-muted">${n(prayers[p.key].str)}</span>
-        <button type="button" class="nx-bell-toggle ${on?'on':''}" onclick="nxToggleAlert('${p.key}')" aria-label="تفعيل تنبيه ${p.name}" aria-pressed="${on}"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9Z"/><path d="M10 21h4"/></svg></button>
+        <button type="button" class="nx-bell-toggle ${on?'on':''}" onclick="nxToggleAlert('${p.key}')" aria-label="تفعيل تنبيه ${p.name}" aria-pressed="${on}"><span class="ic ic-${on?'adhan':'adhan-off'}" aria-hidden="true"></span></button>
       </div>
       <div class="nx-alert-line">
         <span>${on ? `${nxModeLabel(mode)} • ${nxAdhanName(track)}` : 'التنبيه متوقف'}</span>
