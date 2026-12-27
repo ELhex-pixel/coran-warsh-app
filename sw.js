@@ -1,9 +1,10 @@
-﻿const CACHE_NAME = 'quran-program-v75';
+﻿const CACHE_NAME = 'quran-program-v76';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const ICONS_CACHE = 'quran-islamicons-v1';
 const WARSH_CACHE = 'quran-warsh-v1';
 const HAFS_CACHE = 'quran-hafs-v1';
+const RECITERS_CACHE = 'quran-reciters-v1';
 const CORE_ICONS = [
   './icons/islamicons/adhan.svg',
   './icons/islamicons/adhan-off.svg',
@@ -312,6 +313,47 @@ const ICON_ASSETS = [
 
   // END_ISLAMICONS
 ];
+const RECITER_PHOTOS = [
+  './reciters/abdelaziz-sheim.jpg',
+  './reciters/abdelmoujib-benkirane.jpg',
+  './reciters/abdulbasit-abdulsamad.jpg',
+  './reciters/abdullah-juhani.jpg',
+  './reciters/abdulrahman-sudais.jpg',
+  './reciters/abubakr-shatri.jpg',
+  './reciters/ahmad-ajmi.jpg',
+  './reciters/ahmad-deeban.jpg',
+  './reciters/ali-hudhaifi.jpg',
+  './reciters/ali-jaber.jpg',
+  './reciters/bandar-baleela.jpg',
+  './reciters/fares-abbad.jpg',
+  './reciters/hani-rifai.jpg',
+  './reciters/hicham-lharraz.jpg',
+  './reciters/ibrahim-dosari.jpg',
+  './reciters/idrees-abkar.jpg',
+  './reciters/khalid-jalil.jpg',
+  './reciters/laayoun-kouchi.jpg',
+  './reciters/maher-muaiqly.jpg',
+  './reciters/mahmoud-banna.jpg',
+  './reciters/mahmoud-husary.jpg',
+  './reciters/mishary-alafasy.jpg',
+  './reciters/muhammad-abdulkareem.jpg',
+  './reciters/muhammad-ayyub.jpg',
+  './reciters/muhammad-iraoui.jpg',
+  './reciters/muhammad-minshawi.jpg',
+  './reciters/muhammad-saayed.jpg',
+  './reciters/mustapha-gharbi.jpg',
+  './reciters/nasser-qatami.jpg',
+  './reciters/omar-kazabri.jpg',
+  './reciters/rachid-belalia.jpg',
+  './reciters/rachid-ifrad.jpg',
+  './reciters/saad-ghamdi.jpg',
+  './reciters/salah-budair.jpg',
+  './reciters/salah-bukhatir.jpg',
+  './reciters/saud-shuraim.jpg',
+  './reciters/yassen-jazairi.jpg',
+  './reciters/yasser-dosari.jpg',
+  './reciters/younes-souilass.jpg'
+];
 const ASSETS = [
   './',
   './index.html',
@@ -343,7 +385,14 @@ self.addEventListener('install', (event) => {
       }
       await Promise.all(missing.map((icon) => cache.add(icon).catch(() => {})));
     }),
-    caches.open(ADHAN_CACHE).then((cache) => cache.add(DEFAULT_ADHAN).catch(() => {}))
+    caches.open(ADHAN_CACHE).then((cache) => cache.add(DEFAULT_ADHAN).catch(() => {})),
+    caches.open(RECITERS_CACHE).then(async (cache) => {
+      const missing = [];
+      for (const photo of RECITER_PHOTOS) {
+        if (!(await cache.match(photo))) missing.push(photo);
+      }
+      await Promise.all(missing.map((photo) => cache.add(photo).catch(() => {})));
+    })
   ]));
 });
 
@@ -406,6 +455,7 @@ self.addEventListener('fetch', (event) => {
   const isIconAsset = /\/icons\/islamicons\/[a-z0-9-]+\.svg$/.test(url.pathname);
   const isWarshAsset = /\/warsh\/(data|font)\/[A-Za-z0-9._-]+$/.test(url.pathname);
   const isHafsAsset = /\/hafs\/(data|font)\/[A-Za-z0-9._-]+$/.test(url.pathname);
+  const isReciterPhoto = /\/reciters\/[a-z0-9-]+\.jpg$/.test(url.pathname);
 
   event.respondWith((async () => {
     if (isIconAsset) {
@@ -458,6 +508,20 @@ self.addEventListener('fetch', (event) => {
         const response = await fetch(event.request);
         if (response && response.status === 200) {
           try { await hafsCache.put(event.request, response.clone()); } catch (e) {}
+        }
+        return response;
+      } catch (error) {
+        return new Response('', { status: 504 });
+      }
+    }
+    if (isReciterPhoto) {
+      const recCache = await caches.open(RECITERS_CACHE);
+      const saved = await recCache.match(event.request);
+      if (saved) return saved;
+      try {
+        const response = await fetch(event.request);
+        if (response && response.status === 200) {
+          try { await recCache.put(event.request, response.clone()); } catch (e) {}
         }
         return response;
       } catch (error) {

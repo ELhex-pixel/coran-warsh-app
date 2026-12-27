@@ -2266,6 +2266,15 @@ function nxFmtTime(sec){
   const s = Math.floor(sec % 60), m = Math.floor(sec / 60);
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
+function nxReciterSlug(r){
+  const m = r && typeof r.server === 'string' ? /\/audio\/([a-z0-9-]+)\//.exec(r.server) : null;
+  return m ? m[1] : '';
+}
+function nxReciterIcon(r){
+  const slug = nxReciterSlug(r);
+  const photo = slug ? '<img class="nx-rec-photo" src="reciters/' + slug + '.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '';
+  return '<span class="nx-rec-ic" aria-hidden="true">' + photo + '<span class="ic ic-qari"></span></span>';
+}
 function nxRecitersRender(){
   const box = document.getElementById('nxReciters');
   if(!box) return;
@@ -2273,7 +2282,7 @@ function nxRecitersRender(){
     const active = nxQCur && nxQCur.idx === i ? ' active' : '';
     const sub = nxReciterSub(r);
     return '<button type="button" class="nx-rec' + active + '" data-rec="' + i + '" onclick="nxOpenReciter(' + i + ')" aria-label="تلاوات ' + r.name + '">' +
-      '<span class="nx-rec-ic" aria-hidden="true"><span class="ic ic-qari"></span></span>' +
+      nxReciterIcon(r) +
       '<span class="nx-rec-copy"><span class="nx-rec-name">' + r.name + '</span><span class="nx-rec-sub">' + sub + '</span></span>' +
     '</button>';
   }).join('');
@@ -4600,7 +4609,7 @@ function nxHafsRecitersRender(){
   box.innerHTML = NX_HAFS_AUDIO_READS.map(r=>{
     const active = nxHA.loaded && nxHA.read === r.id ? ' active' : '';
     return '<button type="button" class="nx-rec' + active + '" data-rec="' + r.id + '" onclick="nxHafsOpenRec(' + r.id + ')" aria-label="تلاوات ' + nxEsc(r.name) + '">' +
-      '<span class="nx-rec-ic" aria-hidden="true"><span class="ic ic-qari"></span></span>' +
+      nxReciterIcon(r) +
       '<span class="nx-rec-copy"><span class="nx-rec-name">' + nxEsc(r.name) + '</span><span class="nx-rec-sub">' + nxEsc(nxHafsReciterSub(r)) + '</span></span>' +
     '</button>';
   }).join('');

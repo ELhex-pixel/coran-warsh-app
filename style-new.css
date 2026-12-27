@@ -1898,3 +1898,9 @@ body.nx.dark .nx-ix-tab.is-on{color:#E8D1AE}
 .nx-warsh-text .nx-ayah.is-jump,.nx-hafs-text .nx-ayah.is-jump{background:var(--ngold-soft);color:var(--ngreen-deep);border-radius:6px;box-shadow:0 0 0 2px rgba(195,146,77,.55)}
 body.nx.dark .nx-warsh-text .nx-ayah.is-jump,body.nx.dark .nx-hafs-text .nx-ayah.is-jump{background:#3A3122;color:#F4D9A8;box-shadow:0 0 0 2px rgba(195,146,77,.65)}
 .nx-warsh-ap-rep text,.nx-hafs-ap-rep text{font-family:var(--nfont);fill:currentColor;stroke:none}
+
+
+/* ---------- v76 : photos des réciteurs dans les cartes de شيوخ ---------- */
+.nx-rec-ic{position:relative;overflow:hidden}
+.nx-rec-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+body.nx.dark .nx-rec-photo{background:#33291C}
