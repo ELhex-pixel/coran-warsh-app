@@ -793,3 +793,51 @@ test('a tap on the prayer hero toggles the Qibla compass on the arc without leav
   assert.match(css, /\.nx-hero\.qibla-aligned \.nx-hero-dot\{opacity:0\}/);
   assert.match(css, /\.nx-hero\.qibla-aligned \.nx-hero-kaaba::after\{animation:nxHeroHaloPulse /);
 });
+
+test('the وردي tab opens on the daily wird, then المصحف, les trois مصاحف, الاختبار and the collapsed dashboard', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+  const homeStart = html.indexOf('<section class="section" id="home">');
+  const mushafStart = html.indexOf('<section class="section" id="mushaf">');
+  const quizStart = html.indexOf('<section class="section" id="quiz">');
+  assert.ok(homeStart > 0 && mushafStart > homeStart && quizStart > mushafStart);
+  const homeSeg = html.slice(homeStart, mushafStart);
+  const mushafSeg = html.slice(mushafStart, quizStart);
+  const order = ['id="todayPlanCard"', 'id="wardMushaf"', 'id="wardMushafs"', 'id="wardQuiz"', 'id="wardMore"'].map(m => homeSeg.indexOf(m));
+  assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])), 'ward blocks order: ' + order.join(','));
+  assert.doesNotMatch(mushafSeg, /id="todayPlanCard"/);
+  assert.match(mushafSeg, /id="juzMapCard"/);
+  assert.match(homeSeg, /<details class="nx-ward-more" id="wardMore">/);
+  const moreBody = homeSeg.slice(homeSeg.indexOf('id="wardMore"'));
+  for(const marker of ['class="home-hero"', 'id="reviewPlanCard"', 'id="kpiGrid"', 'id="bookmarkList"', 'id="reviewCard"', 'id="farCard"']){
+    assert.ok(moreBody.includes(marker), 'collapsed dashboard keeps ' + marker);
+  }
+  assert.ok(!homeSeg.includes('wardLearn'));
+  assert.match(homeSeg, /<span class="nx-ward-soon">قريباً<\/span>/);
+  assert.match(css, /\.nx-ward-more summary\{/);
+  assert.match(css, /\.nx-ward-more\[open\] \.nx-ward-more-chev\{transform:rotate\(180deg\)\}/);
+});
+
+test('the three mushaf cards open the chosen mushaf directly and keep the وردي tab active', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+  for(const kind of ['asbahani', 'tajwid', 'shatibiyya']){
+    assert.ok(html.includes('class="nx-ward-mushaf" data-mushaf="' + kind + '" onclick="nxOpenMushaf(\'' + kind + '\')"'), 'ward card ' + kind);
+    assert.ok(css.includes('.nx-ward-mushaf.active{'));
+  }
+  assert.match(css, /\.nx-ward-mushafs\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);gap:10px\}/);
+  assert.match(app, /function nxOpenMushaf\(kind\)\{\s*if\(kind && MUSHAFS\[kind\] && state\.settings\.mushaf !== kind\)\{\s*state\.settings\.mushaf = kind;\s*saveState\(\);\s*syncMushafUI\(\);\s*\}\s*nxGo\('mushaf'\);\s*\}/);
+  assert.match(html, /if\(target==='home' \|\| target==='homeNew'\)\{ renderTodayPlan\(\); renderReviewPlan\(\); renderBookmarks\(\); syncMushafUI\(\); \}/);
+});
+
+test('the اختبار card opens the quiz screen while keeping the وردي tab active', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+  assert.match(html, /<button type="button" class="nx-ward-quiz" id="wardQuiz" onclick="nxOpenQuiz\(\)">/);
+  assert.match(html, /<span class="nx-ward-quiz-title">الاختبار<\/span>/);
+  assert.match(app, /function nxOpenQuiz\(\)\{\s*showTab\('quiz'\);\s*nxSetActiveTab\('ward'\);\s*\}/);
+  assert.match(css, /\.nx-ward-quiz\{/);
+  assert.match(css, /\.nx-ward-quiz-icon\{/);
+});

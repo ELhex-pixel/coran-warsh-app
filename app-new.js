@@ -529,6 +529,19 @@ function nxGo(section, opts){
   }
   showTab(section);
 }
+/* Onglet وردي (v57) : ouvre le mushaf dans la version choisie ou l'écran اختبار sans perdre l'onglet وردي */
+function nxOpenMushaf(kind){
+  if(kind && MUSHAFS[kind] && state.settings.mushaf !== kind){
+    state.settings.mushaf = kind;
+    saveState();
+    syncMushafUI();
+  }
+  nxGo('mushaf');
+}
+function nxOpenQuiz(){
+  showTab('quiz');
+  nxSetActiveTab('ward');
+}
 function nxSetActiveTab(tabKey){
   document.querySelectorAll('.tab').forEach(t=>{
     const active = t.dataset.tab === tabKey;
