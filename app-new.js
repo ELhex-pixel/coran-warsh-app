@@ -484,7 +484,6 @@ function nxGo(section, opts){
   if(section === 'content' && opts.view){ state.nx.contentView = opts.view; saveState(); }
   if(section === 'prayers' && opts.focus === 'qibla'){
     showTab('prayers');
-    setTimeout(()=>{ const c=document.getElementById('nxQiblaCard'); if(c) c.scrollIntoView({behavior:'smooth',block:'start'}); },120);
     return;
   }
   showTab(section);
@@ -558,15 +557,38 @@ function nxSyncHeaderSpacer(){
   header.style.setProperty('--nx-collapse', prev || '0');
   header.classList.toggle('compact', wasCompact);
 }
-/* Cadran de la Qibla : anneau épuré (écran simplifié) */
+/* Cadran de la Qibla : anneau gradué, points cardinaux arabes (ش ق ج غ) qui tournent avec le cadran */
+function nxCompassRoseSvg(){
+  const pt = (deg, r) => {
+    const rad = deg * Math.PI / 180;
+    return [(160 + r * Math.sin(rad)).toFixed(1), (160 - r * Math.cos(rad)).toFixed(1)];
+  };
+  let ticks = '';
+  for(let deg = 0; deg < 360; deg += 5){
+    if(deg % 90 === 0) continue;
+    const major = deg % 45 === 0;
+    const medium = deg % 15 === 0;
+    const len = major ? 15 : medium ? 10 : 6;
+    const [x1, y1] = pt(deg, 139);
+    const [x2, y2] = pt(deg, 139 - len);
+    ticks += `<line class="nx-rose-tick${major ? ' major' : medium ? ' medium' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  }
+  const cardinals = [['ش', 0, 'north'], ['ق', 90, ''], ['ج', 180, ''], ['غ', 270, '']].map(([label, deg, cls]) => {
+    const [x, y] = pt(deg, 106);
+    return `<text class="nx-rose-cardinal${cls ? ' ' + cls : ''}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${label}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 320 320" aria-hidden="true">
+    <circle class="nx-rose-rim" cx="160" cy="160" r="152" fill="none"/>
+    <circle class="nx-rose-ring" cx="160" cy="160" r="139" fill="none"/>
+    <circle class="nx-rose-inner" cx="160" cy="160" r="121" fill="none"/>
+    ${ticks}${cardinals}
+  </svg>`;
+}
 function nxBuildCompassRose(){
   const rose = document.getElementById('nxCompassRose');
   if(!rose || rose.dataset.ready) return;
   rose.dataset.ready = '1';
-  rose.innerHTML = `<svg viewBox="0 0 320 320" aria-hidden="true">
-    <circle cx="160" cy="160" r="148" fill="none" stroke="#DCC7A3" stroke-width="1.5"/>
-    <circle cx="160" cy="160" r="139" fill="none" stroke="#EADCC4" stroke-width="1" stroke-dasharray="2 6"/>
-  </svg>`;
+  rose.innerHTML = nxCompassRoseSvg();
 }
 
 /* ---------- Mise à jour de l'accueil ---------- */
@@ -588,7 +610,11 @@ function nxUpdateCompassUI(bearing){
   const needle = document.getElementById('nxCompassNeedle');
   const compassWrap = document.getElementById('nxCompassWrap');
   const rose = document.getElementById('nxCompassRose');
-  if(compassWrap) compassWrap.classList.toggle('aligned', nxQiblaAligned);
+  const found = !!nxQiblaAligned && nx.heading !== null;
+  const prayersSec = document.getElementById('prayers');
+  if(prayersSec) prayersSec.classList.toggle('found', found);
+  if(prayersSec && prayersSec.classList.contains('active')) document.body.classList.toggle('nx-qibla-found', found);
+  if(compassWrap) compassWrap.classList.toggle('aligned', found);
   if(rose) rose.style.transform = `rotate(${(nx.heading === null ? 0 : -nx.heading).toFixed(1)}deg)`;
   if(needle){
     const rot = nx.heading === null ? b : b - nx.heading;

@@ -923,14 +923,18 @@
       </div>
     </section>
 
-    <!-- ========== ÉCRAN الصلاة (مواقيت + القبلة) ========== -->
+    <!-- ========== ÉCRAN الصلاة (مواقيت + القبلة) — plein écran boussole ========== -->
     <section class="section" id="prayers">
       <div class="nx-prayer-head nx-prayer-head-simple">
         <button type="button" class="nx-prayer-menu-btn" onclick="nxOpenPrayerMenu()" aria-label="إعدادات المواقيت والقبلة">
           <svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
         </button>
         <div class="nx-prayer-title">
-          <h2 class="nx-city-name" id="nxCityName">الجزائر</h2>
+          <p class="nx-prayer-kicker">موقعك الحالي</p>
+          <div class="nx-prayer-locline">
+            <span class="ic ic-map-pin-kaaba" aria-hidden="true"></span>
+            <h2 class="nx-city-name" id="nxCityName">الجزائر</h2>
+          </div>
           <p class="nx-city-sub" id="nxCitySub">اختيار يدوي</p>
         </div>
       </div>
@@ -940,15 +944,25 @@
           <div class="nx-compass-rose" id="nxCompassRose" aria-hidden="true"></div>
           <div class="nx-compass-needle" id="nxCompassNeedle">
             <svg viewBox="0 0 320 320" aria-hidden="true">
-              <defs><linearGradient id="nxNeedleGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26344D"/><stop offset="1" stop-color="#C3924D"/></linearGradient></defs>
-              <path class="nx-arrow-main" d="M160 62 178 160 160 148 142 160 160 62Z" fill="url(#nxNeedleGrad)"/>
-              <path class="nx-arrow-tail" d="M160 258 142 160 160 172 178 160 160 258Z" fill="#D8C3A5" opacity=".7"/>
+              <defs><linearGradient id="nxNeedleGrad" x1="0" y1="0" x2="0" y2="1"><stop class="nx-needle-stop-top" offset="0" stop-color="#26344D"/><stop class="nx-needle-stop-bottom" offset="1" stop-color="#C3924D"/></linearGradient></defs>
+              <path class="nx-arrow-main" d="M160 58 177 160 160 149 143 160 160 58Z" fill="url(#nxNeedleGrad)"/>
+              <path class="nx-arrow-tail" d="M160 256 143 160 160 171 177 160 160 256Z" fill="#C9B48F" opacity=".65"/>
               <circle class="nx-arrow-hub" cx="160" cy="160" r="6" fill="#33445F"/>
             </svg>
             <div class="nx-kaaba-marker" title="الكعبة المشرفة" aria-label="الكعبة المشرفة">
-              <span class="ic ic-kaaba" aria-hidden="true"></span>
+              <svg class="nx-kaaba-svg" viewBox="0 0 64 64" aria-hidden="true">
+                <polygon points="32,4 59,14 32,24 5,14" fill="#2C2C33"/>
+                <polygon points="5,14 32,24 32,60 5,50" fill="#18181D"/>
+                <polygon points="32,24 59,14 59,50 32,60" fill="#0C0C10"/>
+                <polygon points="5,21.5 32,31.5 32,37 5,27" fill="#D2A24A"/>
+                <polygon points="32,31.5 59,21.5 59,27 32,37" fill="#E6BC66"/>
+                <polygon points="44,26 50,23.8 50,42 44,44.2" fill="#DDAF56"/>
+              </svg>
+              <span class="nx-kaaba-pin" aria-hidden="true"></span>
             </div>
           </div>
+        </div>
+        <div class="nx-qibla-meta">
           <div class="nx-qibla-side nx-qibla-side-distance" aria-label="المسافة إلى الكعبة">
             <span class="ic ic-kaaba" aria-hidden="true"></span>
             <span><strong id="nxQiblaDist">-- كم</strong><small>إلى الكعبة</small></span>
@@ -1562,6 +1576,13 @@ function showTab(id){
   const target = (id==='ward') ? 'home' : id;
   const el = document.getElementById(target); if(!el) return;
   if(target!=='mushaf' && document.body.classList.contains('mushaf-fullscreen')) toggleMushafFullscreen(false);
+  document.body.classList.toggle('nx-prayers-full', target==='prayers');
+  document.documentElement.classList.toggle('nx-prayers-full', target==='prayers');
+  if(target!=='prayers'){
+    document.body.classList.remove('nx-qibla-found');
+    const prayersSection = document.getElementById('prayers');
+    if(prayersSection) prayersSection.classList.remove('found');
+  }
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   el.classList.add('active');
   const navKey = (typeof nxTabForSection==='function') ? nxTabForSection(target) : target;
@@ -2462,7 +2483,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v49';
+const APP_BUILD='quran-program-v50';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
