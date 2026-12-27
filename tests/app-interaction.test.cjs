@@ -854,7 +854,7 @@ test('location toast, hero guidance and the mushaf tile subtitle are gone', () =
   assert.doesNotMatch(app, /nxHomeMood[^\n]*انعطف|انعطف[^\n]*nxHomeMood/);
 });
 
-test('the وردي tab opens on the daily wird, then المصحف, les trois مصاحف, الاختبار and the collapsed dashboard', () => {
+test('the وردي tab opens on the dark daily wird card, the week strip, مراجعة اليوم, the المصحف/الاختبار pair and the collapsed dashboard', () => {
   const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
   const homeStart = html.indexOf('<section class="section" id="home">');
@@ -863,17 +863,52 @@ test('the وردي tab opens on the daily wird, then المصحف, les trois م�
   assert.ok(homeStart > 0 && mushafStart > homeStart && quizStart > mushafStart);
   const homeSeg = html.slice(homeStart, mushafStart);
   const mushafSeg = html.slice(mushafStart, quizStart);
-  const order = ['id="todayPlanCard"', 'id="wardMushaf"', 'id="wardMushafs"', 'id="wardQuiz"', 'id="wardMore"'].map(m => homeSeg.indexOf(m));
+  const order = ['id="todayPlanCard"', 'id="weekStrip"', 'id="reviewPlanCard"', 'id="wardMushafBtn"', 'id="wardQuiz"', 'id="wardMore"', 'id="wardMushaf"', 'id="wardMushafs"'].map(m => homeSeg.indexOf(m));
   assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])), 'ward blocks order: ' + order.join(','));
   assert.doesNotMatch(mushafSeg, /id="todayPlanCard"/);
   assert.match(mushafSeg, /id="juzMapCard"/);
+  assert.match(homeSeg, /<div class="nx-day-card" id="todayPlanCard">/);
+  for(const marker of ['id="planRingFg"', 'id="planRingMain"', 'id="planDaySub"', 'id="planTimeLeft"', 'id="todayCards"', 'id="continuePlanBtn"', 'id="continuePlanLabel"', 'id="planStreakPill"']){
+    const cardSeg = homeSeg.slice(homeSeg.indexOf('id="todayPlanCard"'), homeSeg.indexOf('id="weekStrip"'));
+    assert.ok(cardSeg.includes(marker), 'daily wird card keeps ' + marker);
+  }
+  assert.match(homeSeg, /<h2 class="nx-day-title">وردك اليوم<\/h2>/);
+  assert.match(homeSeg, /onclick="refreshTodayPlan\(true\)"/);
+  assert.match(homeSeg, /<div class="nx-week" id="weekStrip"/);
+  assert.match(homeSeg, /<div class="nx-review is-empty" id="reviewPlanCard">/);
+  assert.match(homeSeg, /<div class="nx-review-empty" id="reviewPlanEmpty">لا توجد مراجعة اليوم<\/div>/);
+  const reviewSeg = homeSeg.slice(homeSeg.indexOf('id="reviewPlanCard"'), homeSeg.indexOf('id="wardMushafBtn"'));
+  for(const marker of ['id="reviewPlanCount"', 'id="reviewPlanList"', 'refreshReviewPlan(true)']){
+    assert.ok(reviewSeg.includes(marker), 'مراجعة اليوم keeps ' + marker);
+  }
+  assert.match(homeSeg, /<div class="nx-pair">/);
+  const pairSeg = homeSeg.slice(homeSeg.indexOf('class="nx-pair"'), homeSeg.indexOf('id="wardMore"'));
+  assert.ok(pairSeg.includes('class="nx-pair-card nx-pair-mushaf" id="wardMushafBtn" onclick="nxOpenMushaf(currentMushafKey())"'), 'mushaf card');
+  assert.ok(pairSeg.includes('id="wardMushafSub"'), 'mushaf card sub');
+  assert.ok(pairSeg.indexOf('id="wardMushafBtn"') < pairSeg.indexOf('id="wardQuiz"'), 'mushaf before quiz');
   assert.match(homeSeg, /<details class="nx-ward-more" id="wardMore">/);
+  assert.match(homeSeg, /<svg class="nx-ward-more-bars"/);
   const moreBody = homeSeg.slice(homeSeg.indexOf('id="wardMore"'));
-  for(const marker of ['class="home-hero"', 'id="reviewPlanCard"', 'id="kpiGrid"', 'id="bookmarkList"', 'id="reviewCard"', 'id="farCard"']){
+  for(const marker of ['class="home-hero"', 'id="kpiGrid"', 'id="bookmarkList"', 'id="reviewCard"', 'id="farCard"', 'id="wardMushaf"', 'id="wardMushafs"']){
     assert.ok(moreBody.includes(marker), 'collapsed dashboard keeps ' + marker);
   }
+  assert.ok(!moreBody.includes('id="reviewPlanCard"'), 'review card moved out of the collapsed dashboard');
   assert.ok(!homeSeg.includes('wardLearn'));
   assert.match(homeSeg, /<span class="nx-ward-soon">قريباً<\/span>/);
+  assert.match(html, /function planRemainingPhrase\(remaining\)\{[\s\S]*?'لا مهام متبقية'[\s\S]*?'بقيت مهمة واحدة'[\s\S]*?'بقيت مهمتان'/);
+  assert.match(html, /function planDayLeftLabel\(\)\{[\s\S]*?'ساعة واحدة'/);
+  assert.match(html, /const names=\['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'\];/);
+  assert.match(html, /<span class="week-name">\$\{day\.name\}<\/span><span class="week-num">\$\{n\(day\.num\)\}<\/span>/);
+  assert.match(html, /row\.className='nx-day-task'\+\(isDone\?' done':''\)/);
+  assert.match(html, /<div class="task-meta">صفحة \$\{n\(item\.page\)\}، حوالي دقيقتين<\/div>/);
+  assert.match(html, /h:'<span class="ic ic-hifz-brain" aria-hidden="true"><\/span>',/);
+  assert.doesNotMatch(html, /function taskGroupInfo\(/);
+  assert.match(html, /card\.classList\.toggle\('is-done', total>0 && remaining===0\)/);
+  assert.match(html, /card\.classList\.toggle\('is-empty', !items\.length\)/);
+  assert.match(html, /getElementById\('wardMushafSub'\)/);
+  for(const sel of ['.nx-day-card{', '.nx-day-cta{', '.nx-week{', '.nx-review.is-empty{', '.nx-pair-mushaf{', '.nx-pair-quiz{', '.nx-ward-more-bars{', 'body.nx.dark .nx-day-task{', 'body.nx.dark .nx-pair-mushaf{']){
+    assert.ok(css.includes(sel), 'css ' + sel);
+  }
   assert.match(css, /\.nx-ward-more summary\{/);
   assert.match(css, /\.nx-ward-more\[open\] \.nx-ward-more-chev\{transform:rotate\(180deg\)\}/);
 });
@@ -895,9 +930,11 @@ test('the اختبار card opens the quiz screen while keeping the وردي tab
   const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
   const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
-  assert.match(html, /<button type="button" class="nx-ward-quiz" id="wardQuiz" onclick="nxOpenQuiz\(\)">/);
-  assert.match(html, /<span class="nx-ward-quiz-title">الاختبار<\/span>/);
+  assert.match(html, /<button type="button" class="nx-pair-card nx-pair-quiz" id="wardQuiz" onclick="nxOpenQuiz\(\)">/);
+  assert.match(html, /<span class="nx-pair-title">الاختبار<\/span>/);
+  assert.match(html, /<span class="nx-pair-sub">اختبر حفظك<\/span>/);
+  assert.match(html, /<svg viewBox="0 0 24 24"><rect x="3\.5" y="3\.5" width="17" height="17" rx="4"\/><path d="m8 12\.2 2\.6 2\.6 5\.4-5\.6"\/><\/svg>/);
   assert.match(app, /function nxOpenQuiz\(\)\{\s*showTab\('quiz'\);\s*nxSetActiveTab\('ward'\);\s*\}/);
-  assert.match(css, /\.nx-ward-quiz\{/);
-  assert.match(css, /\.nx-ward-quiz-icon\{/);
+  assert.match(css, /\.nx-pair-quiz\{/);
+  assert.match(css, /\.nx-pair-icon\{/);
 });
