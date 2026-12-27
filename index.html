@@ -1011,15 +1011,7 @@
         </button>
         <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('content',{view:'adhkar'})">
           <span class="nx-menu-icon"><span class="ic ic-dua-palms" aria-hidden="true"></span></span>
-          <div><h3>الأذكار</h3><p>أذكار الصباح والمساء فقط</p></div>
-        </button>
-        <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('content',{view:'evening'})">
-          <span class="nx-menu-icon"><span class="ic ic-adhkar-evening" aria-hidden="true"></span></span>
-          <div><h3>أذكار المساء والنوم</h3><p>نصوص موثقة بالسند والمصدر</p></div>
-        </button>
-        <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('content',{view:'adhkar-general'})">
-          <span class="nx-menu-icon"><span class="ic ic-adhkar-prayer" aria-hidden="true"></span></span>
-          <div><h3>أذكار عامة</h3><p>تسبيح واستغفار وصلاة على النبي</p></div>
+          <div><h3>الأذكار</h3><p>الصباح والمساء والنوم والأذكار العامة</p></div>
         </button>
         <button type="button" class="nx-menu-card" data-cat="quran" onclick="nxGo('content',{view:'revelation'})">
           <span class="nx-menu-icon"><span class="ic ic-asbab-al-nuzul" aria-hidden="true"></span></span>
@@ -2495,7 +2487,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v46';
+const APP_BUILD='quran-program-v47';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

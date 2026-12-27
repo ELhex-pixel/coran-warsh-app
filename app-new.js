@@ -108,12 +108,12 @@ const NX_CITIES = [
 ];
 
 /* ---------- Sources vérifiées via Dalail : Coran et hadiths, avec lien « المصدر » ---------- */
-/* الأذكار : الذكران المطلوبان فقط (الصباح والمساء) */
-const NX_ADHKAR = [
+/* الأذكار : الصباح والمساء (مدمجة مع بقية الأذكار في تبويب واحد) */
+const NX_ADHKAR_CORE = [
   { cat:'صباح', text:'اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا وَبِكَ نَمُوتُ، وَإِلَيْكَ المَصِيرُ', ref:'رواه الترمذي (3391)، حسن', sourceUrl:'https://shamela.ws/book/1435/5594' },
   { cat:'مساء', text:'اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ', ref:'رواه الترمذي (3391)، حسن', sourceUrl:'https://shamela.ws/book/1435/5594' }
 ];
-/* أذكار عامة مؤكدة بالسند، منقولة إلى تبويب مستقل حتى يبقى « الأذكار » للصباح والمساء فقط */
+/* أذكار عامة مؤكدة بالسند، مدمجة في تبويب الأذكار */
 const NX_ADHKAR_GENERAL = [
   { cat:'تسبيح', text:'سُبْحَانَ اللهِ وَبِحَمْدِهِ، سُبْحَانَ اللهِ العَظِيمِ', ref:'رواه البخاري (6406) ومسلم (2694)', sourceUrl:'https://shamela.ws/book/1727/6780' },
   { cat:'ذكر', text:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ', ref:'رواه البخاري (4205) ومسلم (2704)', sourceUrl:'https://shamela.ws/book/1681/6227' },
@@ -143,7 +143,7 @@ const NX_FRIDAY = [
   { text:'فَإِذَا قُضِيَتِ الصَّلَاةُ فَانتَشِرُوا فِي الأَرْضِ وَابْتَغُوا مِن فَضْلِ اللَّهِ وَاذْكُرُوا اللَّهَ كَثِيرًا لَّعَلَّكُمْ تُفْلِحُونَ', ref:'سورة الجمعة، الآية 10', sourceUrl:'https://chat.dalail.ai/mushaf/page/554' },
   { text:'إِنَّ مِنْ أَفْضَلِ أَيَّامِكُمْ يَوْمَ الجُمُعَةِ، فِيهِ خُلِقَ آدَمُ، وَفِيهِ النَّفْخَةُ، وَفِيهِ الصَّعْقَةُ، فَأَكْثِرُوا عَلَيَّ مِنَ الصَّلَاةِ فِيهِ، فَإِنَّ صَلَاتَكُمْ مَعْرُوضَةٌ عَلَيَّ', ref:'رواه ابن ماجه (1085) والنسائي (1374)', sourceUrl:'https://shamela.ws/book/1198/1396' }
 ];
-/* أذكار المساء والنوم — نصوص الحديث مضبوطة حرفياً عبر دلائل، مع رابط المصدر */
+/* أذكار المساء والنوم — نصوص الحديث مضبوطة حرفياً عبر دلائل، مدمجة في تبويب الأذكار */
 const NX_EVENING = [
   { cat:'مساء', text:'أمسينا وأمسى الملك لله. والحمد لله. لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ. لَا شَرِيكَ له. اللهم! إني أسألك من خير هذه الليلة وخير ما فيها. وَأَعُوذُ بِكَ مِنْ شَرِّهَا وَشَرِّ مَا فِيهَا. اللهم! إني أعوذ بك من الكسل والهرم وسوء الكبر. وفتنة الدنيا وعذاب القبر', ref:'رواه مسلم (2723)', sourceUrl:'https://shamela.ws/book/1727/6843' },
   { cat:'مساء', text:'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ', ref:'رواه أبو داود (5090)، حسن الإسناد • يُعاد ثلاثاً صباحاً ومساءً', sourceUrl:'https://shamela.ws/book/1726/6951' },
@@ -152,6 +152,8 @@ const NX_EVENING = [
   { cat:'نوم', text:'اللهم! إني أسلمت وجهي إليك. وفوضت أمري إليك. وألجأت ظهري إليك رغبة ورهبة إليك. لا ملجأ ولا منجا منك إلا إليك. آمنت بكتابك الذي أنزلت. وبنبيك الذي أرسلت.', ref:'رواه مسلم (2710)', sourceUrl:'https://shamela.ws/book/1727/6816' },
   { cat:'نوم', text:'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ، عِبَادَكَ', ref:'رواه أبو داود (5045)، صحيح دون قوله «ثلاث مرار»؛ والترمذي (3398)، حسن صحيح', sourceUrl:'https://shamela.ws/book/1726/6903' }
 ];
+/* تبويب الأذكار الوحيد : يجمع الصباح والمساء، وأذكار المساء والنوم، والأذكار العامة */
+const NX_ADHKAR = [...NX_ADHKAR_CORE, ...NX_EVENING, ...NX_ADHKAR_GENERAL];
 /* أسباب النزول — الآية من المصحف، وسبب النزول مقتبس حرفياً من التفسير أو الحديث */
 const NX_REVELATION = [
   {
@@ -330,7 +332,7 @@ function nxNormalizeState(st){
   out.avatar = typeof nx.avatar === 'string' && nx.avatar.startsWith('data:image/') ? nx.avatar.slice(0,250000) : '';
   out.tasbihCount = Math.floor(nxNum(nx.tasbihCount,0,0,1000000));
   out.tasbihPhrase = Math.floor(nxNum(nx.tasbihPhrase,0,0,NX_TASBIH_PHRASES.length-1));
-  out.contentView = ['adhkar','evening','adhkar-general','dua','ruqya','friday','revelation','benefits','tasbih','live','library'].includes(nx.contentView) ? nx.contentView : 'adhkar';
+  out.contentView = ['adhkar','dua','ruqya','friday','revelation','benefits','tasbih','live','library'].includes(nx.contentView) ? nx.contentView : 'adhkar';
   out.menuFilter = ['all','quran','worship','media'].includes(nx.menuFilter) ? nx.menuFilter : 'all';
   out.heading = (nx.heading === null || !Number.isFinite(Number(nx.heading))) ? null : nxNum(nx.heading,0,0,360);
   out.cityName = typeof nx.cityName === 'string' && nx.cityName.trim() ? nx.cityName.slice(0,60) : d.cityName;
@@ -1056,8 +1058,7 @@ function nxClearProfile(){
 
 /* ---------- المحتوى : الأذكار، الأدعية، الرقية، الجمعة، السبحة، البث، المكتبة ---------- */
 const NX_CONTENT_VIEWS = [
-  { key:'adhkar', label:'الأذكار', icon:'dua-palms' }, { key:'evening', label:'المساء والنوم', icon:'adhkar-evening' },
-  { key:'adhkar-general', label:'أذكار عامة', icon:'adhkar-prayer' },
+  { key:'adhkar', label:'الأذكار', icon:'dua-palms' },
   { key:'dua', label:'الأدعية', icon:'dua' }, { key:'ruqya', label:'الرقية', icon:'ruqyah' },
   { key:'friday', label:'الجمعة', icon:'jumaa' }, { key:'revelation', label:'أسباب النزول', icon:'asbab-al-nuzul' },
   { key:'benefits', label:'فوائد قرآنية', icon:'quran-ornate' },
@@ -1080,7 +1081,7 @@ function nxRenderContent(force){
   nxRenderedView = view;
   chips.innerHTML = NX_CONTENT_VIEWS.map(v=>`<button type="button" class="nx-chip ${v.key===view?'active':''}" onclick="nxContentView('${v.key}')">${v.label}</button>`).join('');
   if(view === 'tasbih'){ nxRenderTasbih(body); return; }
-  const dataByView = { adhkar:NX_ADHKAR, evening:NX_EVENING, 'adhkar-general':NX_ADHKAR_GENERAL, dua:NX_DUAS, ruqya:NX_RUQYA, friday:NX_FRIDAY, revelation:NX_REVELATION, benefits:NX_BENEFITS };
+  const dataByView = { adhkar:NX_ADHKAR, dua:NX_DUAS, ruqya:NX_RUQYA, friday:NX_FRIDAY, revelation:NX_REVELATION, benefits:NX_BENEFITS };
   const data = dataByView[view] || null;
   if(data){
     const sourceNote = view==='revelation'
@@ -1149,7 +1150,7 @@ function nxTextCard(it, id){
 function nxCurrentItem(id){
   const view = id.split('-')[0];
   const idx = parseInt(id.split('-')[1],10);
-  const data = { adhkar:NX_ADHKAR, evening:NX_EVENING, 'adhkar-general':NX_ADHKAR_GENERAL, dua:NX_DUAS, ruqya:NX_RUQYA, friday:NX_FRIDAY, revelation:NX_REVELATION, benefits:NX_BENEFITS }[view];
+  const data = { adhkar:NX_ADHKAR, dua:NX_DUAS, ruqya:NX_RUQYA, friday:NX_FRIDAY, revelation:NX_REVELATION, benefits:NX_BENEFITS }[view];
   return data && data[idx] ? data[idx] : null;
 }
 function nxContentView(view){
