@@ -442,10 +442,24 @@ function nxNextPrayer(prayers, now){
   const first = prayers.fajr;
   return { key:'fajr', name:'الفجر', time:first, diff:(24 * 60 - nowMin) + first.h * 60 + first.m, tomorrow:true };
 }
-function nxFormatRemain(diff){
-  const d = Math.max(0, Math.floor(diff));
-  const h = Math.floor(d / 60), m = d % 60;
-  return h > 0 ? `باقي ${n(h)} س ${n(m)} د` : `باقي ${n(m)} دقيقة`;
+function nxNextPrayerSec(prayers, now){
+  const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+  for(const p of NX_PRAYERS){
+    const t = prayers[p.key];
+    const tSec = t.h * 3600 + t.m * 60 + (t.day || 0) * 86400;
+    if(tSec > nowSec) return { key:p.key, name:p.name, time:t, diffSec:tSec - nowSec, tomorrow:false };
+  }
+  const first = prayers.fajr;
+  return { key:'fajr', name:'الفجر', time:first, diffSec:(86400 - nowSec) + first.h * 3600 + first.m * 60, tomorrow:true };
+}
+function nxRemainText(next){
+  const total = Math.max(0, Math.floor(next.diffSec));
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  let txt;
+  if(h > 0) txt = `تبقى ${n(h)} ساعة${m > 0 ? ` و ${n(m)} دقيقة` : ''}`;
+  else if(m > 0) txt = `تبقى ${n(m)} دقيقة${s > 0 ? ` و ${n(s)} ثانية` : ''}`;
+  else txt = s > 0 ? `تبقى ${n(s)} ثانية` : 'حان وقت الصلاة';
+  return (next.tomorrow ? 'غداً، ' : '') + txt;
 }
 
 /* ---------- Qibla : angle, distance, altitude ---------- */
@@ -536,17 +550,130 @@ function nxPlaceLabel(nx){
   return { main, sub, country, code, mosque };
 }
 
-/* Progression de l'intervalle entre la prière précédente et la prochaine */
-function nxHeroProgress(prayers, now){
+/* ---------- Accueil : moment de la journée, dégradé et arc (style Nusuk) ---------- */
+const NX_HERO_PERIODS = {
+  fajr:    { mood: 'ابدأ يومك بذكر الله 🤲',             start: ['#243066','#463E92','#2A2F5A','#7361CC'], end: ['#141B44','#2B2868','#1B2044','#47409A'], gx: 54, gy: 32 },
+  sunrise: { mood: 'صباح النور... لا تنسَ أذكارك ☀️',   start: ['#57AFC6','#8ED9DE','#5DBACA','#FFF3C8'], end: ['#3E93AE','#62BFCB','#459FB4','#F3DFA9'], gx: 50, gy: 84 },
+  dhuhr:   { mood: 'قف وأرح نفسك بالصلاة ☀️',           start: ['#35B3B0','#63D2BE','#40BCB4','#FFF4C6'], end: ['#1F8A93','#2BA7A3','#268892','#EFD28B'], gx: 50, gy: 88 },
+  asr:     { mood: 'مالت الشمس... قم إلى الصلاة 🌇',     start: ['#8E9BB0','#E27A4E','#8A8298','#FFC46C'], end: ['#5B6683','#A14A3F','#54516B','#E6994E'], gx: 53, gy: 46 },
+  maghrib: { mood: 'لحظة الغروب... أذكار المساء 🌅',     start: ['#A65452','#E0824E','#5C4B7E','#FFB268'], end: ['#5D3A61','#9F5150','#38325F','#D7875A'], gx: 50, gy: 76 },
+  isha:    { mood: 'سكينة تختتم بها يومك 🤲',           start: ['#202A4D','#3C376F','#4F5A7B','#9071D0'], end: ['#0F142B','#1D1C42','#2C314A','#594890'], gx: 56, gy: 30 }
+};
+function nxHexRgb(hex){
+  const v = parseInt(hex.slice(1), 16);
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+}
+function nxMixHex(a, b, t){
+  const ca = nxHexRgb(a), cb = nxHexRgb(b);
+  return '#' + ca.map((v, i)=>Math.round(v + (cb[i] - v) * t).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+/* Période courante (dernière prière commencée) et fraction écoulée jusqu'à la suivante */
+function nxHeroPeriod(prayers, now){
   const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
   const mins = NX_PRAYERS.map(p=>prayers[p.key].h * 60 + prayers[p.key].m + prayers[p.key].day * 1440);
+  const keys = ['isha', ...NX_PRAYERS.map(p=>p.key), 'fajr'];
   const timeline = [mins[5] - 1440, ...mins, mins[0] + 1440];
   for(let i=0;i<timeline.length-1;i++){
     if(nowMin >= timeline[i] && nowMin < timeline[i+1]){
-      return Math.max(0, Math.min(1, (nowMin - timeline[i]) / Math.max(1, timeline[i+1] - timeline[i])));
+      return { period: keys[i], progress: Math.max(0, Math.min(1, (nowMin - timeline[i]) / Math.max(1, timeline[i+1] - timeline[i]))) };
     }
   }
-  return 0;
+  return { period: 'isha', progress: 0 };
+}
+/* Dégradé du moment : part de la couleur de début et s'assombrit vers la fin de l'intervalle */
+function nxHeroPalette(period, progress){
+  const def = NX_HERO_PERIODS[period] || NX_HERO_PERIODS.isha;
+  const t = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
+  return {
+    c1: nxMixHex(def.start[0], def.end[0], t),
+    c2: nxMixHex(def.start[1], def.end[1], t),
+    c3: nxMixHex(def.start[2], def.end[2], t),
+    glow: nxMixHex(def.start[3], def.end[3], t),
+    gx: def.gx, gy: def.gy,
+    mood: def.mood
+  };
+}
+function nxHeroGradientCss(pal){
+  return `radial-gradient(ellipse 80% 66% at ${pal.gx}% ${pal.gy}%, ${pal.glow}E6 0%, ${pal.glow}00 68%), linear-gradient(172deg, ${pal.c1} 0%, ${pal.c2} 46%, ${pal.c3} 100%)`;
+}
+/* Arc du dôme : 0 % au bout droit, 50 % au sommet (Kaaba), 100 % au bout gauche */
+function nxHeroArcPoint(progress){
+  const p = Math.max(0, Math.min(1, progress));
+  const a = 8 + 164 * p;
+  const rad = a * Math.PI / 180;
+  return { x: 175 + 136 * Math.cos(rad), y: 282 - 177 * Math.sin(rad), a };
+}
+function nxPaintHeroArc(progress){
+  const pt = nxHeroArcPoint(progress);
+  const dot = document.getElementById('nxHeroDot');
+  if(dot){
+    dot.style.left = (pt.x / 350 * 100).toFixed(3) + '%';
+    dot.style.top = (pt.y / 350 * 100).toFixed(3) + '%';
+  }
+  const fill = document.getElementById('nxHeroFill');
+  if(fill){
+    fill.setAttribute('d', Math.abs(pt.a - 90) < 1 ? '' : `M175 105 A136 177 0 0 ${pt.a < 90 ? 1 : 0} ${pt.x.toFixed(2)} ${pt.y.toFixed(2)}`);
+  }
+  const cf = document.getElementById('nxCompactFill');
+  if(cf) cf.style.width = (Math.max(0, Math.min(1, progress)) * 100).toFixed(1) + '%';
+}
+let nxHeroThemePeriod = '';
+function nxApplyHeroTheme(period, pal){
+  const cur = document.getElementById('nxHeroBgCur');
+  const prev = document.getElementById('nxHeroBgPrev');
+  const bg = nxHeroGradientCss(pal);
+  if(cur && cur.dataset.bg !== bg){
+    const old = cur.dataset.bg;
+    if(prev && old && period !== nxHeroThemePeriod){
+      prev.style.transition = 'none';
+      prev.style.background = old;
+      prev.style.opacity = '1';
+      void prev.offsetWidth;
+      prev.style.transition = 'opacity 1.3s ease';
+      prev.style.opacity = '0';
+    }
+    cur.dataset.bg = bg;
+    cur.style.background = bg;
+  }
+  nxHeroThemePeriod = period;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta && meta.getAttribute('content') !== pal.c1) meta.setAttribute('content', pal.c1);
+}
+function nxUpdateHero(prayers, now){
+  const next = nxNextPrayerSec(prayers, now);
+  const moment = nxHeroPeriod(prayers, now);
+  const pal = nxHeroPalette(moment.period, moment.progress);
+  const remain = nxRemainText(next);
+  const nameEl = document.getElementById('nxHomeNextName');
+  if(nameEl && nameEl.textContent !== next.name) nameEl.textContent = next.name;
+  const t12 = nxTime12(next.time.str);
+  const timeEl = document.getElementById('nxHomeNextTime');
+  if(timeEl && timeEl.textContent !== t12) timeEl.textContent = t12;
+  const remainEl = document.getElementById('nxHomeNextRemain');
+  if(remainEl && remainEl.textContent !== remain) remainEl.textContent = remain;
+  const moodEl = document.getElementById('nxHomeMood');
+  if(moodEl && moodEl.textContent !== pal.mood) moodEl.textContent = pal.mood;
+  nxPaintHeroArc(moment.progress);
+  nxApplyHeroTheme(moment.period, pal);
+  const compactNext = document.getElementById('nxCompactNext');
+  if(compactNext){
+    if(compactNext.textContent !== next.name) compactNext.textContent = next.name;
+    const ct = document.getElementById('nxCompactTime');
+    if(ct && ct.textContent !== t12) ct.textContent = t12;
+    const cr = document.getElementById('nxCompactRemain');
+    if(cr && cr.textContent !== remain) cr.textContent = remain;
+  }
+}
+let nxLastPrayers = null;
+function nxHeroTick(){
+  if(document.hidden || !nxLastPrayers) return;
+  const now = new Date();
+  const dayKey = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+  if(dayKey !== nxLastCalcDay){ nxRefresh(); return; }
+  const next = nxNextPrayerSec(nxLastPrayers, now);
+  const nameEl = document.getElementById('nxHomeNextName');
+  if(nameEl && nameEl.textContent !== next.name){ nxRefresh(); return; }
+  nxUpdateHero(nxLastPrayers, now);
 }
 /* Réduction douce de l'en-tête fixe au défilement, sans décaler le contenu */
 function nxHeaderScrollNow(){
@@ -555,6 +682,11 @@ function nxHeaderScrollNow(){
   const p = Math.max(0, Math.min(1, (window.scrollY || 0) / 150));
   header.style.setProperty('--nx-collapse', p.toFixed(3));
   header.classList.toggle('compact', p > 0.92);
+  const spacer = document.getElementById('nxHeaderSpacer');
+  if(spacer){
+    const h = header.getBoundingClientRect().height;
+    if(h > 0) spacer.style.height = Math.round(h + Math.min(window.scrollY || 0, 150)) + 'px';
+  }
 }
 let nxHeaderRaf = 0;
 function nxHeaderScroll(){
@@ -596,7 +728,6 @@ function nxBuildCompassRose(){
 /* ---------- Mise à jour de l'accueil ---------- */
 let nxLastCalcDay = '';
 let nxPrayerListSig = '';
-let nxLastRemainText = '';
 let nxLastHeadDate = '';
 function nxUpdateCompassUI(bearing){
   const nx = state.nx;
@@ -638,36 +769,14 @@ function nxRefresh(){
   if(nxLastCalcDay && nxLastCalcDay !== dayKey) nx.fired = {};
   nxLastCalcDay = dayKey;
   const prayers = nxCalcPrayers(now, nx);
-  const next = nxNextPrayer(prayers, now);
+  nxLastPrayers = prayers;
   const target = document.getElementById('nxHomeNextName');
   if(!target) return; // écran non chargé
 
-  const remain = (next.tomorrow ? 'غداً، ' : '') + nxFormatRemain(next.diff);
   const cityTxt = nxPlaceLabel(nx).main;
   const cityEl = document.getElementById('nxHomeCity');
   if(cityEl && cityEl.textContent !== cityTxt) cityEl.textContent = cityTxt;
-  if(target.textContent !== next.name) target.textContent = next.name;
-  const nextTimeEl = document.getElementById('nxHomeNextTime');
-  if(nextTimeEl && nextTimeEl.textContent !== next.time.str) nextTimeEl.textContent = next.time.str;
-  const remainEl = document.getElementById('nxHomeNextRemain');
-  if(remainEl && remainEl.textContent !== remain){
-    remainEl.textContent = remain;
-    if(nxLastRemainText && nxLastRemainText.length !== remain.length) nxSyncHeaderSpacer();
-    nxLastRemainText = remain;
-  }
-  const progress = nxHeroProgress(prayers, now);
-  const arc = document.getElementById('nxHeroArc');
-  if(arc) arc.style.strokeDashoffset = (364.42 * (1 - progress)).toFixed(1);
-  const compactNext = document.getElementById('nxCompactNext');
-  if(compactNext){
-    if(compactNext.textContent !== next.name) compactNext.textContent = next.name;
-    const ct = document.getElementById('nxCompactTime');
-    if(ct && ct.textContent !== next.time.str) ct.textContent = next.time.str;
-    const cr = document.getElementById('nxCompactRemain');
-    if(cr && cr.textContent !== remain) cr.textContent = remain;
-    const cf = document.getElementById('nxCompactFill');
-    if(cf) cf.style.width = (progress * 100).toFixed(1) + '%';
-  }
+  nxUpdateHero(prayers, now);
   nxHeaderScrollNow();
   const bearing = nxQiblaBearing(nx.lat, nx.lon);
   const head = document.getElementById('nxHeadDate');
@@ -1835,10 +1944,12 @@ function nxInit(){
     tracks.forEach(i=>nxWarmAdhan(i));
   }catch(e){}
   setInterval(nxRefresh, 30000);
+  setInterval(nxHeroTick, 1000);
   setInterval(nxCheckPrayerAlerts, 15000);
+  requestAnimationFrame(()=>{ const dot = document.getElementById('nxHeroDot'); if(dot) dot.classList.add('live'); });
   window.addEventListener('scroll', nxHeaderScroll, {passive:true});
   window.addEventListener('resize', ()=>{ nxSyncHeaderSpacer(); nxHeaderScrollNow(); });
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(nxSyncHeaderSpacer);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ nxSyncHeaderSpacer(); nxHeaderScrollNow(); });
   document.addEventListener('visibilitychange', ()=>{
     if(!document.hidden){ nxRefresh(); nxCheckPrayerAlerts(); nxMaybeStartLocationWatch(); }
   });

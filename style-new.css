@@ -1292,3 +1292,45 @@ body.nx #prayers.active.found .nx-prayer-row.next .nx-iqama{background:rgba(176,
 .nx-mosque-item strong{font-weight:600;overflow-wrap:anywhere}
 .nx-mosque-item small{font-size:11.5px;color:var(--nmuted);font-weight:500}
 .nx-mosque-dist{flex:none;white-space:nowrap}
+
+/* ---------- v53 : accueil style Nusuk (dôme + Kaaba, dégradé selon la prière qui s'assombrit avec le temps) ---------- */
+body.nx .app-header{--nx-hero-h:clamp(288px, 41.5vh, 352px)}
+body.nx .app-header::after{display:none}
+body.nx .nx-compact-bar{padding-bottom:8px;opacity:calc((var(--nx-collapse) - .45) * 1.82)}
+.nx-hero-place,.nx-hero-text{opacity:calc(1 - var(--nx-collapse) * 3)}
+body.nx .app-header .nx-head-inner{z-index:1}
+body.nx .nx-head-sub{color:rgba(255,255,255,.82)}
+body.nx .nx-head-status .save-ind{color:rgba(255,255,255,.8)}
+.nx-hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;isolation:isolate;border-radius:inherit}
+.nx-hero-bg span{position:absolute;inset:0;background:linear-gradient(172deg,#26344d 0%,#3d4e68 46%,#68717d 100%)}
+.nx-hero-bg .nx-hero-bg-cur{z-index:1}
+.nx-hero-bg .nx-hero-bg-prev{z-index:2;opacity:0}
+.nx-hero-bg::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.22;mix-blend-mode:soft-light;background-size:150px 150px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E")}
+.nx-hero{position:relative;display:block;width:min(100vw, 560px);height:var(--nx-hero-h);max-height:calc(var(--nx-hero-h) * (1 - var(--nx-collapse)));margin:calc(8px * (1 - var(--nx-collapse))) calc((100% - min(100vw, 560px)) / 2) 0;padding:0;border:0;background:transparent;color:#fff;font-family:var(--nfont);text-align:center;cursor:pointer;overflow:hidden;opacity:calc(1 - var(--nx-collapse) * 1.35);transform:translateY(calc(var(--nx-collapse) * -10px));-webkit-tap-highlight-color:transparent}
+.nx-hero-place{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:5px;max-width:86%;margin:0 auto;width:max-content;font-size:11px;font-weight:500;color:rgba(255,255,255,.82);text-shadow:0 1px 8px rgba(10,25,45,.28);line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.nx-hero-place .ic{font-size:14px;width:14px;height:14px;flex:none;opacity:.9}
+.nx-hero-place span:last-child{overflow:hidden;text-overflow:ellipsis}
+.nx-hero-text{position:absolute;inset-inline:0;top:55%;z-index:3;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.nx-hero-remain{margin:0 0 10px;font-size:12.5px;font-weight:400;color:rgba(255,255,255,.86);line-height:1.6;direction:rtl;text-shadow:0 1px 8px rgba(10,25,45,.28)}
+.nx-hero-prayer{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:nowrap;margin:0 0 8px;line-height:1.2}
+.nx-hero-name{font-size:clamp(28px,8.2vw,34px);font-weight:500;color:#fff;line-height:1.2;letter-spacing:0;text-shadow:0 2px 14px rgba(10,15,30,.22)}
+.nx-hero-time{font-size:clamp(28px,8.2vw,34px);font-weight:300;color:#fff;line-height:1.2;letter-spacing:0;font-variant-numeric:tabular-nums;text-shadow:0 2px 14px rgba(10,15,30,.22)}
+.nx-hero-mood{font-size:12.5px;font-weight:400;color:rgba(255,255,255,.86);line-height:1.6;text-shadow:0 1px 8px rgba(10,25,45,.28)}
+.nx-hero-arc{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none;overflow:visible}
+.nx-hero-track{fill:none;stroke:rgba(255,255,255,.24);stroke-width:2.4;vector-effect:non-scaling-stroke}
+.nx-hero-fill{fill:none;stroke:rgba(255,255,255,.95);stroke-width:3.4;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 5px rgba(255,255,255,.35))}
+.nx-hero-kaaba{position:absolute;left:50%;top:30%;z-index:2;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff;color:#26344D;display:grid;place-items:center;box-shadow:0 8px 22px rgba(10,15,30,.28),inset 0 -2px 6px rgba(38,52,77,.1);pointer-events:none}
+.nx-hero-kaaba .ic{font-size:22px;width:22px;height:22px;line-height:1}
+.nx-hero-dot{position:absolute;left:88.48%;top:73.53%;z-index:4;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;box-sizing:border-box;background:linear-gradient(145deg,#F3B54E,#DD8F2E);border:3px solid #fff;box-shadow:0 4px 12px rgba(10,15,30,.35);display:grid;place-items:center;pointer-events:none}
+.nx-hero-dot svg{width:12px;height:12px;display:block}
+.nx-hero-dot.live{transition:left 1s linear,top 1s linear}
+.nx-quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:var(--ncard);border-radius:24px;padding:14px 4px 12px;margin-bottom:14px;box-shadow:0 5px 22px rgba(48,40,29,.06)}
+.nx-quick-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:transparent;padding:4px 0 2px;cursor:pointer;font-family:var(--nfont);font-size:12px;font-weight:500;color:#343740;line-height:1.4;border-radius:14px;-webkit-tap-highlight-color:transparent}
+.nx-quick-item:not(:last-child)::after{content:"";position:absolute;left:0;top:10px;bottom:12px;width:1px;background:var(--nline)}
+.nx-quick-icon{width:46px;height:46px;border-radius:15px;background:#F7F6F4;border:1px solid #EEEBE5;display:grid;place-items:center;color:#2B303B;box-shadow:0 4px 12px rgba(48,40,29,.05);transition:background .15s ease,color .15s ease}
+.nx-quick-icon .ic,.nx-quick-icon svg{font-size:22px;width:22px;height:22px}
+.nx-quick-item:hover .nx-quick-icon,.nx-quick-item:active .nx-quick-icon{background:var(--ngold-soft);color:var(--ngreen)}
+body.nx.dark .nx-quick-item{color:var(--nink)}
+body.nx.dark .nx-quick-icon{background:#292A2D;border-color:#414044;color:#E8D1AE}
+body.nx.dark .nx-quick-item:not(:last-child)::after{background:#3A3937}
+body.nx #homeNew .nx-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
