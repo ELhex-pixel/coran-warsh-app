@@ -875,6 +875,16 @@
         <button type="button" class="nx-wird-btn" onclick="showTab('home')">افتح ورد اليوم</button>
       </div>
 
+      <!-- v75 : carte d'entrée vers la section autonome ورش وحفص (déplacée de وردي vers l'accueil) -->
+      <button type="button" class="nx-ward-quiz" id="wardWarsh" onclick="nxGo('warshHome')">
+        <span class="nx-ward-quiz-icon" aria-hidden="true"><span class="ic ic-quran-open ic-lg"></span></span>
+        <span class="nx-ward-quiz-copy">
+          <span class="nx-ward-quiz-title">المصحف — ورش وحفص</span>
+          <span class="nx-ward-quiz-sub">تلاوات الشيوخ وقراءة النص بروايتي ورش وحفص — 17 + 24 قارئاً</span>
+        </span>
+        <span class="nx-ward-quiz-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+
       <!-- v59 : carte تقدم الحفظ (anneau doré + 4 barres + pastilles du jour) -->
       <div class="nx-prog-card" id="homeProgCard" role="button" tabindex="0" onclick="showTab('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showTab('home');}" aria-label="تقدم الحفظ — افتح وردي">
         <div class="nx-prog-head">
@@ -1115,16 +1125,6 @@
           <button class="nx-review-btn" type="button" onclick="refreshReviewPlan(true)">اقتراح صفحتين أخريين</button>
         </div>
       </div>
-
-      <!-- v72 : carte d'entrée vers la section autonome ورش (bloc المصحف et المصحف النصي sortis de وردي) -->
-      <button type="button" class="nx-ward-quiz" id="wardWarsh" onclick="nxGo('warshHome')">
-        <span class="nx-ward-quiz-icon" aria-hidden="true"><span class="ic ic-quran-open ic-lg"></span></span>
-        <span class="nx-ward-quiz-copy">
-          <span class="nx-ward-quiz-title">المصحف — ورش وحفص</span>
-          <span class="nx-ward-quiz-sub">تلاوات الشيوخ وقراءة النص بروايتي ورش وحفص — 17 + 24 قارئاً</span>
-        </span>
-        <span class="nx-ward-quiz-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
-      </button>
 
       <!-- v57 : المصاحف الثلاثة -->
       <section class="nx-ward-block" id="wardMushafs" aria-labelledby="wardMushafsTitle">
@@ -2898,7 +2898,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v74';
+const APP_BUILD='quran-program-v75';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

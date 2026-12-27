@@ -725,9 +725,10 @@ test('home shows five shortcuts, the daily wird card, the progress bento (v59) a
   assert.match(home, /<h2 class="nx-wird-title">وردك الآن<\/h2>/);
   assert.match(home, /class="nx-wird-btn"[^>]*>افتح ورد اليوم<\/button>/);
   const wirdPos = home.indexOf('class="nx-wird-card"');
+  const cardPos = home.indexOf('id="wardWarsh"');
   const progPos = home.indexOf('id="homeProgCard"');
   const livePos = home.indexOf('id="homeLiveBand"');
-  assert.ok(wirdPos > 0 && progPos > wirdPos && livePos > progPos, 'home order wird -> progress -> live: ' + [wirdPos, progPos, livePos].join(','));
+  assert.ok(wirdPos > 0 && cardPos > wirdPos && progPos > cardPos && livePos > progPos, 'home order wird -> carte المصحف -> progress -> live: ' + [wirdPos, cardPos, progPos, livePos].join(','));
   assert.match(home, /<div class="nx-prog-card" id="homeProgCard" role="button" tabindex="0" onclick="showTab\('home'\)"/);
   assert.match(home, /<h2 class="nx-prog-title">تقدم الحفظ<\/h2>/);
   assert.match(home, /<span id="homeProgStreak">0 يوم مواظبة<\/span>/);
@@ -863,8 +864,9 @@ test('the وردي tab opens on the dark daily wird card, the week strip, مرا
   assert.ok(homeStart > 0 && mushafStart > homeStart && quizStart > mushafStart);
   const homeSeg = html.slice(homeStart, mushafStart);
   const mushafSeg = html.slice(mushafStart, quizStart);
-  const order = ['id="todayPlanCard"', 'id="weekStrip"', 'id="reviewPlanCard"', 'id="wardWarsh"', 'id="wardMushafs"', 'id="wardQuiz"', 'id="wardMore"'].map(m => homeSeg.indexOf(m));
+  const order = ['id="todayPlanCard"', 'id="weekStrip"', 'id="reviewPlanCard"', 'id="wardMushafs"', 'id="wardQuiz"', 'id="wardMore"'].map(m => homeSeg.indexOf(m));
   assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])), 'ward blocks order: ' + order.join(','));
+  assert.ok(!homeSeg.includes('id="wardWarsh"'), 'carte المصحف déplacée vers l accueil (v75)');
   assert.doesNotMatch(mushafSeg, /id="todayPlanCard"/);
   assert.match(mushafSeg, /id="juzMapCard"/);
   assert.match(homeSeg, /<div class="nx-day-card" id="todayPlanCard">/);
@@ -877,7 +879,7 @@ test('the وردي tab opens on the dark daily wird card, the week strip, مرا
   assert.match(homeSeg, /<div class="nx-week" id="weekStrip"/);
   assert.match(homeSeg, /<div class="nx-review is-empty" id="reviewPlanCard">/);
   assert.match(homeSeg, /<div class="nx-review-empty" id="reviewPlanEmpty">لا توجد مراجعة اليوم<\/div>/);
-  const reviewSeg = homeSeg.slice(homeSeg.indexOf('id="reviewPlanCard"'), homeSeg.indexOf('id="wardWarsh"'));
+  const reviewSeg = homeSeg.slice(homeSeg.indexOf('id="reviewPlanCard"'), homeSeg.indexOf('id="wardMushafs"'));
   for(const marker of ['id="reviewPlanCount"', 'id="reviewPlanList"', 'refreshReviewPlan(true)']){
     assert.ok(reviewSeg.includes(marker), 'مراجعة اليوم keeps ' + marker);
   }
@@ -899,7 +901,8 @@ test('the وردي tab opens on the dark daily wird card, the week strip, مرا
   assert.ok(warshHomeStart > 0 && hafsHomeStart > warshHomeStart, 'sections autonomes ورش et حفص (v72)');
   const warshHomeSeg = html.slice(warshHomeStart, hafsHomeStart);
   assert.match(warshHomeSeg, /<span class="nx-ward-soon" id="nxRecCount">17 قارئاً<\/span>/);
-  assert.ok(homeSeg.includes('id="wardWarsh" onclick="nxGo(\'warshHome\')"'), 'carte d entrée vers la section ورش dans وردي');
+  const accueilSeg = html.slice(html.indexOf('<section class="section active" id="homeNew">'), html.indexOf('<section class="section" id="prayers">'));
+  assert.ok(accueilSeg.includes('id="wardWarsh" onclick="nxGo(\'warshHome\')"'), 'carte d entrée vers ورش وحفص sur l accueil (v75)');
   assert.ok(!homeSeg.includes('id="nxReciters"'), 'les 17 شيوخ ورش vivent dans la section autonome ورش');
   assert.ok(!homeSeg.includes('onclick="nxWarshOpen()"'), 'le bouton du مصحف النصي ورش vit dans la section autonome ورش');
   assert.match(html, /function planRemainingPhrase\(remaining\)\{[\s\S]*?'لا مهام متبقية'[\s\S]*?'بقيت مهمة واحدة'[\s\S]*?'بقيت مهمتان'/);
@@ -1297,8 +1300,8 @@ test('Warsh text mushaf follows the current ayah with timings, tap plays at that
   for(const cls of ['.nx-warsh-ap-ab{', '.nx-warsh-ap-rep{', '.nx-warsh-ap-rep.is-on{', '.nx-warsh-text .nx-ayah.is-ab{', 'body.nx.dark .nx-warsh-text .nx-ayah.is-ab{', '.nx-warsh-rep-body{', '.nx-warsh-rep-row{', '.nx-warsh-step-btn{', '.nx-warsh-step-val{', '.nx-warsh-rep-info{', '.nx-warsh-rep-go{', '.nx-warsh-rep-go.is-stop{']){
     assert.ok(css.includes(cls), 'CSS should define ' + cls);
   }
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v74'));
-  assert.ok(fs.readFileSync(require.resolve('../sw.js'), 'utf8').includes("CACHE_NAME = 'quran-program-v74'"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v75'));
+  assert.ok(fs.readFileSync(require.resolve('../sw.js'), 'utf8').includes("CACHE_NAME = 'quran-program-v75'"));
 });
 
 test('Warsh chyoukh get their own ورش section and Hafs ships the same text mushaf with 24 reads and timings (v72)', () => {
@@ -1315,7 +1318,9 @@ test('Warsh chyoukh get their own ورش section and Hafs ships the same text mu
   assert.ok(!homeSeg.includes('id="wardMushaf"'), 'bloc المصحف ورش retiré de وردي');
   assert.ok(!homeSeg.includes('id="nxReciters"'), 'grille des 17 شيوخ ورش retirée de وردي');
   assert.ok(!homeSeg.includes('onclick="nxWarshOpen()"'), 'bouton du مصحف النصي ورش retiré de وردي');
-  assert.ok(homeSeg.includes('id="wardWarsh" onclick="nxGo(\'warshHome\')"'), 'carte d\'entrée vers ورش dans وردي');
+  assert.ok(!homeSeg.includes('id="wardWarsh"'), 'carte d entrée vers ورش retirée de وردي (v75)');
+  const accueilSeg = html.slice(html.indexOf('<section class="section active" id="homeNew">'), html.indexOf('<section class="section" id="prayers">'));
+  assert.ok(accueilSeg.includes('id="wardWarsh" onclick="nxGo(\'warshHome\')"'), 'carte d\'entrée vers ورش sur l accueil');
   const warshStart = html.indexOf('<section class="section" id="warshHome"');
   const hafsStart = html.indexOf('<section class="section" id="hafsHome"');
   const mainEnd = html.indexOf('</main>');
@@ -1448,9 +1453,9 @@ test('Warsh chyoukh get their own ورش section and Hafs ships the same text mu
   assert.match(sw, /if \(isHafsAsset\) \{\n\s*const hafsCache = await caches\.open\(HAFS_CACHE\);/);
   const assetsBlock = sw.slice(sw.indexOf('const ASSETS = ['), sw.indexOf('];', sw.indexOf('const ASSETS = [')));
   assert.ok(!/hafs\//.test(assetsBlock) && !/warsh\//.test(assetsBlock));
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v74'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v74'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v74';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v75'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v75'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v75';"));
 });
 
 test('Mushaf index tabs (سور / أجزاء / أحزاب / صفحات) and memorization repeat per ayah for ورش and حفص (v73)', () => {
@@ -1459,8 +1464,8 @@ test('Mushaf index tabs (سور / أجزاء / أحزاب / صفحات) and memo
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
   const sw = fs.readFileSync(require.resolve('../sw.js'), 'utf8');
 
-  // carte المصحف de وردي : titre et sous-titre généralisés
-  const homeSeg = html.slice(html.indexOf('<section class="section" id="home">'), html.indexOf('<section class="section" id="mushaf">'));
+  // carte المصحف (accueil depuis v75) : titre et sous-titre généralisés
+  const homeSeg = html.slice(html.indexOf('<section class="section active" id="homeNew">'), html.indexOf('<section class="section" id="prayers">'));
   assert.ok(homeSeg.includes('<span class="nx-ward-quiz-title">المصحف — ورش وحفص</span>'));
   assert.ok(homeSeg.includes('<span class="nx-ward-quiz-sub">تلاوات الشيوخ وقراءة النص بروايتي ورش وحفص — 17 + 24 قارئاً</span>'));
   assert.ok(homeSeg.includes('id="wardWarsh" onclick="nxGo(\'warshHome\')"'));
@@ -1534,9 +1539,9 @@ test('Mushaf index tabs (سور / أجزاء / أحزاب / صفحات) and memo
   for(const cls of ['.nx-ix-tabs{', '.nx-ix-tab{', '.nx-ix-tab.is-on{', 'body.nx.dark .nx-ix-tab.is-on{', '.nx-warsh-text .nx-ayah.is-jump', '.nx-hafs-text .nx-ayah.is-jump', '.nx-warsh-ap-rep text,']){
     assert.ok(css.includes(cls), 'CSS should define ' + cls);
   }
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v74'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v74'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v74';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v75'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v75'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v75';"));
 });
 
 test('Reciters grids note removed and version v74', () => {
@@ -1546,7 +1551,25 @@ test('Reciters grids note removed and version v74', () => {
   assert.ok(!html.includes('nx-rec-note'), 'note markup removed from index.html');
   assert.ok(!html.includes('اختر قارئاً ثم السورة للاستماع'), 'reciters note phrase removed');
   assert.ok(!css.includes('.nx-rec-note'), 'unused .nx-rec-note CSS rule removed');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v74'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v74'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v74';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v75'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v75'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v75';"));
+});
+
+test('Carte المصحف — ورش وحفص moved from وردي to the accueil between وردك الآن and تقدم الحفظ (v75)', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const sw = fs.readFileSync(require.resolve('../sw.js'), 'utf8');
+  const acc = html.slice(html.indexOf('<section class="section active" id="homeNew">'), html.indexOf('<section class="section" id="prayers">'));
+  const wird = acc.indexOf('class="nx-wird-card"');
+  const card = acc.indexOf('id="wardWarsh"');
+  const prog = acc.indexOf('id="homeProgCard"');
+  assert.ok(wird > 0 && card > wird && prog > card, 'accueil order: ' + [wird, card, prog].join(','));
+  assert.ok(acc.includes('<span class="nx-ward-quiz-title">المصحف — ورش وحفص</span>'));
+  assert.ok(acc.includes('id="wardWarsh" onclick="nxGo(\'warshHome\')"'));
+  const homeSeg = html.slice(html.indexOf('<section class="section" id="home">'), html.indexOf('<section class="section" id="mushaf">'));
+  assert.ok(!homeSeg.includes('id="wardWarsh"'), 'card no longer in وردي');
+  assert.ok(!html.includes('id="wardWarsh"') || (html.match(/id="wardWarsh"/g) || []).length === 1, 'single card');
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v75'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v75'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v75';"));
 });
