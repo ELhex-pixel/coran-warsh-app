@@ -2957,9 +2957,9 @@ function nxReadsForMushaf(kind){
 }
 const NX_READER_PROFILES = {
   warsh: { name: 'ورش', data: NX_WARSH_DATA_URL, riwaya: 'رواية ورش عن نافع', album: 'القرآن الكريم — رواية ورش عن نافع', reads: NX_WARSH_AUDIO_READS, font: '' },
-  shatibiyya: { name: 'الشاطبية', data: NX_WARSH_DATA_URL, riwaya: 'رواية ورش عن نافع من طريق الشاطبية', album: 'القرآن الكريم — رواية ورش عن نافع من طريق الشاطبية', reads: nxReadsForMushaf('shatibiyya'), font: '' },
-  tajwid: { name: 'التجويد الملون', data: NX_WARSH_DATA_URL, riwaya: 'رواية ورش عن نافع — التجويد الملون', album: 'القرآن الكريم — رواية ورش عن نافع', reads: nxReadsForMushaf('tajwid'), font: '' },
-  asbahani: { name: 'الأصبهاني', data: NX_ASBAHANI_DATA_URL, riwaya: 'رواية ورش عن نافع من طريق الأصبهاني', album: 'القرآن الكريم — رواية ورش عن نافع من طريق الأصبهاني', reads: nxReadsForMushaf('asbahani'), font: 'is-asbahani' }
+  shatibiyya: { name: 'الشاطبية', data: NX_WARSH_DATA_URL, riwaya: 'طريق الشاطبية', album: 'القرآن الكريم — رواية ورش عن نافع من طريق الشاطبية', reads: nxReadsForMushaf('shatibiyya'), font: '' },
+  tajwid: { name: 'التجويد الملون', data: NX_WARSH_DATA_URL, riwaya: 'التجويد الملون', album: 'القرآن الكريم — رواية ورش عن نافع', reads: nxReadsForMushaf('tajwid'), font: '' },
+  asbahani: { name: 'الأصبهاني', data: NX_ASBAHANI_DATA_URL, riwaya: 'طريق الأصبهاني', album: 'القرآن الكريم — رواية ورش عن نافع من طريق الأصبهاني', reads: nxReadsForMushaf('asbahani'), font: 'is-asbahani' }
 };
 let nxWarshProfile = 'warsh';
 let nxWarshDataUrl = NX_WARSH_DATA_URL;
