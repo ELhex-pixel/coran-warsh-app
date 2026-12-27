@@ -475,11 +475,11 @@ test('own TikTok and YouTube channels are linked without tracking parameters', (
     app.match(/const NX_OWN_CHANNELS = \{[\s\S]*?\};/)[0] +
     app.match(/function nxOwnChannelsHtml\(\)\{[\s\S]*?\n\}/)[0] +
     '\nthis.NX_OWN_CHANNELS = NX_OWN_CHANNELS; this.nxOwnChannelsHtml = nxOwnChannelsHtml;', sandbox);
-  assert.equal(sandbox.NX_OWN_CHANNELS.tiktok, 'https://www.tiktok.com/@anes_ss.31');
+  assert.equal(sandbox.NX_OWN_CHANNELS.tiktok, 'https://www.tiktok.com/@quran.abdelhafid');
   assert.equal(sandbox.NX_OWN_CHANNELS.youtube, 'https://www.youtube.com/channel/UCDqijfXNTBlQmB-wLOoExAg');
   const html = sandbox.nxOwnChannelsHtml();
   assert.match(html, /قناتنا/);
-  assert.match(html, /href="https:\/\/www\.tiktok\.com\/@anes_ss\.31"/);
+  assert.match(html, /href="https:\/\/www\.tiktok\.com\/@quran\.abdelhafid"/);
   assert.match(html, /href="https:\/\/www\.youtube\.com\/channel\/UCDqijfXNTBlQmB-wLOoExAg"/);
   assert.doesNotMatch(html, /_t=|_r=/);
 });
@@ -1041,5 +1041,5 @@ test('general quiz bank is enriched with dalail sources (v66)', () => {
   for(const [source, n] of Object.entries(hadithCounts)){
     assert.equal(questions.filter(item => item.source === source).length, n, source);
   }
-  assert.equal(html.indexOf("const APP_BUILD='quran-program-v66';") > 0, true);
+  assert.match(html, /const APP_BUILD='quran-program-v\d+';/);
 });

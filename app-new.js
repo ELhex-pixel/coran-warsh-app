@@ -272,7 +272,7 @@ function nxRenderLiveStatus(){
 
 /* قناتنا — روابط قناتي صاحب التطبيق (دون معاملات التتبع) */
 const NX_OWN_CHANNELS = {
-  tiktok:'https://www.tiktok.com/@anes_ss.31',
+  tiktok:'https://www.tiktok.com/@quran.abdelhafid',
   youtube:'https://www.youtube.com/channel/UCDqijfXNTBlQmB-wLOoExAg'
 };
 function nxOwnChannelsHtml(){
