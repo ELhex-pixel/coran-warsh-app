@@ -767,6 +767,8 @@ test('bottom navigation is a floating dark pill with a raised gold circle on the
   const circle = css.match(/body\.nx \.tab\.active \.tab-icon::before\{[^}]*\}/)[0];
   assert.match(circle, /width:48px;height:48px;border-radius:50%/);
   assert.match(circle, /linear-gradient\(150deg,#F4BA55 0%,#D48F2A 100%\)/);
+  assert.match(circle, /transform:translate\(-50%,-50%\)/);
+  assert.match(css, /body\.nx \.tab\.active \.tab-icon\{transform:translateY\(-18px\)\}/);
   assert.match(css, /body\.nx \.tab\.active \.tab-icon\{color:#fff\}/);
   assert.doesNotMatch(css, /rgba\(226,222,214,\.9\)/);
   assert.doesNotMatch(css, /body\.nx \.tab\.active \.tab-icon\{color:var\(--ngold\)\}/);

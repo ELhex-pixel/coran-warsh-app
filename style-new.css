@@ -215,7 +215,8 @@ body.nx .tab-icon .ic{position:relative;width:23px;height:23px}
 body.nx .tab-icon svg{position:relative;width:23px;height:23px;stroke-width:1.7}
 body.nx .tab.active{background:transparent;color:#F7DDAE;box-shadow:none}
 body.nx .tab.active .tab-icon{color:#fff}
-body.nx .tab.active .tab-icon::before{content:'';position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;transform:translate(-50%,calc(-50% - 18px));background:linear-gradient(150deg,#F4BA55 0%,#D48F2A 100%);box-shadow:0 8px 18px rgba(6,12,24,.42),0 0 0 4px rgba(255,255,255,.10)}
+body.nx .tab.active .tab-icon::before{content:'';position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(150deg,#F4BA55 0%,#D48F2A 100%);box-shadow:0 8px 18px rgba(6,12,24,.42),0 0 0 4px rgba(255,255,255,.10)}
+body.nx .tab.active .tab-icon{transform:translateY(-18px)}
 body.nx .tab.active .tab-icon .ic{width:25px;height:25px}
 body.nx .tab.active .tab-icon svg{width:25px;height:25px}
 body.nx .tab.active .tab-label{font-weight:700}
