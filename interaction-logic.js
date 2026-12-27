@@ -54,6 +54,27 @@
     };
   }
 
+  // Qibla sur l'arc de l'accueil : 0.5 = sommet (Kaaba), 0 = bout droit, 1 = bout gauche
+  function qiblaArcProgress(heading, bearing){
+    const raw = ((bearing - heading + 540) % 360) - 180;
+    const deviation = Math.max(-90, Math.min(90, raw));
+    return { progress: 0.5 - deviation / 180, deviation: raw, difference: Math.abs(raw) };
+  }
+
+  // Mode Qibla de l'arc : aligné à 5° près, réarmement au-delà de 10°, vibration une fois
+  function updateHeroQiblaHysteresis(armed, difference){
+    const aligned = difference <= 5;
+    const rearmed = difference > 10 ? true : armed;
+    return {
+      aligned,
+      armed: aligned && rearmed ? false : rearmed,
+      shouldVibrate: aligned && rearmed
+    };
+  }
+
+  function compassNeedsCalibration(accuracy){
+    return Number.isFinite(accuracy) && (accuracy < 0 || accuracy > 15);
+  }
   function pageFromSwipe(page, deltaX, scale, threshold){
     if(scale > 1.01 || Math.abs(deltaX) < (threshold || 48)) return null;
     return Math.max(1, Math.min(604, page + (deltaX > 0 ? 1 : -1)));
@@ -200,5 +221,5 @@
     return tabKey;
   }
 
-  return { normalizePrayerPreferences, angularDifference, compassHeadingFromEvent, updateAlignmentHysteresis, pageFromSwipe, pinchScale, doubleTapScale, buildTodayPlan, buildAdhanSchedule, shouldNotifyAppUpdate, sectionForTab };
+  return { normalizePrayerPreferences, angularDifference, compassHeadingFromEvent, updateAlignmentHysteresis, qiblaArcProgress, updateHeroQiblaHysteresis, compassNeedsCalibration, pageFromSwipe, pinchScale, doubleTapScale, buildTodayPlan, buildAdhanSchedule, shouldNotifyAppUpdate, sectionForTab };
 });
