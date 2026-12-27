@@ -239,7 +239,15 @@ test('Quran and hadith quiz questions include their sourced Arabic passages', ()
     typeof question.passage === 'string' && question.passage.length > 0 &&
     typeof question.sourceUrl === 'string' && question.sourceUrl.startsWith('https://')
   ));
-  assert.ok(questions.filter(question => question.topic === 'hadith').length >= 2);
+  assert.ok(questions.every(question =>
+    typeof question.source === 'string' && question.source.length > 0 &&
+    typeof question.sourceUrl === 'string' && question.sourceUrl.startsWith('https://') &&
+    !/[A-Za-z]/.test(question.q + question.explanation + (question.passage || ''))
+  ));
+  assert.ok(questions.length >= 30, 'expected an enriched general quiz bank');
+  assert.ok(questions.filter(question => question.topic === 'hadith').length >= 10);
+  assert.ok(questions.filter(question => question.topic === 'stories').length >= 6);
+  assert.ok(questions.filter(question => question.topic === 'surahs').length >= 7);
 });
 
 test('quiz quotes Quran passages and introduces hadith passages as prophetic speech', () => {
@@ -357,4 +365,16 @@ test('adhkar, duas, ruqya and friday texts are all sourced with Dalail/Shamela l
   assert.match(evening.text, /وَإِلَيْكَ النُّشُورُ$/);
   assert.match(evening.ref, /3391/);
   assert.match(app, /nx-dua-source[^>]*href="\$\{it\.sourceUrl\}"/);
+});
+
+test('live cards link to the requested Makkah and Madinah YouTube streams', () => {
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(app.match(/const NX_LIVE = \[[\s\S]*?\n\];/)[0] + '\nthis.NX_LIVE = NX_LIVE;', sandbox);
+  const makkah = sandbox.NX_LIVE.find(l => l.key === 'makkah');
+  const medina = sandbox.NX_LIVE.find(l => l.key === 'medina');
+  assert.equal(makkah.video, 'https://www.youtube.com/watch?v=IsJTAdC3-Jw');
+  assert.equal(medina.video, 'https://www.youtube.com/watch?v=N49rpEA5DiQ');
+  assert.match(app, /class="nx-live-link primary" href="\$\{l\.video\}"/);
 });
