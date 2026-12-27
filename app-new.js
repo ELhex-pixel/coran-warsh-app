@@ -759,11 +759,82 @@ function nxHeroAutoQibla(){
   }
   ask();
 }
-/* Réduction douce de l'en-tête fixe au défilement, sans décaler le contenu */
+/* En-tête fixe : réduit au défilement sur l'accueil, replié en haut sur les autres pages et déployé au glissement */
+let nxHeaderSec = '';
+let nxHeaderMode = '';
+let nxHeaderManual = 0; // pages secondaires : 0 = replié, 1 = déployé
+let nxHeaderExpandedH = 0;
+let nxHeaderCompactH = 0;
+let nxHeaderTween = 0;
+let nxHeaderCollapseCur = 0;
+let nxHdrDrag = null;
+let nxHeaderDragEndAt = 0;
+
+function nxHeaderApplyCollapse(p){
+  const header = document.getElementById('nxAppHeader');
+  if(!header) return;
+  p = Math.max(0, Math.min(1, p));
+  nxHeaderCollapseCur = p;
+  header.style.setProperty('--nx-collapse', p.toFixed(3));
+  header.classList.toggle('compact', p > 0.92);
+  if(nxHeaderMode === 'page'){
+    const spacer = document.getElementById('nxHeaderSpacer');
+    if(spacer && nxHeaderCompactH) spacer.style.height = nxHeaderCompactH + 'px';
+    const bar = document.getElementById('nxCompactBar');
+    if(bar) bar.setAttribute('aria-hidden', p > 0.5 ? 'false' : 'true');
+  }
+}
+function nxHeaderTweenCancel(){
+  if(nxHeaderTween){ cancelAnimationFrame(nxHeaderTween); nxHeaderTween = 0; }
+}
+function nxHeaderReduceMotion(){
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function nxHeaderSetManual(m, animate){
+  m = Math.max(0, Math.min(1, m));
+  nxHeaderManual = m;
+  nxHeaderTweenCancel();
+  const to = 1 - m;
+  if(animate === false || nxHeaderReduceMotion() || Math.abs(to - nxHeaderCollapseCur) < 0.001){
+    nxHeaderApplyCollapse(to);
+    return;
+  }
+  const from = nxHeaderCollapseCur, t0 = performance.now(), dur = 280;
+  const step = (t)=>{
+    const k = Math.min(1, (t - t0) / dur);
+    const ease = 1 - Math.pow(1 - k, 3);
+    nxHeaderApplyCollapse(from + (to - from) * ease);
+    nxHeaderTween = k < 1 ? requestAnimationFrame(step) : 0;
+  };
+  nxHeaderTween = requestAnimationFrame(step);
+}
+/* Réduction douce de l'en-tête fixe au défilement de l'accueil, sans décaler le contenu */
 function nxHeaderScrollNow(){
   const header = document.getElementById('nxAppHeader');
   if(!header) return;
+  const sec = document.querySelector('.section.active');
+  const secId = sec ? sec.id : '';
+  const mode = secId === 'homeNew' ? 'home' : 'page';
+  if(secId !== nxHeaderSec || mode !== nxHeaderMode){
+    const routeChanged = mode !== nxHeaderMode;
+    nxHeaderSec = secId;
+    nxHeaderMode = mode;
+    header.dataset.nxRoute = mode;
+    nxHeaderManual = 0;
+    nxHdrDrag = null;
+    nxHeaderTweenCancel();
+    const bar = document.getElementById('nxCompactBar');
+    if(bar) bar.setAttribute('aria-hidden', mode === 'page' ? 'false' : 'true');
+    if(mode === 'page') nxHeaderApplyCollapse(1);
+    if(routeChanged) nxSyncHeaderSpacer();
+  }
+  if(nxHeaderMode === 'page'){
+    // Pages secondaires : l'état ne dépend que du geste manuel, jamais du défilement de la page
+    if(!nxHeaderTween && !nxHdrDrag) nxHeaderApplyCollapse(1 - nxHeaderManual);
+    return;
+  }
   const p = Math.max(0, Math.min(1, (window.scrollY || 0) / 150));
+  nxHeaderCollapseCur = p;
   header.style.setProperty('--nx-collapse', p.toFixed(3));
   header.classList.toggle('compact', p > 0.92);
   const spacer = document.getElementById('nxHeaderSpacer');
@@ -775,7 +846,15 @@ function nxHeaderScrollNow(){
 let nxHeaderRaf = 0;
 function nxHeaderScroll(){
   if(nxHeaderRaf) return;
-  nxHeaderRaf = requestAnimationFrame(()=>{ nxHeaderRaf = 0; nxHeaderScrollNow(); });
+  nxHeaderRaf = requestAnimationFrame(()=>{
+    nxHeaderRaf = 0;
+    if(nxHeaderMode === 'page' && nxHeaderManual > 0 && !nxHdrDrag && !nxHeaderTween){
+      // défiler la page referme l'en-tête déployé ; il ne s'ouvre jamais au défilement
+      nxHeaderSetManual(0, true);
+      return;
+    }
+    nxHeaderScrollNow();
+  });
 }
 /* Hauteur de l'en-tête déployé → espace réservé constant (évite tout saut au scroll) */
 let nxLastHeaderH = 0;
@@ -788,12 +867,73 @@ function nxSyncHeaderSpacer(){
   header.style.setProperty('--nx-collapse','0');
   header.classList.remove('compact');
   const h = Math.ceil(header.getBoundingClientRect().height);
-  if(h > 0 && h !== nxLastHeaderH){
-    nxLastHeaderH = h;
-    spacer.style.height = h + 'px';
+  header.style.setProperty('--nx-collapse','1');
+  header.classList.add('compact');
+  const hMin = Math.ceil(header.getBoundingClientRect().height);
+  if(h > 0){
+    nxHeaderExpandedH = h;
+    if(h !== nxLastHeaderH){ nxLastHeaderH = h; if(nxHeaderMode !== 'page') spacer.style.height = h + 'px'; }
   }
+  if(hMin > 0) nxHeaderCompactH = hMin;
   header.style.setProperty('--nx-collapse', prev || '0');
   header.classList.toggle('compact', wasCompact);
+  if(nxHeaderMode === 'page' && hMin > 0) spacer.style.height = hMin + 'px';
+}
+/* Pages secondaires : glissement vertical sur la zone de l'en-tête uniquement */
+function nxHeaderExpandSpan(){
+  return Math.max(140, (nxHeaderExpandedH || 360) - (nxHeaderCompactH || 88));
+}
+function nxHeaderDragStart(e){
+  if(nxHeaderMode !== 'page') return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  nxHeaderTweenCancel();
+  nxHeaderManual = 1 - nxHeaderCollapseCur;
+  nxHdrDrag = { id:e.pointerId, y0:e.clientY, lastY:e.clientY, from:nxHeaderManual, moved:false, t0:performance.now() };
+}
+function nxHeaderDragMove(e){
+  const d = nxHdrDrag;
+  if(!d || e.pointerId !== d.id) return;
+  d.lastY = e.clientY;
+  const dy = e.clientY - d.y0;
+  if(!d.moved){
+    if(Math.abs(dy) < 6) return;
+    d.moved = true;
+    const header = document.getElementById('nxAppHeader');
+    if(header){
+      header.classList.add('nx-dragging');
+      try{ header.setPointerCapture(e.pointerId); }catch(err){}
+    }
+  }
+  e.preventDefault();
+  nxHeaderSetManual(d.from + dy / nxHeaderExpandSpan(), false);
+}
+function nxHeaderDragEnd(e){
+  const d = nxHdrDrag;
+  if(!d || e.pointerId !== d.id) return;
+  nxHdrDrag = null;
+  const header = document.getElementById('nxAppHeader');
+  if(header) header.classList.remove('nx-dragging');
+  if(!d.moved) return;
+  nxHeaderDragEndAt = performance.now();
+  const dy = d.lastY - d.y0;
+  const v = dy / Math.max(1, performance.now() - d.t0);
+  const target = Math.abs(v) > 0.35 ? (v > 0 ? 1 : 0) : (nxHeaderManual >= 0.5 ? 1 : 0);
+  nxHeaderSetManual(target, true);
+}
+function nxHeaderRouteBind(){
+  const header = document.getElementById('nxAppHeader');
+  if(!header || header.dataset.nxBound) return;
+  header.dataset.nxBound = '1';
+  header.addEventListener('pointerdown', nxHeaderDragStart);
+  header.addEventListener('pointermove', nxHeaderDragMove);
+  header.addEventListener('pointerup', nxHeaderDragEnd);
+  header.addEventListener('pointercancel', nxHeaderDragEnd);
+  header.addEventListener('click', (e)=>{
+    if(nxHeaderMode === 'page' && nxHeaderDragEndAt && performance.now() - nxHeaderDragEndAt < 400){
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
 }
 /* Cadran de la Qibla : anneau gradué, points cardinaux arabes (ش ق ج غ) qui tournent avec le cadran */
 function nxCompassRoseSvg(){
@@ -2021,6 +2161,7 @@ function nxInit(){
   nxBuildCompassRose();
   nxSyncHeaderSpacer();
   nxHeaderScrollNow();
+  nxHeaderRouteBind();
   nxRefresh();
   nxCheckPrayerAlerts();
   nxMaybeStartLocationWatch();
