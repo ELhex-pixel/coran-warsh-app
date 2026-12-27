@@ -425,3 +425,19 @@ test('evening adhkar, revelation causes and Quran benefits are all sourced with 
     assert.equal(state.nx.contentView, key);
   }
 });
+
+test('own TikTok and YouTube channel slots are configurable without invented links', () => {
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(app.match(/const NX_LIVE_ICON = [^\n]+;/)[0] +
+    app.match(/const NX_OWN_CHANNELS = \{[\s\S]*?\};/)[0] +
+    app.match(/function nxOwnChannelsHtml\(\)\{[\s\S]*?\n\}/)[0] +
+    '\nthis.NX_OWN_CHANNELS = NX_OWN_CHANNELS; this.nxOwnChannelsHtml = nxOwnChannelsHtml;', sandbox);
+  assert.equal(sandbox.NX_OWN_CHANNELS.tiktok, '');
+  assert.equal(sandbox.NX_OWN_CHANNELS.youtube, '');
+  assert.equal(sandbox.nxOwnChannelsHtml(), '');
+  sandbox.NX_OWN_CHANNELS.tiktok = 'https://www.tiktok.com/@example';
+  assert.match(sandbox.nxOwnChannelsHtml(), /قناتنا/);
+  assert.match(sandbox.nxOwnChannelsHtml(), /https:\/\/www\.tiktok\.com\/@example/);
+});
