@@ -344,12 +344,13 @@ test('adhkar, duas, ruqya and friday texts are all sourced with Dalail/Shamela l
   const sandbox = {};
   vm.createContext(sandbox);
   vm.runInContext(app.match(/const NX_ADHKAR = \[[\s\S]*?\n\];/)[0] +
+    app.match(/const NX_ADHKAR_GENERAL = \[[\s\S]*?\n\];/)[0] +
     app.match(/const NX_DUAS = \[[\s\S]*?\n\];/)[0] +
     app.match(/const NX_RUQYA = \[[\s\S]*?\n\];/)[0] +
     app.match(/const NX_FRIDAY = \[[\s\S]*?\n\];/)[0] +
-    '\nthis.data = { NX_ADHKAR, NX_DUAS, NX_RUQYA, NX_FRIDAY };', sandbox);
+    '\nthis.data = { NX_ADHKAR, NX_ADHKAR_GENERAL, NX_DUAS, NX_RUQYA, NX_FRIDAY };', sandbox);
   for (const [name, items] of Object.entries(sandbox.data)) {
-    assert.ok(items.length >= 3, `${name} should have entries`);
+    assert.ok(items.length >= 2, `${name} should have entries`);
     for (const [i, it] of items.entries()) {
       assert.match(it.text, /[\u0600-\u06FF]/, `${name}[${i}] should contain Arabic text`);
       assert.doesNotMatch(it.text, /[A-Za-z]/, `${name}[${i}] should not have Latin characters`);
@@ -358,6 +359,8 @@ test('adhkar, duas, ruqya and friday texts are all sourced with Dalail/Shamela l
     }
   }
   const [morning, evening] = sandbox.data.NX_ADHKAR;
+  assert.equal(sandbox.data.NX_ADHKAR.length, 2, 'الأذكار should contain only morning and evening');
+  assert.equal(sandbox.data.NX_ADHKAR_GENERAL.length, 6);
   assert.equal(morning.cat, 'صباح');
   assert.match(morning.text, /وَإِلَيْكَ المَصِيرُ$/);
   assert.match(morning.ref, /3391/);
@@ -391,12 +394,12 @@ test('evening adhkar, revelation causes and Quran benefits are all sourced with 
   }
   vm.runInContext(app.match(/const NX_CONTENT_VIEWS = \[[\s\S]*?\n\];/)[0] + '\nthis.NX_CONTENT_VIEWS = NX_CONTENT_VIEWS;', sandbox);
   const keys = sandbox.NX_CONTENT_VIEWS.map(v => v.key);
-  for (const key of ['evening', 'revelation', 'benefits']) {
+  for (const key of ['evening', 'adhkar-general', 'revelation', 'benefits']) {
     assert.ok(keys.includes(key), `content view ${key} should be registered`);
     assert.match(app, new RegExp(`'${key}'`));
     assert.match(html, new RegExp(`nxGo\\('content',\\{view:'${key}'\\}\\)`));
   }
-  assert.match(app, /out\.contentView = \[[^\]]*'evening'[^\]]*'revelation'[^\]]*'benefits'/);
+  assert.match(app, /out\.contentView = \[[^\]]*'evening'[^\]]*'adhkar-general'[^\]]*'revelation'[^\]]*'benefits'/);
   for (const [name, items] of Object.entries({
     NX_EVENING: sandbox.NX_EVENING,
     NX_REVELATION: sandbox.NX_REVELATION,
@@ -419,7 +422,7 @@ test('evening adhkar, revelation causes and Quran benefits are all sourced with 
   assert.match(app, /class="nx-dua-extra"/);
   assert.match(app, /it\.quranUrl \? `<a class="nx-dua-source"/);
   const normalize = loadPrayerNormalizer();
-  for (const key of ['evening', 'revelation', 'benefits']) {
+  for (const key of ['evening', 'adhkar-general', 'revelation', 'benefits']) {
     const state = { nx: { contentView: key } };
     normalize(state);
     assert.equal(state.nx.contentView, key);
