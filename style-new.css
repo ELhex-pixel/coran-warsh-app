@@ -1919,3 +1919,7 @@ body.nx.mushaf-fullscreen .mushaf-fullscreen-checks .check-chip.mushaf-listen-ch
 body.mushaf-fullscreen .mushaf-fullscreen-checks{gap:4px}
 body.mushaf-fullscreen .mushaf-fullscreen-checks .check-chip{padding:8px 8px;gap:6px}
 .mushaf-listen-chip svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* v80 : accès direct au المصحف النصي depuis le plein écran (chip قراءة) */
+body.nx.mushaf-fullscreen .mushaf-fullscreen-checks .check-chip.mushaf-read-chip{background:linear-gradient(150deg,#F4BA55 0%,#D48F2A 100%);border-color:transparent;color:#231a0b;height:42px;justify-content:center}
+.mushaf-read-chip svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
