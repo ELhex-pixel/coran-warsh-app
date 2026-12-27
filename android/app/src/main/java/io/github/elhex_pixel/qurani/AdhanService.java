@@ -80,6 +80,7 @@ public class AdhanService extends Service {
     }
 
     private void play(AdhanScheduler.Item it) {
+        releasePlayback();
         boolean audio = "audio".equals(it.mode) && it.track > 0;
         boolean vibrate = !"silent".equals(it.mode);
         if (vibrate) startVibration();
@@ -94,12 +95,14 @@ public class AdhanService extends Service {
                 mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
                 afd.close();
                 mp.setOnCompletionListener(m -> {
-                    try { m.release(); } catch (Exception ignored) {}
+                    if (player != m) return;
                     player = null;
+                    try { m.release(); } catch (Exception ignored) {}
                     stopPlayback();
                     stopSelf();
                 });
                 mp.setOnErrorListener((m, what, extra) -> {
+                    if (player != m) return true;
                     stopPlayback();
                     stopSelf();
                     return true;
@@ -142,12 +145,15 @@ public class AdhanService extends Service {
         } catch (Exception ignored) {}
     }
 
-    private void stopPlayback() {
+    private void releasePlayback() {
         handler.removeCallbacksAndMessages(null);
-        if (player != null) {
-            try { player.stop(); } catch (Exception ignored) {}
-            try { player.release(); } catch (Exception ignored) {}
-            player = null;
+        MediaPlayer p = player;
+        player = null;
+        if (p != null) {
+            try { p.setOnCompletionListener(null); } catch (Exception ignored) {}
+            try { p.setOnErrorListener(null); } catch (Exception ignored) {}
+            try { p.stop(); } catch (Exception ignored) {}
+            try { p.release(); } catch (Exception ignored) {}
         }
         if (vibrator != null) {
             try { vibrator.cancel(); } catch (Exception ignored) {}
@@ -157,6 +163,10 @@ public class AdhanService extends Service {
             try { if (wakeLock.isHeld()) wakeLock.release(); } catch (Exception ignored) {}
             wakeLock = null;
         }
+    }
+
+    private void stopPlayback() {
+        releasePlayback();
         try {
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm != null) nm.cancel(AdhanScheduler.NOTIFICATION_ID);
