@@ -1238,7 +1238,7 @@ test('Warsh text mushaf audio: 17 Warsh reads with ayah timings (mp3quran), play
   assert.ok(app.includes('  nxWarshAudioOnShow(s.no, opts);'));
   assert.ok(app.includes('  nxWarshAudioFollow(no);'));
   assert.ok(app.includes("if(rd && !rd.classList.contains('hidden')){ nxWarshReadsClose(); return; }"));
-  assert.ok(app.includes('  nxWarshSel = 0;\n  nxWarshAudioStop();\n  nxWarshReadsClose();\n}'));
+  assert.ok(app.includes('  nxWarshSel = 0;\n  nxWarshAudioStop();\n  nxWarshReadsClose();\n  nxWarshRepClose();\n}'));
   assert.ok(app.includes('  if(nxQCur && nxQAudio && !nxQAudio.paused) nxQuranStop();'));
   assert.ok(app.includes("if(next){ nxWarshShow(next, {autoplay: true}); return; }"));
   assert.ok(app.includes("if(!nxWarshAudioLoad(readId, no, wantPlay, 0)) nxWarshAudioStop();"));
@@ -1259,4 +1259,37 @@ test('Warsh text mushaf audio: 17 Warsh reads with ayah timings (mp3quran), play
   }
   assert.ok(css.includes('.nx-warsh-bar{bottom:calc(68px + env(safe-area-inset-bottom))}'));
   assert.match(html, /const APP_BUILD='quran-program-v\d+';/);
+});
+
+test('Warsh text mushaf follows the current ayah with timings, tap plays at that ayah, A-B repeat with adjustable count (v71)', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+  for(const fn of ['nxWarshAudioResume', 'nxWarshAbTick', 'nxWarshAbMark', 'nxWarshAbPaint', 'nxWarshRepBounds', 'nxWarshRepPaint', 'nxWarshRepOpen', 'nxWarshRepClose', 'nxWarshRepStep', 'nxWarshRepStart', 'nxWarshRepToggle']){
+    assert.ok(new RegExp('function ' + fn + '\\(').test(app), fn + ' should exist');
+  }
+  assert.ok(app.includes('let nxWA = { read: 0, surah: 0, loaded: false, loading: false, timing: null, cur: 0, pendingSeek: null, startAya: 0, ab: null };'));
+  assert.ok(app.includes('let nxWarshRep = { a: 1, b: 1, n: 3 };'));
+  assert.ok(app.includes('    if(nxWA.ab) nxWarshAbTick(a);'));
+  assert.ok(app.includes('  nxWA.startAya = Number(startAya) > 0 ? Number(startAya) : 0;\n  nxWA.ab = null;'));
+  assert.ok(app.includes('  nxWarshAudioOnShow(s.no, opts);\n  nxWarshAbPaint();\n}'));
+  assert.ok(app.includes("  const rp = document.getElementById('nxWarshRep');\n  if(rp && !rp.classList.contains('hidden')){ nxWarshRepClose(); return; }"));
+  assert.ok(app.includes('  if(!nxWA.loaded || nxWA.surah !== surah || nxWA.read !== readId){\n    if(!nxWarshAudioLoad(readId, surah, true, no)) nxWarshAudioStop();\n    return;\n  }'));
+  assert.ok(app.includes('  if(nxWA.ab && (no < nxWA.ab.a || no > nxWA.ab.b)){ nxWA.ab = null; nxWarshAbPaint(); }'));
+  assert.ok(app.includes('  nxWarshAudioResume();\n}'));
+  assert.ok(app.includes('  nxWarshSel = 0;\n  nxWarshAudioStop();\n  nxWarshReadsClose();\n  nxWarshRepClose();\n}'));
+  assert.ok(app.includes('function nxWarshRepStep(which, d){'));
+  assert.ok(app.includes("  if(which === 'n') nxWarshRep.n = Math.max(1, Math.min(20, nxWarshRep.n + d));"));
+  const v69 = app.slice(app.indexOf('const NX_WARSH_DATA_URL'));
+  assert.ok(!/SURAHS/.test(v69), 'Warsh reader must not reuse the Hafs SURAHS table');
+  const ov = html.slice(html.indexOf('<div class="nx-warsh hidden" id="nxWarsh"'), html.indexOf('<input type="file" id="nxAvatarFile"'));
+  for(const marker of ['id="nxWarshApAb"', 'id="nxWarshApRep"', 'onclick="nxWarshRepOpen()"', 'id="nxWarshRep"', 'id="nxWarshRepSura"', 'id="nxWarshRepA"', 'id="nxWarshRepB"', 'id="nxWarshRepN"', 'id="nxWarshRepInfo"', 'id="nxWarshRepGo"', 'onclick="nxWarshRepToggle()"', "onclick=\"nxWarshRepStep('a',-1)\"", "onclick=\"nxWarshRepStep('b',1)\"", "onclick=\"nxWarshRepStep('n',-1)\"", 'onclick="nxWarshRepClose()"']){
+    assert.ok(ov.includes(marker), 'reader repeat markup keeps ' + marker);
+  }
+  assert.ok(ov.indexOf('id="nxWarshRep"') > ov.indexOf('id="nxWarshReads"'));
+  for(const cls of ['.nx-warsh-ap-ab{', '.nx-warsh-ap-rep{', '.nx-warsh-ap-rep.is-on{', '.nx-warsh-text .nx-ayah.is-ab{', 'body.nx.dark .nx-warsh-text .nx-ayah.is-ab{', '.nx-warsh-rep-body{', '.nx-warsh-rep-row{', '.nx-warsh-step-btn{', '.nx-warsh-step-val{', '.nx-warsh-rep-info{', '.nx-warsh-rep-go{', '.nx-warsh-rep-go.is-stop{']){
+    assert.ok(css.includes(cls), 'CSS should define ' + cls);
+  }
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v71'));
+  assert.ok(fs.readFileSync(require.resolve('../sw.js'), 'utf8').includes("CACHE_NAME = 'quran-program-v71'"));
 });

@@ -2525,6 +2525,8 @@ function nxWarshKey(e){
   if(!ov || ov.classList.contains('hidden')) return;
   const rd = document.getElementById('nxWarshReads');
   if(rd && !rd.classList.contains('hidden')){ nxWarshReadsClose(); return; }
+  const rp = document.getElementById('nxWarshRep');
+  if(rp && !rp.classList.contains('hidden')){ nxWarshRepClose(); return; }
   const idx = document.getElementById('nxWarshIndex');
   if(idx && !idx.classList.contains('hidden')) nxWarshIndexClose();
   else nxWarshClose();
@@ -2585,6 +2587,7 @@ function nxWarshShow(no, opts){
   const sc = document.getElementById('nxWarshScroll');
   if(sc) sc.scrollTop = 0;
   nxWarshAudioOnShow(s.no, opts);
+  nxWarshAbPaint();
 }
 function nxWarshBar(show){
   const bar = document.getElementById('nxWarshBar');
@@ -2678,6 +2681,7 @@ function nxWarshIndexToggle(){
   if(!p || !nxWarshList) return;
   if(p.classList.contains('hidden')){
     nxWarshReadsClose();
+    nxWarshRepClose();
     nxWarshMarkIndex();
     p.classList.remove('hidden');
     const cur = p.querySelector('.nx-warsh-su.is-cur');
@@ -2701,6 +2705,7 @@ function nxWarshClose(){
   nxWarshSel = 0;
   nxWarshAudioStop();
   nxWarshReadsClose();
+  nxWarshRepClose();
 }
 
 /* ---------- v70 : تلاوة المصحف النصي (ورش) — توقيت الآيات عبر mp3quran.net ---------- */
@@ -2726,7 +2731,8 @@ const NX_WARSH_AUDIO_READS = [
 ];
 NX_WARSH_AUDIO_READS.forEach(r=>{ const base = NX_QURAN_RECITERS.find(q=>q.server === r.server); if(base && base.surahs) r.surahs = base.surahs; });
 let nxWAudio = null;
-let nxWA = { read: 0, surah: 0, loaded: false, loading: false, timing: null, cur: 0, pendingSeek: null, startAya: 0 };
+let nxWA = { read: 0, surah: 0, loaded: false, loading: false, timing: null, cur: 0, pendingSeek: null, startAya: 0, ab: null };
+let nxWarshRep = { a: 1, b: 1, n: 3 };
 const nxWTimingCache = new Map();
 
 function nxWarshReadById(id){ return NX_WARSH_AUDIO_READS.find(r=>r.id === Number(id)) || null; }
@@ -2854,6 +2860,7 @@ function nxWarshAudioTick(){
   if(nxWA.timing && nxWA.timing.length){
     const cur = nxWarshTimingAyah(nxWA.timing, a.currentTime);
     if(cur !== nxWA.cur) nxWarshRecAyah(cur);
+    if(nxWA.ab) nxWarshAbTick(a);
   }
 }
 function nxWarshAudioLoad(readId, surah, autoplay, startAya){
@@ -2865,9 +2872,11 @@ function nxWarshAudioLoad(readId, surah, autoplay, startAya){
   if(nxQCur) nxQuranStop();
   const a = nxWarshAudioEl();
   nxWA.read = r.id; nxWA.surah = no; nxWA.loaded = true; nxWA.loading = true; nxWA.timing = null; nxWA.pendingSeek = null;
-  nxWA.startAya = Number(startAya) > 1 ? Number(startAya) : 0;
+  nxWA.startAya = Number(startAya) > 0 ? Number(startAya) : 0;
+  nxWA.ab = null;
   state.nx.warshRead = r.id; saveState();
   nxWarshRecAyah(0);
+  nxWarshAbPaint();
   try{ a.pause(); }catch(e){}
   a.src = r.server + String(no).padStart(3, '0') + '.mp3';
   nxWarshMediaSet(r, no);
@@ -2877,9 +2886,11 @@ function nxWarshAudioLoad(readId, surah, autoplay, startAya){
     if(!nxWA.loaded || nxWA.read !== r.id || nxWA.surah !== no) return;
     nxWA.timing = list;
     if(nxWA.startAya){
-      const hit = list.find(x=>x.a === nxWA.startAya);
+      const want = nxWA.startAya;
       nxWA.startAya = 0;
+      const hit = list.find(x=>x.a === want);
       if(hit) nxWarshAudioSeekTo(hit.s);
+      else if(!list.length && want > 1) showToast('توقيت هذه السورة غير متوفر — التشغيل من بداية السورة');
     }
     nxWarshAudioTick();
   });
@@ -2906,27 +2917,24 @@ function nxWarshAudioToggle(){
   }
   if(a.paused || a.ended){
     if(a.ended) nxWarshAudioSeekTo(0);
-    const p = a.play();
-    if(p && typeof p.catch === 'function') p.catch(err=>{
-      if(err && err.name === 'AbortError') return;
-      nxWarshAudioPaintState();
-      showToast('تعذّر تشغيل التلاوة — تحقق من اتصالك بالإنترنت');
-    });
+    nxWarshAudioResume();
   } else {
     a.pause();
   }
 }
 function nxWarshAudioStop(){
-  nxWA.loaded = false; nxWA.loading = false; nxWA.timing = null; nxWA.pendingSeek = null; nxWA.startAya = 0; nxWA.surah = 0;
+  nxWA.loaded = false; nxWA.loading = false; nxWA.timing = null; nxWA.pendingSeek = null; nxWA.startAya = 0; nxWA.surah = 0; nxWA.ab = null;
   const a = nxWAudio;
   if(a){ try{ a.pause(); a.removeAttribute('src'); a.load(); }catch(e){} }
   nxWarshRecAyah(0);
+  nxWarshAbPaint();
   nxWarshAudioPaintState();
   nxWarshAudioPaintTime();
   if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; }catch(e){} }
 }
 function nxWarshAudioEnded(){
   if(!nxWA.loaded) return;
+  if(nxWA.ab){ nxWA.ab = null; nxWarshAbPaint(); }
   const r = nxWarshReadById(nxWA.read);
   const next = nxWarshReadNextSurah(r, nxWA.surah);
   if(next){ nxWarshShow(next, {autoplay: true}); return; }
@@ -2942,14 +2950,22 @@ function nxWarshAudioOnShow(no, opts){
   if(!nxWarshAudioLoad(readId, no, wantPlay, 0)) nxWarshAudioStop();
 }
 function nxWarshAudioFollow(ayaNo){
-  if(!nxWA.loaded || nxWA.surah !== nxWarshCur) return;
   const no = Number(ayaNo);
+  const surah = nxWarshCur || 1;
+  const readId = nxWarshReadId();
+  if(!nxWA.loaded || nxWA.surah !== surah || nxWA.read !== readId){
+    if(!nxWarshAudioLoad(readId, surah, true, no)) nxWarshAudioStop();
+    return;
+  }
+  if(nxWA.ab && (no < nxWA.ab.a || no > nxWA.ab.b)){ nxWA.ab = null; nxWarshAbPaint(); }
   if(nxWA.timing){
     const hit = nxWA.timing.find(x=>x.a === no);
     if(hit){ nxWarshAudioSeekTo(hit.s); nxWarshAudioTick(); }
+    else if(!nxWA.timing.length && no > 1) showToast('توقيت هذه السورة غير متوفر — التشغيل من بداية السورة');
   } else {
     nxWA.startAya = no;
   }
+  nxWarshAudioResume();
 }
 function nxWarshAudioSeekEv(e){
   const a = nxWAudio;
@@ -2984,6 +3000,7 @@ function nxWarshReadsOpen(){
   const p = document.getElementById('nxWarshReads');
   if(!p) return;
   nxWarshIndexClose();
+  nxWarshRepClose();
   nxWarshReadsRender();
   p.classList.remove('hidden');
   const cur = p.querySelector('.nx-warsh-rd.is-cur');
@@ -3023,4 +3040,152 @@ function nxWarshMediaSession(){
   set('previoustrack', ()=>{ if(nxWA.loaded) nxWarshStep(-1); });
   set('nexttrack', ()=>{ if(nxWA.loaded) nxWarshStep(1); });
   set('seekto', ev=>{ if(ev && ev.seekTime != null) nxWarshAudioSeekTo(ev.seekTime); });
+}
+
+/* ---------- v71 : suivi du verset en cours, appui = lecture à cet endroit, répétition أ–ب ---------- */
+function nxWarshAudioResume(){
+  const a = nxWAudio;
+  if(!a || !nxWA.loaded) return;
+  if(!a.paused && !a.ended) return;
+  const p = a.play();
+  if(p && typeof p.catch === 'function') p.catch(err=>{
+    if(err && err.name === 'AbortError') return;
+    nxWarshAudioPaintState();
+    showToast('تعذّر تشغيل التلاوة — تحقق من اتصالك بالإنترنت');
+  });
+}
+function nxWarshAbTick(a){
+  const ab = nxWA.ab;
+  const list = nxWA.timing || [];
+  const x = list.find(v=>v.a === ab.a);
+  const y = list.find(v=>v.a === ab.b);
+  if(!x || !y){ nxWA.ab = null; nxWarshAbPaint(); return; }
+  if(a.currentTime < y.e) return;
+  if(ab.done + 1 < ab.max){
+    ab.done++;
+    nxWarshAudioSeekTo(x.s);
+    nxWarshRecAyah(ab.a);
+    nxWarshAbPaint();
+  } else {
+    nxWA.ab = null;
+    nxWarshAbPaint();
+    showToast('انتهى تكرار المقطع ✓');
+  }
+}
+function nxWarshAbMark(){
+  const box = document.getElementById('nxWarshText');
+  if(!box) return;
+  const ab = nxWA.loaded ? nxWA.ab : null;
+  const same = !!(ab && nxWA.surah === nxWarshCur);
+  box.querySelectorAll('.nx-ayah.is-ab').forEach(el=>el.classList.remove('is-ab'));
+  if(!same) return;
+  box.querySelectorAll('.nx-ayah').forEach(el=>{
+    const n = Number(el.dataset.aya);
+    if(n >= ab.a && n <= ab.b) el.classList.add('is-ab');
+  });
+}
+function nxWarshAbPaint(){
+  const ab = nxWA.ab;
+  const on = !!(ab && nxWA.loaded);
+  const btn = document.getElementById('nxWarshApRep');
+  if(btn){ btn.classList.toggle('is-on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  const chip = document.getElementById('nxWarshApAb');
+  if(chip){
+    if(on){ chip.textContent = (ab.done + 1) + '/' + ab.max; chip.classList.remove('hidden'); }
+    else chip.classList.add('hidden');
+  }
+  nxWarshAbMark();
+  nxWarshRepPaint();
+}
+function nxWarshRepBounds(s){
+  const lo = Number(s.ayat[0].aya_no), hi = Number(s.ayat[s.ayat.length - 1].aya_no);
+  nxWarshRep.n = Math.max(1, Math.min(20, Math.round(Number(nxWarshRep.n) || 3)));
+  nxWarshRep.a = Math.max(lo, Math.min(hi, Math.round(Number(nxWarshRep.a) || lo)));
+  nxWarshRep.b = Math.max(nxWarshRep.a, Math.min(hi, Math.round(Number(nxWarshRep.b) || nxWarshRep.a)));
+  return {lo: lo, hi: hi};
+}
+function nxWarshRepPaint(){
+  const s = nxWarshSuraByNo(nxWarshCur);
+  const su = document.getElementById('nxWarshRepSura');
+  if(su) su.textContent = s ? ('سورة ' + s.name + ' • ' + s.count + ' آية') : '';
+  const aEl = document.getElementById('nxWarshRepA'), bEl = document.getElementById('nxWarshRepB'), nEl = document.getElementById('nxWarshRepN');
+  if(aEl) aEl.textContent = String(nxWarshRep.a);
+  if(bEl) bEl.textContent = String(nxWarshRep.b);
+  if(nEl) nEl.textContent = String(nxWarshRep.n);
+  const info = document.getElementById('nxWarshRepInfo');
+  if(info){
+    if(nxWA.ab) info.textContent = 'التكرار جارٍ: من الآية ' + nxWA.ab.a + ' إلى ' + nxWA.ab.b + ' — ' + (nxWA.ab.done + 1) + '/' + nxWA.ab.max;
+    else if(nxWarshRep.b === nxWarshRep.a) info.textContent = 'اختر آية النهاية (ب) بعد آية البداية (أ)';
+    else info.textContent = 'يُعاد المقطع ' + nxWarshRep.n + ' مرة ثم تستمر التلاوة';
+  }
+  const go = document.getElementById('nxWarshRepGo');
+  if(go){ go.textContent = nxWA.ab ? 'إيقاف التكرار' : 'ابدأ التكرار'; go.classList.toggle('is-stop', !!nxWA.ab); }
+}
+function nxWarshRepOpen(){
+  const s = nxWarshSuraByNo(nxWarshCur);
+  if(!s) return;
+  nxWarshIndexClose();
+  nxWarshReadsClose();
+  if(nxWA.ab){
+    nxWarshRep = { a: nxWA.ab.a, b: nxWA.ab.b, n: nxWA.ab.max };
+  } else {
+    const lo = Number(s.ayat[0].aya_no), hi = Number(s.ayat[s.ayat.length - 1].aya_no);
+    let a = Number(nxWarshSel || nxWA.cur) || lo;
+    a = Math.max(lo, Math.min(hi, a));
+    let b = Math.min(hi, a + 1);
+    if(b < a) b = a;
+    nxWarshRep = { a: a, b: b, n: nxWarshRep.n || 3 };
+  }
+  nxWarshRepPaint();
+  const p = document.getElementById('nxWarshRep');
+  if(p) p.classList.remove('hidden');
+}
+function nxWarshRepClose(){
+  const p = document.getElementById('nxWarshRep');
+  if(p) p.classList.add('hidden');
+}
+function nxWarshRepStep(which, d){
+  const s = nxWarshSuraByNo(nxWarshCur);
+  if(!s) return;
+  const bd = nxWarshRepBounds(s);
+  if(which === 'n') nxWarshRep.n = Math.max(1, Math.min(20, nxWarshRep.n + d));
+  else if(which === 'a'){ nxWarshRep.a = Math.max(bd.lo, Math.min(bd.hi, nxWarshRep.a + d)); if(nxWarshRep.b < nxWarshRep.a) nxWarshRep.b = nxWarshRep.a; }
+  else if(which === 'b') nxWarshRep.b = Math.max(nxWarshRep.a, Math.min(bd.hi, nxWarshRep.b + d));
+  if(nxWA.ab){ nxWA.ab.a = nxWarshRep.a; nxWA.ab.b = nxWarshRep.b; nxWA.ab.max = nxWarshRep.n; nxWarshAbPaint(); }
+  nxWarshRepPaint();
+}
+function nxWarshRepStart(){
+  const s = nxWarshSuraByNo(nxWarshCur);
+  if(!s) return;
+  nxWarshRepBounds(s);
+  const rep = { a: nxWarshRep.a, b: nxWarshRep.b, n: nxWarshRep.n };
+  const surah = s.no;
+  const readId = nxWarshReadId();
+  const r = nxWarshReadById(readId);
+  if(!r) return;
+  if(!nxWarshReadHasSurah(r, surah)){ showToast('سورة ' + nxWarshSuraName(surah) + ' غير متوفرة لدى ' + r.name); return; }
+  if(navigator.onLine === false){ showToast('التلاوة تحتاج اتصالاً بالإنترنت'); return; }
+  nxWarshTiming(readId, surah).then(list=>{
+    if(nxWarshCur !== surah) return;
+    if(!list.length){ showToast('توقيت هذه السورة غير متوفر لهذا القارئ — التكرار يحتاج التوقيت'); return; }
+    const x = list.find(v=>v.a === rep.a);
+    const y = list.find(v=>v.a === rep.b);
+    if(!x || !y) return;
+    if(nxWA.loaded && nxWA.surah === surah && nxWA.read === readId && nxWA.timing && nxWA.timing.length){
+      nxWA.ab = { a: rep.a, b: rep.b, max: rep.n, done: 0 };
+      nxWarshAudioSeekTo(x.s);
+      nxWarshRecAyah(rep.a);
+      nxWarshAbPaint();
+      nxWarshAudioResume();
+    } else {
+      if(!nxWarshAudioLoad(readId, surah, true, rep.a)) return;
+      nxWA.ab = { a: rep.a, b: rep.b, max: rep.n, done: 0 };
+      nxWarshAbPaint();
+    }
+    nxWarshRepClose();
+  });
+}
+function nxWarshRepToggle(){
+  if(nxWA.ab){ nxWA.ab = null; nxWarshAbPaint(); return; }
+  nxWarshRepStart();
 }

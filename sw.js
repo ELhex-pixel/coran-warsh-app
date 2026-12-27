@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quran-program-v70';
+﻿const CACHE_NAME = 'quran-program-v71';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const ICONS_CACHE = 'quran-islamicons-v1';
