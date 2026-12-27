@@ -787,25 +787,10 @@ function nxRefresh(){
   const headDate = nxGregString(now) + ' • ' + nxHijriString(now);
   if(head && headDate !== nxLastHeadDate){ head.textContent = headDate; nxLastHeadDate = headDate; }
 
-  const lp = state.lastPage || 1;
-  const lastPageEl = document.getElementById('nxHomeLastPage');
-  if(lastPageEl) lastPageEl.textContent = 'صفحة ' + n(lp);
-  const todayPlan=getTodayPlan(false).filter(item=>!item.skipped);
-  const plannedCount=type=>todayPlan.filter(item=>item.type===type).length;
-  const planEl = document.getElementById('nxHomePlan');
-  if(planEl) planEl.textContent = `اليوم: حفظ ${n(plannedCount('h'))} صفحة، مراجعة قريبة ${n(plannedCount('n'))}، مراجعة بعيدة ${n(plannedCount('f'))}`;
-  document.getElementById('nxHomeTilawa').textContent = (document.getElementById('kTilawa')?.textContent || '0%');
-  document.getElementById('nxHomeHifdh').textContent = (document.getElementById('kHifdh')?.textContent || '0%');
-  document.getElementById('nxHomeNear').textContent = (document.getElementById('kNear')?.textContent || '0%');
-  document.getElementById('nxHomeFar').textContent = (document.getElementById('kFar')?.textContent || '0%');
-  document.getElementById('nxHomeBar').style.width = (document.getElementById('overallBar')?.style.width || '0%');
-  document.getElementById('nxHomeStreak').textContent = n(calcStreak()) + ' يوم مواظبة';
   nxRenderPrayers(prayers, now, bearing);
   nxUpdateAdhanLabel();
   nxBuildCompassRose();
   nxSyncNativeSchedule(false);
-  const liveCards = document.getElementById('nxLiveCards');
-  if(liveCards && !liveCards.children.length) liveCards.innerHTML = nxLiveCardsHtml();
   const contentActive = document.getElementById('content')?.classList.contains('active');
   if(contentActive || nxRenderedView === null){
     nxRenderLiveStatus();

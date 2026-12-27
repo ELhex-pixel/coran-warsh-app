@@ -196,25 +196,30 @@ body.nx .app-header.compact .nx-head-sub{font-size:10px}
 .nx-shortcut:hover{background:rgba(255,255,255,.09)}
 .nx-shortcut svg{width:23px;height:23px;stroke-width:1.6}
 
-/* ---------- Bottom nav (4 onglets, accent doré) ---------- */
+/* ---------- Bottom nav : pastille flottante ardoise, onglet actif en cercle doré ---------- */
 body.nx .tabs{
-  bottom:0;left:0;right:0;transform:none;
-  width:100%;max-width:100%;box-sizing:border-box;
-  border:0;border-top:1px solid var(--nline);
-  border-radius:22px 22px 0 0;
-  background:#fff;
-  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
-  box-shadow:0 -4px 22px rgba(20,45,34,.06);
+  bottom:calc(10px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);
+  width:min(calc(100% - 24px),460px);max-width:460px;box-sizing:border-box;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:34px;
+  background:linear-gradient(160deg,#2E3D59 0%,#212D45 55%,#1A2338 100%);
+  padding:8px 10px;
+  box-shadow:0 14px 34px rgba(10,18,34,.4),inset 0 1px 0 rgba(255,255,255,.08);
   backdrop-filter:none;-webkit-backdrop-filter:none;
-  z-index:60;
+  overflow:visible;z-index:60;
 }
-body.nx .tab{min-height:58px;color:#8B9691;font-size:11.5px;font-weight:500;gap:4px;border-radius:14px}
-body.nx .tab-icon{width:28px;height:28px;border-radius:0;background:transparent !important;box-shadow:none !important}
-body.nx .tab-icon svg{width:23px;height:23px;stroke-width:1.65}
-body.nx .tab.active{background:transparent;color:var(--ngold);box-shadow:none}
-body.nx .tab.active .tab-icon{color:var(--ngold)}
+body.nx.dark .tabs{background:linear-gradient(160deg,#1D2638 0%,#141B2A 100%);border-color:rgba(255,255,255,.1)}
+body.nx .tab{position:relative;min-height:64px;justify-content:flex-start;padding:11px 2px 6px;gap:2px;color:rgba(228,233,243,.58);font-size:11px;font-weight:600;border-radius:24px}
+body.nx .tab-icon{position:relative;width:46px;height:32px;border-radius:0;background:transparent !important;box-shadow:none !important;display:grid;place-items:center}
+body.nx .tab-icon .ic{position:relative;width:23px;height:23px}
+body.nx .tab-icon svg{position:relative;width:23px;height:23px;stroke-width:1.7}
+body.nx .tab.active{background:transparent;color:#F7DDAE;box-shadow:none}
+body.nx .tab.active .tab-icon{color:#fff}
+body.nx .tab.active .tab-icon::before{content:'';position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;transform:translate(-50%,calc(-50% - 18px));background:linear-gradient(150deg,#F4BA55 0%,#D48F2A 100%);box-shadow:0 8px 18px rgba(6,12,24,.42),0 0 0 4px rgba(255,255,255,.10)}
+body.nx .tab.active .tab-icon .ic{width:25px;height:25px}
+body.nx .tab.active .tab-icon svg{width:25px;height:25px}
 body.nx .tab.active .tab-label{font-weight:700}
-body.nx .tab:hover:not(.active){background:#F6F7F8;color:#4C5B55}
+body.nx .tab:hover:not(.active){background:rgba(255,255,255,.07);color:rgba(240,243,249,.92)}
 
 /* ---------- Main container ---------- */
 body.nx main{
@@ -789,12 +794,6 @@ body.nx .app-header{
 body.nx .nx-head-sub{color:#E3E6EA}
 body.nx .nx-logo{background:rgba(223,184,126,.2);border-color:rgba(255,255,255,.24)}
 body.nx .nx-head-status .update-btn{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.32)}
-body.nx .tabs{
-  border:1px solid rgba(226,222,214,.9);
-  box-shadow:0 -5px 24px rgba(48,40,29,.08);
-}
-body.nx .tab.active,
-body.nx .tab.active .tab-icon{color:var(--ngold)}
 body.nx .nx-card,
 body.nx .nx-prayer-card,
 body.nx .nx-menu-card,
@@ -1118,7 +1117,7 @@ body.nx.nx-prayers-full .nx-header-spacer{display:none}
 html.nx-prayers-full,html.nx-prayers-full body{overflow:hidden}
 body.nx.nx-prayers-full{background:#2F3E58;transition:background-color .45s ease}
 body.nx.nx-prayers-full.nx-qibla-found{background:#E9BD74}
-body.nx.nx-prayers-full .tabs{border-radius:22px 22px 0 0}
+body.nx.nx-prayers-full .tabs{border-radius:34px}
 body.nx.nx-prayers-full main{max-width:none;padding:0;height:100dvh;overflow:hidden}
 body.nx #prayers.active{
   position:relative;isolation:isolate;overflow:hidden;

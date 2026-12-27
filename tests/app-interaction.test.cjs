@@ -707,3 +707,33 @@ test('home hero countdown shows hours, minutes, seconds under an hour and tomorr
   assert.equal(ctx.__time12('12:52'), '12:52 م');
   assert.equal(ctx.__time12('00:05'), '12:05 ص');
 });
+
+test('home keeps only the essentials: five shortcuts and the daily wird card', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const home = html.match(/<section class="section active" id="homeNew">[\s\S]*?<\/section>/)[0];
+  const quick = home.match(/<div class="nx-quick"[\s\S]*?<\/div>/)[0];
+  assert.equal((quick.match(/class="nx-quick-item"/g) || []).length, 5);
+  ['المصحف', 'المواقيت', 'الأذكار', 'القبلة', 'السبحة'].forEach(label => assert.match(quick, new RegExp('>' + label + '<')));
+  assert.match(home, /<h2 class="nx-wird-title">وردك الآن<\/h2>/);
+  assert.match(home, /class="nx-wird-btn"[^>]*>افتح ورد اليوم<\/button>/);
+  assert.doesNotMatch(home, /nx-tiles|nx-live-section|nxHomeStreak|nxHomePlan|nxHomeBar|nxHomeTilawa|nxHomeHifdh|nxHomeNear|nxHomeFar|nxHomeLastPage/);
+  assert.doesNotMatch(app, /nxHomeStreak|nxHomePlan|nxHomeBar|nxHomeTilawa|nxHomeHifdh|nxHomeNear|nxHomeFar|nxHomeLastPage|nxLiveSection/);
+});
+
+test('bottom navigation is a floating dark pill with a raised gold circle on the active tab', () => {
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+  const pill = css.match(/body\.nx \.tabs\{[^}]*\}/)[0];
+  assert.match(pill, /border-radius:34px/);
+  assert.match(pill, /linear-gradient\(160deg,#2E3D59 0%,#212D45 55%,#1A2338 100%\)/);
+  assert.match(pill, /border:1px solid rgba\(255,255,255,\.14\)/);
+  assert.match(pill, /width:min\(calc\(100% - 24px\),460px\)/);
+  assert.match(pill, /overflow:visible/);
+  assert.match(css, /body\.nx \.tab-icon\{position:relative;width:46px;height:32px/);
+  const circle = css.match(/body\.nx \.tab\.active \.tab-icon::before\{[^}]*\}/)[0];
+  assert.match(circle, /width:48px;height:48px;border-radius:50%/);
+  assert.match(circle, /linear-gradient\(150deg,#F4BA55 0%,#D48F2A 100%\)/);
+  assert.match(css, /body\.nx \.tab\.active \.tab-icon\{color:#fff\}/);
+  assert.doesNotMatch(css, /rgba\(226,222,214,\.9\)/);
+  assert.doesNotMatch(css, /body\.nx \.tab\.active \.tab-icon\{color:var\(--ngold\)\}/);
+});
