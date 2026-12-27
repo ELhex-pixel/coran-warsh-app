@@ -1043,40 +1043,80 @@
     <!-- ========== ANCIENS ÉCRANS CONSERVÉS (intacts) ========== -->
     <section class="section" id="home">
       <!-- v57 : onglet وردي structuré — وردي seul en tête, puis المصحف, المصاحف الثلاثة, الاختبار, ancien tableau de bord replié -->
-      <div class="card wird-card" id="todayPlanCard">
-        <div class="wird-head">
-          <div>
-            <h2 style="margin:0">وردك اليوم</h2>
-            <div class="muted" id="planDateLabel" style="margin-top:4px">—</div>
-          </div>
-          <span class="streak-pill" id="planStreakPill">0 أيام متتالية</span>
-        </div>
-
-        <div class="wird-progress">
-          <div class="ring-wrap">
-            <svg class="progress-ring" viewBox="0 0 120 120" aria-hidden="true">
-              <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
-              <circle class="ring-fg" id="planRingFg" cx="60" cy="60" r="52"></circle>
+      <!-- v62 : وردي — carte وردك اليوم (ardoise + or), bande des jours, مراجعة اليوم, cartes المصحف / الاختبار, التقدم والمراجعة replié -->
+      <div class="nx-day-card" id="todayPlanCard">
+        <div class="nx-day-head">
+          <div class="nx-day-ring" aria-hidden="true">
+            <svg viewBox="0 0 76 76">
+              <circle class="nx-day-ring-bg" cx="38" cy="38" r="32"></circle>
+              <circle class="nx-day-ring-fg" id="planRingFg" cx="38" cy="38" r="32"></circle>
             </svg>
-            <div class="ring-center">
-              <div class="ring-main" id="planRingMain">0/0</div>
-              <div class="ring-sub">مهام</div>
-            </div>
+            <span class="nx-day-ring-center" id="planRingMain">0/0</span>
           </div>
-          <div class="wird-progress-copy">
-            <div class="wird-remaining" id="planRemainingText">تبقّى 0 مهام</div>
-            <div class="muted" id="planEtaText">الوقت التقريبي: 0 دقيقة</div>
-            <button class="btn block" id="continuePlanBtn" type="button" onclick="continueNextPlanTask()">متابعة المهمة التالية</button>
+          <div class="nx-day-headcopy">
+            <h2 class="nx-day-title">وردك اليوم</h2>
+            <p class="nx-day-sub" id="planDaySub">—</p>
           </div>
+          <span class="nx-day-time" aria-label="الوقت المتبقي من اليوم"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="planTimeLeft">—</span></span>
         </div>
+        <div class="nx-day-tasks" id="todayCards"></div>
+        <button class="nx-day-cta" id="continuePlanBtn" type="button" onclick="continueNextPlanTask()">
+          <span class="nx-day-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></span>
+          <span id="continuePlanLabel">ابدأ التلاوة</span>
+        </button>
+        <button class="nx-day-link" type="button" onclick="refreshTodayPlan(true)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.35-5.65"/><path d="M20 4.5V9h-4.5"/></svg>
+          <span>تغيير صفحات اليوم</span>
+        </button>
+        <div class="nx-day-streak"><span aria-hidden="true">🔥</span><span id="planStreakPill">0 أيام متتالية</span></div>
+      </div>
 
-        <div class="week-strip" id="weekStrip" aria-label="تقدّم الأسبوع"></div>
+      <div class="nx-week" id="weekStrip" aria-label="تقدّم الأسبوع"></div>
 
-        <div class="plan-groups" id="todayCards"></div>
-        <div class="row" style="margin-top:12px">
-          <button class="btn light small" type="button" onclick="refreshTodayPlan(true)">تغيير صفحات اليوم</button>
+      <!-- v62 : مراجعة اليوم (barre « لا توجد مراجعة اليوم » si vide, liste sinon) -->
+      <div class="nx-review is-empty" id="reviewPlanCard">
+        <div class="nx-review-empty" id="reviewPlanEmpty">لا توجد مراجعة اليوم</div>
+        <div class="nx-review-head">
+          <h2 class="nx-review-title">مراجعة اليوم</h2>
+          <span class="nx-review-count" id="reviewPlanCount">0/0</span>
+        </div>
+        <p class="nx-review-desc">صفحتان مقترحتان تلقائياً من الصفحات التي حفظتها. ضعي علامة ✓ عند إتمام المراجعة.</p>
+        <div id="reviewPlanList" class="nx-review-list"></div>
+        <div class="nx-review-more">
+          <button class="nx-review-btn" type="button" onclick="refreshReviewPlan(true)">اقتراح صفحتين أخريين</button>
         </div>
       </div>
+
+      <!-- v62 : cartes jumelées المصحف / الاختبار -->
+      <div class="nx-pair">
+        <button type="button" class="nx-pair-card nx-pair-mushaf" id="wardMushafBtn" onclick="nxOpenMushaf(currentMushafKey())">
+          <span class="nx-pair-icon" aria-hidden="true"><span class="ic ic-quran-open"></span></span>
+          <span class="nx-pair-copy">
+            <span class="nx-pair-title">المصحف</span>
+            <span class="nx-pair-sub" id="wardMushafSub">الأصبهاني</span>
+          </span>
+          <span class="nx-pair-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></span>
+        </button>
+        <button type="button" class="nx-pair-card nx-pair-quiz" id="wardQuiz" onclick="nxOpenQuiz()">
+          <span class="nx-pair-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12.2 2.6 2.6 5.4-5.6"/></svg></span>
+          <span class="nx-pair-copy">
+            <span class="nx-pair-title">الاختبار</span>
+            <span class="nx-pair-sub">اختبر حفظك</span>
+          </span>
+          <span class="nx-pair-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></span>
+        </button>
+      </div>
+
+      <!-- v57 : ancien tableau de bord, replié en bas -->
+      <details class="nx-ward-more" id="wardMore">
+        <summary>
+          <span class="nx-ward-more-lead">
+            <svg class="nx-ward-more-bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6"/><path d="M12 20V4.5"/><path d="M19 20v-9.5"/></svg>
+            <span class="nx-ward-more-title">التقدم والمراجعة</span>
+          </span>
+          <span class="nx-ward-more-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+        </summary>
+        <div class="nx-ward-more-body">
 
       <!-- v57 : المصحف — bloc des شيوخ (étapes à venir) -->
       <section class="nx-ward-block" id="wardMushaf" aria-labelledby="wardMushafTitle">
@@ -1119,24 +1159,6 @@
           </button>
         </div>
       </section>
-
-      <!-- v57 : الاختبار -->
-      <button type="button" class="nx-ward-quiz" id="wardQuiz" onclick="nxOpenQuiz()">
-        <span class="nx-ward-quiz-icon" aria-hidden="true"><span class="ic ic-hifz ic-lg"></span></span>
-        <span class="nx-ward-quiz-copy">
-          <span class="nx-ward-quiz-title">الاختبار</span>
-          <span class="nx-ward-quiz-sub">اختبر حفظك ومراجعتك: ورد اليوم، جزء كامل، أو ثقافة قرآنية وحديثية</span>
-        </span>
-        <span class="nx-ward-quiz-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
-      </button>
-
-      <!-- v57 : ancien tableau de bord, replié en bas -->
-      <details class="nx-ward-more" id="wardMore">
-        <summary>
-          <span class="nx-ward-more-title">التقدم والمراجعة</span>
-          <span class="nx-ward-more-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
-        </summary>
-        <div class="nx-ward-more-body">
       <div class="home-hero">
         <div class="home-hero-top">
           <div>
@@ -1185,18 +1207,6 @@
           </div>
         </details>
       </div>
-      <div class="card" id="reviewPlanCard">
-        <div class="row-between" style="margin-bottom:8px">
-          <h2 style="margin:0">مراجعة اليوم</h2>
-          <span class="score-pill" id="reviewPlanCount">0/2</span>
-        </div>
-        <p class="muted" style="margin-top:0">صفحتان مقترحتان تلقائياً من الصفحات التي حفظتها. ضعي علامة ✓ عند إتمام المراجعة.</p>
-        <div id="reviewPlanList" class="bookmark-list"></div>
-        <div class="row" style="margin-top:12px">
-          <button class="btn light small" type="button" onclick="refreshReviewPlan(true)">اقتراح صفحتين أخريين</button>
-        </div>
-      </div>
-
       <div class="card">
         <h2>التقدم</h2>
         <div class="grid" id="kpiGrid">
@@ -1806,7 +1816,7 @@ function openSelectedJuz(){ const r=pagesForJuz(selectedJuz); goPage(r.start); r
 
 const PLAN_ICONS={
   t:'<span class="ic ic-tilawa" aria-hidden="true"></span>',
-  h:'<span class="ic ic-hifz" aria-hidden="true"></span>',
+  h:'<span class="ic ic-hifz-brain" aria-hidden="true"></span>',
   n:'<span class="ic ic-khatm" aria-hidden="true"></span>',
   f:'<span class="ic ic-wird" aria-hidden="true"></span>'
 };
@@ -1852,12 +1862,25 @@ function getTodayPlan(forceNew){
   return items;
 }
 function refreshTodayPlan(forceNew){ getTodayPlan(!!forceNew); renderTodayPlan(); }
-function taskGroupInfo(type){ if(type==='n') return {key:'near',title:'مراجعة قريبة',dot:'near',iconClass:'near'}; if(type==='f') return {key:'far',title:'مراجعة بعيدة',dot:'far',iconClass:'far'}; return {key:'new',title:'جديد (تلاوة + حفظ)',dot:'',iconClass:'new'}; }
+function planRemainingPhrase(remaining){
+  if(remaining<=0) return 'لا مهام متبقية';
+  if(remaining===1) return 'بقيت مهمة واحدة';
+  if(remaining===2) return 'بقيت مهمتان';
+  if(remaining<=10) return 'بقيت ' + n(remaining) + ' مهام';
+  return 'بقيت ' + n(remaining) + ' مهمة';
+}
+function planDayLeftLabel(){
+  const now=new Date();
+  const end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,0);
+  const mins=Math.max(1,Math.ceil((end-now)/60000));
+  if(mins>=60){ const h=Math.floor(mins/60); return h===1?'ساعة واحدة':h===2?'ساعتان':(h<=10?n(h)+' ساعات':n(h)+' ساعة'); }
+  return mins===1?'دقيقة واحدة':mins===2?'دقيقتان':(mins<=10?n(mins)+' دقائق':n(mins)+' دقيقة');
+}
 function renderWeekStrip(){
   const box=document.getElementById('weekStrip'); if(!box) return;
-  const names=['أح','إث','ثل','أر','خم','جم','سب'];
+  const names=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   const today=new Date(); const todayKey=todayStr();
-  const days=[]; for(let i=6;i>=0;i--){ const d=new Date(today); d.setDate(today.getDate()-i); const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); days.push({key,name:names[d.getDay()],isToday:key===todayKey,future:key>todayKey}); }
+  const days=[]; for(let i=6;i>=0;i--){ const d=new Date(today); d.setDate(today.getDate()-i); const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); days.push({key,name:names[d.getDay()],num:d.getDate(),isToday:key===todayKey,future:key>todayKey}); }
   const planDate=(state.planDay&&state.planDay.date)||todayKey;
   const planItems=(planDate===todayKey && Array.isArray(state.planDay?.items)) ? state.planDay.items.filter(it=>!it.skipped) : [];
   const planDone=planItems.length && planItems.every(it=>getPage(it.page)[it.type]);
@@ -1867,7 +1890,8 @@ function renderWeekStrip(){
     if(day.future) cls='future';
     else if(day.isToday) cls = planDone ? 'done today' : (active ? 'partial today' : 'today');
     else cls = active ? 'done' : 'missed';
-    return `<div class="week-day ${cls}"><div class="week-dot" aria-hidden="true"></div><div class="day-name">${day.name}</div></div>`;
+    const label = day.name + ' ' + n(day.num) + (day.isToday ? ' — اليوم' : '');
+    return `<div class="week-day ${cls}" aria-label="${label}"><span class="week-name">${day.name}</span><span class="week-num">${n(day.num)}</span><span class="week-dot" aria-hidden="true"></span></div>`;
   }).join('');
 }
 function renderTodayPlan(){
@@ -1877,56 +1901,48 @@ function renderTodayPlan(){
   const total=items.length; const done=doneItems.length; const remaining=Math.max(0,total-done);
   const progress=total?Math.round(done/total*100):0;
   const ring=document.getElementById('planRingFg');
-  const circ = 2*Math.PI*52;
-  if(ring){ ring.style.strokeDasharray = String(circ); ring.style.strokeDashoffset = String(circ * (1-progress/100)); }
+  if(ring){ const circ=2*Math.PI*ring.r.baseVal.value; ring.style.strokeDasharray=String(circ); ring.style.strokeDashoffset=String(circ*(1-progress/100)); }
   const main=document.getElementById('planRingMain'); if(main) main.textContent = n(done)+'/'+n(total);
-  const rem=document.getElementById('planRemainingText'); if(rem) rem.textContent = remaining===0 ? 'أحسنت! أكملت ورد اليوم' : ('تبقّى ' + n(remaining) + (remaining===1?' مهمة':' مهام'));
-  const eta=document.getElementById('planEtaText'); if(eta) eta.textContent = 'الوقت التقريبي: ' + n(Math.max(0, remaining*2)) + ' دقيقة';
-  const btn=document.getElementById('continuePlanBtn'); if(btn){ btn.disabled = remaining===0; btn.textContent = remaining===0 ? 'تم إنجاز الورد ✓' : 'متابعة المهمة التالية'; }
-  const card=document.getElementById('todayPlanCard'); if(card) card.classList.toggle('wird-done-anim', total>0 && remaining===0);
+  const nextItem=items.find(it=>!getPage(it.page)[it.type]);
+  const anchor=nextItem||items[0];
+  const sub=document.getElementById('planDaySub');
+  if(sub) sub.textContent = (anchor ? ('الجزء ' + n(juzForPage(anchor.page)) + '، ') : '') + planRemainingPhrase(remaining);
+  const left=document.getElementById('planTimeLeft'); if(left) left.textContent = planDayLeftLabel();
+  const btn=document.getElementById('continuePlanBtn'); if(btn) btn.disabled = remaining===0;
+  const lbl=document.getElementById('continuePlanLabel');
+  if(lbl) lbl.textContent = remaining===0 ? 'تم إنجاز الورد ✓' : (nextItem && nextItem.type==='h' ? 'ابدأ الحفظ' : (nextItem && (nextItem.type==='n'||nextItem.type==='f') ? 'ابدأ المراجعة' : 'ابدأ التلاوة'));
+  const card=document.getElementById('todayPlanCard'); if(card) card.classList.toggle('is-done', total>0 && remaining===0);
   renderWeekStrip();
-  if(!items.length){ box.innerHTML='<div class="empty-plan">لا توجد مهام اليوم. يمكنك تعديل الإعدادات أو تحديث الخطة.</div>'; return; }
-
-  const groups=[{key:'new',title:'جديد (تلاوة + حفظ)',dot:'',iconClass:'new',items:[]},{key:'near',title:'مراجعة قريبة',dot:'near',iconClass:'near',items:[]},{key:'far',title:'مراجعة بعيدة',dot:'far',iconClass:'far',items:[]}];
-  items.forEach((item, idx)=>{ const g=taskGroupInfo(item.type).key; const group=groups.find(x=>x.key===g); if(group) group.items.push({item,idx}); });
+  if(!items.length){ box.innerHTML='<div class="nx-day-empty">لا توجد مهام اليوم. يمكنك تعديل الإعدادات أو تحديث الخطة.</div>'; return; }
   box.innerHTML='';
-  groups.forEach(group=>{
-    const doneCount = group.items.filter(x=>getPage(x.item.page)[x.item.type]).length;
-    const section=document.createElement('section');
-    section.className='task-group';
-    section.innerHTML = `<div class="task-group-head"><div class="task-group-title"><span class="group-dot ${group.dot}"></span><span>${group.title}</span></div><span class="group-count">${n(doneCount)}/${n(group.items.length)}</span></div><div class="task-group-list"></div>`;
-    const list=section.querySelector('.task-group-list');
-    if(!group.items.length){ list.innerHTML='<div class="empty-plan">لا توجد مهام في هذا القسم الآن.</div>'; }
-    group.items.forEach(({item,idx})=>{
-      const sp=getPage(item.page);
-      const isDone=!!sp[item.type];
-      const row=document.createElement('article');
-      row.className='task-card'+(isDone?' done':'');
-      row.tabIndex=0;
-      row.setAttribute('role','button');
-      row.onclick=(e)=>{ if(e.target.closest('.task-check')||e.target.closest('.task-menu')) return; goPage(item.page); };
-      row.onkeydown=(e)=>{ if(e.key==='Enter'||e.key===' '){ if(e.target.closest('.task-check')||e.target.closest('.task-menu')) return; e.preventDefault(); goPage(item.page); } };
-      row.innerHTML = `
-        <label class="task-check" title="تم الإنجاز" onclick="event.stopPropagation()">
-          <input type="checkbox" ${isDone?'checked':''} aria-label="إنجاز ${item.label} صفحة ${n(item.page)}" onchange="togglePlan(${idx}, this.checked)">
-          <span class="check-mark" aria-hidden="true">✓</span>
-        </label>
-        <div class="task-body">
-          <div class="task-title">${item.label} — صفحة ${n(item.page)}</div>
-          <div class="task-meta">سورة ${surahForPage(item.page)} — الجزء ${n(juzForPage(item.page))}</div>
+  items.forEach((item, idx)=>{
+    const sp=getPage(item.page);
+    const isDone=!!sp[item.type];
+    const row=document.createElement('article');
+    row.className='nx-day-task'+(isDone?' done':'');
+    row.tabIndex=0;
+    row.setAttribute('role','button');
+    row.onclick=(e)=>{ if(e.target.closest('.task-check')||e.target.closest('.task-menu')) return; goPage(item.page); };
+    row.onkeydown=(e)=>{ if(e.key==='Enter'||e.key===' '){ if(e.target.closest('.task-check')||e.target.closest('.task-menu')) return; e.preventDefault(); goPage(item.page); } };
+    row.innerHTML = `
+      <label class="task-check" title="تم الإنجاز" onclick="event.stopPropagation()">
+        <input type="checkbox" ${isDone?'checked':''} aria-label="إنجاز ${item.label} صفحة ${n(item.page)}" onchange="togglePlan(${idx}, this.checked)">
+        <span class="check-mark" aria-hidden="true">✓</span>
+      </label>
+      <div class="task-body">
+        <div class="task-title">${item.label}</div>
+        <div class="task-meta">صفحة ${n(item.page)}، حوالي دقيقتين</div>
+      </div>
+      <div class="task-icon" aria-hidden="true">${PLAN_ICONS[item.type] || '•'}</div>
+      <details class="task-menu" onclick="event.stopPropagation()">
+        <summary aria-label="خيارات المهمة" title="خيارات">⋯</summary>
+        <div class="task-menu-pop">
+          <button type="button" onclick="postponePlanItem(${idx}); this.closest('details').open=false;">تأجيل لوقت لاحق</button>
+          <button type="button" onclick="replacePlanItem(${idx}); this.closest('details').open=false;">استبدال الصفحة</button>
+          <button type="button" onclick="skipPlanItem(${idx}); this.closest('details').open=false;">تجاهل اليوم</button>
         </div>
-        <div class="task-icon ${group.iconClass}" aria-hidden="true">${PLAN_ICONS[item.type] || '•'}</div>
-        <details class="task-menu" onclick="event.stopPropagation()">
-          <summary aria-label="خيارات المهمة" title="خيارات">⋯</summary>
-          <div class="task-menu-pop">
-            <button type="button" onclick="postponePlanItem(${idx}); this.closest('details').open=false;">تأجيل لوقت لاحق</button>
-            <button type="button" onclick="replacePlanItem(${idx}); this.closest('details').open=false;">استبدال الصفحة</button>
-            <button type="button" onclick="skipPlanItem(${idx}); this.closest('details').open=false;">تجاهل اليوم</button>
-          </div>
-        </details>`;
-      list.appendChild(row);
-    });
-    box.appendChild(section);
+      </details>`;
+    box.appendChild(row);
   });
   if(total>0 && remaining===0) state._celebratedPlanDate=todayStr();
 }
@@ -2061,11 +2077,9 @@ function renderReviewPlan(){
   const st=state.settings||{};
   if(card) card.classList.toggle('hidden', st.showNear===false && st.showFar===false);
   const items=getReviewPlan(false);
-  const hasHifdh = (()=>{ for(let i=1;i<=604;i++){ if(getPage(i).h) return true; } return false; })();
+  if(card) card.classList.toggle('is-empty', !items.length);
   if(!items.length){
-    box.innerHTML = hasHifdh
-      ? '<div class="muted">ما شاء الله، لا توجد صفحات مراجعة مطلوبة الآن.</div>'
-      : '<div class="muted">ابدئي بحفظ بعض الصفحات أولاً، ثم ستظهر هنا صفحات للمراجعة تلقائياً.</div>';
+    box.innerHTML='';
     count.textContent=n(0)+'/'+n(0);
     return;
   }
@@ -2077,7 +2091,6 @@ function renderReviewPlan(){
     const done=!!sp[item.type];
     const row=document.createElement('div');
     row.className='task-card'+(done?' done':'');
-    row.style.marginBottom='10px';
     row.onclick=(e)=>{ if(e.target.closest('.task-check')||e.target.closest('button')) return; goPage(item.page); };
     row.innerHTML = `
       <label class="task-check" title="تمت المراجعة" onclick="event.stopPropagation()" style="margin:0">
@@ -2138,6 +2151,8 @@ function syncMushafUI(){
   });
   const select=document.getElementById('mushafFullscreenSelect');
   if(select) select.value=k;
+  const sub=document.getElementById('wardMushafSub');
+  if(sub){ const nm=document.querySelector('.nx-ward-mushaf[data-mushaf="'+k+'"] .nx-ward-mushaf-name'); if(nm) sub.textContent = nm.textContent.trim(); }
 }
 function changeMushaf(v){ if(!MUSHAFS[v]) return; state.settings.mushaf=v; saveState(); renderMushaf(); syncMushafUI(); showToast('تم تغيير المصحف'); }
 function setCurrentPage(p, openTab){
@@ -2544,7 +2559,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v61';
+const APP_BUILD='quran-program-v62';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
