@@ -439,7 +439,7 @@ test('evening adhkar, revelation causes and Quran benefits are all sourced with 
   }
 });
 
-test('own TikTok and YouTube channel slots are configurable without invented links', () => {
+test('own TikTok and YouTube channels are linked without tracking parameters', () => {
   const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
   const sandbox = {};
   vm.createContext(sandbox);
@@ -447,10 +447,11 @@ test('own TikTok and YouTube channel slots are configurable without invented lin
     app.match(/const NX_OWN_CHANNELS = \{[\s\S]*?\};/)[0] +
     app.match(/function nxOwnChannelsHtml\(\)\{[\s\S]*?\n\}/)[0] +
     '\nthis.NX_OWN_CHANNELS = NX_OWN_CHANNELS; this.nxOwnChannelsHtml = nxOwnChannelsHtml;', sandbox);
-  assert.equal(sandbox.NX_OWN_CHANNELS.tiktok, '');
-  assert.equal(sandbox.NX_OWN_CHANNELS.youtube, '');
-  assert.equal(sandbox.nxOwnChannelsHtml(), '');
-  sandbox.NX_OWN_CHANNELS.tiktok = 'https://www.tiktok.com/@example';
-  assert.match(sandbox.nxOwnChannelsHtml(), /قناتنا/);
-  assert.match(sandbox.nxOwnChannelsHtml(), /https:\/\/www\.tiktok\.com\/@example/);
+  assert.equal(sandbox.NX_OWN_CHANNELS.tiktok, 'https://www.tiktok.com/@anes_ss.31');
+  assert.equal(sandbox.NX_OWN_CHANNELS.youtube, 'https://www.youtube.com/channel/UCDqijfXNTBlQmB-wLOoExAg');
+  const html = sandbox.nxOwnChannelsHtml();
+  assert.match(html, /قناتنا/);
+  assert.match(html, /href="https:\/\/www\.tiktok\.com\/@anes_ss\.31"/);
+  assert.match(html, /href="https:\/\/www\.youtube\.com\/channel\/UCDqijfXNTBlQmB-wLOoExAg"/);
+  assert.doesNotMatch(html, /_t=|_r=/);
 });
