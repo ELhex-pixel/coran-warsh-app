@@ -777,21 +777,45 @@ test('compass calibration is requested only for low or invalid accuracy', () => 
   assert.equal(compassNeedsCalibration(undefined), false);
 });
 
-test('a tap on the prayer hero toggles the Qibla compass on the arc without leaving the home screen', () => {
+test('the Qibla compass starts automatically on the prayer hero without any tap', () => {
   const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
   const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
-  assert.match(html, /<button type="button" class="nx-hero" id="nxHero" onclick="nxHeroTap\(\)" aria-pressed="false" aria-label="تفعيل وضع القبلة على القوس">/);
-  assert.match(app, /function nxHeroTap\(\)\{\s*if\(nxHeroQibla\)\{ nxSetHeroQibla\(false\); return; \}/);
+  assert.match(html, /<div class="nx-hero" id="nxHero">/);
+  assert.doesNotMatch(html, /nxHeroTap|nxSetHeroQibla|aria-pressed="false" aria-label="تفعيل وضع القبلة على القوس"/);
+  assert.doesNotMatch(app, /nxHeroTap|nxSetHeroQibla|nxHeroQiblaHint/);
+  assert.match(app, /function nxHeroAutoQibla\(\)\{\s*if\(nxCompassHandler \|\| !nxCompassSupported\(\)\) return;\s*if\(!nxCompassNeedsPermission\(\)\)\{ nxCompassStart\(true\); return; \}/);
+  assert.match(app, /document\.addEventListener\('pointerdown', ask, \{ capture:true, once:true \}\);\s*document\.addEventListener\('touchend', ask, \{ capture:true, once:true \}\);/);
+  assert.match(app, /nxMaybeStartLocationWatch\(\);\s*nxHeroAutoQibla\(\);\s*nxSyncNativeSchedule\(true\);/);
+  assert.match(app, /if\(!document\.hidden\)\{ nxRefresh\(\); nxCheckPrayerAlerts\(\); nxMaybeStartLocationWatch\(\); nxHeroAutoQibla\(\); \}/);
+  assert.match(html, /syncMushafUI\(\); if\(typeof nxHeroAutoQibla==='function'\) nxHeroAutoQibla\(\); \}/);
+  assert.match(app, /nxUpdateCompassUI\(nxQiblaBearing\(state\.nx\.lat, state\.nx\.lon\)\);\s*nxHeroCompassLive\(\);/);
+  assert.match(app, /function nxHeroCompassLive\(\)\{\s*if\(!nxHeroHeadingLive\) nxHeroHeadingLive = true;\s*if\(!nxHeroQibla\) nxHeroQiblaShow\(true\);/);
+  assert.match(app, /const heading = \(nxHeroHeadingLive && Number\.isFinite\(state\.nx\.heading\)\) \? state\.nx\.heading : null;/);
   assert.match(app, /QuranInteraction\.qiblaArcProgress\(/);
   assert.match(app, /QuranInteraction\.updateHeroQiblaHysteresis\(/);
-  assert.match(app, /QuranInteraction\.compassNeedsCalibration\(nxCompassAccuracy\)/);
   assert.match(app, /navigator\.vibrate\(80\)/);
-  assert.match(app, /webkitCompassAccuracy/);
-  assert.match(app, /حرّك هاتفك على شكل رقم 8 لمعايرة البوصلة/);
+  assert.match(app, /const mood = nxHeroMood\(next\.key\);\s*if\(moodEl && moodEl\.textContent !== mood\) moodEl\.textContent = mood;/);
+  assert.doesNotMatch(app, /!nxHeroQibla && moodEl/);
+  const qiblaBlock = app.slice(app.indexOf('function nxHeroQiblaPaint'), app.indexOf('/* Réduction douce'));
+  assert.ok(qiblaBlock.length > 200);
+  assert.doesNotMatch(qiblaBlock, /nxHomeMood|انعطف|حرّك هاتفك| calibrer/);
+  assert.match(css, /\.nx-hero\{cursor:default;-webkit-user-select:none;user-select:none\}/);
   assert.match(css, /\.nx-hero\.qibla \.nx-hero-fill\{opacity:0\}/);
   assert.match(css, /\.nx-hero\.qibla-aligned \.nx-hero-dot\{opacity:0\}/);
   assert.match(css, /\.nx-hero\.qibla-aligned \.nx-hero-kaaba::after\{animation:nxHeroHaloPulse /);
+});
+
+test('location toast, hero guidance and the mushaf tile subtitle are gone', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  assert.doesNotMatch(app, /تم تحديد موقعك/);
+  assert.match(app, /nxApplyPosition\(latitude, longitude, altitude, accuracy, true\);\s*nxStartLocationWatch\(\);/);
+  assert.doesNotMatch(html, /ورش عن نافع • 604 صفحة • ثلاث نسخ/);
+  assert.match(html, /<div><h3>المصحف<\/h3><\/div>/);
+  const heroMood = html.match(/<span class="nx-hero-mood" id="nxHomeMood">[^<]*<\/span>/);
+  assert.ok(heroMood);
+  assert.doesNotMatch(app, /nxHomeMood[^\n]*انعطف|انعطف[^\n]*nxHomeMood/);
 });
 
 test('the وردي tab opens on the daily wird, then المصحف, les trois مصاحف, الاختبار and the collapsed dashboard', () => {
@@ -828,7 +852,7 @@ test('the three mushaf cards open the chosen mushaf directly and keep the ورد
   }
   assert.match(css, /\.nx-ward-mushafs\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);gap:10px\}/);
   assert.match(app, /function nxOpenMushaf\(kind\)\{\s*if\(kind && MUSHAFS\[kind\] && state\.settings\.mushaf !== kind\)\{\s*state\.settings\.mushaf = kind;\s*saveState\(\);\s*syncMushafUI\(\);\s*\}\s*nxGo\('mushaf'\);\s*\}/);
-  assert.match(html, /if\(target==='home' \|\| target==='homeNew'\)\{ renderTodayPlan\(\); renderReviewPlan\(\); renderBookmarks\(\); syncMushafUI\(\); \}/);
+  assert.match(html, /if\(target==='home' \|\| target==='homeNew'\)\{ renderTodayPlan\(\); renderReviewPlan\(\); renderBookmarks\(\); syncMushafUI\(\); if\(typeof nxHeroAutoQibla==='function'\) nxHeroAutoQibla\(\); \}/);
 });
 
 test('the اختبار card opens the quiz screen while keeping the وردي tab active', () => {

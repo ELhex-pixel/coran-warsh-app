@@ -1389,3 +1389,6 @@ body.nx.dark .nx-ward-mushaf:hover,body.nx.dark .nx-ward-mushaf:active{backgroun
 body.nx.dark .nx-ward-mushaf.active{background:#342D23;border-color:#9B7545}
 body.nx.dark .nx-ward-soon,body.nx.dark .nx-ward-quiz-go{color:#E8D1AE}
 body.nx.dark .nx-ward-empty-icon{color:#E8D1AE}
+
+/* ---------- v58 : Qibla automatique sur l'arc de l'accueil, bloc prière non cliquable ---------- */
+.nx-hero{cursor:default;-webkit-user-select:none;user-select:none}
