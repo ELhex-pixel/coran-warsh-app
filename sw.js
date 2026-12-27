@@ -1,9 +1,10 @@
-﻿const CACHE_NAME = 'quran-program-v78';
+﻿const CACHE_NAME = 'quran-program-v79';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const ICONS_CACHE = 'quran-islamicons-v1';
 const WARSH_CACHE = 'quran-warsh-v1';
 const HAFS_CACHE = 'quran-hafs-v1';
+const ASBAHANI_CACHE = 'quran-asbahani-v1';
 const RECITERS_CACHE = 'quran-reciters-v1';
 const CORE_ICONS = [
   './icons/islamicons/adhan.svg',
@@ -459,6 +460,7 @@ self.addEventListener('fetch', (event) => {
   const isIconAsset = /\/icons\/islamicons\/[a-z0-9-]+\.svg$/.test(url.pathname);
   const isWarshAsset = /\/warsh\/(data|font)\/[A-Za-z0-9._-]+$/.test(url.pathname);
   const isHafsAsset = /\/hafs\/(data|font)\/[A-Za-z0-9._-]+$/.test(url.pathname);
+  const isAsbahaniAsset = /\/asbahani\/(data|font)\/[A-Za-z0-9._-]+$/.test(url.pathname);
   const isReciterPhoto = /\/reciters\/[a-z0-9-]+\.jpg$/.test(url.pathname);
 
   event.respondWith((async () => {
@@ -512,6 +514,20 @@ self.addEventListener('fetch', (event) => {
         const response = await fetch(event.request);
         if (response && response.status === 200) {
           try { await hafsCache.put(event.request, response.clone()); } catch (e) {}
+        }
+        return response;
+      } catch (error) {
+        return new Response('', { status: 504 });
+      }
+    }
+    if (isAsbahaniAsset) {
+      const asbCache = await caches.open(ASBAHANI_CACHE);
+      const saved = await asbCache.match(event.request);
+      if (saved) return saved;
+      try {
+        const response = await fetch(event.request);
+        if (response && response.status === 200) {
+          try { await asbCache.put(event.request, response.clone()); } catch (e) {}
         }
         return response;
       } catch (error) {

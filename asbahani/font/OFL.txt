@@ -1,0 +1,3 @@
+Noto Naskh Arabic (instanced at wght 400, converted to woff2)
+Copyright 2015 Google LLC. Licensed under the SIL Open Font License 1.1.
+https://openfontlicense.org

@@ -1681,6 +1681,9 @@ body.nx.nx-warsh-open{overflow:hidden}
 .nx-warsh-font-btn:disabled{opacity:.4}
 .nx-warsh-font-val{min-width:24px;text-align:center;font-size:12px;color:var(--nmuted)}
 .nx-warsh-text{margin-top:8px;font-family:'warsh10','Amiri Quran','Scheherazade New',serif;font-size:var(--nx-warsh-fs,28px);line-height:2;color:#1F2329;text-align:justify;text-align-last:center}
+/* v79 : خط الأصبهاني (Noto Naskh Arabic) للنص الأصبهاني */
+@font-face{font-family:'asbahaniNaskh';src:url('asbahani/font/asbahani.woff2') format('woff2'),url('asbahani/font/asbahani.ttf') format('truetype');font-display:swap}
+.nx-warsh.is-asbahani .nx-warsh-text{font-family:'asbahaniNaskh','Noto Naskh Arabic','Scheherazade New',serif}
 .nx-ayah{display:inline;border-radius:6px;padding:1px 0;margin:0;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer;transition:background .15s ease,color .15s ease}
 .nx-ayah:focus-visible{outline:2px solid var(--ngold);outline-offset:2px}
 .nx-ayah:hover{background:rgba(195,146,77,.14)}

@@ -443,7 +443,7 @@
     body.mushaf-fullscreen main{max-width:none; height:100dvh; padding:0; margin:0}
     body.mushaf-fullscreen #mushaf.section.active{position:fixed; inset:0; z-index:100; display:block; overflow:auto; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background:#0b100d; animation:none}
     body.mushaf-fullscreen #mushaf>.card:first-child{display:flex; flex-direction:column; width:100%; height:100%; min-height:0; margin:0; padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left)); border:0; border-radius:0; background:#0b100d; box-shadow:none; position:relative}
-    body.mushaf-fullscreen #mushaf>.card:not(:first-child),body.mushaf-fullscreen #mushafOptionsField,body.mushaf-fullscreen #mushafMeta,body.mushaf-fullscreen #mushafViewer .page-jump{display:none !important}
+    body.mushaf-fullscreen #mushaf>.card:not(:first-child),body.mushaf-fullscreen #mushafOptionsField,body.mushaf-fullscreen #mushafTextReaderBtn,body.mushaf-fullscreen #mushafMeta,body.mushaf-fullscreen #mushafViewer .page-jump{display:none !important}
     body.mushaf-fullscreen #mushaf .mushaf-topbar{position:absolute; z-index:5; inset:calc(env(safe-area-inset-top) + 8px) max(10px,env(safe-area-inset-right)) auto max(10px,env(safe-area-inset-left)); margin:0; padding:10px; border:1px solid rgba(255,255,255,.12); border-radius:16px; background:rgba(11,16,13,.92); opacity:0; pointer-events:none; transform:translateY(-8px); transition:opacity .18s ease,transform .18s ease}
     body.mushaf-fullscreen.mushaf-controls-visible #mushaf .mushaf-topbar{opacity:1; pointer-events:auto; transform:translateY(0)}
     body.mushaf-fullscreen #mushaf h2{color:#f3f7f3; font-size:18px}
@@ -1296,6 +1296,15 @@
             </button>
           </div>
         </div>
+        <!-- v79 : lecteur texte du mushaf choisi (الأصبهاني / التجويد الملون / الشاطبية) -->
+        <button type="button" class="nx-warsh-open" id="mushafTextReaderBtn" onclick="nxWarshOpenMushaf()">
+          <span class="nx-warsh-open-ic"><span class="ic ic-quran-open" aria-hidden="true"></span></span>
+          <span class="nx-warsh-open-copy">
+            <span class="nx-warsh-open-title" id="mushafTextReaderTitle">اقرأ المصحف نصاً</span>
+            <span class="nx-warsh-open-sub" id="mushafTextReaderSub">النص الكامل مع التلاوة وتوقيت الآيات • 114 سورة</span>
+          </span>
+          <svg class="nx-warsh-open-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
         <p class="muted" id="mushafMeta" style="margin:10px 0 12px 0">—</p>
         <div class="mushaf-viewer" id="mushafViewer">
           <div class="mushaf-wrap">
@@ -2504,6 +2513,9 @@ function syncMushafUI(){
   const select=document.getElementById('mushafFullscreenSelect');
   if(select) select.value=k;
   if(typeof nxMushafRecitersRender==='function') nxMushafRecitersRender();
+  const trT=document.getElementById('mushafTextReaderTitle'), trS=document.getElementById('mushafTextReaderSub');
+  if(trT) trT.textContent='اقرأ المصحف نصاً — '+(k==='tajwid'?'التجويد الملون':(k==='shatibiyya'?'الشاطبية':'الأصبهاني'));
+  if(trS) trS.textContent='النص الكامل مع التلاوة وتوقيت الآيات'+(k==='asbahani'?' لـ محمد عبدالكريم':'')+' • 114 سورة';
 }
 function changeMushaf(v){ if(!MUSHAFS[v]) return; state.settings.mushaf=v; saveState(); renderMushaf(); syncMushafUI(); showToast('تم تغيير المصحف'); }
 function setCurrentPage(p, openTab){
@@ -2910,7 +2922,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v78';
+const APP_BUILD='quran-program-v79';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
