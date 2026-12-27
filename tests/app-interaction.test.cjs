@@ -1099,3 +1099,87 @@ test('mushaf block lists the 17 Warsh reciters with an integrated streaming play
   assert.match(css, /body\.nx\.nx-qp-on main\{padding-bottom:/);
   assert.match(html, /const APP_BUILD='quran-program-v\d+';/);
 });
+
+test('Warsh text mushaf ships local KFGQPC warsh data and font with verbatim clickable ayat (v69)', () => {
+  const crypto = require('node:crypto');
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+  const sw = fs.readFileSync(require.resolve('../sw.js'), 'utf8');
+  const dataBuf = fs.readFileSync(require.resolve('../warsh/data/warshData_v10.json'));
+  const woffBuf = fs.readFileSync(require.resolve('../warsh/font/warsh.10.woff2'));
+  const ttfBuf = fs.readFileSync(require.resolve('../warsh/font/warsh.10.ttf'));
+  const sha = buf => crypto.createHash('sha256').update(buf).digest('hex');
+  assert.equal(dataBuf.length, 2772330);
+  assert.equal(woffBuf.length, 90700);
+  assert.equal(ttfBuf.length, 256048);
+  assert.equal(woffBuf.slice(0, 4).toString('latin1'), 'wOF2');
+  assert.equal(ttfBuf.readUInt32BE(0), 0x00010000);
+  assert.equal(sha(dataBuf), 'f05d0dc652fd46b38563cacb13242f76f80db4cc64d25873da0bce157253872f');
+  assert.equal(sha(woffBuf), 'd6e21b46de4bc42dae9218749830cb4cb54ff815e67c66002001219a175b71d7');
+  assert.equal(sha(ttfBuf), 'e6347a1b4cf0ca32e9cb187a7db8c9ecee0d5e384269ca6a943373a34ff747fb');
+
+  const data = JSON.parse(dataBuf.toString('utf8'));
+  assert.equal(data.length, 6214);
+  const counts = {};
+  for(const v of data) counts[v.sura_no] = (counts[v.sura_no] || 0) + 1;
+  const expected = {"1":7,"2":285,"3":200,"4":175,"5":122,"6":167,"7":206,"8":76,"9":130,"10":109,"11":121,"12":111,"13":44,"14":54,"15":99,"16":128,"17":110,"18":105,"19":99,"20":134,"21":111,"22":76,"23":119,"24":62,"25":77,"26":226,"27":95,"28":88,"29":69,"30":59,"31":33,"32":30,"33":73,"34":54,"35":46,"36":82,"37":182,"38":86,"39":72,"40":84,"41":53,"42":50,"43":89,"44":56,"45":36,"46":34,"47":39,"48":29,"49":18,"50":45,"51":60,"52":47,"53":61,"54":55,"55":77,"56":99,"57":28,"58":21,"59":24,"60":13,"61":14,"62":11,"63":11,"64":18,"65":12,"66":12,"67":31,"68":52,"69":52,"70":44,"71":30,"72":28,"73":18,"74":55,"75":39,"76":31,"77":50,"78":40,"79":45,"80":42,"81":29,"82":19,"83":36,"84":25,"85":22,"86":17,"87":19,"88":26,"89":32,"90":20,"91":15,"92":21,"93":11,"94":8,"95":8,"96":20,"97":5,"98":8,"99":9,"100":11,"101":10,"102":8,"103":3,"104":9,"105":5,"106":5,"107":6,"108":3,"109":6,"110":3,"111":5,"112":4,"113":5,"114":6};
+  assert.equal(Object.keys(counts).length, 114);
+  assert.deepEqual(counts, expected);
+  const ayah = (s, a) => data.find(v => v.sura_no === s && v.aya_no === a);
+  assert.equal(ayah(1, 1).aya_text, 'اِ۬لْحَمْدُ لِلهِ رَبِّ اِ۬لْعَٰلَمِينَ\u00a0١');
+  assert.ok(ayah(2, 285).aya_text.endsWith('\u00a0٢٨٥'));
+  assert.equal(ayah(2, 286), undefined);
+  assert.ok(ayah(9, 1).aya_text.endsWith('\u00a0١'));
+  assert.ok(ayah(9, 130).aya_text.endsWith('\u00a0١٣٠'));
+  assert.ok(ayah(8, 76).aya_text.endsWith('\u00a0٧٦'));
+  assert.equal(data[data.length - 1].aya_text, ' مِنَ اَ۬لْجِنَّةِ وَالنَّاسِۖ\u00a0٦');
+  for(const v of data){
+    assert.ok(v.aya_text.length > 0);
+    assert.ok(!/[&<>"']/.test(v.aya_text), 'data text needs no HTML escaping so nxEsc keeps it verbatim');
+  }
+
+  const urlMatch = app.match(/const NX_WARSH_DATA_URL = '([^']+)';/);
+  assert.ok(urlMatch, 'NX_WARSH_DATA_URL should be defined');
+  assert.equal(urlMatch[1], 'warsh/data/warshData_v10.json');
+  assert.ok(fs.existsSync(require.resolve('../' + urlMatch[1])));
+  assert.match(app, /fetch\(NX_WARSH_DATA_URL\)/);
+  assert.match(app, /'<span role="button" tabindex="0" class="nx-ayah" data-aya="' \+ Number\(v\.aya_no\) \+ '" aria-pressed="false" onclick="nxWarshPick\(' \+ Number\(v\.aya_no\) \+ '\)" onkeydown="nxWarshAyahKey\(event,' \+ Number\(v\.aya_no\) \+ '\)">' \+ nxEsc\(v\.aya_text\) \+ '<\/span>'/);
+  assert.ok(!/aya_text\s*\.\s*(replace|trim|normalize|slice|substring|toUpperCase)/.test(app));
+  assert.match(app, /if\(!s\)\{ s = \{no, name: String\(v\.sura_name_ar \|\| ''\)\.trim\(\), ayat: \[\]\}; map\.set\(no, s\); \}/);
+  assert.match(app, /s\.count = s\.ayat\.length;/);
+  assert.match(app, /s\.firstPage = String\(s\.ayat\[0\]\.page\);/);
+  assert.match(app, /function nxWarshMeta\(s\)\{[\s\S]*?return s\.count \+ ' آية • ' \+ pages;/);
+  const v69 = app.slice(app.indexOf('const NX_WARSH_DATA_URL'));
+  assert.ok(!/SURAHS/.test(v69), 'Warsh reader must not reuse the Hafs SURAHS table');
+  for(const fn of ['nxWarshLoad', 'nxWarshOpen', 'nxWarshShow', 'nxWarshPick', 'nxWarshAyahKey', 'nxWarshStepAya', 'nxWarshCopy', 'nxWarshStep', 'nxWarshStepFont', 'nxWarshIndexToggle', 'nxWarshPickSura', 'nxWarshClose', 'nxWarshRenderIndex', 'nxWarshMeta']){
+    assert.ok(new RegExp('function ' + fn + '\\(').test(v69), fn + ' should exist');
+  }
+  assert.ok(app.includes('<div class="nx-warsh-text" id="nxWarshText" lang="ar" dir="rtl">'));
+
+  assert.match(html, /<div class="nx-warsh hidden" id="nxWarsh" role="dialog" aria-modal="true" aria-labelledby="nxWarshTitle">/);
+  assert.match(html, /<article class="nx-warsh-sura hidden" id="nxWarshSura" dir="rtl"><\/article>/);
+  for(const marker of ['id="nxWarshTitle"', 'id="nxWarshSub"', 'id="nxWarshScroll"', 'id="nxWarshPn"', 'id="nxWarshPrev"', 'id="nxWarshNext"', 'id="nxWarshBar"', 'id="nxWarshRef"', 'onclick="nxWarshCopy()"', 'id="nxWarshAyaPrev"', 'id="nxWarshAyaNext"', 'id="nxWarshIndex"', 'id="nxWarshIndexList"', 'id="nxWarshIndexTotal"', 'onclick="nxWarshClose()"', 'onclick="nxWarshIndexToggle()"', 'onclick="nxWarshStep(-1)"', 'onclick="nxWarshStep(1)"']){
+    assert.ok(html.includes(marker), 'reader markup keeps ' + marker);
+  }
+  const wardSeg = html.slice(html.indexOf('id="wardMushaf"'), html.indexOf('id="wardMushafs"'));
+  assert.ok(wardSeg.includes('<button type="button" class="nx-warsh-open" onclick="nxWarshOpen()">'));
+  assert.ok(wardSeg.includes('<div class="nx-rec-grid" id="nxReciters"></div>'));
+  assert.ok(html.indexOf('id="nxWarsh"') > html.indexOf('id="nxSheet"'));
+  assert.match(app, /<button type="button" class="nx-menu-card" onclick="nxWarshOpen\(\)">/);
+  assert.ok(app.includes('>المصحف النصي (ورش)</h3>'));
+
+  assert.ok(css.includes("@font-face{font-family:'warsh10';src:url('warsh/font/warsh.10.woff2') format('woff2'),url('warsh/font/warsh.10.ttf') format('truetype');font-display:swap}"));
+  assert.match(css, /\.nx-warsh-text\{[^}]*font-family:'warsh10'/);
+  for(const cls of ['.nx-warsh{', '.nx-ayah{', '.nx-ayah.is-sel{', '.nx-warsh-bar{', '.nx-warsh-index{', '.nx-warsh-open{', '.nx-warsh-su{', '.nx-warsh-pn{']){
+    assert.ok(css.includes(cls), 'CSS should define ' + cls);
+  }
+
+  assert.match(sw, /const WARSH_CACHE = 'quran-warsh-v1';/);
+  assert.match(sw, /const isWarshAsset = \/\\\/warsh\\\/\(data\|font\)\\\/\[A-Za-z0-9\._-\]\+\$\/\.test\(url\.pathname\);/);
+  assert.match(sw, /if \(isWarshAsset\) \{\n\s*const warshCache = await caches\.open\(WARSH_CACHE\);/);
+  assert.match(sw, /keys\.filter\(\(key\) => key\.startsWith\('quran-program-'\) && key !== CACHE_NAME\)/);
+  const assetsBlock = sw.slice(sw.indexOf('const ASSETS = ['), sw.indexOf('];', sw.indexOf('const ASSETS = [')));
+  assert.ok(!/warsh\//.test(assetsBlock), 'warsh assets stay out of the versioned ASSETS precache');
+  assert.match(html, /const APP_BUILD='quran-program-v\d+';/);
+});

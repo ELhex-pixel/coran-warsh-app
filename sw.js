@@ -1,7 +1,8 @@
-﻿const CACHE_NAME = 'quran-program-v68';
+﻿const CACHE_NAME = 'quran-program-v69';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const ICONS_CACHE = 'quran-islamicons-v1';
+const WARSH_CACHE = 'quran-warsh-v1';
 const CORE_ICONS = [
   './icons/islamicons/adhan.svg',
   './icons/islamicons/adhan-off.svg',
@@ -402,6 +403,7 @@ self.addEventListener('fetch', (event) => {
   const isMushafImage = /\/pages_(asbahani|tajwid|shatibiyya)\/\d{3}\.webp$/.test(url.pathname);
   const isAdhanAudio = /\/Adhan(%20| )mp3\/azan\d{1,2}\.mp3$/.test(url.pathname);
   const isIconAsset = /\/icons\/islamicons\/[a-z0-9-]+\.svg$/.test(url.pathname);
+  const isWarshAsset = /\/warsh\/(data|font)\/[A-Za-z0-9._-]+$/.test(url.pathname);
 
   event.respondWith((async () => {
     if (isIconAsset) {
@@ -426,6 +428,20 @@ self.addEventListener('fetch', (event) => {
         const response = await fetch(event.request);
         if (response && response.status === 200) {
           try { await audioCache.put(event.request, response.clone()); } catch (e) {}
+        }
+        return response;
+      } catch (error) {
+        return new Response('', { status: 504 });
+      }
+    }
+    if (isWarshAsset) {
+      const warshCache = await caches.open(WARSH_CACHE);
+      const saved = await warshCache.match(event.request);
+      if (saved) return saved;
+      try {
+        const response = await fetch(event.request);
+        if (response && response.status === 200) {
+          try { await warshCache.put(event.request, response.clone()); } catch (e) {}
         }
         return response;
       } catch (error) {

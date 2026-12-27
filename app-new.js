@@ -1716,6 +1716,11 @@ function nxRenderContent(force){
         <div><h3>المصحف الشريف</h3><p>ثلاث نسخ برواية ورش، 604 صفحة، متاح دون إنترنت.</p></div>
         <span class="nx-menu-foot">متابعة القراءة <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
       </button>
+      <button type="button" class="nx-menu-card" onclick="nxWarshOpen()">
+        <span class="nx-menu-icon"><span class="ic ic-quran-ornate" aria-hidden="true"></span></span>
+        <div><h3>المصحف النصي (ورش)</h3><p>اقرأ السور بخط مجمع الملك فهد — 114 سورة، 6214 آية.</p></div>
+        <span class="nx-menu-foot">فتح المصحف <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
       <button type="button" class="nx-menu-card" onclick="nxGo('settings')">
         <span class="nx-menu-icon"><span class="ic ic-wird" aria-hidden="true"></span></span>
         <div><h3>الحفظ والمراجعة</h3><p>اضبط أهداف وردك اليومي.</p></div>
@@ -2439,4 +2444,252 @@ function nxMediaSession(){
       if(nxQAudio && ev && ev.seekTime != null && isFinite(nxQAudio.duration)) nxQAudio.currentTime = ev.seekTime;
     });
   }catch(e){}
+}
+
+const NX_WARSH_DATA_URL = 'warsh/data/warshData_v10.json';
+let nxWarshAyat = null;
+let nxWarshList = null;
+let nxWarshCur = 0;
+let nxWarshSel = 0;
+let nxWarshLoadP = null;
+let nxWarshKeyBound = false;
+
+function nxWarshFontSize(){
+  const f = Number(state.nx.warshFont);
+  return (isFinite(f) && f >= 20 && f <= 44) ? f : 28;
+}
+function nxWarshApplyFont(){
+  const art = document.getElementById('nxWarshSura');
+  if(art) art.style.setProperty('--nx-warsh-fs', nxWarshFontSize() + 'px');
+  const lbl = document.getElementById('nxWarshFontVal');
+  if(lbl) lbl.textContent = String(nxWarshFontSize());
+}
+function nxWarshStepFont(d){
+  state.nx.warshFont = Math.max(20, Math.min(44, nxWarshFontSize() + d));
+  saveState();
+  nxWarshApplyFont();
+}
+function nxWarshLoad(){
+  if(nxWarshList) return Promise.resolve(nxWarshList);
+  if(nxWarshLoadP) return nxWarshLoadP;
+  nxWarshLoadP = fetch(NX_WARSH_DATA_URL)
+    .then(res=>{ if(!res.ok) throw new Error('warsh ' + res.status); return res.json(); })
+    .then(data=>{
+      if(!Array.isArray(data)) throw new Error('warsh data');
+      nxWarshAyat = data.slice();
+      const map = new Map();
+      for(const v of nxWarshAyat){
+        const no = Number(v.sura_no);
+        let s = map.get(no);
+        if(!s){ s = {no, name: String(v.sura_name_ar || '').trim(), ayat: []}; map.set(no, s); }
+        s.ayat.push(v);
+      }
+      nxWarshList = Array.from(map.values()).sort((a, b)=>a.no - b.no);
+      for(const s of nxWarshList){
+        s.ayat.sort((a, b)=>Number(a.aya_no) - Number(b.aya_no));
+        s.count = s.ayat.length;
+        s.firstPage = String(s.ayat[0].page);
+        s.lastPage = String(s.ayat[s.ayat.length - 1].page);
+      }
+      nxWarshRenderIndex();
+      return nxWarshList;
+    })
+    .catch(err=>{ nxWarshLoadP = null; throw err; });
+  return nxWarshLoadP;
+}
+function nxWarshSuraByNo(no){ return nxWarshList ? (nxWarshList.find(s=>s.no === Number(no)) || null) : null; }
+function nxWarshMeta(s){
+  const pages = s.firstPage === s.lastPage ? 'صفحة ' + s.firstPage : 'صفحات ' + s.firstPage + '–' + s.lastPage;
+  return s.count + ' آية • ' + pages;
+}
+function nxWarshSetState(loading, msg){
+  const box = document.getElementById('nxWarshState');
+  if(!box) return;
+  box.classList.remove('hidden');
+  box.classList.toggle('is-loading', !!loading);
+  const txt = document.getElementById('nxWarshStateTxt');
+  if(txt) txt.textContent = msg || '';
+  const retry = document.getElementById('nxWarshRetry');
+  if(retry) retry.classList.toggle('hidden', !!loading);
+  if(loading){
+    const art = document.getElementById('nxWarshSura');
+    if(art) art.classList.add('hidden');
+    const pn = document.getElementById('nxWarshPn');
+    if(pn) pn.classList.add('hidden');
+    nxWarshBar(false);
+  }
+}
+function nxWarshKey(e){
+  if(e.key !== 'Escape') return;
+  const ov = document.getElementById('nxWarsh');
+  if(!ov || ov.classList.contains('hidden')) return;
+  const idx = document.getElementById('nxWarshIndex');
+  if(idx && !idx.classList.contains('hidden')) nxWarshIndexClose();
+  else nxWarshClose();
+}
+async function nxWarshOpen(sura){
+  const ov = document.getElementById('nxWarsh');
+  if(!ov) return;
+  if(!nxWarshKeyBound){ document.addEventListener('keydown', nxWarshKey); nxWarshKeyBound = true; }
+  ov.classList.remove('hidden');
+  document.body.classList.add('nx-warsh-open');
+  nxWarshIndexClose();
+  if(!nxWarshList) nxWarshSetState(true, 'جارٍ تحميل نص المصحف…');
+  try{
+    await nxWarshLoad();
+  }catch(err){
+    nxWarshSetState(false, 'تعذّر تحميل نص المصحف. تحقق من اتصالك بالإنترنت ثم أعد المحاولة.');
+    return;
+  }
+  const wanted = Number(sura) || Number(state.nx.warshSura) || 1;
+  nxWarshShow(nxWarshSuraByNo(wanted) ? wanted : 1);
+}
+function nxWarshShow(no){
+  const s = nxWarshSuraByNo(no);
+  if(!s) return;
+  nxWarshCur = s.no;
+  nxWarshSel = 0;
+  state.nx.warshSura = s.no;
+  saveState();
+  document.getElementById('nxWarshTitle').textContent = 'سورة ' + s.name;
+  document.getElementById('nxWarshSub').textContent = nxWarshMeta(s) + ' — رواية ورش عن نافع';
+  const art = document.getElementById('nxWarshSura');
+  art.innerHTML =
+    '<div class="nx-warsh-sura-head">' +
+      '<span class="nx-warsh-sura-line" aria-hidden="true"></span>' +
+      '<div class="nx-warsh-sura-mid">' +
+        '<h3 class="nx-warsh-sura-name">سورة ' + nxEsc(s.name) + '</h3>' +
+        '<p class="nx-warsh-sura-meta">' + nxEsc(nxWarshMeta(s)) + '</p>' +
+        '<div class="nx-warsh-font" role="group" aria-label="حجم خط المصحف">' +
+          '<button type="button" class="nx-warsh-font-btn" onclick="nxWarshStepFont(2)" aria-label="تكبير الخط">+</button>' +
+          '<span class="nx-warsh-font-val" id="nxWarshFontVal">' + nxWarshFontSize() + '</span>' +
+          '<button type="button" class="nx-warsh-font-btn" onclick="nxWarshStepFont(-2)" aria-label="تصغير الخط">−</button>' +
+        '</div>' +
+      '</div>' +
+      '<span class="nx-warsh-sura-line" aria-hidden="true"></span>' +
+    '</div>' +
+    '<div class="nx-warsh-text" id="nxWarshText" lang="ar" dir="rtl">' +
+      s.ayat.map(v=>'<span role="button" tabindex="0" class="nx-ayah" data-aya="' + Number(v.aya_no) + '" aria-pressed="false" onclick="nxWarshPick(' + Number(v.aya_no) + ')" onkeydown="nxWarshAyahKey(event,' + Number(v.aya_no) + ')">' + nxEsc(v.aya_text) + '</span>').join('\n') +
+    '</div>';
+  art.classList.remove('hidden');
+  document.getElementById('nxWarshState').classList.add('hidden');
+  document.getElementById('nxWarshPn').classList.remove('hidden');
+  nxWarshApplyFont();
+  nxWarshPaintNav();
+  nxWarshBar(false);
+  nxWarshMarkIndex();
+  const sc = document.getElementById('nxWarshScroll');
+  if(sc) sc.scrollTop = 0;
+}
+function nxWarshBar(show){
+  const bar = document.getElementById('nxWarshBar');
+  const ov = document.getElementById('nxWarsh');
+  if(bar) bar.classList.toggle('hidden', !show);
+  if(ov) ov.classList.toggle('nx-warsh-sel', !!show);
+}
+function nxWarshPick(ayaNo){
+  const s = nxWarshSuraByNo(nxWarshCur);
+  if(!s) return;
+  const no = Number(ayaNo);
+  const v = s.ayat.find(a=>Number(a.aya_no) === no);
+  if(!v) return;
+  nxWarshSel = no;
+  const box = document.getElementById('nxWarshText');
+  if(box){
+    box.querySelectorAll('.nx-ayah').forEach(b=>{
+      const on = Number(b.dataset.aya) === no;
+      b.classList.toggle('is-sel', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  nxWarshBar(true);
+  const ref = document.getElementById('nxWarshRef');
+  if(ref) ref.textContent = 'سورة ' + s.name + ' • الآية ' + no;
+  const prev = document.getElementById('nxWarshAyaPrev');
+  if(prev) prev.disabled = no <= Number(s.ayat[0].aya_no);
+  const next = document.getElementById('nxWarshAyaNext');
+  if(next) next.disabled = no >= Number(s.ayat[s.ayat.length - 1].aya_no);
+}
+function nxWarshAyahKey(e, ayaNo){
+  if(e.key !== 'Enter' && e.key !== ' ') return;
+  e.preventDefault();
+  nxWarshPick(ayaNo);
+}
+function nxWarshStepAya(d){
+  const s = nxWarshSuraByNo(nxWarshCur);
+  if(!s || !nxWarshSel) return;
+  const i = s.ayat.findIndex(a=>Number(a.aya_no) === nxWarshSel);
+  const t = s.ayat[i + d];
+  if(!t) return;
+  nxWarshPick(Number(t.aya_no));
+  const el = document.querySelector('#nxWarshText .nx-ayah[data-aya="' + Number(t.aya_no) + '"]');
+  if(el && el.scrollIntoView) el.scrollIntoView({block: 'center', behavior: 'smooth'});
+}
+function nxWarshCopy(){
+  const s = nxWarshSuraByNo(nxWarshCur);
+  if(!s || !nxWarshSel) return;
+  const v = s.ayat.find(a=>Number(a.aya_no) === nxWarshSel);
+  if(!v) return;
+  const text = v.aya_text;
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(()=>showToast('تم نسخ الآية ✓')).catch(()=>nxFallbackCopy(text));
+  else nxFallbackCopy(text);
+}
+function nxWarshStep(d){
+  if(!nxWarshList) return;
+  const i = nxWarshList.findIndex(s=>s.no === nxWarshCur);
+  const t = nxWarshList[i + d];
+  if(t) nxWarshShow(t.no);
+}
+function nxWarshPaintNav(){
+  const i = nxWarshList ? nxWarshList.findIndex(s=>s.no === nxWarshCur) : -1;
+  const prev = i > 0 ? nxWarshList[i - 1] : null;
+  const next = nxWarshList && i >= 0 ? (nxWarshList[i + 1] || null) : null;
+  const bp = document.getElementById('nxWarshPrev');
+  const bn = document.getElementById('nxWarshNext');
+  if(bp){ bp.disabled = !prev; bp.querySelector('.nx-warsh-pn-name').textContent = prev ? 'سورة ' + prev.name : '—'; }
+  if(bn){ bn.disabled = !next; bn.querySelector('.nx-warsh-pn-name').textContent = next ? 'سورة ' + next.name : '—'; }
+}
+function nxWarshRenderIndex(){
+  const list = document.getElementById('nxWarshIndexList');
+  if(!list || !nxWarshList) return;
+  list.innerHTML = nxWarshList.map(s=>
+    '<button type="button" class="nx-warsh-su" data-sura="' + s.no + '" onclick="nxWarshPickSura(' + s.no + ')">' +
+      '<span class="nx-warsh-su-num">' + s.no + '</span>' +
+      '<span class="nx-warsh-su-main"><span class="nx-warsh-su-name">' + nxEsc(s.name) + '</span><span class="nx-warsh-su-sub">' + nxEsc(nxWarshMeta(s)) + '</span></span>' +
+      '<svg class="nx-warsh-su-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
+    '</button>'
+  ).join('');
+  const tot = document.getElementById('nxWarshIndexTotal');
+  if(tot) tot.textContent = nxWarshList.length + ' سورة • ' + nxWarshAyat.length + ' آية';
+}
+function nxWarshMarkIndex(){
+  const list = document.getElementById('nxWarshIndexList');
+  if(!list) return;
+  list.querySelectorAll('.nx-warsh-su').forEach(b=>b.classList.toggle('is-cur', Number(b.dataset.sura) === nxWarshCur));
+}
+function nxWarshIndexToggle(){
+  const p = document.getElementById('nxWarshIndex');
+  if(!p || !nxWarshList) return;
+  if(p.classList.contains('hidden')){
+    nxWarshMarkIndex();
+    p.classList.remove('hidden');
+    const cur = p.querySelector('.nx-warsh-su.is-cur');
+    if(cur && cur.scrollIntoView) cur.scrollIntoView({block: 'center'});
+  } else p.classList.add('hidden');
+}
+function nxWarshIndexClose(){
+  const p = document.getElementById('nxWarshIndex');
+  if(p) p.classList.add('hidden');
+}
+function nxWarshPickSura(no){
+  nxWarshIndexClose();
+  nxWarshShow(no);
+}
+function nxWarshClose(){
+  const ov = document.getElementById('nxWarsh');
+  if(!ov) return;
+  ov.classList.add('hidden');
+  ov.classList.remove('nx-warsh-sel');
+  document.body.classList.remove('nx-warsh-open');
+  nxWarshSel = 0;
 }

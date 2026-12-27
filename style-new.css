@@ -1652,3 +1652,79 @@ body.nx.dark .nx-su-num{background:#33291C;color:#E8D1AE}
 body.nx.dark .nx-su-name,body.nx.dark .nx-su-title{color:#F2EFE9}
 body.nx.dark .nx-su-item.active .nx-su-title{color:#E8D1AE}
 body.nx.dark .nx-su-go{color:#E8D1AE}
+@font-face{font-family:'warsh10';src:url('warsh/font/warsh.10.woff2') format('woff2'),url('warsh/font/warsh.10.ttf') format('truetype');font-display:swap}
+.nx-warsh{position:fixed;inset:0;z-index:130;background:var(--nbg);color:var(--nink);display:flex;flex-direction:column}
+.nx-warsh.hidden{display:none}
+body.nx.nx-warsh-open{overflow:hidden}
+.nx-warsh-top{flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:var(--ncard);border-bottom:1px solid var(--nline)}
+.nx-warsh-ic{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--nline);background:#F8F9F9;color:var(--nink);display:grid;place-items:center;cursor:pointer;padding:0}
+.nx-warsh-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nx-warsh-head{flex:1;min-width:0;text-align:center}
+.nx-warsh-head h2{margin:0;font-size:16px;font-weight:700;color:var(--nink);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-warsh-head p{margin:1px 0 0;font-size:11.5px;color:var(--nmuted);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-warsh-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
+.nx-warsh-scroll>*{max-width:560px;margin-left:auto;margin-right:auto}
+#nxWarsh.nx-warsh-sel .nx-warsh-scroll{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+.nx-warsh-state{display:flex;flex-direction:column;align-items:center;gap:10px;padding:56px 16px;color:var(--nmuted);font-size:13px;text-align:center;line-height:1.7}
+.nx-warsh-spin{display:none;width:26px;height:26px;border-radius:50%;border:3px solid var(--nline);border-top-color:var(--ngold);animation:nxWarshSpin .8s linear infinite}
+.nx-warsh-state.is-loading .nx-warsh-spin{display:block}
+@keyframes nxWarshSpin{to{transform:rotate(360deg)}}
+.nx-warsh-retry{border:0;border-radius:12px;background:linear-gradient(150deg,#F4BA55,#D48F2A);color:#fff;font-family:var(--nfont);font-size:13px;font-weight:700;padding:9px 18px;cursor:pointer}
+.nx-warsh-sura{background:var(--ncard);border:1px solid var(--nline);border-radius:22px;padding:16px 16px 22px;box-shadow:0 5px 20px rgba(48,40,29,.05)}
+.nx-warsh-sura-head{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.nx-warsh-sura-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--ngold))}
+.nx-warsh-sura-line:last-child{transform:scaleX(-1)}
+.nx-warsh-sura-mid{flex:none;max-width:76%;text-align:center;padding:0 4px}
+.nx-warsh-sura-name{margin:0;font-family:'warsh10',var(--nfont);font-weight:400;font-size:26px;line-height:1.9;color:var(--ngreen-deep)}
+.nx-warsh-sura-meta{margin:0;font-size:11.5px;color:var(--nmuted);line-height:1.6}
+.nx-warsh-font{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 2px}
+.nx-warsh-font-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--nline);background:var(--ngold-soft);color:var(--ngreen-deep);font-family:var(--nfont);font-size:18px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.nx-warsh-font-btn:disabled{opacity:.4}
+.nx-warsh-font-val{min-width:24px;text-align:center;font-size:12px;color:var(--nmuted)}
+.nx-warsh-text{margin-top:8px;font-family:'warsh10','Amiri Quran','Scheherazade New',serif;font-size:var(--nx-warsh-fs,28px);line-height:2;color:#1F2329;text-align:justify;text-align-last:center}
+.nx-ayah{display:inline;border-radius:6px;padding:1px 0;margin:0;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer;transition:background .15s ease,color .15s ease}
+.nx-ayah:focus-visible{outline:2px solid var(--ngold);outline-offset:2px}
+.nx-ayah:hover{background:rgba(195,146,77,.14)}
+.nx-ayah.is-sel{background:var(--ngold-soft);color:var(--ngreen-deep);box-shadow:0 0 0 1px rgba(195,146,77,.45)}
+.nx-warsh-pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.nx-warsh-pn-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--nline);border-radius:16px;background:var(--ncard);padding:10px 8px;cursor:pointer;font-family:var(--nfont);min-height:56px}
+.nx-warsh-pn-dir{font-size:11px;color:var(--nmuted)}
+.nx-warsh-pn-name{font-size:13.5px;font-weight:700;color:var(--nink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.nx-warsh-pn-btn:disabled{opacity:.4;cursor:default}
+.nx-warsh-bar{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 24px),460px);z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:22px;background:linear-gradient(160deg,#2E3D59 0%,#212D45 55%,#1A2338 100%);box-shadow:0 14px 34px rgba(10,16,30,.42);color:#fff}
+.nx-warsh-bar.hidden{display:none}
+.nx-warsh-bar-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.nx-warsh-bar-ref{font-size:13px;font-weight:700;color:#F4C775;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-warsh-bar-hint{font-size:10.5px;color:rgba(228,233,243,.66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-warsh-act{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.09);color:#E4E9F3;display:grid;place-items:center;cursor:pointer;padding:0}
+.nx-warsh-act svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nx-warsh-act.main{background:linear-gradient(150deg,#F4BA55 0%,#D48F2A 100%);color:#fff;box-shadow:0 6px 14px rgba(6,12,24,.35)}
+.nx-warsh-act:disabled{opacity:.35}
+.nx-warsh-index{position:absolute;inset:0;z-index:8;background:var(--nbg);display:flex;flex-direction:column}
+.nx-warsh-index.hidden{display:none}
+.nx-warsh-index-head{flex:none;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;background:var(--ncard);border-bottom:1px solid var(--nline)}
+.nx-warsh-index-head h3{margin:0;font-size:17px;font-weight:700;color:var(--nink);white-space:nowrap}
+.nx-warsh-index-head span{flex:1;min-width:0;text-align:left;font-size:12px;color:var(--nmuted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-warsh-index-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.nx-warsh-su{display:flex;align-items:center;gap:10px;width:100%;max-width:560px;margin:0 auto;text-align:right;border:1.5px solid var(--nline);border-radius:16px;background:var(--ncard);padding:10px 12px;cursor:pointer;font-family:var(--nfont);min-height:54px}
+.nx-warsh-su.is-cur{border-color:var(--ngold);background:var(--ngold-soft)}
+.nx-warsh-su-num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--ngold-soft);color:#8A5A1C;font-size:13px;font-weight:700;display:grid;place-items:center}
+.nx-warsh-su.is-cur .nx-warsh-su-num{background:linear-gradient(150deg,#F4BA55,#D48F2A);color:#fff}
+.nx-warsh-su-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.nx-warsh-su-name{font-size:14px;font-weight:700;color:var(--nink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-warsh-su-sub{font-size:11.5px;color:var(--nmuted)}
+.nx-warsh-su-go{flex:none;width:18px;height:18px;fill:none;stroke:var(--ngold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nx-warsh-open{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border:0;border-radius:18px;background:linear-gradient(135deg,#2E3D59 0%,#212D45 55%,#1A2338 100%);color:#fff;font-family:var(--nfont);text-align:right;cursor:pointer;box-shadow:0 10px 24px rgba(20,28,46,.24)}
+.nx-warsh-open-ic{flex:none;width:40px;height:40px;border-radius:12px;background:linear-gradient(150deg,#F4BA55,#D48F2A);color:#fff;display:grid;place-items:center;font-size:20px}
+.nx-warsh-open-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nx-warsh-open-title{font-size:14.5px;font-weight:700;color:#fff}
+.nx-warsh-open-sub{font-size:11.5px;color:rgba(228,233,243,.75)}
+.nx-warsh-open-go{flex:none;width:20px;height:20px;fill:none;stroke:#F4C775;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.nx.dark .nx-warsh-ic{background:#252629;border-color:#414044;color:#F0EEE9}
+body.nx.dark .nx-warsh-sura-name{color:#E8D1AE}
+body.nx.dark .nx-warsh-text{color:#ECE7DD}
+body.nx.dark .nx-ayah:hover{background:rgba(195,146,77,.18)}
+body.nx.dark .nx-ayah.is-sel{background:#3A3122;color:#F4D9A8;box-shadow:0 0 0 1px rgba(195,146,77,.55)}
+body.nx.dark .nx-warsh-font-btn{color:#E8D1AE}
+body.nx.dark .nx-warsh-su-num{color:#E8D1AE}
+body.nx.dark .nx-warsh-su.is-cur .nx-warsh-su-num{color:#fff}
