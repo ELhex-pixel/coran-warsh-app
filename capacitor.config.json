@@ -1,0 +1,14 @@
+{
+  "appId": "io.github.elhex_pixel.qurani",
+  "appName": "قرآني",
+  "webDir": "www",
+  "server": {
+    "url": "https://elhex-pixel.github.io/coran-warsh-app/",
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
