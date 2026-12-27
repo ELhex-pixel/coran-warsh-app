@@ -378,3 +378,50 @@ test('live cards link to the requested Makkah and Madinah YouTube streams', () =
   assert.equal(medina.video, 'https://www.youtube.com/watch?v=N49rpEA5DiQ');
   assert.match(app, /class="nx-live-link primary" href="\$\{l\.video\}"/);
 });
+
+test('evening adhkar, revelation causes and Quran benefits are all sourced with Dalail/Shamela links', () => {
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const sandbox = {};
+  vm.createContext(sandbox);
+  for (const name of ['NX_EVENING', 'NX_REVELATION', 'NX_BENEFITS']) {
+    const match = app.match(new RegExp('const ' + name + ' = [\\s\\S]*?\\];'));
+    assert.ok(match, `${name} should exist`);
+    vm.runInContext(match[0] + `\nthis.${name} = ${name};`, sandbox);
+  }
+  vm.runInContext(app.match(/const NX_CONTENT_VIEWS = \[[\s\S]*?\n\];/)[0] + '\nthis.NX_CONTENT_VIEWS = NX_CONTENT_VIEWS;', sandbox);
+  const keys = sandbox.NX_CONTENT_VIEWS.map(v => v.key);
+  for (const key of ['evening', 'revelation', 'benefits']) {
+    assert.ok(keys.includes(key), `content view ${key} should be registered`);
+    assert.match(app, new RegExp(`'${key}'`));
+    assert.match(html, new RegExp(`nxGo\\('content',\\{view:'${key}'\\}\\)`));
+  }
+  assert.match(app, /out\.contentView = \[[^\]]*'evening'[^\]]*'revelation'[^\]]*'benefits'/);
+  for (const [name, items] of Object.entries({
+    NX_EVENING: sandbox.NX_EVENING,
+    NX_REVELATION: sandbox.NX_REVELATION,
+    NX_BENEFITS: sandbox.NX_BENEFITS
+  })) {
+    assert.ok(items.length >= 5, `${name} should have verified entries`);
+    for (const [i, it] of items.entries()) {
+      assert.match(it.text, /[\u0600-\u06FF]/, `${name}[${i}] should contain Arabic text`);
+      assert.doesNotMatch(it.text, /[A-Za-z]/, `${name}[${i}] should not have Latin characters`);
+      assert.ok(it.ref, `${name}[${i}] should have a reference`);
+      assert.match(it.sourceUrl, /^https:\/\/(shamela\.ws\/book\/|chat\.dalail\.ai\/)/, `${name}[${i}] should have a verified source URL`);
+    }
+  }
+  assert.deepEqual(Array.from(sandbox.NX_EVENING, it => it.cat), ['مساء', 'مساء', 'مساء', 'نوم', 'نوم', 'نوم']);
+  for (const it of sandbox.NX_REVELATION) {
+    assert.ok(it.extra && it.extra.length > 20, 'revelation cause should be quoted');
+    assert.match(it.quranUrl, /^https:\/\/chat\.dalail\.ai\/mushaf\/page\/\d+$/);
+    assert.match(it.sourceUrl, /^https:\/\/shamela\.ws\/book\/\d+\/\d+$/);
+  }
+  assert.match(app, /class="nx-dua-extra"/);
+  assert.match(app, /it\.quranUrl \? `<a class="nx-dua-source"/);
+  const normalize = loadPrayerNormalizer();
+  for (const key of ['evening', 'revelation', 'benefits']) {
+    const state = { nx: { contentView: key } };
+    normalize(state);
+    assert.equal(state.nx.contentView, key);
+  }
+});

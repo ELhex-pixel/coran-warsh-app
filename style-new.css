@@ -683,8 +683,13 @@ body.nx #prayers .nx-card{background:rgba(255,255,255,.92)}
   box-shadow:0 2px 8px rgba(20,45,34,.025);
 }
 .nx-dua-text{font-size:19px;line-height:2.05;color:#1B2A24;margin:0;font-weight:400}
-.nx-dua-ref{font-size:11.5px;color:var(--ngreen);background:var(--ngreen-soft);display:inline-block;padding:4px 10px;border-radius:999px;margin-top:10px}
-.nx-dua-source{display:inline-flex;align-items:center;gap:5px;margin:10px 0 0 8px;padding:4px 10px;border:1px solid var(--nline);border-radius:999px;font-size:11.5px;color:var(--nmuted);text-decoration:none}
+.nx-dua-cat{display:inline-block;font-size:11px;font-weight:600;color:var(--ngreen);background:var(--ngreen-soft);padding:3px 10px;border-radius:999px;margin-bottom:8px}
+.nx-dua-extra{margin-top:12px;padding:10px 12px;background:#F5F8F6;border:1px solid var(--nline);border-right:3px solid var(--ngreen);border-radius:12px}
+.nx-dua-extra-label{display:inline-block;font-size:10.5px;font-weight:600;color:var(--ngreen);margin-bottom:4px}
+.nx-dua-extra p{margin:0;font-size:15px;line-height:1.9;color:#35463E}
+.nx-dua-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nx-dua-ref{font-size:11.5px;color:var(--ngreen);background:var(--ngreen-soft);display:inline-block;padding:4px 10px;border-radius:999px}
+.nx-dua-source{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--nline);border-radius:999px;font-size:11.5px;color:var(--nmuted);text-decoration:none}
 .nx-dua-source .ic{width:13px;height:13px}
 .nx-dua-fr{font-size:13px;color:var(--nmuted);line-height:1.8;margin:8px 0 0}
 .nx-dua-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -742,6 +747,9 @@ body.nx.dark .nx-live-card,body.nx.dark .nx-live-link{background:var(--ncard);bo
 body.nx.dark .nx-live-link.primary{background:var(--ngreen);border-color:var(--ngreen);color:#fff}
 body.nx.dark .nx-live-icon{background:#3C3023;color:#E3BF76}
 body.nx.dark .nx-live-status{background:#2C2E2E;color:#C8C2B8}
+body.nx.dark .nx-dua-extra{background:#24302C}
+body.nx.dark .nx-dua-extra p{color:#DFDDD5}
+body.nx.dark .nx-dua-cat,body.nx.dark .nx-dua-extra-label{color:#7BD3AD}
 body.nx.dark .nx-rose-cardinal{fill:#C4B39A}
 body.nx.dark .nx-rose-cardinal.major{fill:#E3BF76}
 body.nx.dark #prayers.active{background:linear-gradient(180deg,#352B20 0%,#242322 55%,#171819 100%)}

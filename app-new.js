@@ -139,6 +139,58 @@ const NX_FRIDAY = [
   { text:'فَإِذَا قُضِيَتِ الصَّلَاةُ فَانتَشِرُوا فِي الأَرْضِ وَابْتَغُوا مِن فَضْلِ اللَّهِ وَاذْكُرُوا اللَّهَ كَثِيرًا لَّعَلَّكُمْ تُفْلِحُونَ', ref:'سورة الجمعة، الآية 10', sourceUrl:'https://chat.dalail.ai/mushaf/page/554' },
   { text:'إِنَّ مِنْ أَفْضَلِ أَيَّامِكُمْ يَوْمَ الجُمُعَةِ، فِيهِ خُلِقَ آدَمُ، وَفِيهِ النَّفْخَةُ، وَفِيهِ الصَّعْقَةُ، فَأَكْثِرُوا عَلَيَّ مِنَ الصَّلَاةِ فِيهِ، فَإِنَّ صَلَاتَكُمْ مَعْرُوضَةٌ عَلَيَّ', ref:'رواه ابن ماجه (1085) والنسائي (1374)', sourceUrl:'https://shamela.ws/book/1198/1396' }
 ];
+/* أذكار المساء والنوم — نصوص الحديث مضبوطة حرفياً عبر دلائل، مع رابط المصدر */
+const NX_EVENING = [
+  { cat:'مساء', text:'أمسينا وأمسى الملك لله. والحمد لله. لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ. لَا شَرِيكَ له. اللهم! إني أسألك من خير هذه الليلة وخير ما فيها. وَأَعُوذُ بِكَ مِنْ شَرِّهَا وَشَرِّ مَا فِيهَا. اللهم! إني أعوذ بك من الكسل والهرم وسوء الكبر. وفتنة الدنيا وعذاب القبر', ref:'رواه مسلم (2723)', sourceUrl:'https://shamela.ws/book/1727/6843' },
+  { cat:'مساء', text:'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ', ref:'رواه أبو داود (5090)، حسن الإسناد • يُعاد ثلاثاً صباحاً ومساءً', sourceUrl:'https://shamela.ws/book/1726/6951' },
+  { cat:'مساء', text:'أعوذ بكلمات الله التامات من شر ما خلق', ref:'رواه مسلم (2709) • يُقال ثلاثاً عند المساء', sourceUrl:'https://shamela.ws/book/1727/6814' },
+  { cat:'نوم', text:'بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، إِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ', ref:'رواه أبو داود (5050)، صحيح؛ والترمذي (3401)، حسن', sourceUrl:'https://shamela.ws/book/1726/6908' },
+  { cat:'نوم', text:'اللهم! إني أسلمت وجهي إليك. وفوضت أمري إليك. وألجأت ظهري إليك رغبة ورهبة إليك. لا ملجأ ولا منجا منك إلا إليك. آمنت بكتابك الذي أنزلت. وبنبيك الذي أرسلت.', ref:'رواه مسلم (2710)', sourceUrl:'https://shamela.ws/book/1727/6816' },
+  { cat:'نوم', text:'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ، عِبَادَكَ', ref:'رواه أبو داود (5045)، صحيح دون قوله «ثلاث مرار»؛ والترمذي (3398)، حسن صحيح', sourceUrl:'https://shamela.ws/book/1726/6903' }
+];
+/* أسباب النزول — الآية من المصحف، وسبب النزول مقتبس حرفياً من التفسير أو الحديث */
+const NX_REVELATION = [
+  {
+    text:'يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ إِن جَآءَكُمْ فَاسِقٌۢ بِنَبَإٍ فَتَبَيَّنُوٓا۟ أَن تُصِيبُوا۟ قَوْمًۢا بِجَهَـٰلَةٍ فَتُصْبِحُوا۟ عَلَىٰ مَا فَعَلْتُمْ نَـٰدِمِينَ',
+    extra:'قِيلَ: إِنَّ هَذِهِ الْآيَةَ نَزَلَتْ فِي الْوَلِيدِ بْنِ عُقْبَةَ بْنِ أَبِي مُعَيْطٍ.',
+    ref:'الحجرات 49:6 • تفسير القرطبي، ج16 ص311',
+    sourceUrl:'https://shamela.ws/book/20855/6228', quranUrl:'https://chat.dalail.ai/mushaf/page/516'
+  },
+  {
+    text:'قُلْ هُوَ ٱللَّهُ أَحَدٌ',
+    extra:'وَهِيَ أَنَّهَا نَزَلَتْ عَلَى سَبَبِ قَوْلِ الْمُشْرِكِينَ: انْسُبْ لَنَا رَبَّكَ، فَكَانَتْ جَوَابًا عَنْ سُؤَالِهِمْ',
+    ref:'الإخلاص 112:1 • تفسير ابن عاشور، ج30 ص612',
+    sourceUrl:'https://shamela.ws/book/9776/11020', quranUrl:'https://chat.dalail.ai/mushaf/page/604'
+  },
+  {
+    text:'ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ',
+    extra:'هَذِهِ السُّورَةُ أَوَّلُ مَا نَزَلَ مِنَ الْقُرْآنِ، فِي قَوْلِ مُعْظَمِ الْمُفَسِّرِينَ. نَزَلَ بِهَا جِبْرِيلَ عَلَى النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ وَهُوَ قَائِمٌ عَلَى حِرَاءَ، فَعَلَّمَهُ خَمْسَ آيَاتٍ مِنْ هَذِهِ السُّورَةِ.',
+    ref:'العلق 96:1 • تفسير القرطبي، ج20 ص117',
+    sourceUrl:'https://shamela.ws/book/20855/7306', quranUrl:'https://chat.dalail.ai/mushaf/page/597'
+  },
+  {
+    text:'قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ',
+    extra:'كَانَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ يَتَعَوَّذُ مِنَ الجَانِّ وَعَيْنِ الإِنْسَانِ حَتَّى نَزَلَتِ المُعَوِّذَتَانِ فَلَمَّا نَزَلَتَا أَخَذَ بِهِمَا وَتَرَكَ مَا سِوَاهُمَا',
+    ref:'الفلق 113:1 والمعوذتان • رواه الترمذي (2058)، حسن غريب',
+    sourceUrl:'https://shamela.ws/book/1435/3559', quranUrl:'https://chat.dalail.ai/mushaf/page/604'
+  },
+  {
+    text:'وَمَا كَانَ لِمُؤْمِنٍ وَلَا مُؤْمِنَةٍ إِذَا قَضَى ٱللَّهُ وَرَسُولُهُۥٓ أَمْرًا أَن يَكُونَ لَهُمُ ٱلْخِيَرَةُ مِنْ أَمْرِهِمْ ۗ وَمَن يَعْصِ ٱللَّهَ وَرَسُولَهُۥ فَقَدْ ضَلَّ ضَلَـٰلًا مُّبِينًا',
+    extra:'وذكر الحافظ أبو عمر بن عبد البر في الاستيعاب أن الجارية لما قالت في خدرها: أتردون على رسول الله ﷺ أمره؟ نزلت هذه الآية',
+    ref:'الأحزاب 33:36 • تفسير ابن كثير، ج6 ص377',
+    sourceUrl:'https://shamela.ws/book/23604/2825', quranUrl:'https://chat.dalail.ai/mushaf/page/423'
+  }
+];
+/* فوائد قرآنية — فضائل وأحكام من القرآن والحديث الصحيح، كل نص بسنده ورابطه */
+const NX_BENEFITS = [
+  { text:'قُلْ هُوَ اللَّهُ أَحَدٌ تَعْدِلُ ثُلُثَ القُرْآنِ', ref:'رواه الترمذي (2899)، حسن صحيح', sourceUrl:'https://shamela.ws/book/1435/4949' },
+  { text:'إِذَا أَوَيْتَ إِلَى فِرَاشِكَ فَاقْرَأْ آيَةَ الْكُرْسِيِّ ﴿اللهُ لا إِلَهَ إِلا هُوَ الْحَيُّ الْقَيُّومُ﴾ حَتَّى تَخْتِمَ الْآيَةَ فَإِنَّكَ لَنْ يَزَالَ عَلَيْكَ مِنَ اللهِ حَافِظٌ وَلَا يَقْرَبَنَّكَ شَيْطَانٌ حَتَّى تُصْبِحَ', ref:'رواه البخاري (2311)', sourceUrl:'https://shamela.ws/book/1681/3669' },
+  { text:'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ', ref:'رواه البخاري (5027)', sourceUrl:'https://shamela.ws/book/1681/7490' },
+  { text:'كَانَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ يَتَعَوَّذُ مِنَ الجَانِّ وَعَيْنِ الإِنْسَانِ حَتَّى نَزَلَتِ المُعَوِّذَتَانِ فَلَمَّا نَزَلَتَا أَخَذَ بِهِمَا وَتَرَكَ مَا سِوَاهُمَا', ref:'رواه الترمذي (2058)، حسن غريب', sourceUrl:'https://shamela.ws/book/1435/3559' },
+  { text:'يَـٰٓأَيُّهَا ٱلنَّاسُ قَدْ جَآءَتْكُم مَّوْعِظَةٌ مِّن رَّبِّكُمْ وَشِفَآءٌ لِّمَا فِى ٱلصُّدُورِ وَهُدًى وَرَحْمَةٌ لِّلْمُؤْمِنِينَ', ref:'سورة يونس، الآية 57', sourceUrl:'https://chat.dalail.ai/mushaf/page/215' },
+  { text:'وَلَقَدْ يَسَّرْنَا ٱلْقُرْءَانَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ', ref:'سورة القمر، الآية 17', sourceUrl:'https://chat.dalail.ai/mushaf/page/529' },
+  { text:'وَنُنَزِّلُ مِنَ ٱلْقُرْءَانِ مَا هُوَ شِفَآءٌ وَرَحْمَةٌ لِّلْمُؤْمِنِينَ ۙ وَلَا يَزِيدُ ٱلظَّـٰلِمِينَ إِلَّا خَسَارًا', ref:'سورة الإسراء، الآية 82', sourceUrl:'https://chat.dalail.ai/mushaf/page/290' }
+];
 const NX_TASBIH_PHRASES = [
   'سُبْحَانَ اللَّهِ',
   'الحَمْدُ لِلَّهِ',
@@ -259,7 +311,7 @@ function nxNormalizeState(st){
   out.avatar = typeof nx.avatar === 'string' && nx.avatar.startsWith('data:image/') ? nx.avatar.slice(0,250000) : '';
   out.tasbihCount = Math.floor(nxNum(nx.tasbihCount,0,0,1000000));
   out.tasbihPhrase = Math.floor(nxNum(nx.tasbihPhrase,0,0,NX_TASBIH_PHRASES.length-1));
-  out.contentView = ['adhkar','dua','ruqya','friday','tasbih','live','library'].includes(nx.contentView) ? nx.contentView : 'adhkar';
+  out.contentView = ['adhkar','evening','dua','ruqya','friday','revelation','benefits','tasbih','live','library'].includes(nx.contentView) ? nx.contentView : 'adhkar';
   out.menuFilter = ['all','quran','worship','media'].includes(nx.menuFilter) ? nx.menuFilter : 'all';
   out.heading = (nx.heading === null || !Number.isFinite(Number(nx.heading))) ? null : nxNum(nx.heading,0,0,360);
   out.cityName = typeof nx.cityName === 'string' && nx.cityName.trim() ? nx.cityName.slice(0,60) : d.cityName;
@@ -985,8 +1037,10 @@ function nxClearProfile(){
 
 /* ---------- المحتوى : الأذكار، الأدعية، الرقية، الجمعة، السبحة، البث، المكتبة ---------- */
 const NX_CONTENT_VIEWS = [
-  { key:'adhkar', label:'الأذكار', icon:'dua-palms' }, { key:'dua', label:'الأدعية', icon:'dua' },
-  { key:'ruqya', label:'الرقية', icon:'ruqyah' }, { key:'friday', label:'الجمعة', icon:'jumaa' },
+  { key:'adhkar', label:'الأذكار', icon:'dua-palms' }, { key:'evening', label:'المساء والنوم', icon:'adhkar-evening' },
+  { key:'dua', label:'الأدعية', icon:'dua' }, { key:'ruqya', label:'الرقية', icon:'ruqyah' },
+  { key:'friday', label:'الجمعة', icon:'jumaa' }, { key:'revelation', label:'أسباب النزول', icon:'asbab-al-nuzul' },
+  { key:'benefits', label:'فوائد قرآنية', icon:'quran-ornate' },
   { key:'tasbih', label:'السبحة', icon:'prayer-beads' }, { key:'live', label:'البث المباشر', icon:'' },
   { key:'library', label:'المكتبة', icon:'islamic-library' }
 ];
@@ -1006,11 +1060,15 @@ function nxRenderContent(force){
   nxRenderedView = view;
   chips.innerHTML = NX_CONTENT_VIEWS.map(v=>`<button type="button" class="nx-chip ${v.key===view?'active':''}" onclick="nxContentView('${v.key}')">${v.label}</button>`).join('');
   if(view === 'tasbih'){ nxRenderTasbih(body); return; }
-  const data = view==='adhkar' ? NX_ADHKAR : view==='dua' ? NX_DUAS : view==='ruqya' ? NX_RUQYA : view==='friday' ? NX_FRIDAY : null;
+  const dataByView = { adhkar:NX_ADHKAR, evening:NX_EVENING, dua:NX_DUAS, ruqya:NX_RUQYA, friday:NX_FRIDAY, revelation:NX_REVELATION, benefits:NX_BENEFITS };
+  const data = dataByView[view] || null;
   if(data){
+    const sourceNote = view==='revelation'
+      ? 'الآيات من المصحف الشريف، وأسباب النزول منقولة حرفياً من كتب التفسير أو الحديث، وكل نص مرفق بمصدره ورابط التحقق.'
+      : 'جميع النصوص منقولة من القرآن الكريم أو من الأحاديث النبوية الصحيحة، والمصدر مذكور تحت كل نص. لا يوجد نص مؤلَّف أو مجهول المصدر.';
     body.innerHTML = nxContentHead(view) + `<div class="nx-content-search"><span class="ic ic-ayah-search" aria-hidden="true"></span><input type="text" id="nxContentSearch" placeholder="ابحث في النصوص..." oninput="nxFilterContent()" /></div>
       <div id="nxContentItems">${data.map((it,i)=>nxTextCard(it, view+'-'+i)).join('')}</div>
-      <p class="nx-source-box">جميع النصوص منقولة من القرآن الكريم أو من الأحاديث النبوية الصحيحة، والمصدر مذكور تحت كل نص. لا يوجد نص مؤلَّف أو مجهول المصدر.</p>`;
+      <p class="nx-source-box">${sourceNote}</p>`;
     return;
   }
   if(view === 'live'){
@@ -1051,10 +1109,16 @@ function nxRenderContent(force){
 }
 function nxTextCard(it, id){
   const fav = state.nx.favs.includes(id);
-  return `<div class="nx-dua-card" data-search="${(it.text + ' ' + it.ref).replace(/"/g,'&quot;')}">
+  const search = (it.text + ' ' + (it.extra || '') + ' ' + it.ref + ' ' + (it.cat || '')).replace(/"/g,'&quot;');
+  return `<div class="nx-dua-card" data-search="${search}">
+    ${it.cat ? `<span class="nx-dua-cat">${it.cat}</span>` : ''}
     <p class="nx-dua-text">${it.text}</p>
-    <span class="nx-dua-ref">${it.ref}</span>
-    ${it.sourceUrl ? `<a class="nx-dua-source" href="${it.sourceUrl}" target="_blank" rel="noopener noreferrer"><span class="ic ic-hadith-book" aria-hidden="true"></span>المصدر</a>` : ''}
+    ${it.extra ? `<div class="nx-dua-extra"><span class="nx-dua-extra-label">سبب النزول</span><p>${it.extra}</p></div>` : ''}
+    <div class="nx-dua-meta">
+      <span class="nx-dua-ref">${it.ref}</span>
+      ${it.sourceUrl ? `<a class="nx-dua-source" href="${it.sourceUrl}" target="_blank" rel="noopener noreferrer"><span class="ic ic-hadith-book" aria-hidden="true"></span>المصدر</a>` : ''}
+      ${it.quranUrl ? `<a class="nx-dua-source" href="${it.quranUrl}" target="_blank" rel="noopener noreferrer"><span class="ic ic-quran-ornate" aria-hidden="true"></span>المصحف</a>` : ''}
+    </div>
     <div class="nx-dua-actions">
       <button type="button" class="${fav?'fav':''}" onclick="nxToggleFav('${id}')"><svg class="nx-icon" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span>${fav?'في المفضلة':'حفظ'}</span></button>
       <button type="button" onclick="nxCopyText('${id}')"><svg class="nx-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>نسخ</span></button>
@@ -1064,7 +1128,7 @@ function nxTextCard(it, id){
 function nxCurrentItem(id){
   const view = id.split('-')[0];
   const idx = parseInt(id.split('-')[1],10);
-  const data = view==='adhkar' ? NX_ADHKAR : view==='dua' ? NX_DUAS : view==='ruqya' ? NX_RUQYA : NX_FRIDAY;
+  const data = { adhkar:NX_ADHKAR, evening:NX_EVENING, dua:NX_DUAS, ruqya:NX_RUQYA, friday:NX_FRIDAY, revelation:NX_REVELATION, benefits:NX_BENEFITS }[view];
   return data && data[idx] ? data[idx] : null;
 }
 function nxContentView(view){
@@ -1087,7 +1151,7 @@ function nxToggleFav(id){
 function nxCopyText(id){
   const it = nxCurrentItem(id);
   if(!it) return;
-  const text = it.text + '\n(' + it.ref + ')';
+  const text = it.text + (it.extra ? '\n' + it.extra : '') + '\n(' + it.ref + ')';
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(()=>showToast('تم النسخ ✓')).catch(()=>nxFallbackCopy(text));
   else nxFallbackCopy(text);
 }

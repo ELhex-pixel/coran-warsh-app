@@ -1011,7 +1011,19 @@
         </button>
         <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('content',{view:'adhkar'})">
           <span class="nx-menu-icon"><span class="ic ic-dua-palms" aria-hidden="true"></span></span>
-          <div><h3>الأذكار</h3><p>أذكار الصباح والمساء</p></div>
+          <div><h3>الأذكار</h3><p>أذكار الصباح والمساء والنوم</p></div>
+        </button>
+        <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('content',{view:'evening'})">
+          <span class="nx-menu-icon"><span class="ic ic-adhkar-evening" aria-hidden="true"></span></span>
+          <div><h3>أذكار المساء والنوم</h3><p>نصوص موثقة بالسند والمصدر</p></div>
+        </button>
+        <button type="button" class="nx-menu-card" data-cat="quran" onclick="nxGo('content',{view:'revelation'})">
+          <span class="nx-menu-icon"><span class="ic ic-asbab-al-nuzul" aria-hidden="true"></span></span>
+          <div><h3>أسباب النزول</h3><p>الآية وسبب نزولها من التفسير</p></div>
+        </button>
+        <button type="button" class="nx-menu-card" data-cat="quran" onclick="nxGo('content',{view:'benefits'})">
+          <span class="nx-menu-icon"><span class="ic ic-quran-ornate" aria-hidden="true"></span></span>
+          <div><h3>فوائد قرآنية</h3><p>فضائل وأحكام من القرآن والحديث</p></div>
         </button>
         <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('prayers')">
           <span class="nx-menu-icon"><span class="ic ic-prayer-mat" aria-hidden="true"></span></span>
@@ -2479,7 +2491,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v43';
+const APP_BUILD='quran-program-v44';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
