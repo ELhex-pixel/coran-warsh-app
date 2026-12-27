@@ -2479,6 +2479,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
+const APP_BUILD='quran-program-v41';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
@@ -2506,28 +2507,14 @@ async function checkForAppUpdate(){
   if(updateCheckRunning || updateAvailable || location.protocol==='file:') return;
   updateCheckRunning=true;
   try{
-    const files=['index.html','sw.js','manifest.json'];
-    const responses=await Promise.all(files.map((file,index)=>
-      fetch('./'+file+'?update-check='+Date.now()+'-'+index,{method:'HEAD',cache:'no-store'})
-    ));
-    const failed=responses.find(response=>!response.ok);
-    if(failed) throw new Error('HTTP '+failed.status);
-    const versions=responses.map(response=>[
-      response.headers.get('ETag')||'',
-      response.headers.get('Last-Modified')||''
-    ].join(':'));
-    const latest=Math.max(...responses.map(response=>Date.parse(response.headers.get('Last-Modified')||'')).filter(Number.isFinite));
-    const pageModified=Date.parse(responses[0].headers.get('Last-Modified')||'');
-    const loaded=Date.parse(document.lastModified);
-    let workerUpdatePending=false;
-    if('serviceWorker' in navigator){
-      const registration=await navigator.serviceWorker.getRegistration();
-      workerUpdatePending=!!(registration && (registration.waiting || (navigator.serviceWorker.controller && registration.installing)));
-    }
-    const pageUpdatePending=Number.isFinite(pageModified) && Number.isFinite(loaded) && pageModified>loaded;
-    if(pageUpdatePending || workerUpdatePending){
-      const version=versions.join('|')||String(latest);
-      showAppUpdate(version);
+    // version.json لا يُخزَّن في الكاش أبداً، فيُعتمد عليه لمعرفة الإصدار المنشور
+    const resp=await fetch('./version.json?update-check='+Date.now(),{cache:'no-store'});
+    if(!resp.ok) throw new Error('HTTP '+resp.status);
+    const published=String((await resp.json()).version||'');
+    if(published && published!==APP_BUILD){
+      // Forcer l'installation du nouveau service worker avant le rechargement
+      if('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(reg=>reg&&reg.update()).catch(()=>{});
+      showAppUpdate(published);
     }
   }catch(error){
     if(navigator.onLine) console.error('تعذر التحقق من تحديث التطبيق:',error);
@@ -2568,11 +2555,21 @@ function waitForAppWorker(registration){
     onStateChange();
   });
 }
+let swControllerReloaded=false;
+function watchSwController(){
+  if(!('serviceWorker' in navigator) || swControllerReloaded) return;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(swControllerReloaded) return;
+    swControllerReloaded=true;
+    if(navigator.serviceWorker.controller) reloadApp();
+  });
+}
 async function updateApp(){
   if(appUpdateInProgress) return;
   appUpdateInProgress=true;
   const btn = document.getElementById('updateAppBtn');
   if(btn){ btn.disabled = true; btn.textContent = '... جاري التحديث'; }
+  setTimeout(()=>{ if(appUpdateInProgress) reloadApp(); }, 6000);
   try{
     let worker=null;
     if('serviceWorker' in navigator){
@@ -2586,7 +2583,7 @@ async function updateApp(){
       }
     }
     if(worker){
-      navigator.serviceWorker.addEventListener('controllerchange',()=>reloadApp(),{once:true});
+      // watchSwController() يُعيد تحميل التطبيق عند تفعيل العامل الجديد
       worker.postMessage({type:'SKIP_WAITING'});
       return;
     }
@@ -2835,7 +2832,8 @@ function init(){
   initMushafGestures();
   renderJuzMap();
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').then((reg) => {
+    watchSwController();
+    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then((reg) => {
       watchForAppUpdate(reg);
       reg.update().then(checkForAppUpdate).catch((error) => {
         if(navigator.onLine) console.error('تعذر التحقق من تحديث التطبيق:', error);

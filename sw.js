@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quran-program-v40';
+﻿const CACHE_NAME = 'quran-program-v41';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const ICONS_CACHE = 'quran-islamicons-v1';
@@ -327,14 +327,19 @@ const ASSETS = [
 const DEFAULT_ADHAN = './Adhan%20mp3/azan1.mp3';
 
 self.addEventListener('install', (event) => {
+  // Activer dès que l'installation aboutit : pas de version bloquée en attente
+  self.skipWaiting();
   event.waitUntil(Promise.all([
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)),
+    // Pré-cache tolérant : un fichier qui échoue ne bloque jamais la mise à jour
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await Promise.all(ASSETS.map((asset) => cache.add(asset).catch(() => {})));
+    }),
     caches.open(ICONS_CACHE).then(async (cache) => {
       const missing = [];
       for (const icon of CORE_ICONS) {
         if (!(await cache.match(icon))) missing.push(icon);
       }
-      if (missing.length) await cache.addAll(missing).catch(() => {});
+      await Promise.all(missing.map((icon) => cache.add(icon).catch(() => {})));
     }),
     caches.open(ADHAN_CACHE).then((cache) => cache.add(DEFAULT_ADHAN).catch(() => {}))
   ]));
@@ -375,6 +380,12 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Le numéro de version doit toujours venir du réseau, jamais du cache
+  if (url.pathname.endsWith('/version.json')) {
+    event.respondWith(fetch(event.request, { cache: 'no-store' }));
+    return;
+  }
 
   const isPage = event.request.mode === 'navigate' ||
     url.pathname.endsWith('/') ||
