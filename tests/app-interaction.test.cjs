@@ -216,7 +216,9 @@ test('install branding uses قرآني and the Mushaf has a refined page frame',
   assert.equal(icon192.readUInt32BE(20), 192);
   assert.equal(icon512.readUInt32BE(16), 512);
   assert.equal(icon512.readUInt32BE(20), 512);
-  assert.match(sw, /const CACHE_NAME = 'quran-program-v40'/);
+  const publishedVersion = JSON.parse(fs.readFileSync(require.resolve('../version.json'), 'utf8')).version;
+  assert.ok(sw.includes(`const CACHE_NAME = '${publishedVersion}'`));
+  assert.ok(html.includes(`const APP_BUILD='${publishedVersion}'`));
   assert.match(sw, /'\.\/icons\/qurani-mushaf-180-v40\.png'/);
   assert.match(sw, /'\.\/icons\/qurani-mushaf-192-v40\.png'/);
   assert.match(sw, /'\.\/icons\/qurani-mushaf-512-v40\.png'/);
@@ -327,4 +329,32 @@ test('app-new.js keeps compass rAF-throttled, alert fallbacks consistent, and Ar
   assert.match(app, /const modeSummary = mode === 'audio'/);
   assert.match(html, /function prevPage\(\)\{ setCurrentPage\(currentPage-1,false\); \}/);
   assert.match(html, /function nextPage\(\)\{ setCurrentPage\(currentPage\+1,false\); \}/);
+});
+
+test('adhkar, duas, ruqya and friday texts are all sourced with Dalail/Shamela links', () => {
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(app.match(/const NX_ADHKAR = \[[\s\S]*?\n\];/)[0] +
+    app.match(/const NX_DUAS = \[[\s\S]*?\n\];/)[0] +
+    app.match(/const NX_RUQYA = \[[\s\S]*?\n\];/)[0] +
+    app.match(/const NX_FRIDAY = \[[\s\S]*?\n\];/)[0] +
+    '\nthis.data = { NX_ADHKAR, NX_DUAS, NX_RUQYA, NX_FRIDAY };', sandbox);
+  for (const [name, items] of Object.entries(sandbox.data)) {
+    assert.ok(items.length >= 3, `${name} should have entries`);
+    for (const [i, it] of items.entries()) {
+      assert.match(it.text, /[\u0600-\u06FF]/, `${name}[${i}] should contain Arabic text`);
+      assert.doesNotMatch(it.text, /[A-Za-z]/, `${name}[${i}] should not have Latin characters`);
+      assert.ok(it.ref, `${name}[${i}] should have a reference`);
+      assert.match(it.sourceUrl, /^https:\/\/(shamela\.ws\/book\/|chat\.dalail\.ai\/)/, `${name}[${i}] should have a verified source URL`);
+    }
+  }
+  const [morning, evening] = sandbox.data.NX_ADHKAR;
+  assert.equal(morning.cat, 'صباح');
+  assert.match(morning.text, /وَإِلَيْكَ المَصِيرُ$/);
+  assert.match(morning.ref, /3391/);
+  assert.equal(evening.cat, 'مساء');
+  assert.match(evening.text, /وَإِلَيْكَ النُّشُورُ$/);
+  assert.match(evening.ref, /3391/);
+  assert.match(app, /nx-dua-source[^>]*href="\$\{it\.sourceUrl\}"/);
 });
