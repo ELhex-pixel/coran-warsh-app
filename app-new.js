@@ -246,6 +246,21 @@ function nxRenderLiveStatus(){
   });
 }
 
+/* قناتنا — تُملأ روابط قناتي تيك توك ويوتيوب عند توفيرها من صاحب التطبيق.
+   لا يُفترض أي رابط قبل تزويده، ولا يظهر القسم إلا بعد تعبئة رابط واحد على الأقل. */
+const NX_OWN_CHANNELS = { tiktok:'', youtube:'' };
+function nxOwnChannelsHtml(){
+  const channels = [
+    { key:'tiktok', label:'تيك توك' },
+    { key:'youtube', label:'يوتيوب' }
+  ].filter(c => /^https:\/\//.test(NX_OWN_CHANNELS[c.key] || ''));
+  if(!channels.length) return '';
+  return `<div class="nx-live-card" style="margin-top:12px">
+    <div class="nx-live-card-top"><span class="nx-live-icon" aria-hidden="true">${NX_LIVE_ICON}</span><span><strong>قناتنا</strong><small>تابعنا على منصاتنا</small></span></div>
+    <div class="nx-live-actions">${channels.map(c=>`<a class="nx-live-link primary" href="${NX_OWN_CHANNELS[c.key]}" target="_blank" rel="noopener noreferrer">${c.label}</a>`).join('')}</div>
+  </div>`;
+}
+
 /* ---------- Normalisation de state.nx (sans toucher aux champs existants) ---------- */
 function nxDefault(){
   const prayerPreferences = QuranInteraction.normalizePrayerPreferences({}, true);
@@ -1074,6 +1089,7 @@ function nxRenderContent(force){
   if(view === 'live'){
     body.innerHTML = nxContentHead(view) + `<p class="nx-muted" style="margin:0 0 12px">مكة المكرمة والمدينة المنورة — مصادر رسمية (تتطلب اتصالاً بالإنترنت):</p>` +
       `<div class="nx-live-grid">${nxLiveCardsHtml()}</div>` +
+      nxOwnChannelsHtml() +
       `<p class="nx-source-box">التطبيق لا يستضيف بثاً مباشراً ولا يضمن استمرار الروابط الخارجية؛ تُفتح المصادر الرسمية في المتصفح.</p>`;
     nxRenderLiveStatus();
     return;
