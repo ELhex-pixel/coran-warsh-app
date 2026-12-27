@@ -842,25 +842,6 @@
         </button>
       </div>
 
-      <div class="nx-tiles" role="navigation" aria-label="أدوات إضافية">
-        <button type="button" class="nx-tile" onclick="nxGo('content',{view:'live'})">
-          <span class="nx-tile-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12.8 8.8a4.5 4.5 0 0 1 0 6.4"/><path d="M16 6.2a8.2 8.2 0 0 1 0 11.6"/><path d="M6 8.8a4.5 4.5 0 0 0 0 6.4" opacity=".55"/></svg></span>
-          <span class="nx-tile-label">البث المباشر</span>
-        </button>
-        <button type="button" class="nx-tile" onclick="nxGo('content',{view:'ruqya'})">
-          <span class="nx-tile-icon"><span class="ic ic-ruqyah" aria-hidden="true"></span></span>
-          <span class="nx-tile-label">الرقية</span>
-        </button>
-        <button type="button" class="nx-tile" onclick="nxGo('content',{view:'dua'})">
-          <span class="nx-tile-icon"><span class="ic ic-dua" aria-hidden="true"></span></span>
-          <span class="nx-tile-label">الدعاء</span>
-        </button>
-        <button type="button" class="nx-tile" onclick="nxGo('content',{view:'friday'})">
-          <span class="nx-tile-icon"><span class="ic ic-jumaa" aria-hidden="true"></span></span>
-          <span class="nx-tile-label">الجمعة</span>
-        </button>
-      </div>
-
       <div class="nx-wird-card">
         <div class="nx-wird-top">
           <div>
@@ -871,41 +852,6 @@
           <span class="nx-wird-icon" aria-hidden="true"><span class="ic ic-wird ic-lg"></span></span>
         </div>
         <button type="button" class="nx-wird-btn" onclick="showTab('home')">افتح ورد اليوم</button>
-      </div>
-
-      <!-- بطاقات البث المباشر : مكة المكرمة / المدينة المنورة (مصادر رسمية) -->
-      <div class="nx-live-section" id="nxLiveSection">
-        <div class="nx-live-head">
-          <h3 class="nx-card-title">البث المباشر</h3>
-          <span class="nx-muted">المصادر الرسمية</span>
-        </div>
-        <div class="nx-live-grid" id="nxLiveCards"></div>
-        <p class="nx-live-note" id="nxLiveNote">لا يوجد بث مباشر مدمج في التطبيق؛ تُفتح المصادر الرسمية عند توفرها، ويعمل التطبيق بالكامل دون إنترنت.</p>
-      </div>
-
-      <div class="nx-card">
-        <div class="nx-progress-row">
-          <h3 class="nx-card-title">تقدم الحفظ</h3>
-          <span class="nx-pill" id="nxHomeStreak">0 يوم مواظبة</span>
-        </div>
-        <p class="nx-muted" id="nxHomePlan" style="margin:0 0 10px">-</p>
-        <div class="nx-progress-bar"><div class="nx-progress-fill" id="nxHomeBar"></div></div>
-        <div class="nx-stat-grid">
-          <div class="nx-stat"><div class="nx-stat-label">التلاوة</div><div class="nx-stat-value" id="nxHomeTilawa">0%</div></div>
-          <div class="nx-stat"><div class="nx-stat-label">الحفظ</div><div class="nx-stat-value" id="nxHomeHifdh">0%</div></div>
-          <div class="nx-stat"><div class="nx-stat-label">مراجعة قريبة</div><div class="nx-stat-value" id="nxHomeNear">0%</div></div>
-          <div class="nx-stat"><div class="nx-stat-label">مراجعة بعيدة</div><div class="nx-stat-value" id="nxHomeFar">0%</div></div>
-        </div>
-      </div>
-
-      <div class="nx-card nx-card-tight">
-        <button type="button" class="nx-setting-row" style="box-shadow:none;padding:4px 2px" onclick="nxGo('mushaf')">
-          <span class="nx-setting-left">
-            <span class="ic ic-quran" aria-hidden="true"></span>
-            <span>المصحف (ورش) — <span id="nxHomeLastPage">صفحة 1</span></span>
-          </span>
-          <svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
-        </button>
       </div>
     </section>
 
@@ -2077,8 +2023,6 @@ function setCurrentPage(p, openTab){
   saveState();
   resetMushafZoom();
   renderMushaf();
-  const lastHome = document.getElementById('nxHomeLastPage');
-  if(lastHome) lastHome.textContent = 'صفحة ' + n(currentPage);
   const lastPlan = document.getElementById('lastPageText');
   if(lastPlan) lastPlan.textContent = `آخر صفحة: ${n(currentPage)} — سورة ${surahForPage(currentPage)} (جزء ${n(juzForPage(currentPage))})`;
   if(openTab) showTab('mushaf');
@@ -2476,7 +2420,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v54';
+const APP_BUILD='quran-program-v55';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
