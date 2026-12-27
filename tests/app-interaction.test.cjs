@@ -23,6 +23,7 @@ function loadPrayerContext(){
       getElementById(){ return { addEventListener(){} }; }
     },
     console,
+    n:(v)=>String(v),
     setInterval,
     setTimeout
   };
@@ -41,7 +42,13 @@ globalThis.__overpassQuery=nxOverpassQuery;
 globalThis.__calcCoords=nxCalcCoords;
 globalThis.__effectiveMethod=nxEffectiveMethod;
 globalThis.__calcPrayers=nxCalcPrayers;
-globalThis.__placeLabel=nxPlaceLabel;`, context);
+globalThis.__placeLabel=nxPlaceLabel;
+globalThis.__heroPeriod=nxHeroPeriod;
+globalThis.__heroPalette=nxHeroPalette;
+globalThis.__heroGradient=nxHeroGradientCss;
+globalThis.__remainText=nxRemainText;
+globalThis.__nextPrayerSec=nxNextPrayerSec;
+globalThis.__time12=nxTime12;`, context);
   return context;
 }
 function loadPrayerNormalizer(){
@@ -604,4 +611,69 @@ test('prayer times follow the chosen mosque coordinates and its country method',
   assert.equal(label.main, 'Istanbul mosque');
   assert.equal(label.code, 'TR');
   assert.match(label.sub, /المواقيت حسب المسجد/);
+});
+
+const HERO_PRAYERS = {
+  fajr:{ h:7, m:27, day:0, str:'07:27' }, sunrise:{ h:8, m:44, day:0, str:'08:44' },
+  dhuhr:{ h:12, m:52, day:0, str:'12:52' }, asr:{ h:14, m:44, day:0, str:'14:44' },
+  maghrib:{ h:17, m:1, day:0, str:'17:01' }, isha:{ h:18, m:18, day:0, str:'18:18' }
+};
+const at = (h, m, s = 0) => new Date(2026, 11, 27, h, m, s);
+const lum = hex => {
+  const v = parseInt(hex.slice(1), 16);
+  return 0.2126 * ((v >> 16) & 255) + 0.7152 * ((v >> 8) & 255) + 0.0722 * (v & 255);
+};
+
+test('home hero follows the current prayer interval and its elapsed fraction', () => {
+  const ctx = loadPrayerContext();
+  const period = (h, m, s) => {
+    const r = ctx.__heroPeriod(HERO_PRAYERS, at(h, m, s));
+    return { period:r.period, progress:r.progress };
+  };
+  assert.equal(period(7, 30).period, 'fajr');
+  assert.equal(period(10, 0).period, 'sunrise');
+  assert.equal(period(13, 15).period, 'dhuhr');
+  assert.equal(period(16, 30).period, 'asr');
+  assert.equal(period(17, 45).period, 'maghrib');
+  assert.equal(period(21, 0).period, 'isha');
+  assert.equal(period(5, 30).period, 'isha');
+  assert.equal(period(23, 30).period, 'isha');
+  assert.ok(Math.abs(period(14, 44).progress) < 1e-9);
+  assert.ok(period(14, 43).progress > 0.99);
+  assert.ok(period(15, 0).progress < period(16, 0).progress);
+  assert.ok(period(20, 0).progress < period(23, 30).progress);
+  assert.ok(period(7, 30).progress > 0 && period(7, 30).progress < 0.1);
+});
+
+test('home hero gradient gets darker as each prayer interval progresses', () => {
+  const ctx = loadPrayerContext();
+  for (const key of ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+    const start = ctx.__heroPalette(key, 0);
+    const mid = ctx.__heroPalette(key, 0.5);
+    const end = ctx.__heroPalette(key, 1);
+    for (const c of ['c1', 'c2', 'c3', 'glow']) {
+      assert.ok(lum(start[c]) > lum(mid[c]) && lum(mid[c]) > lum(end[c]), `${key}.${c} should darken`);
+    }
+    assert.ok(start.mood.length > 4);
+    const css = ctx.__heroGradient(ctx.__heroPalette(key, 0.5));
+    assert.match(css, /radial-gradient/);
+    assert.match(css, /linear-gradient/);
+    assert.equal(ctx.__heroPalette('inconnu', 0).c1, ctx.__heroPalette('isha', 0).c1);
+  }
+});
+
+test('home hero countdown shows hours, minutes, seconds under an hour and tomorrow prefix', () => {
+  const ctx = loadPrayerContext();
+  const remain = (h, m, s) => ctx.__remainText(ctx.__nextPrayerSec(HERO_PRAYERS, at(h, m, s)));
+  assert.equal(remain(7, 30), 'تبقى 1 ساعة و 14 دقيقة');
+  assert.equal(remain(12, 30), 'تبقى 22 دقيقة');
+  assert.equal(remain(12, 51, 30), 'تبقى 30 ثانية');
+  assert.equal(remain(12, 50, 15), 'تبقى 1 دقيقة و 45 ثانية');
+  assert.equal(remain(12, 52), 'تبقى 1 ساعة و 52 دقيقة');
+  assert.equal(remain(23, 30), 'غداً، تبقى 7 ساعة و 57 دقيقة');
+  assert.equal(ctx.__nextPrayerSec(HERO_PRAYERS, at(13, 0)).name, 'العصر');
+  assert.equal(ctx.__time12('18:18'), '6:18 م');
+  assert.equal(ctx.__time12('07:27'), '7:27 ص');
+  assert.equal(ctx.__time12('12:52'), '12:52 م');
+  assert.equal(ctx.__time12('00:05'), '12:05 ص');
 });
