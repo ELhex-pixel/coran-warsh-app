@@ -1992,6 +1992,28 @@ function nxRequestNotifications(){
 }
 
 /* ---------- Initialisation ---------- */
+/* ---------- v59 : carte تقدم الحفظ de l'accueil (anneau doré, 4 barres, pastilles du jour) ---------- */
+function nxRenderHomeProgress(){
+  if(!document.getElementById('homeProgCard')) return;
+  let t=0,h=0,near=0,far=0;
+  for(let p=1;p<=604;p++){ const s=getPage(p); if(s.t) t++; if(s.h) h++; if(s.n) near++; if(s.f) far++; }
+  const pT=percent(t,604), pH=percent(h,604), pN=percent(near,604), pF=percent(far,604);
+  const txt=(id,val)=>{ const el=document.getElementById(id); if(el && el.textContent !== val) el.textContent = val; };
+  const bar=(id,pct)=>{ const el=document.getElementById(id); if(el) el.style.width = pct + '%'; };
+  txt('homeProgRingPct', n(pH)+'%');
+  const ring=document.getElementById('homeProgRing');
+  if(ring){ const circ=2*Math.PI*50; ring.style.strokeDasharray=String(circ); ring.style.strokeDashoffset=String(circ*(1-pH/100)); }
+  txt('homeProgTilawaPct', n(pT)+'%'); bar('homeProgTilawaBar', pT);
+  txt('homeProgHifdhPct', n(pH)+'%'); bar('homeProgHifdhBar', pH);
+  txt('homeProgNearPct', n(pN)+'%'); bar('homeProgNearBar', pN);
+  txt('homeProgFarPct', n(pF)+'%'); bar('homeProgFarBar', pF);
+  const today=getTodayPlan().filter(item=>!item.skipped);
+  const count=type=>today.filter(item=>item.type===type).length;
+  txt('homeProgTodayH', n(count('h')));
+  txt('homeProgTodayN', n(count('n')));
+  txt('homeProgTodayF', n(count('f')));
+  txt('homeProgStreak', n(calcStreak())+' يوم مواظبة');
+}
 function nxInit(){
   nxNormalizeState(state);
   nxRenderAvatar();
