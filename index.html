@@ -768,7 +768,7 @@
       </div>
 
       <!-- Accueil : dôme, Kaaba et prière suivante, dégradé selon le moment de la journée -->
-      <button type="button" class="nx-hero" id="nxHero" onclick="nxHeroTap()" aria-pressed="false" aria-label="تفعيل وضع القبلة على القوس">
+      <div class="nx-hero" id="nxHero">
         <span class="nx-hero-place"><span class="ic ic-map-pin-kaaba ic-sm" aria-hidden="true"></span><span id="nxHomeCity">الجزائر</span></span>
         <span class="nx-hero-text">
           <span class="nx-hero-remain" id="nxHomeNextRemain">تبقى --</span>
@@ -784,7 +784,7 @@
         </svg>
         <span class="nx-hero-kaaba" aria-hidden="true"><span class="ic ic-kaaba"></span></span>
         <span class="nx-hero-dot" id="nxHeroDot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 15.5 12 8l8 7.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      </button>
+      </div>
 
       <!-- Barre compacte fixe apparaissant au défilement -->
       <div class="nx-compact-bar" id="nxCompactBar" aria-hidden="true">
@@ -934,7 +934,7 @@
       <div class="nx-menu-grid" id="nxMenuGrid">
         <button type="button" class="nx-menu-card tall" data-cat="quran" onclick="nxGo('mushaf')">
           <span class="nx-menu-icon"><span class="ic ic-rehal ic-lg" aria-hidden="true"></span></span>
-          <div><h3>المصحف</h3><p>ورش عن نافع • 604 صفحة • ثلاث نسخ</p></div>
+          <div><h3>المصحف</h3></div>
         </button>
         <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('content',{view:'adhkar'})">
           <span class="nx-menu-icon"><span class="ic ic-dua-palms" aria-hidden="true"></span></span>
@@ -1588,7 +1588,7 @@ function showTab(id){
   el.classList.add('active');
   const navKey = (typeof nxTabForSection==='function') ? nxTabForSection(target) : target;
   document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.tab===navKey;t.classList.toggle('active',active);if(active)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
-  if(target==='home' || target==='homeNew'){ renderTodayPlan(); renderReviewPlan(); renderBookmarks(); syncMushafUI(); }
+  if(target==='home' || target==='homeNew'){ renderTodayPlan(); renderReviewPlan(); renderBookmarks(); syncMushafUI(); if(typeof nxHeroAutoQibla==='function') nxHeroAutoQibla(); }
   if(target==='mushaf'){
     currentPage = Math.max(1, Math.min(604, parseInt(state.lastPage||state.currentPage||1,10)));
     state.currentPage = currentPage;
@@ -2482,7 +2482,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v57';
+const APP_BUILD='quran-program-v58';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

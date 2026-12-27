@@ -14,8 +14,8 @@ let nxHeroQibla = false;
 let nxHeroQiblaAligned = false;
 let nxHeroQiblaArmed = true;
 let nxHeroProgress = 0;
-let nxCompassAccuracy = null;
 let nxHeroCompassPending = false;
+let nxHeroHeadingLive = false;
 function nxAdhanUrl(i){ return 'Adhan%20mp3/azan' + i + '.mp3'; }
 const NX_PRAYERS = [
   { key: 'fajr',    name: 'الفجر',   icon: 'fajr' },
@@ -682,7 +682,7 @@ function nxUpdateHero(prayers, now){
   if(remainEl && remainEl.textContent !== remain) remainEl.textContent = remain;
   const moodEl = document.getElementById('nxHomeMood');
   const mood = nxHeroMood(next.key);
-  if(moodEl && !nxHeroQibla && moodEl.textContent !== mood) moodEl.textContent = mood;
+  if(moodEl && moodEl.textContent !== mood) moodEl.textContent = mood;
   nxPaintHeroArc(moment.progress);
   nxApplyHeroTheme(moment.period, pal);
   const compactNext = document.getElementById('nxCompactNext');
@@ -705,34 +705,24 @@ function nxHeroTick(){
   if(nameEl && nameEl.textContent !== next.name){ nxRefresh(); return; }
   nxUpdateHero(nxLastPrayers, now);
 }
-/* ---------- Qibla sur l'arc de l'accueil : un clic active le mode, un second clic le quitte ---------- */
-function nxHeroQiblaHint(bearing, heading){
-  if(!Number.isFinite(heading)) return 'اتجاه القبلة من الشمال';
-  if(nxHeroQiblaAligned) return 'القبلة أمامك مباشرة';
-  const rel = ((bearing - heading) % 360 + 360) % 360;
-  if(rel < 180) return rel <= 75 ? 'انعطف يميناً' : 'انعطف يميناً بزاوية واسعة';
-  return rel >= 285 ? 'انعطف يساراً' : 'انعطف يساراً بزاوية واسعة';
-}
+/* ---------- v58 : Qibla automatique sur l'arc de l'accueil (boussole démarrée seule, phrase de la prière toujours affichée) ---------- */
 function nxHeroQiblaPaint(){
   const bearing = nxQiblaBearing(state.nx.lat, state.nx.lon);
-  const heading = Number.isFinite(state.nx.heading) ? state.nx.heading : null;
-  const arc = QuranInteraction.qiblaArcProgress(heading === null ? 0 : heading, bearing);
-  const transition = QuranInteraction.updateHeroQiblaHysteresis(nxHeroQiblaArmed, heading === null ? 180 : arc.difference);
+  const heading = (nxHeroHeadingLive && Number.isFinite(state.nx.heading)) ? state.nx.heading : null;
+  if(heading === null){
+    if(nxHeroQibla) nxHeroQiblaShow(false);
+    return;
+  }
+  const arc = QuranInteraction.qiblaArcProgress(heading, bearing);
+  const transition = QuranInteraction.updateHeroQiblaHysteresis(nxHeroQiblaArmed, arc.difference);
   nxHeroQiblaAligned = transition.aligned;
   nxHeroQiblaArmed = transition.armed;
   if(transition.shouldVibrate && typeof navigator.vibrate === 'function') navigator.vibrate(80);
   nxHeroDotPlace(nxHeroQiblaAligned ? 0.5 : arc.progress);
   const hero = document.getElementById('nxHero');
   if(hero) hero.classList.toggle('qibla-aligned', nxHeroQiblaAligned);
-  const moodEl = document.getElementById('nxHomeMood');
-  if(moodEl){
-    const txt = QuranInteraction.compassNeedsCalibration(nxCompassAccuracy)
-      ? 'حرّك هاتفك على شكل رقم 8 لمعايرة البوصلة'
-      : nxHeroQiblaHint(bearing, heading);
-    if(moodEl.textContent !== txt) moodEl.textContent = txt;
-  }
 }
-function nxSetHeroQibla(on){
+function nxHeroQiblaShow(on){
   nxHeroQibla = !!on;
   nxHeroQiblaAligned = false;
   nxHeroQiblaArmed = true;
@@ -740,43 +730,34 @@ function nxSetHeroQibla(on){
   if(hero){
     hero.classList.toggle('qibla', nxHeroQibla);
     hero.classList.remove('qibla-aligned');
-    hero.setAttribute('aria-pressed', nxHeroQibla ? 'true' : 'false');
-    hero.setAttribute('aria-label', nxHeroQibla ? 'إيقاف وضع القبلة' : 'تفعيل وضع القبلة على القوس');
   }
-  if(nxHeroQibla){
-    nxHeroQiblaPaint();
-  } else if(nxLastPrayers){
-    nxUpdateHero(nxLastPrayers, new Date());
-  }
+  if(nxHeroQibla) nxHeroQiblaPaint();
+  else if(nxLastPrayers) nxUpdateHero(nxLastPrayers, new Date());
+  else nxPaintHeroArc(nxHeroProgress);
 }
-function nxEnsureHeroCompass(){
-  if(nxCompassHandler) return;
-  if(nxCompassNeedsPermission()){
-    if(nxHeroCompassPending) return;
+function nxHeroCompassLive(){
+  if(!nxHeroHeadingLive) nxHeroHeadingLive = true;
+  if(!nxHeroQibla) nxHeroQiblaShow(true);
+  else nxHeroQiblaPaint();
+}
+let nxHeroQiblaBind = false;
+function nxHeroAutoQibla(){
+  if(nxCompassHandler || !nxCompassSupported()) return;
+  if(!nxCompassNeedsPermission()){ nxCompassStart(true); return; }
+  const ask = ()=>{
+    if(nxCompassHandler || nxHeroCompassPending) return;
     nxHeroCompassPending = true;
     DeviceOrientationEvent.requestPermission().then(res=>{
       nxHeroCompassPending = false;
-      if(res === 'granted'){
-        nxCompassStart(true);
-      } else {
-        showToast('يرجى السماح بالوصول إلى الاتجاه');
-        nxSetHeroQibla(false);
-      }
-    }).catch(()=>{
-      nxHeroCompassPending = false;
-      showToast('تعذر تفعيل البوصلة');
-      nxSetHeroQibla(false);
-    });
-    return;
+      if(res === 'granted') nxCompassStart(true);
+    }).catch(()=>{ nxHeroCompassPending = false; });
+  };
+  if(!nxHeroQiblaBind){
+    nxHeroQiblaBind = true;
+    document.addEventListener('pointerdown', ask, { capture:true, once:true });
+    document.addEventListener('touchend', ask, { capture:true, once:true });
   }
-  nxCompassStart(true);
-}
-function nxHeroTap(){
-  if(nxHeroQibla){ nxSetHeroQibla(false); return; }
-  if(!nxCompassSupported()){ showToast('هذا الجهاز لا يدعم مستشعر الاتجاه'); return; }
-  nxSetHeroQibla(true);
-  nxAutoLocate();
-  nxEnsureHeroCompass();
+  ask();
 }
 /* Réduction douce de l'en-tête fixe au défilement, sans décaler le contenu */
 function nxHeaderScrollNow(){
@@ -1040,9 +1021,8 @@ function nxLocateSilent(){
   if(state.nx.autoMethod === false) return;
   navigator.geolocation.getCurrentPosition(pos=>{
     const { latitude, longitude, altitude, accuracy } = pos.coords;
-    const res = nxApplyPosition(latitude, longitude, altitude, accuracy, true);
+    nxApplyPosition(latitude, longitude, altitude, accuracy, true);
     nxStartLocationWatch();
-    showToast('تم تحديد موقعك ✓ ' + (res.country || '') + ' • ' + nxMethodDef(state.nx).label);
   }, ()=>{ /* refus ou indisponible : on garde la ville sélectionnée */ },
   { enableHighAccuracy:true, timeout:15000, maximumAge:120000 });
 }
@@ -1376,7 +1356,6 @@ function nxCompassStart(silent){
   if(nxCompassHandler) return true;
   if(!nxCompassSupported()){ if(!silent) showToast('هذا الجهاز لا يدعم مستشعر الاتجاه'); return false; }
   const handler = (e)=>{
-    if(Number.isFinite(e.webkitCompassAccuracy)) nxCompassAccuracy = e.webkitCompassAccuracy;
     const heading = QuranInteraction.compassHeadingFromEvent(e);
     if(heading !== null){
       state.nx.heading = heading;
@@ -1392,7 +1371,7 @@ function nxCompassStart(silent){
         nxCompassRaf = requestAnimationFrame(()=>{
           nxCompassRaf = 0;
           nxUpdateCompassUI(nxQiblaBearing(state.nx.lat, state.nx.lon));
-          if(nxHeroQibla) nxHeroQiblaPaint();
+          nxHeroCompassLive();
         });
       }
     }
@@ -2023,6 +2002,7 @@ function nxInit(){
   nxRefresh();
   nxCheckPrayerAlerts();
   nxMaybeStartLocationWatch();
+  nxHeroAutoQibla();
   nxSyncNativeSchedule(true);
   // Déverrouillage audio au premier geste (politique d'autoplay des navigateurs)
   ['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev, nxUnlockAudio, { once:true, passive:true }));
@@ -2041,7 +2021,7 @@ function nxInit(){
   window.addEventListener('resize', ()=>{ nxSyncHeaderSpacer(); nxHeaderScrollNow(); });
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ nxSyncHeaderSpacer(); nxHeaderScrollNow(); });
   document.addEventListener('visibilitychange', ()=>{
-    if(!document.hidden){ nxRefresh(); nxCheckPrayerAlerts(); nxMaybeStartLocationWatch(); }
+    if(!document.hidden){ nxRefresh(); nxCheckPrayerAlerts(); nxMaybeStartLocationWatch(); nxHeroAutoQibla(); }
   });
   window.addEventListener('online', ()=>{ nxRefresh(); nxRenderLiveStatus(); nxMaybeStartLocationWatch(); });
   window.addEventListener('offline', nxRenderLiveStatus);
