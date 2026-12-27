@@ -15,9 +15,9 @@ const {
   updateAlignmentHysteresis
 } = require('../interaction-logic.js');
 
-function loadPrayerNormalizer(){
+function loadPrayerContext(){
   const context = {
-    window:{ QuranInteraction, adhan:{} },
+    window:{ QuranInteraction },
     document:{
       addEventListener(){},
       getElementById(){ return { addEventListener(){} }; }
@@ -27,11 +27,25 @@ function loadPrayerNormalizer(){
     setTimeout
   };
   vm.createContext(context);
+  vm.runInContext(fs.readFileSync(require.resolve('../vendor/adhan.umd.min.js'), 'utf8'), context);
+  context.window.adhan = context.adhan;
+  vm.runInContext(fs.readFileSync(require.resolve('../vendor/country-coder.iife.min.js'), 'utf8'), context);
+  context.window.countryCoder = context.countryCoder;
   const config = fs.readFileSync(require.resolve('../prayer-methods-config.js'), 'utf8');
   vm.runInContext(config, context);
   const source = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
-  vm.runInContext(`${source}\nglobalThis.__normalizePrayerState=nxNormalizeState;`, context);
-  return context.__normalizePrayerState;
+  vm.runInContext(`${source}
+globalThis.__normalizePrayerState=nxNormalizeState;
+globalThis.__parseMosques=nxParseMosques;
+globalThis.__overpassQuery=nxOverpassQuery;
+globalThis.__calcCoords=nxCalcCoords;
+globalThis.__effectiveMethod=nxEffectiveMethod;
+globalThis.__calcPrayers=nxCalcPrayers;
+globalThis.__placeLabel=nxPlaceLabel;`, context);
+  return context;
+}
+function loadPrayerNormalizer(){
+  return loadPrayerContext().__normalizePrayerState;
 }
 
 test('new installs use the requested per-prayer Adhan defaults', () => {
@@ -525,4 +539,69 @@ test('buildAdhanSchedule builds sorted native prayer alarms and skips disabled o
   assert.deepEqual(QuranInteraction.buildAdhanSchedule({
     now: fixedNow, days: 1, prayers: [{ key: 'dhuhr' }], calcDay: dayTimes, enabled: () => false
   }), []);
+});
+
+test('mosque selection and per-prayer iqama delays are normalized and clamped', () => {
+  const normalize = loadPrayerNormalizer();
+  const fresh = {};
+  normalize(fresh);
+  assert.equal(fresh.nx.mosque, null);
+  assert.deepEqual({ ...fresh.nx.iqama }, { fajr:0, dhuhr:0, asr:0, maghrib:0, isha:0 });
+
+  const saved = { nx:{
+    mosque:{ name:'  Institut Ibn Badis - Nanterre ', lat:48.892, lon:2.207 },
+    iqama:{ fajr:5, maghrib:10, isha:999, dhuhr:-4 }
+  }};
+  normalize(saved);
+  assert.deepEqual({ ...saved.nx.mosque }, { name:'Institut Ibn Badis - Nanterre', lat:48.892, lon:2.207 });
+  assert.deepEqual({ ...saved.nx.iqama }, { fajr:5, dhuhr:0, asr:0, maghrib:10, isha:60 });
+
+  const invalid = { nx:{ mosque:{ name:'', lat:'x', lon:2 }, iqama:'nope' } };
+  normalize(invalid);
+  assert.equal(invalid.nx.mosque, null);
+  assert.deepEqual({ ...invalid.nx.iqama }, { fajr:0, dhuhr:0, asr:0, maghrib:0, isha:0 });
+});
+
+test('nearby mosques from OpenStreetMap are named, deduplicated and sorted by distance', () => {
+  const ctx = loadPrayerContext();
+  const payload = { elements:[
+    { type:'node', lat:48.900, lon:2.210, tags:{ name:'Mosquée Salam' } },
+    { type:'way', center:{ lat:48.892, lon:2.207 }, tags:{ name:'Institut Ibn Badis - Nanterre', 'name:ar':'معهد ابن باديس' } },
+    { type:'node', lat:48.893, lon:2.208, tags:{ 'name:ar':'مسجد بلا اسم' } },
+    { type:'node', lat:48.895, lon:2.209, tags:{ amenity:'place_of_worship' } },
+    { type:'node', lat:48.891, lon:2.206, tags:{ name:'Institut Ibn Badis - Nanterre' } }
+  ]};
+  const items = ctx.__parseMosques(payload, 48.892, 2.207);
+  assert.equal(items.length, 3);
+  assert.equal(items[0].name, 'Institut Ibn Badis - Nanterre');
+  assert.equal(items[0].arName, 'معهد ابن باديس');
+  assert.equal(items[0].dist, 0);
+  assert.ok(items[1].dist <= items[2].dist);
+  assert.ok(items.every(i => i.name && Number.isFinite(i.lat) && Number.isFinite(i.lon)));
+  const query = ctx.__overpassQuery(48.892, 2.207, 6000);
+  assert.match(query, /around:6000,48\.89200,2\.20700/);
+  assert.match(query, /\["amenity"="place_of_worship"\]\["religion"="muslim"\]/);
+  assert.deepEqual(Array.from(ctx.__parseMosques(null, 0, 0)), []);
+});
+
+test('prayer times follow the chosen mosque coordinates and its country method', () => {
+  const ctx = loadPrayerContext();
+  const base = {
+    lat:48.8566, lon:2.3522, countryCode:'FR', countryName:'فرنسا', cityName:'باريس', gps:false,
+    autoMethod:true, method:'UOIF', asr:'standard', adjust:{}, mosque:null
+  };
+  const noon = new Date(2026, 11, 27, 12, 0, 0);
+  const parisTimes = ctx.__calcPrayers(noon, base);
+  const withMosque = Object.assign({}, base, { mosque:{ name:'Istanbul mosque', lat:41.0082, lon:28.9784 } });
+  const origin = ctx.__calcCoords(withMosque);
+  assert.equal(origin.lat, 41.0082);
+  assert.equal(origin.countryCode, 'TR');
+  assert.equal(ctx.__effectiveMethod(base), 'UOIF');
+  assert.equal(ctx.__effectiveMethod(withMosque), 'TURKEY');
+  const istanbulTimes = ctx.__calcPrayers(noon, withMosque);
+  assert.notEqual(istanbulTimes.dhuhr.str, parisTimes.dhuhr.str);
+  const label = ctx.__placeLabel(withMosque);
+  assert.equal(label.main, 'Istanbul mosque');
+  assert.equal(label.code, 'TR');
+  assert.match(label.sub, /المواقيت حسب المسجد/);
 });

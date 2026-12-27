@@ -1277,3 +1277,18 @@ body.nx #prayers.active.found .nx-prayer-row .nx-mode-indicator.vibrate{backgrou
 body.nx #prayers.active.found .nx-prayer-row .nx-mode-indicator.silent{background:transparent;color:#5C6472}
 body.nx #prayers.active.found .nx-prayer-row.next{background:#fff;box-shadow:0 6px 18px rgba(120,80,20,.12)}
 body.nx #prayers.active.found .nx-prayer-row.next .nx-prayer-row-name,body.nx #prayers.active.found .nx-prayer-row.next .nx-prayer-row-time{color:#26344D}
+
+/* ---------- v52 : mosquée choisie (nom tronqué proprement) + iqama (+N) ---------- */
+body.nx #prayers .nx-prayer-head-simple .nx-city-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.nx #prayers.active .nx-iqama{
+  display:inline-block;margin-inline-start:6px;padding:1px 6px;border-radius:999px;
+  font-size:10px;font-weight:700;line-height:1.5;vertical-align:middle;direction:ltr;
+  background:rgba(217,181,122,.22);color:#FBE4B8;transition:background .45s ease,color .45s ease;
+}
+body.nx #prayers.active .nx-prayer-row.next .nx-iqama{background:rgba(251,228,184,.24);color:#FFF3DA}
+body.nx #prayers.active.found .nx-iqama,
+body.nx #prayers.active.found .nx-prayer-row.next .nx-iqama{background:rgba(176,122,46,.16);color:#8A5A1C}
+.nx-mosque-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;text-align:start}
+.nx-mosque-item strong{font-weight:600;overflow-wrap:anywhere}
+.nx-mosque-item small{font-size:11.5px;color:var(--nmuted);font-weight:500}
+.nx-mosque-dist{flex:none;white-space:nowrap}

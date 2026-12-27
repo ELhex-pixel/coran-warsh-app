@@ -52,11 +52,23 @@ function nxNearestKnownCity(lat, lon, maxKm){
   }
   return best;
 }
+/* Origine du calcul : mosquée choisie si présente, sinon position de l'utilisateur.
+   La Qibla reste toujours calculée depuis la position de l'utilisateur (nx.lat/nx.lon). */
+function nxCalcCoords(nx){
+  const m = nx.mosque;
+  if(m && Number.isFinite(m.lat) && Number.isFinite(m.lon)){
+    return { lat: m.lat, lon: m.lon, countryCode: nxCountryCode(m.lat, m.lon) };
+  }
+  return { lat: nx.lat, lon: nx.lon, countryCode: nx.countryCode || nxCountryCode(nx.lat, nx.lon) };
+}
 function nxEffectiveMethod(nx){
   if(nx.autoMethod !== false){
-    return PRAYER_CONFIG.methodForCountry(nx.countryCode || nxCountryCode(nx.lat, nx.lon));
+    return PRAYER_CONFIG.methodForCountry(nxCalcCoords(nx).countryCode);
   }
   return PRAYER_CONFIG.resolveMethod(nx.method);
+}
+function nxEsc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function nxMethodDef(nx){
   return NX_METHODS[nxEffectiveMethod(nx)] || NX_METHODS[PRAYER_CONFIG.DEFAULT_METHOD];
@@ -276,6 +288,7 @@ function nxDefault(){
     cityKey:'alger', cityName:'الجزائر', lat:36.7538, lon:3.0588, tz:1, elevation:null, gps:false,
     autoMethod:true, countryCode:null, countryName:'', lastPosition:null,
     method:'UOIF', asr:'standard', adjust:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},
+    iqama:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}, mosque:null,
     alerts:{fajr:true,sunrise:false,dhuhr:true,asr:true,maghrib:true,isha:true},
     modes:prayerPreferences.modes, adhans:prayerPreferences.adhans,
     adhan:1, fired:{}, favs:[], avatar:'', tasbihCount:0, tasbihPhrase:0, contentView:'adhkar', menuFilter:'all', heading:null,
@@ -301,6 +314,13 @@ function nxNormalizeState(st){
   out.asr = nx.asr === 'hanafi' ? 'hanafi' : 'standard';
   out.adjust = Object.assign({}, d.adjust);
   for(const k of Object.keys(d.adjust)) out.adjust[k] = Math.round(nxNum(nx.adjust && nx.adjust[k], 0, -60, 60));
+  out.iqama = Object.assign({}, d.iqama);
+  for(const k of Object.keys(d.iqama)) out.iqama[k] = Math.round(nxNum(nx.iqama && nx.iqama[k], 0, 0, 60));
+  const mq = nx.mosque;
+  out.mosque = (mq && typeof mq === 'object' && typeof mq.name === 'string' && mq.name.trim()
+    && Number.isFinite(Number(mq.lat)) && Number.isFinite(Number(mq.lon)))
+    ? { name: mq.name.trim().slice(0,80), lat: nxNum(mq.lat, 0, -90, 90), lon: nxNum(mq.lon, 0, -180, 180) }
+    : null;
   out.alerts = Object.assign({}, d.alerts);
   const prayerPreferences = QuranInteraction.normalizePrayerPreferences(nx, !hasSavedNx);
   out.modes = prayerPreferences.modes;
@@ -392,12 +412,13 @@ function nxMinutesToHM(min){
    polaire gérés par la bibliothèque, corrections minutes par prière incluses. */
 function nxCalcPrayers(date, nx){
   const method = nxEffectiveMethod(nx);
+  const origin = nxCalcCoords(nx);
   const params = PRAYER_CONFIG.createParams(method, {
-    lat: nx.lat, lon: nx.lon, asr: nx.asr, adjust: nx.adjust
+    lat: origin.lat, lon: origin.lon, asr: nx.asr, adjust: nx.adjust
   });
   // Midi local fixe : évite toute dérive des horaires au fil de la journée
   const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
-  const times = new adhan.PrayerTimes(new adhan.Coordinates(nx.lat, nx.lon), noon, params);
+  const times = new adhan.PrayerTimes(new adhan.Coordinates(origin.lat, origin.lon), noon, params);
   const out = {};
   for(const p of NX_PRAYERS){
     const d = times[p.key];
@@ -506,12 +527,13 @@ function nxTabForSection(id){
 
 /* Libellé du lieu : ville si disponible, pays et méthode utilisée */
 function nxPlaceLabel(nx){
-  const code = nx.countryCode || nxCountryCode(nx.lat, nx.lon);
-  const country = nx.countryName || nxCountryName(code);
+  const mosque = nx.mosque && nx.mosque.name ? nx.mosque.name : '';
+  const code = mosque ? nxCountryCode(nx.mosque.lat, nx.mosque.lon) : (nx.countryCode || nxCountryCode(nx.lat, nx.lon));
+  const country = nxCountryName(code) || nx.countryName || '';
   const city = nx.cityName && nx.cityName !== 'موقعي الحالي' ? nx.cityName : '';
-  const main = city || country || 'موقعي الحالي';
-  const sub = [country, nx.gps ? 'موقع تلقائي (GPS)' : 'اختيار يدوي', nxMethodDef(nx).label].filter(Boolean).join(' • ');
-  return { main, sub, country, code };
+  const main = mosque || city || country || 'موقعي الحالي';
+  const sub = [country, mosque ? 'المواقيت حسب المسجد' : (nx.gps ? 'موقع تلقائي (GPS)' : 'اختيار يدوي'), nxMethodDef(nx).label].filter(Boolean).join(' • ');
+  return { main, sub, country, code, mosque };
 }
 
 /* Progression de l'intervalle entre la prière précédente et la prochaine */
@@ -708,7 +730,7 @@ function nxRenderPrayers(prayers, now, bearing){
   const cityEl = document.getElementById('nxCityName');
   if(cityEl) cityEl.textContent = place.main;
   const sub = document.getElementById('nxCitySub');
-  if(sub) sub.textContent = m.source || m.label;
+  if(sub) sub.textContent = nx.mosque ? ('حسب المسجد • ' + m.label) : (m.source || m.label);
   nxUpdateCompassUI(bearing);
   const dateGregEl = document.getElementById('nxPrayerDateGreg');
   if(dateGregEl) dateGregEl.textContent = nxGregString(now);
@@ -721,7 +743,7 @@ function nxRenderPrayers(prayers, now, bearing){
 
   const list = document.getElementById('nxPrayerList');
   if(!list) return;
-  const sig = next.key + '|' + NX_PRAYERS.map(p=>`${p.key}:${prayers[p.key].str}:${nx.alerts[p.key]?1:0}:${nx.modes[p.key]||'silent'}:${nxPrayerAdhan(p.key)}`).join(',');
+  const sig = next.key + '|' + NX_PRAYERS.map(p=>`${p.key}:${prayers[p.key].str}:${nx.alerts[p.key]?1:0}:${nx.modes[p.key]||'silent'}:${nxPrayerAdhan(p.key)}:${nx.iqama[p.key]||0}`).join(',');
   if(sig === nxPrayerListSig && list.children.length) return;
   nxPrayerListSig = sig;
   list.innerHTML = NX_PRAYERS.map(p=>{
@@ -731,10 +753,11 @@ function nxRenderPrayers(prayers, now, bearing){
     const mode = nx.modes[p.key] || 'silent';
     const modeChoice = NX_MODES.find(m=>m.key===mode) || NX_MODES[2];
     const modeLabel = modeChoice.key === 'audio' ? `صوت واهتزاز، ${nxAdhanName(nxPrayerAdhan(p.key))}` : modeChoice.key === 'vibrate' ? 'اهتزاز فقط' : 'صامت';
-    return `<button type="button" class="nx-prayer-row ${isNext?'next':''}" data-prayer="${p.key}" data-mode="${modeChoice.key}${on?'':'-off'}" onclick="nxOpenPrayerAlerts('${p.key}')" aria-label="${p.name} ${n(t.str)} — ${on ? modeLabel : 'التنبيه متوقف'}">
+    const iq = nx.iqama[p.key] || 0;
+    return `<button type="button" class="nx-prayer-row ${isNext?'next':''}" data-prayer="${p.key}" data-mode="${modeChoice.key}${on?'':'-off'}" onclick="nxOpenPrayerAlerts('${p.key}')" aria-label="${p.name} ${n(t.str)}${iq > 0 ? '، الإقامة بعد ' + n(iq) + ' دقيقة' : ''} — ${on ? modeLabel : 'التنبيه متوقف'}">
       <span class="nx-prayer-row-name">${p.name}</span>
       <span class="nx-mode-indicator ${modeChoice.key}${on?'':' off'}" title="${on ? modeLabel : 'التنبيه متوقف'}" aria-hidden="true">${nxModeIcon(modeChoice)}</span>
-      <span class="nx-prayer-row-time">${nxTime12(t.str)}</span>
+      <span class="nx-prayer-row-time">${nxTime12(t.str)}${iq > 0 ? `<small class="nx-iqama">+${n(iq)}</small>` : ''}</span>
     </button>`;
   }).join('');
 }
@@ -899,6 +922,189 @@ function nxResetAdjustments(){
   saveState(); nxRefresh(); nxOpenSettings();
   showToast('تمت إعادة التصحيح إلى الصفر');
 }
+function nxAdjustIqama(key, delta){
+  if(!Object.prototype.hasOwnProperty.call(state.nx.iqama, key)) return;
+  state.nx.iqama[key] = Math.max(0, Math.min(60, (state.nx.iqama[key] || 0) + delta));
+  saveState(); nxRefresh(); nxOpenSettings();
+}
+function nxResetIqama(){
+  for(const k of Object.keys(state.nx.iqama)) state.nx.iqama[k] = 0;
+  saveState(); nxRefresh(); nxOpenSettings();
+  showToast('تمت إعادة الإقامة إلى الصفر');
+}
+
+/* ---------- المساجد القريبة (OpenStreetMap / Overpass) والمواقيت حسب المسجد المختار ---------- */
+const NX_OVERPASS_URLS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter'
+];
+function nxOverpassQuery(lat, lon, radius){
+  return `[out:json][timeout:20];(nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${radius},${Number(lat).toFixed(5)},${Number(lon).toFixed(5)}););out center 80;`;
+}
+function nxMosqueName(tags){
+  const t = tags || {};
+  const pick = k => (typeof t[k] === 'string' ? t[k].trim() : '');
+  return pick('name') || pick('name:ar') || pick('name:fr') || pick('name:en') || pick('name:tr');
+}
+function nxParseMosques(payload, centerLat, centerLon){
+  const els = payload && Array.isArray(payload.elements) ? payload.elements : [];
+  const seen = new Map();
+  for(const el of els){
+    const tags = el && el.tags ? el.tags : {};
+    const name = nxMosqueName(tags);
+    if(!name) continue;
+    const lat = Number.isFinite(el.lat) ? el.lat : (el.center && Number.isFinite(el.center.lat) ? el.center.lat : null);
+    const lon = Number.isFinite(el.lon) ? el.lon : (el.center && Number.isFinite(el.center.lon) ? el.center.lon : null);
+    if(lat === null || lon === null) continue;
+    const key = name.toLowerCase().replace(/[\s\-–—'’.,()]+/g,' ').trim();
+    const ar = typeof tags['name:ar'] === 'string' && tags['name:ar'].trim() && tags['name:ar'].trim() !== name ? tags['name:ar'].trim().slice(0,80) : '';
+    const item = { name: name.slice(0,80), arName: ar, lat, lon, dist: Math.round(nxDistanceMeters(centerLat, centerLon, lat, lon)) };
+    const prev = seen.get(key);
+    if(!prev || item.dist < prev.dist) seen.set(key, item);
+  }
+  return [...seen.values()].sort((a,b)=>a.dist-b.dist).slice(0, 40);
+}
+async function nxFetchOverpass(lat, lon, radius){
+  const query = nxOverpassQuery(lat, lon, radius);
+  let lastErr = null;
+  for(const base of NX_OVERPASS_URLS){
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(()=>{ try{ ctrl.abort(); }catch(e){} }, 20000) : null;
+    try{
+      const res = await fetch(base + '?data=' + encodeURIComponent(query), ctrl ? { signal: ctrl.signal } : {});
+      if(timer) clearTimeout(timer);
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }catch(error){
+      if(timer) clearTimeout(timer);
+      lastErr = error;
+    }
+  }
+  throw lastErr || new Error('overpass');
+}
+const nxMosqueState = { status:'idle', items:[], center:null, at:0 };
+function nxCurrentPositionQuick(timeout){
+  return new Promise(resolve=>{
+    if(!('geolocation' in navigator)) return resolve(null);
+    let done = false;
+    const finish = v => { if(!done){ done = true; resolve(v); } };
+    const timer = setTimeout(()=>finish(null), timeout + 800);
+    try{
+      navigator.geolocation.getCurrentPosition(pos=>{
+        clearTimeout(timer);
+        finish({ lat: pos.coords.latitude, lon: pos.coords.longitude });
+      }, ()=>{ clearTimeout(timer); finish(null); },
+      { enableHighAccuracy:false, timeout: timeout, maximumAge: 60000 });
+    }catch(error){ clearTimeout(timer); finish(null); }
+  });
+}
+function nxMosqueFallbackCenter(){
+  const nx = state.nx;
+  const lp = nx.lastPosition;
+  if(lp && Number.isFinite(lp.lat) && Number.isFinite(lp.lon) && lp.at && (Date.now() - lp.at) < 60 * 24 * 3600 * 1000){
+    return { lat: lp.lat, lon: lp.lon, gps: true };
+  }
+  return { lat: nx.lat, lon: nx.lon, gps: !!nx.gps };
+}
+function nxMosqueDistText(m){
+  return m < 1000 ? n(m) + ' م' : n((m / 1000).toFixed(1)) + ' كم';
+}
+function nxRenderMosqueList(){
+  const list = document.getElementById('nxMosqueList');
+  if(!list) return;
+  const st = nxMosqueState;
+  if(st.status === 'loading'){
+    list.innerHTML = `<p class="nx-muted" style="padding:12px 2px">جاري جلب المساجد القريبة...</p>`;
+    return;
+  }
+  if(st.status === 'error'){
+    list.innerHTML = `<div class="nx-source-box" style="margin-bottom:10px">تعذر جلب المساجد القريبة. تحقق من اتصالك بالإنترنت ثم أعد المحاولة.</div>
+      <button type="button" class="nx-btn-green" style="width:100%;margin-bottom:10px" onclick="nxLoadNearbyMosques(true)">إعادة المحاولة</button>`;
+    return;
+  }
+  if(!st.items.length){
+    list.innerHTML = `<p class="nx-muted" style="padding:12px 2px">لم يتم العثور على مساجد مسماة قريبة من موقعك.</p>`;
+    return;
+  }
+  const cur = state.nx.mosque;
+  list.innerHTML = st.items.map((m, i)=>{
+    const active = cur && Math.abs(cur.lat - m.lat) < 0.0006 && Math.abs(cur.lon - m.lon) < 0.0006;
+    return `<button type="button" class="nx-list-btn ${active?'active':''}" onclick="nxChooseMosque(${i})">
+      <span class="nx-mosque-item"><strong>${nxEsc(m.name)}</strong>${m.arName ? `<small>${nxEsc(m.arName)}</small>` : ''}</span>
+      <span class="nx-muted nx-mosque-dist">${nxMosqueDistText(m.dist)}</span>
+    </button>`;
+  }).join('');
+  const q = (document.getElementById('nxMosqueSearch')?.value || '').trim();
+  if(q) nxFilterMosques();
+}
+function nxFilterMosques(){
+  const q = (document.getElementById('nxMosqueSearch')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('#nxMosqueList .nx-list-btn').forEach(b=>{
+    b.classList.toggle('nx-hidden', !!q && !b.textContent.toLowerCase().includes(q));
+  });
+}
+async function nxLoadNearbyMosques(force){
+  const st = nxMosqueState;
+  if(st.status === 'loading') return;
+  let center = (!force && st.center) ? st.center : null;
+  st.status = 'loading'; st.items = []; st.center = center;
+  nxRenderMosqueList();
+  if(!center){
+    const pos = await nxCurrentPositionQuick(7000);
+    center = pos ? { lat: pos.lat, lon: pos.lon, gps: true } : nxMosqueFallbackCenter();
+    st.center = center;
+  }
+  try{
+    let payload = await nxFetchOverpass(center.lat, center.lon, 6000);
+    let items = nxParseMosques(payload, center.lat, center.lon);
+    if(items.length < 3){
+      try{
+        const wide = await nxFetchOverpass(center.lat, center.lon, 25000);
+        const more = nxParseMosques(wide, center.lat, center.lon);
+        if(more.length > items.length) items = more;
+      }catch(error){ /* on garde le résultat du premier rayon */ }
+    }
+    st.items = items; st.status = 'ready'; st.at = Date.now();
+  }catch(error){ st.status = 'error'; }
+  nxRenderMosqueList();
+}
+function nxOpenMosques(){
+  const nx = state.nx;
+  const cur = nx.mosque;
+  const curHtml = cur
+    ? `<strong>المسجد المختار:</strong> ${nxEsc(cur.name)}<br><span class="nx-muted">المواقيت تُحسب على إحداثيات هذا المسجد، والقبلة من مكانك أنت.</span>
+       <button type="button" class="nx-btn-ghost" style="width:100%;margin-top:8px" onclick="nxClearMosque()">إلغاء اختيار المسجد (المواقيت حسب موقعي)</button>`
+    : `<span class="nx-muted">لم تختر مسجداً؛ المواقيت تُحسب حسب موقعك الحالي. اختر مسجداً أدناه لتُحسب المواقيت على إحداثياته.</span>`;
+  const html = `
+    <div class="nx-source-box" style="margin-bottom:12px" id="nxMosqueCurrent">${curHtml}</div>
+    <div class="nx-field" style="margin-bottom:10px"><label>المساجد القريبة من موقعك</label>
+      <input type="text" id="nxMosqueSearch" placeholder="ابحث باسم المسجد..." oninput="nxFilterMosques()" />
+    </div>
+    <button type="button" class="nx-btn-ghost" style="width:100%;margin-bottom:10px" onclick="nxLoadNearbyMosques(true)">تحديث القائمة حسب موقعي الآن</button>
+    <div id="nxMosqueList"></div>
+    <p class="nx-source-box">المساجد من OpenStreetMap (© OpenStreetMap contributors). بعد الاختيار تُحسب المواقيت محلياً بدون إنترنت على إحداثيات المسجد، والطريقة حسب دولة المسجد تلقائياً.</p>`;
+  nxShowSheet('المسجد والمواقيت', html, nxOpenPrayerMenu);
+  if(nxMosqueState.status === 'ready' && nxMosqueState.center && (Date.now() - nxMosqueState.at) < 5 * 60000){
+    nxRenderMosqueList();
+  } else {
+    nxLoadNearbyMosques(true);
+  }
+}
+function nxChooseMosque(i){
+  const m = nxMosqueState.items && nxMosqueState.items[i];
+  if(!m) return;
+  state.nx.mosque = { name: m.name.slice(0,80), lat: m.lat, lon: m.lon };
+  saveState(); nxRefresh(); nxSyncNativeSchedule(true);
+  nxOpenMosques();
+  showToast('تم اختيار المسجد: ' + m.name + ' • ' + nxMethodDef(state.nx).label);
+}
+function nxClearMosque(){
+  if(!state.nx.mosque) return;
+  state.nx.mosque = null;
+  saveState(); nxRefresh(); nxSyncNativeSchedule(true);
+  nxOpenMosques();
+  showToast('تم إلغاء اختيار المسجد — المواقيت حسب موقعك');
+}
 function nxOpenSettings(){
   const nx = state.nx;
   const place = nxPlaceLabel(nx);
@@ -919,6 +1125,17 @@ function nxOpenSettings(){
       </span>
     </div>`;
   }).join('');
+  const iqamaRows = NX_PRAYERS.filter(p=>p.key !== 'sunrise').map(p=>{
+    const v = nx.iqama[p.key] || 0;
+    return `<div class="nx-adjust-row">
+      <span class="nx-adjust-name"><span class="ic ic-${p.icon} ic-sm" aria-hidden="true"></span>${p.name} <span class="nx-muted">${n(prayers[p.key].str)}</span></span>
+      <span class="nx-adjust-controls">
+        <button type="button" onclick="nxAdjustIqama('${p.key}',-1)" aria-label="إنقاص دقيقة للإقامة">−</button>
+        <strong dir="ltr" style="unicode-bidi:isolate">${v > 0 ? '+' + n(v) : n(v)}</strong>
+        <button type="button" onclick="nxAdjustIqama('${p.key}',1)" aria-label="زيادة دقيقة للإقامة">+</button>
+      </span>
+    </div>`;
+  }).join('');
   nxShowSheet('إعدادات المواقيت', `
     <div class="nx-source-box" style="margin-bottom:12px">
       <strong>الموقع:</strong> ${place.main}${place.country && place.main !== place.country ? ' — ' + place.country : ''}${place.code ? ' (' + place.code + ')' : ''}<br>
@@ -933,8 +1150,12 @@ function nxOpenSettings(){
       <span class="ic ic-map-pin-kaaba ic-sm" aria-hidden="true"></span>
       تحديد موقعي تلقائياً (GPS)
     </button>
+    <button type="button" class="nx-btn-ghost" style="width:100%;margin-bottom:8px" onclick="nxOpenMosques()">اختيار المسجد (المساجد القريبة منك)</button>
     <button type="button" class="nx-btn-ghost" style="width:100%;margin-bottom:14px" onclick="nxOpenCity()">اختيار مدينة (عند رفض الموقع)</button>
     ${auto ? '' : `<div class="nx-field" style="margin-bottom:14px"><label>طريقة الحساب</label>${methods}</div>`}
+    <div class="nx-field" style="margin-bottom:10px"><label>الإقامة: دقائق بعد الأذان لكل صلاة</label>${iqamaRows}
+      <button type="button" class="nx-btn-ghost" style="width:100%;margin-top:8px" onclick="nxResetIqama()">إعادة الإقامة إلى الصفر</button>
+    </div>
     <div class="nx-field" style="margin-bottom:10px"><label>تصحيح الدقائق لكل صلاة</label>${adjustRows}
       <button type="button" class="nx-btn-ghost" style="width:100%;margin-top:8px" onclick="nxResetAdjustments()">إعادة التصحيح إلى الصفر</button>
     </div>
@@ -1457,9 +1678,11 @@ function nxOpenPrayerMenu(){
   const native = !!nxNativePlugin();
   const arrow = '<svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>';
   const row = (fn, label)=>`<button type="button" class="nx-list-btn" onclick="${fn}"><span>${label}</span>${arrow}</button>`;
+  const mosqueLabel = state.nx.mosque ? state.nx.mosque.name : 'اختيار مسجد قريب';
   const html = `
     <div class="nx-field" style="margin-bottom:12px">
-      ${row('nxOpenSettings()', 'الموقع والطريقة وتصحيح الدقائق')}
+      ${row('nxOpenMosques()', `المسجد والمواقيت — ${nxEsc(mosqueLabel)}`)}
+      ${row('nxOpenSettings()', 'الموقع والطريقة وإقامة الصلاة وتصحيح الدقائق')}
       ${row('nxOpenCity()', 'تغيير المدينة')}
       ${row('nxOpenAdhan()', `الأذان الافتراضي — ${nxAdhanName(state.nx.adhan)}`)}
       ${row('nxOpenPrayerAlerts()', 'تنبيهات كل صلاة (صوت / اهتزاز / صامت)')}
@@ -1570,7 +1793,7 @@ function nxCheckPrayerAlerts(){
     nx.fired[key] = true;
     if(Object.keys(nx.fired).length > 40) nx.fired = { [key]: true };
     saveState();
-    const msg = `حان وقت صلاة ${p.name} — ${nx.cityName}`;
+    const msg = `حان وقت صلاة ${p.name} — ${nxPlaceLabel(nx).main}`;
     // En natif Android, le service d'arrière-plan gère seul l'adhan, la vibration et l'écran complet.
     if(nxNativePlugin()){
       nxSyncNativeSchedule(true);
