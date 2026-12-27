@@ -1117,6 +1117,14 @@
           </div>
           <span class="nx-ward-soon" id="nxRecCount">17 قارئاً</span>
         </div>
+        <button type="button" class="nx-warsh-open" onclick="nxWarshOpen()">
+          <span class="nx-warsh-open-ic"><span class="ic ic-quran-open" aria-hidden="true"></span></span>
+          <span class="nx-warsh-open-copy">
+            <span class="nx-warsh-open-title">اقرأ المصحف برواية ورش</span>
+            <span class="nx-warsh-open-sub">النص الكامل بخط مجمع الملك فهد • 114 سورة</span>
+          </span>
+          <svg class="nx-warsh-open-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
         <div class="nx-rec-grid" id="nxReciters"></div>
         <p class="nx-rec-note">اختر قارئاً ثم السورة للاستماع. التلاوات تُبثّ عبر الإنترنت (mp3quran.net).</p>
       </section>
@@ -1502,6 +1510,42 @@
       </div>
       <div id="nxSheetBody"></div>
     </div>
+  </div>
+  <!-- v69 : المصحف النصي برواية ورش — خط KFGQPC -->
+  <div class="nx-warsh hidden" id="nxWarsh" role="dialog" aria-modal="true" aria-labelledby="nxWarshTitle">
+    <div class="nx-warsh-top">
+      <button type="button" class="nx-warsh-ic" onclick="nxWarshClose()" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+      <div class="nx-warsh-head">
+        <h2 id="nxWarshTitle">المصحف — رواية ورش</h2>
+        <p id="nxWarshSub">قراءة النص بخط مجمع الملك فهد</p>
+      </div>
+      <button type="button" class="nx-warsh-ic" id="nxWarshIndexBtn" onclick="nxWarshIndexToggle()" aria-label="فهرس السور"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
+    </div>
+    <div class="nx-warsh-scroll" id="nxWarshScroll">
+      <div class="nx-warsh-state" id="nxWarshState"><span class="nx-warsh-spin" aria-hidden="true"></span><span id="nxWarshStateTxt">جارٍ تحميل نص المصحف…</span><button type="button" class="nx-warsh-retry hidden" id="nxWarshRetry" onclick="nxWarshOpen()">إعادة المحاولة</button></div>
+      <article class="nx-warsh-sura hidden" id="nxWarshSura" dir="rtl"></article>
+      <div class="nx-warsh-pn hidden" id="nxWarshPn">
+        <button type="button" class="nx-warsh-pn-btn" id="nxWarshPrev" onclick="nxWarshStep(-1)"><span class="nx-warsh-pn-dir">السورة السابقة</span><span class="nx-warsh-pn-name">—</span></button>
+        <button type="button" class="nx-warsh-pn-btn" id="nxWarshNext" onclick="nxWarshStep(1)"><span class="nx-warsh-pn-dir">السورة التالية</span><span class="nx-warsh-pn-name">—</span></button>
+      </div>
+    </div>
+    <div class="nx-warsh-bar hidden" id="nxWarshBar" role="region" aria-label="الآية المحددة">
+      <div class="nx-warsh-bar-copy">
+        <span class="nx-warsh-bar-ref" id="nxWarshRef">—</span>
+        <span class="nx-warsh-bar-hint">اضغط على آية لتحديدها</span>
+      </div>
+      <button type="button" class="nx-warsh-act main" onclick="nxWarshCopy()" aria-label="نسخ الآية"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+      <button type="button" class="nx-warsh-act" id="nxWarshAyaPrev" onclick="nxWarshStepAya(-1)" aria-label="الآية السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button type="button" class="nx-warsh-act" id="nxWarshAyaNext" onclick="nxWarshStepAya(1)" aria-label="الآية التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+    </div>
+    <aside class="nx-warsh-index hidden" id="nxWarshIndex" aria-label="فهرس السور">
+      <div class="nx-warsh-index-head">
+        <h3>فهرس السور</h3>
+        <span id="nxWarshIndexTotal">114 سورة</span>
+        <button type="button" class="nx-warsh-ic" onclick="nxWarshIndexClose()" aria-label="إغلاق الفهرس"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="nx-warsh-index-list" id="nxWarshIndexList"></div>
+    </aside>
   </div>
   <input type="file" id="nxAvatarFile" accept="image/*" class="hidden" onchange="nxAvatarPicked(event)" />
 
@@ -2562,7 +2606,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v68';
+const APP_BUILD='quran-program-v69';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
