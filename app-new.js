@@ -146,23 +146,25 @@ const NX_TASBIH_PHRASES = [
   'لَا إِلَهَ إِلَّا اللَّهُ',
   'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ'
 ];
-/* بطاقات البث : مكة المكرمة والمدينة المنورة من المصادر الرسمية فقط.
-   لا يوجد بث مدمج في التطبيق (يعمل دون إنترنت)؛ يُعرض تنبيه واضح عند غياب البث. */
+/* بطاقات البث : مكة المكرمة والمدينة المنورة، بروابط البث المباشر على يوتيوب
+   والمصدر الرسمي. لا يوجد بث مدمج في التطبيق (يعمل دون إنترنت). */
 const NX_LIVE = [
   {
     key:'makkah', name:'مكة المكرمة', place:'المسجد الحرام',
-    source:'الرئاسة العامة لشؤون المسجد الحرام والمسجد النبوي • قناة القرآن الكريم',
+    source:'قناة القرآن الكريم — بث مكة المباشر',
     url:'https://www.alharamain.gov.sa/', icon:'kaaba',
-    video:'https://www.youtube.com/@AlQuranAlKareemTV'
+    video:'https://www.youtube.com/watch?v=IsJTAdC3-Jw',
+    videoLabel:'قناة القرآن الكريم — Makkah Live'
   },
   {
     key:'medina', name:'المدينة المنورة', place:'المسجد النبوي',
-    source:'الرئاسة العامة لشؤون المسجد الحرام والمسجد النبوي • قناة القرآن الكريم',
+    source:'قناة السنة النبوية — بث المدينة المباشر',
     url:'https://www.alharamain.gov.sa/', icon:'mosque',
-    video:'https://www.youtube.com/@AlQuranAlKareemTV'
+    video:'https://www.youtube.com/watch?v=N49rpEA5DiQ',
+    videoLabel:'قناة السنة النبوية — Madinah Live'
   }
 ];
-const NX_NO_LIVE_MSG = 'لا يوجد بث مباشر حالياً داخل التطبيق';
+const NX_NO_LIVE_MSG = 'بث مباشر عبر يوتيوب (رابط خارجي)';
 function nxLiveCardsHtml(){
   return NX_LIVE.map(l=>`<div class="nx-live-card" data-live="${l.key}">
     <div class="nx-live-card-top">
@@ -171,7 +173,10 @@ function nxLiveCardsHtml(){
     </div>
     <span class="nx-live-status" data-live-status="${l.key}">${NX_NO_LIVE_MSG}</span>
     <small>${l.source}</small>
-    <a class="nx-live-link" href="${l.url}" target="_blank" rel="noopener noreferrer">المصدر الرسمي <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+    <div class="nx-live-actions">
+      <a class="nx-live-link primary" href="${l.video}" target="_blank" rel="noopener noreferrer" aria-label="${l.videoLabel}">مشاهدة البث المباشر <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+      <a class="nx-live-link" href="${l.url}" target="_blank" rel="noopener noreferrer">المصدر الرسمي</a>
+    </div>
   </div>`).join('');
 }
 function nxRenderLiveStatus(){
