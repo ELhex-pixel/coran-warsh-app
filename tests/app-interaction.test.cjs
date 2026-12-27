@@ -863,7 +863,7 @@ test('the وردي tab opens on the dark daily wird card, the week strip, مرا
   assert.ok(homeStart > 0 && mushafStart > homeStart && quizStart > mushafStart);
   const homeSeg = html.slice(homeStart, mushafStart);
   const mushafSeg = html.slice(mushafStart, quizStart);
-  const order = ['id="todayPlanCard"', 'id="weekStrip"', 'id="reviewPlanCard"', 'id="wardMushaf"', 'id="wardMushafs"', 'id="wardQuiz"', 'id="wardMore"'].map(m => homeSeg.indexOf(m));
+  const order = ['id="todayPlanCard"', 'id="weekStrip"', 'id="reviewPlanCard"', 'id="wardWarsh"', 'id="wardMushafs"', 'id="wardQuiz"', 'id="wardMore"'].map(m => homeSeg.indexOf(m));
   assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])), 'ward blocks order: ' + order.join(','));
   assert.doesNotMatch(mushafSeg, /id="todayPlanCard"/);
   assert.match(mushafSeg, /id="juzMapCard"/);
@@ -877,7 +877,7 @@ test('the وردي tab opens on the dark daily wird card, the week strip, مرا
   assert.match(homeSeg, /<div class="nx-week" id="weekStrip"/);
   assert.match(homeSeg, /<div class="nx-review is-empty" id="reviewPlanCard">/);
   assert.match(homeSeg, /<div class="nx-review-empty" id="reviewPlanEmpty">لا توجد مراجعة اليوم<\/div>/);
-  const reviewSeg = homeSeg.slice(homeSeg.indexOf('id="reviewPlanCard"'), homeSeg.indexOf('id="wardMushaf"'));
+  const reviewSeg = homeSeg.slice(homeSeg.indexOf('id="reviewPlanCard"'), homeSeg.indexOf('id="wardWarsh"'));
   for(const marker of ['id="reviewPlanCount"', 'id="reviewPlanList"', 'refreshReviewPlan(true)']){
     assert.ok(reviewSeg.includes(marker), 'مراجعة اليوم keeps ' + marker);
   }
@@ -894,7 +894,14 @@ test('the وردي tab opens on the dark daily wird card, the week strip, مرا
   }
   assert.ok(!moreBody.includes('id="reviewPlanCard"'), 'review card moved out of the collapsed dashboard');
   assert.ok(!homeSeg.includes('wardLearn'));
-  assert.match(homeSeg, /<span class="nx-ward-soon" id="nxRecCount">17 قارئاً<\/span>/);
+  const warshHomeStart = html.indexOf('<section class="section" id="warshHome"');
+  const hafsHomeStart = html.indexOf('<section class="section" id="hafsHome"');
+  assert.ok(warshHomeStart > 0 && hafsHomeStart > warshHomeStart, 'sections autonomes ورش et حفص (v72)');
+  const warshHomeSeg = html.slice(warshHomeStart, hafsHomeStart);
+  assert.match(warshHomeSeg, /<span class="nx-ward-soon" id="nxRecCount">17 قارئاً<\/span>/);
+  assert.ok(homeSeg.includes('id="wardWarsh" onclick="nxGo(\'warshHome\')"'), 'carte d entrée vers la section ورش dans وردي');
+  assert.ok(!homeSeg.includes('id="nxReciters"'), 'les 17 شيوخ ورش vivent dans la section autonome ورش');
+  assert.ok(!homeSeg.includes('onclick="nxWarshOpen()"'), 'le bouton du مصحف النصي ورش vit dans la section autonome ورش');
   assert.match(html, /function planRemainingPhrase\(remaining\)\{[\s\S]*?'لا مهام متبقية'[\s\S]*?'بقيت مهمة واحدة'[\s\S]*?'بقيت مهمتان'/);
   assert.match(html, /function planDayLeftLabel\(\)\{[\s\S]*?'ساعة واحدة'/);
   assert.match(html, /const names=\['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'\];/);
@@ -1084,7 +1091,7 @@ test('mushaf block lists the 17 Warsh reciters with an integrated streaming play
   assert.match(app, /function nxMediaSession\(\)\{[\s\S]*mediaSession\.metadata[\s\S]*set\('previoustrack'[\s\S]*set\('nexttrack'[\s\S]*set\('seekto'/);
   assert.match(app, /new MediaMetadata\(\{[\s\S]*artist: r\.name[\s\S]*album:/);
   assert.match(app, /padStart\(3, '0'\) \+ '\.mp3'/);
-  const wardSeg = html.slice(html.indexOf('id="wardMushaf"'), html.indexOf('id="wardMushafs"'));
+  const wardSeg = html.slice(html.indexOf('<section class="section" id="warshHome"'), html.indexOf('<section class="section" id="hafsHome"'));
   assert.match(wardSeg, /<div class="nx-rec-grid" id="nxReciters"><\/div>/);
   assert.ok(wardSeg.includes('id="nxRecCount">17 قارئاً<'));
   assert.ok(!wardSeg.includes('قريباً'));
@@ -1162,7 +1169,7 @@ test('Warsh text mushaf ships local KFGQPC warsh data and font with verbatim cli
   for(const marker of ['id="nxWarshTitle"', 'id="nxWarshSub"', 'id="nxWarshScroll"', 'id="nxWarshPn"', 'id="nxWarshPrev"', 'id="nxWarshNext"', 'id="nxWarshBar"', 'id="nxWarshRef"', 'onclick="nxWarshCopy()"', 'id="nxWarshAyaPrev"', 'id="nxWarshAyaNext"', 'id="nxWarshIndex"', 'id="nxWarshIndexList"', 'id="nxWarshIndexTotal"', 'onclick="nxWarshClose()"', 'onclick="nxWarshIndexToggle()"', 'onclick="nxWarshStep(-1)"', 'onclick="nxWarshStep(1)"']){
     assert.ok(html.includes(marker), 'reader markup keeps ' + marker);
   }
-  const wardSeg = html.slice(html.indexOf('id="wardMushaf"'), html.indexOf('id="wardMushafs"'));
+  const wardSeg = html.slice(html.indexOf('<section class="section" id="warshHome"'), html.indexOf('<section class="section" id="hafsHome"'));
   assert.ok(wardSeg.includes('<button type="button" class="nx-warsh-open" onclick="nxWarshOpen()">'));
   assert.ok(wardSeg.includes('<div class="nx-rec-grid" id="nxReciters"></div>'));
   assert.ok(html.indexOf('id="nxWarsh"') > html.indexOf('id="nxSheet"'));
@@ -1290,6 +1297,158 @@ test('Warsh text mushaf follows the current ayah with timings, tap plays at that
   for(const cls of ['.nx-warsh-ap-ab{', '.nx-warsh-ap-rep{', '.nx-warsh-ap-rep.is-on{', '.nx-warsh-text .nx-ayah.is-ab{', 'body.nx.dark .nx-warsh-text .nx-ayah.is-ab{', '.nx-warsh-rep-body{', '.nx-warsh-rep-row{', '.nx-warsh-step-btn{', '.nx-warsh-step-val{', '.nx-warsh-rep-info{', '.nx-warsh-rep-go{', '.nx-warsh-rep-go.is-stop{']){
     assert.ok(css.includes(cls), 'CSS should define ' + cls);
   }
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v71'));
-  assert.ok(fs.readFileSync(require.resolve('../sw.js'), 'utf8').includes("CACHE_NAME = 'quran-program-v71'"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v72'));
+  assert.ok(fs.readFileSync(require.resolve('../sw.js'), 'utf8').includes("CACHE_NAME = 'quran-program-v72'"));
+});
+
+test('Warsh chyoukh get their own ورش section and Hafs ships the same text mushaf with 24 reads and timings (v72)', () => {
+  const crypto = require('node:crypto');
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+  const sw = fs.readFileSync(require.resolve('../sw.js'), 'utf8');
+
+  // ورش : bloc المصحف (17 شيوخ + bouton du مصحف النصي) sorti de وردي vers une section autonome
+  const homeStart = html.indexOf('<section class="section" id="home">');
+  const mushafStart = html.indexOf('<section class="section" id="mushaf">');
+  const homeSeg = html.slice(homeStart, mushafStart);
+  assert.ok(!homeSeg.includes('id="wardMushaf"'), 'bloc المصحف ورش retiré de وردي');
+  assert.ok(!homeSeg.includes('id="nxReciters"'), 'grille des 17 شيوخ ورش retirée de وردي');
+  assert.ok(!homeSeg.includes('onclick="nxWarshOpen()"'), 'bouton du مصحف النصي ورش retiré de وردي');
+  assert.ok(homeSeg.includes('id="wardWarsh" onclick="nxGo(\'warshHome\')"'), 'carte d\'entrée vers ورش dans وردي');
+  const warshStart = html.indexOf('<section class="section" id="warshHome"');
+  const hafsStart = html.indexOf('<section class="section" id="hafsHome"');
+  const mainEnd = html.indexOf('</main>');
+  assert.ok(warshStart > mushafStart && hafsStart > warshStart && mainEnd > hafsStart, 'sections autonomes ورش puis حفص');
+  const warshSeg = html.slice(warshStart, hafsStart);
+  const hafsSeg = html.slice(hafsStart, mainEnd);
+  assert.ok(warshSeg.includes('<h2 class="nx-riwaya-title">ورش عن نافع</h2>'));
+  assert.ok(warshSeg.includes('<section class="nx-ward-block" id="wardMushaf" aria-labelledby="wardMushafTitle">'));
+  assert.ok(warshSeg.includes('<button type="button" class="nx-warsh-open" onclick="nxWarshOpen()">'));
+  assert.ok(warshSeg.includes('<div class="nx-rec-grid" id="nxReciters"></div>'));
+  assert.ok(warshSeg.includes('<span class="nx-ward-soon" id="nxRecCount">17 قارئاً</span>'));
+  assert.ok(warshSeg.includes('onclick="nxGo(\'hafsHome\')"'));
+  assert.ok(hafsSeg.includes('<h2 class="nx-riwaya-title">حفص عن عاصم</h2>'));
+  assert.ok(hafsSeg.includes('<section class="nx-ward-block" id="hafsMushaf" aria-labelledby="hafsMushafTitle">'));
+  assert.ok(hafsSeg.includes('<button type="button" class="nx-warsh-open" onclick="nxHafsOpen()">'));
+  assert.ok(hafsSeg.includes('<span class="nx-warsh-open-title">اقرأ المصحف برواية حفص</span>'));
+  assert.ok(hafsSeg.includes('<div class="nx-rec-grid" id="nxHafsReciters"></div>'));
+  assert.ok(hafsSeg.includes('<span class="nx-ward-soon" id="nxHafsRecCount">24 قارئاً</span>'));
+  assert.ok(hafsSeg.includes('onclick="nxGo(\'warshHome\')"'));
+  assert.ok(html.includes('class="nx-menu-card" data-cat="quran" onclick="nxGo(\'warshHome\')"'));
+  assert.ok(html.includes('class="nx-menu-card" data-cat="quran" onclick="nxGo(\'hafsHome\')"'));
+  assert.ok(app.includes('onclick="nxGo(\'warshHome\')"'));
+  assert.ok(app.includes('onclick="nxGo(\'hafsHome\')"'));
+  assert.ok(app.includes('<button type="button" class="nx-menu-card" onclick="nxHafsOpen()">'));
+  assert.ok(app.includes('>المصحف النصي (حفص)</h3>'));
+  assert.ok(app.includes("  if(id === 'home' || id === 'mushaf' || id === 'warshHome' || id === 'hafsHome') return 'ward';"));
+  assert.match(app, /function nxInit\(\)\{[\s\S]{0,800}nxRecitersRender\(\);\n  nxHafsRecitersRender\(\);/);
+
+  // données KFGQPC حفص + police
+  const dataBuf = fs.readFileSync(require.resolve('../hafs/data/hafsData_v18.json'));
+  const woffBuf = fs.readFileSync(require.resolve('../hafs/font/hafs.18.woff2'));
+  const ttfBuf = fs.readFileSync(require.resolve('../hafs/font/hafs.18.ttf'));
+  const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+  assert.equal(dataBuf.length, 3582144);
+  assert.equal(woffBuf.length, 87760);
+  assert.equal(ttfBuf.length, 242368);
+  assert.equal(sha(dataBuf), '5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140');
+  assert.equal(sha(woffBuf), '8c00e7a7d5f773bcfb1642fdcfba505dbd81975fef39f14718827a32d075020c');
+  assert.equal(sha(ttfBuf), 'a0636e68e375af9552470d67773936f54d536e6586ce2608311b2fe7f9cbec3a');
+  assert.equal(woffBuf.slice(0, 4).toString('latin1'), 'wOF2');
+  assert.equal(ttfBuf.readUInt32BE(0), 0x00010000);
+  const data = JSON.parse(dataBuf.toString('utf8'));
+  assert.equal(data.length, 6236);
+  const counts = new Array(115).fill(0);
+  for(const v of data) counts[Number(v.sora)]++;
+  assert.equal(counts.slice(1).filter((n) => n > 0).length, 114);
+  assert.deepEqual(counts.slice(1, 10), [7, 286, 200, 176, 120, 165, 206, 75, 129]);
+  assert.equal(counts[112], 4);
+  assert.equal(counts[114], 6);
+  for(const v of data){
+    assert.ok(String(v.aya_text).length > 0);
+    assert.ok(!/[&<>"']/.test(v.aya_text), 'no HTML-special chars in hafs text');
+  }
+  const ayah = (s, a) => data.find((v) => Number(v.sora) === s && Number(v.aya_no) === a);
+  assert.equal(ayah(1, 1).aya_text, "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ ١");
+  assert.equal(ayah(112, 1).aya_text, "قُلۡ هُوَ ٱللَّهُ أَحَدٌ ١");
+  assert.ok(ayah(2, 286).aya_text.endsWith('٢٨٦'));
+  assert.equal(ayah(2, 287), undefined);
+  assert.equal(ayah(114, 6).aya_text, "مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ ٦");
+  for(let s = 1; s <= 114; s++){
+    const list = data.filter((v) => Number(v.sora) === s).map((v) => Number(v.aya_no)).sort((a, b) => a - b);
+    assert.equal(list.length, counts[s]);
+    assert.ok(list[0] === 1 && list[list.length - 1] === list.length, 'ayahs 1..n for sura ' + s);
+  }
+
+  // lecteur حفص : clone du lecteur ورش v71
+  assert.ok(app.includes("const NX_HAFS_DATA_URL = 'hafs/data/hafsData_v18.json';"));
+  assert.ok(app.includes('fetch(NX_HAFS_DATA_URL)'));
+  assert.ok(app.includes('const no = Number(v.sora);'));
+  assert.ok(app.includes("name: String(v.sora_name_ar || '').trim()"));
+  assert.ok(app.includes("document.getElementById('nxHafsTitle').textContent = 'سورة ' + s.name;"));
+  assert.ok(app.includes("document.getElementById('nxHafsSub').textContent = nxHafsMeta(s) + ' — رواية حفص عن عاصم';"));
+  for(const fn of ['nxHafsFontSize', 'nxHafsApplyFont', 'nxHafsStepFont', 'nxHafsLoad', 'nxHafsSuraByNo', 'nxHafsMeta', 'nxHafsSetState', 'nxHafsKey', 'nxHafsOpen', 'nxHafsShow', 'nxHafsBar', 'nxHafsPick', 'nxHafsAyahKey', 'nxHafsStepAya', 'nxHafsCopy', 'nxHafsStep', 'nxHafsPaintNav', 'nxHafsRenderIndex', 'nxHafsMarkIndex', 'nxHafsIndexToggle', 'nxHafsIndexClose', 'nxHafsPickSura', 'nxHafsClose', 'nxHafsReadById', 'nxHafsReadId', 'nxHafsReadHasSurah', 'nxHafsReadNextSurah', 'nxHafsSuraName', 'nxHafsTiming', 'nxHafsTimingAyah', 'nxHafsAudioEl', 'nxHafsAudioSeekTo', 'nxHafsAudioMeta', 'nxHafsAudioPaintTime', 'nxHafsAudioPaintState', 'nxHafsRecAyah', 'nxHafsAudioTick', 'nxHafsAudioLoad', 'nxHafsAudioToggle', 'nxHafsAudioStop', 'nxHafsAudioEnded', 'nxHafsAudioOnShow', 'nxHafsAudioFollow', 'nxHafsAudioSeekEv', 'nxHafsReadsRender', 'nxHafsReadsOpen', 'nxHafsReadsClose', 'nxHafsPickRead', 'nxHafsMediaSet', 'nxHafsMediaSession', 'nxHafsAudioResume', 'nxHafsAbTick', 'nxHafsAbMark', 'nxHafsAbPaint', 'nxHafsRepBounds', 'nxHafsRepPaint', 'nxHafsRepOpen', 'nxHafsRepClose', 'nxHafsRepStep', 'nxHafsRepStart', 'nxHafsRepToggle', 'nxHafsReciterSub', 'nxHafsRecitersRender', 'nxHafsOpenRec']){
+    assert.ok(new RegExp('function ' + fn + '\\(').test(app), fn + ' should exist');
+  }
+  assert.ok(app.includes("const NX_HAFS_TIMING_API = 'https://www.mp3quran.net/api/v3/ayat_timing';"));
+  assert.ok(app.includes('let nxHA = { read: 0, surah: 0, loaded: false, loading: false, timing: null, cur: 0, pendingSeek: null, startAya: 0, ab: null };'));
+  assert.ok(app.includes('let nxHafsRep = { a: 1, b: 1, n: 3 };'));
+  assert.ok(app.includes('  nxHA.ab = null;'));
+  assert.ok(app.includes('  if(nxHA.loaded) nxHafsAudioStop();'));
+  assert.ok(app.includes('  if(nxWA.loaded) nxWarshAudioStop();'));
+  assert.ok(app.includes('    if(nxHA.ab) nxHafsAbTick(a);'));
+  const v69 = app.slice(app.indexOf('const NX_WARSH_DATA_URL'));
+  assert.ok(!/SURAHS/.test(v69), 'Warsh + Hafs readers must not reuse the Hafs SURAHS table');
+  const cloneStart = app.indexOf('const NX_HAFS_DATA_URL');
+  assert.ok(cloneStart > app.indexOf('const NX_WARSH_TIMING_API'));
+  const cloneBody = app.slice(cloneStart, app.indexOf('function nxHafsReciterSub(')).split('if(nxWA.loaded) nxWarshAudioStop();').join('');
+  assert.ok(!/warsh/i.test(cloneBody), 'no Warsh token left in the Hafs clone');
+
+  // 24 قارئاً حفص (mp3quran.net, minutages)
+  const block = app.slice(app.indexOf('const NX_HAFS_AUDIO_READS = ['), app.indexOf('];', app.indexOf('const NX_HAFS_AUDIO_READS = [')));
+  const reads = [];
+  for(const m of block.matchAll(/\{id:(\d+),name:'([^']+)',riwaya:'([^']+)',server:'([^']+)'\}/g)) reads.push({id: Number(m[1]), name: m[2], riwaya: m[3], server: m[4]});
+  assert.equal(reads.length, 24);
+  assert.equal(new Set(reads.map((r) => r.id)).size, 24);
+  assert.equal(new Set(reads.map((r) => r.server)).size, 24);
+  assert.deepEqual(reads.map((r) => r.id), [123, 54, 31, 102, 51, 118, 112, 5, 30, 62, 92, 74, 43, 20, 4, 12, 76, 86, 81, 217, 89, 46, 109, 121]);
+  for(const r of reads){
+    assert.equal(r.riwaya, 'حفص عن عاصم');
+    assert.match(r.server, /^https:\/\/cdn\.mp3quran\.net\/audio\/[a-z0-9-]+\/r\d+\/$/);
+    assert.ok(r.name.length > 0);
+  }
+  assert.ok(reads.some((r) => r.name === 'مشاري العفاسي'));
+  assert.ok(reads.some((r) => r.name === 'عبدالرحمن السديس'));
+  assert.ok(!app.includes('NX_HAFS_AUDIO_READS.forEach'));
+  assert.ok(app.includes("a.src = r.server + String(no).padStart(3, '0') + '.mp3';"));
+  assert.ok(app.includes("album: 'القرآن الكريم — رواية حفص عن عاصم'"));
+
+  // overlay #nxHafs
+  assert.match(html, /<div class="nx-hafs hidden" id="nxHafs" role="dialog" aria-modal="true" aria-labelledby="nxHafsTitle">/);
+  const ov = html.slice(html.indexOf('<div class="nx-hafs hidden" id="nxHafs"'), html.indexOf('<input type="file" id="nxAvatarFile"'));
+  for(const marker of ['id="nxHafsTitle"', '>المصحف — رواية حفص</h2>', 'id="nxHafsSub"', 'رواية حفص عن عاصم — خط مجمع الملك فهد', 'onclick="nxHafsClose()"', 'onclick="nxHafsIndexToggle()"', 'id="nxHafsScroll"', 'id="nxHafsState"', 'id="nxHafsStateTxt"', 'id="nxHafsRetry"', 'id="nxHafsSura"', 'id="nxHafsPn"', 'onclick="nxHafsStep(-1)"', 'onclick="nxHafsStep(1)"', 'id="nxHafsAp"', 'id="nxHafsApPlay"', 'onclick="nxHafsAudioToggle()"', 'id="nxHafsApRec"', 'onclick="nxHafsReadsOpen()"', 'id="nxHafsApRecName"', 'id="nxHafsApAb"', 'id="nxHafsApTime"', 'id="nxHafsApProg"', 'onclick="nxHafsAudioSeekEv(event)"', 'id="nxHafsApFill"', 'id="nxHafsApRep"', 'onclick="nxHafsRepOpen()"', 'id="nxHafsBar"', 'id="nxHafsRef"', 'onclick="nxHafsCopy()"', 'id="nxHafsAyaPrev"', 'onclick="nxHafsStepAya(-1)"', 'id="nxHafsAyaNext"', 'onclick="nxHafsStepAya(1)"', 'id="nxHafsIndex"', 'id="nxHafsIndexTotal"', 'id="nxHafsIndexList"', 'onclick="nxHafsIndexClose()"', 'id="nxHafsReads"', 'id="nxHafsReadsTotal"', '24 قارئاً • مع توقيت الآيات', 'id="nxHafsReadsList"', 'onclick="nxHafsReadsClose()"', 'id="nxHafsRep"', 'id="nxHafsRepSura"', 'onclick="nxHafsRepStep(\'a\',-1)"', 'onclick="nxHafsRepStep(\'a\',1)"', 'onclick="nxHafsRepStep(\'b\',-1)"', 'onclick="nxHafsRepStep(\'b\',1)"', 'onclick="nxHafsRepStep(\'n\',-1)"', 'onclick="nxHafsRepStep(\'n\',1)"', 'id="nxHafsRepA"', 'id="nxHafsRepB"', 'id="nxHafsRepN"', 'id="nxHafsRepInfo"', 'id="nxHafsRepGo"', 'onclick="nxHafsRepToggle()"', 'onclick="nxHafsRepClose()"']){
+    assert.ok(ov.includes(marker), 'Hafs reader markup keeps ' + marker);
+  }
+  assert.ok(ov.indexOf('id="nxHafsAp"') > ov.indexOf('id="nxHafsScroll"'));
+  assert.ok(ov.indexOf('id="nxHafsReads"') > ov.indexOf('id="nxHafsIndex"'));
+  assert.ok(ov.indexOf('id="nxHafsRep"') > ov.indexOf('id="nxHafsReads"'));
+  assert.ok(html.indexOf('id="nxHafs"') > html.indexOf('id="nxWarsh"'));
+
+  // CSS حفص + sections رواية
+  assert.ok(css.includes("@font-face{font-family:'hafs18';src:url('hafs/font/hafs.18.woff2') format('woff2'),url('hafs/font/hafs.18.ttf') format('truetype');font-display:swap}"));
+  assert.match(css, /\.nx-hafs-text\{[^}]*font-family:'hafs18'/);
+  for(const cls of ['.nx-hafs{', '.nx-hafs.hidden{', 'body.nx.nx-hafs-open{', '.nx-hafs-top{', '.nx-hafs-text .nx-ayah.is-rec:not(.is-sel){', '.nx-hafs-ap{', '.nx-hafs-ap-play{', '.nx-hafs-ap-ab{', '.nx-hafs-ap-rep{', '.nx-hafs-ap-rep.is-on{', '.nx-hafs-bar{bottom:calc(68px + env(safe-area-inset-bottom))}', '#nxHafs .nx-hafs-scroll{', '#nxHafs.nx-hafs-sel .nx-hafs-scroll{', '.nx-hafs-rep-body{', '.nx-hafs-rep-row{', '.nx-hafs-step-btn{', '.nx-hafs-rep-go{', '.nx-hafs-rep-go.is-stop{', '.nx-riwaya-hero{', '.nx-riwaya-mark{', '.nx-riwaya-title{', '.nx-riwaya-switch{', '.nx-riwaya-switch-mark{', '.nx-riwaya-switch-title{', 'body.nx.dark .nx-riwaya-switch{']){
+    assert.ok(css.includes(cls), 'CSS should define ' + cls);
+  }
+
+  // service worker
+  assert.match(sw, /const HAFS_CACHE = 'quran-hafs-v1';/);
+  assert.match(sw, /const isHafsAsset = \/\\\/hafs\\\/\(data\|font\)\\\/\[A-Za-z0-9\._-\]\+\$\/\.test\(url\.pathname\);/);
+  assert.match(sw, /if \(isHafsAsset\) \{\n\s*const hafsCache = await caches\.open\(HAFS_CACHE\);/);
+  const assetsBlock = sw.slice(sw.indexOf('const ASSETS = ['), sw.indexOf('];', sw.indexOf('const ASSETS = [')));
+  assert.ok(!/hafs\//.test(assetsBlock) && !/warsh\//.test(assetsBlock));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v72'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v72'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v72';"));
 });
