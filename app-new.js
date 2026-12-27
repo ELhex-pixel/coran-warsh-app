@@ -2463,12 +2463,15 @@ function nxMediaSession(){
 }
 
 const NX_WARSH_DATA_URL = 'warsh/data/warshData_v10.json';
+const NX_WARSH_HIZB = [[1,1],[2,13],[2,141],[2,201],[2,251],[3,15],[3,91],[3,171],[4,24],[4,86],[4,147],[5,25],[5,84],[6,37],[6,112],[7,4],[7,59],[7,171],[8,41],[9,34],[9,94],[10,26],[11,6],[11,83],[12,53],[13,21],[15,1],[16,51],[17,1],[17,99],[18,74],[20,1],[21,1],[22,1],[23,1],[24,21],[25,21],[26,111],[27,58],[28,51],[29,46],[31,21],[33,31],[34,24],[36,27],[37,145],[39,31],[40,41],[41,46],[43,23],[46,1],[48,18],[51,31],[55,1],[58,1],[62,1],[67,1],[72,1],[78,1],[87,1]];
 let nxWarshAyat = null;
 let nxWarshList = null;
 let nxWarshCur = 0;
 let nxWarshSel = 0;
 let nxWarshLoadP = null;
 let nxWarshKeyBound = false;
+let nxWarshIx = 'sura';
+let nxWarshIxData = null;
 
 function nxWarshFontSize(){
   const f = Number(state.nx.warshFont);
@@ -2543,6 +2546,8 @@ function nxWarshKey(e){
   if(rd && !rd.classList.contains('hidden')){ nxWarshReadsClose(); return; }
   const rp = document.getElementById('nxWarshRep');
   if(rp && !rp.classList.contains('hidden')){ nxWarshRepClose(); return; }
+  const hz = document.getElementById('nxWarshHifz');
+  if(hz && !hz.classList.contains('hidden')){ nxWarshHifzClose(); return; }
   const idx = document.getElementById('nxWarshIndex');
   if(idx && !idx.classList.contains('hidden')) nxWarshIndexClose();
   else nxWarshClose();
@@ -2675,23 +2680,143 @@ function nxWarshPaintNav(){
   if(bp){ bp.disabled = !prev; bp.querySelector('.nx-warsh-pn-name').textContent = prev ? 'سورة ' + prev.name : '—'; }
   if(bn){ bn.disabled = !next; bn.querySelector('.nx-warsh-pn-name').textContent = next ? 'سورة ' + next.name : '—'; }
 }
+function nxWarshIxBuild(){
+  if(nxWarshIxData || !nxWarshAyat || !nxWarshList) return nxWarshIxData;
+  const ord = nxWarshAyat.slice().sort((a, b)=>(Number(a.sura_no) - Number(b.sura_no)) || (Number(a.aya_no) - Number(b.aya_no)));
+  const ref = v=>[Number(v.sura_no), Number(v.aya_no)];
+  const pg = v=>{ const p = String(v.page).split('-'); return [parseInt(p[0], 10) || 1, parseInt(p[p.length - 1], 10) || 1]; };
+  const label = r=>{ const s = nxWarshSuraByNo(r[0]); return (s ? s.name : ('سورة ' + r[0])) + ' ' + r[1]; };
+  const juz = [];
+  for(let j=1;j<=30;j++){
+    const first = ord.find(v=>Number(v.jozz) === j);
+    if(!first) continue;
+    let last = first;
+    for(const v of ord){ if(Number(v.jozz) === j) last = v; }
+    juz.push({n: j, ref: ref(first), s: label(ref(first)), e: label(ref(last))});
+  }
+  const hizb = [];
+  for(let k=0;k<NX_WARSH_HIZB.length;k++){
+    const r = NX_WARSH_HIZB[k];
+    const i = ord.findIndex(v=>Number(v.sura_no) === r[0] && Number(v.aya_no) === r[1]);
+    if(i < 0) continue;
+    const nx = k + 1 < NX_WARSH_HIZB.length ? NX_WARSH_HIZB[k + 1] : null;
+    let end = ref(ord[ord.length - 1]);
+    if(nx){
+      const j = ord.findIndex(v=>Number(v.sura_no) === nx[0] && Number(v.aya_no) === nx[1]);
+      if(j > 0) end = ref(ord[j - 1]);
+    }
+    hizb.push({n: k + 1, ref: r.slice(), s: label(r), e: label(end)});
+  }
+  const pages = [];
+  for(let p=1;p<=604;p++){
+    const v = ord.find(x=>{ const q = pg(x); return q[0] <= p && q[1] >= p; });
+    pages.push(v ? ref(v) : (pages.length ? pages[pages.length - 1] : [1, 1]));
+  }
+  nxWarshIxData = {juz: juz, hizb: hizb, pages: pages};
+  return nxWarshIxData;
+}
+function nxWarshIxRow(n, num, name, sub, act){
+  return '<button type="button" class="nx-warsh-su" data-n="' + n + '" onclick="' + act + '">' +
+    '<span class="nx-warsh-su-num">' + num + '</span>' +
+    '<span class="nx-warsh-su-main"><span class="nx-warsh-su-name">' + nxEsc(name) + '</span><span class="nx-warsh-su-sub">' + nxEsc(sub) + '</span></span>' +
+    '<svg class="nx-warsh-su-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
+  '</button>';
+}
 function nxWarshRenderIndex(){
   const list = document.getElementById('nxWarshIndexList');
   if(!list || !nxWarshList) return;
-  list.innerHTML = nxWarshList.map(s=>
-    '<button type="button" class="nx-warsh-su" data-sura="' + s.no + '" onclick="nxWarshPickSura(' + s.no + ')">' +
-      '<span class="nx-warsh-su-num">' + s.no + '</span>' +
-      '<span class="nx-warsh-su-main"><span class="nx-warsh-su-name">' + nxEsc(s.name) + '</span><span class="nx-warsh-su-sub">' + nxEsc(nxWarshMeta(s)) + '</span></span>' +
-      '<svg class="nx-warsh-su-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
-    '</button>'
-  ).join('');
+  const tab = nxWarshIx || 'sura';
+  const p = document.getElementById('nxWarshIndex');
+  if(p) p.querySelectorAll('.nx-ix-tab').forEach(b=>{ const on = b.dataset.ix === tab; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
   const tot = document.getElementById('nxWarshIndexTotal');
-  if(tot) tot.textContent = nxWarshList.length + ' سورة • ' + nxWarshAyat.length + ' آية';
+  if(tab === 'sura'){
+    list.innerHTML = nxWarshList.map(s=>
+      '<button type="button" class="nx-warsh-su" data-sura="' + s.no + '" onclick="nxWarshPickSura(' + s.no + ')">' +
+        '<span class="nx-warsh-su-num">' + s.no + '</span>' +
+        '<span class="nx-warsh-su-main"><span class="nx-warsh-su-name">' + nxEsc(s.name) + '</span><span class="nx-warsh-su-sub">' + nxEsc(nxWarshMeta(s)) + '</span></span>' +
+        '<svg class="nx-warsh-su-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
+      '</button>'
+    ).join('');
+    if(tot) tot.textContent = nxWarshList.length + ' سورة • ' + nxWarshAyat.length + ' آية';
+    return;
+  }
+  const d = nxWarshIxBuild();
+  if(!d) return;
+  if(tab === 'juz'){
+    list.innerHTML = d.juz.map(j=>nxWarshIxRow(j.n, j.n, 'الجزء ' + j.n, j.s + ' – ' + j.e, 'nxWarshPickIx(' + j.n + ')')).join('');
+    if(tot) tot.textContent = d.juz.length + ' جزءاً';
+  } else if(tab === 'hizb'){
+    list.innerHTML = d.hizb.map(h=>nxWarshIxRow(h.n, h.n, 'الحزب ' + h.n, h.s + ' – ' + h.e, 'nxWarshPickIx(' + h.n + ')')).join('');
+    if(tot) tot.textContent = d.hizb.length + ' حزباً';
+  } else {
+    list.innerHTML = d.pages.map((r, i)=>nxWarshIxRow(i + 1, i + 1, 'الصفحة ' + (i + 1), (nxWarshSuraByNo(r[0]) ? nxWarshSuraByNo(r[0]).name : ('سورة ' + r[0])) + ' • الآية ' + r[1], 'nxWarshPickIx(' + (i + 1) + ')')).join('');
+    if(tot) tot.textContent = d.pages.length + ' صفحة';
+  }
 }
 function nxWarshMarkIndex(){
   const list = document.getElementById('nxWarshIndexList');
   if(!list) return;
-  list.querySelectorAll('.nx-warsh-su').forEach(b=>b.classList.toggle('is-cur', Number(b.dataset.sura) === nxWarshCur));
+  const tab = nxWarshIx || 'sura';
+  if(tab === 'sura'){
+    list.querySelectorAll('.nx-warsh-su').forEach(b=>b.classList.toggle('is-cur', Number(b.dataset.sura) === nxWarshCur));
+    return;
+  }
+  const d = nxWarshIxBuild();
+  if(!d) return;
+  const aya = Number(nxWarshSel) || ((nxWA.loaded && nxWA.surah === nxWarshCur && nxWA.cur) ? Number(nxWA.cur) : 1);
+  const k = nxWarshCur * 1000 + aya;
+  let cur = 0;
+  if(tab === 'juz' || tab === 'hizb'){
+    const arr = tab === 'juz' ? d.juz : d.hizb;
+    for(const x of arr){ if(x.ref[0] * 1000 + x.ref[1] <= k) cur = x.n; else break; }
+  } else if(tab === 'page'){
+    const s = nxWarshSuraByNo(nxWarshCur);
+    const v = s ? s.ayat.find(x=>Number(x.aya_no) === aya) : null;
+    if(v) cur = Math.max(1, Math.min(604, parseInt(String(v.page).split('-')[0], 10) || 1));
+  }
+  list.querySelectorAll('.nx-warsh-su').forEach(b=>b.classList.toggle('is-cur', Number(b.dataset.n) === cur));
+}
+function nxWarshIxTab(tab){
+  if(tab !== 'sura' && tab !== 'juz' && tab !== 'hizb' && tab !== 'page') return;
+  nxWarshIx = tab;
+  nxWarshRenderIndex();
+  nxWarshMarkIndex();
+  const sc = document.getElementById('nxWarshIndexList');
+  if(sc){
+    sc.scrollTop = 0;
+    const cur = sc.querySelector('.is-cur');
+    if(cur && cur.scrollIntoView) cur.scrollIntoView({block: 'center'});
+  }
+}
+function nxWarshPickIx(n){
+  const no = Number(n);
+  const d = nxWarshIxBuild();
+  if(!d) return;
+  const tab = nxWarshIx || 'sura';
+  let r = null;
+  if(tab === 'juz'){ const x = d.juz.find(v=>v.n === no); if(x) r = x.ref; }
+  else if(tab === 'hizb'){ const x = d.hizb.find(v=>v.n === no); if(x) r = x.ref; }
+  else if(tab === 'page'){ r = d.pages[no - 1] || null; }
+  if(!r) return;
+  nxWarshJump(r[0], r[1]);
+}
+function nxWarshJump(sura, aya){
+  const no = Number(sura), a = Number(aya);
+  if(!nxWarshSuraByNo(no)) return;
+  nxWarshIndexClose();
+  if(nxWarshCur !== no) nxWarshShow(no);
+  nxWarshSel = a;
+  requestAnimationFrame(()=>{
+    const box = document.getElementById('nxWarshText');
+    const el = box ? box.querySelector('.nx-ayah[data-aya="' + a + '"]') : null;
+    if(!el) return;
+    box.querySelectorAll('.nx-ayah.is-sel').forEach(x=>{ x.classList.remove('is-sel'); x.setAttribute('aria-pressed', 'false'); });
+    el.classList.add('is-sel');
+    el.setAttribute('aria-pressed', 'true');
+    if(el.scrollIntoView) el.scrollIntoView({block: 'center'});
+    el.classList.add('is-jump');
+    setTimeout(()=>{ el.classList.remove('is-jump'); }, 2200);
+  });
 }
 function nxWarshIndexToggle(){
   const p = document.getElementById('nxWarshIndex');
@@ -2699,6 +2824,7 @@ function nxWarshIndexToggle(){
   if(p.classList.contains('hidden')){
     nxWarshReadsClose();
     nxWarshRepClose();
+    nxWarshHifzClose();
     nxWarshMarkIndex();
     p.classList.remove('hidden');
     const cur = p.querySelector('.nx-warsh-su.is-cur');
@@ -2719,6 +2845,7 @@ function nxWarshClose(){
   ov.classList.add('hidden');
   ov.classList.remove('nx-warsh-sel');
   document.body.classList.remove('nx-warsh-open');
+  nxWarshHifzClose();
   nxWarshSel = 0;
   nxWarshAudioStop();
   nxWarshReadsClose();
@@ -2878,6 +3005,7 @@ function nxWarshAudioTick(){
     const cur = nxWarshTimingAyah(nxWA.timing, a.currentTime);
     if(cur !== nxWA.cur) nxWarshRecAyah(cur);
     if(nxWA.ab) nxWarshAbTick(a);
+    else if(nxWHf) nxWarshHifzTick(a);
   }
 }
 function nxWarshAudioLoad(readId, surah, autoplay, startAya){
@@ -2892,9 +3020,11 @@ function nxWarshAudioLoad(readId, surah, autoplay, startAya){
   nxWA.read = r.id; nxWA.surah = no; nxWA.loaded = true; nxWA.loading = true; nxWA.timing = null; nxWA.pendingSeek = null;
   nxWA.startAya = Number(startAya) > 0 ? Number(startAya) : 0;
   nxWA.ab = null;
+  nxWHf = null;
   state.nx.warshRead = r.id; saveState();
   nxWarshRecAyah(0);
   nxWarshAbPaint();
+  nxWarshHifzPaint();
   try{ a.pause(); }catch(e){}
   a.src = r.server + String(no).padStart(3, '0') + '.mp3';
   nxWarshMediaSet(r, no);
@@ -2935,6 +3065,7 @@ function nxWarshAudioToggle(){
   }
   if(a.paused || a.ended){
     if(a.ended) nxWarshAudioSeekTo(0);
+    nxWarshHifzPlay();
     nxWarshAudioResume();
   } else {
     a.pause();
@@ -2942,10 +3073,12 @@ function nxWarshAudioToggle(){
 }
 function nxWarshAudioStop(){
   nxWA.loaded = false; nxWA.loading = false; nxWA.timing = null; nxWA.pendingSeek = null; nxWA.startAya = 0; nxWA.surah = 0; nxWA.ab = null;
+  nxWHf = null;
   const a = nxWAudio;
   if(a){ try{ a.pause(); a.removeAttribute('src'); a.load(); }catch(e){} }
   nxWarshRecAyah(0);
   nxWarshAbPaint();
+  nxWarshHifzPaint();
   nxWarshAudioPaintState();
   nxWarshAudioPaintTime();
   if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; }catch(e){} }
@@ -2953,6 +3086,7 @@ function nxWarshAudioStop(){
 function nxWarshAudioEnded(){
   if(!nxWA.loaded) return;
   if(nxWA.ab){ nxWA.ab = null; nxWarshAbPaint(); }
+  if(nxWHf){ nxWHf = null; nxWarshHifzPaint(); showToast('تمّ حفظ السورة ✓'); nxWarshAudioPaintState(); nxWarshAudioPaintTime(); return; }
   const r = nxWarshReadById(nxWA.read);
   const next = nxWarshReadNextSurah(r, nxWA.surah);
   if(next){ nxWarshShow(next, {autoplay: true}); return; }
@@ -2976,6 +3110,7 @@ function nxWarshAudioFollow(ayaNo){
     return;
   }
   if(nxWA.ab && (no < nxWA.ab.a || no > nxWA.ab.b)){ nxWA.ab = null; nxWarshAbPaint(); }
+  if(nxWHf) nxWarshHifzReset(no);
   if(nxWA.timing){
     const hit = nxWA.timing.find(x=>x.a === no);
     if(hit){ nxWarshAudioSeekTo(hit.s); nxWarshAudioTick(); }
@@ -2995,6 +3130,7 @@ function nxWarshAudioSeekEv(e){
   const x = e && typeof e.clientX === 'number' ? e.clientX : 0;
   const ratio = Math.max(0, Math.min(1, (rect.right - x) / rect.width));
   nxWarshAudioSeekTo(ratio * a.duration);
+  if(nxWHf) nxWarshHifzSeek();
   nxWarshAudioTick();
 }
 function nxWarshReadsRender(){
@@ -3019,6 +3155,7 @@ function nxWarshReadsOpen(){
   if(!p) return;
   nxWarshIndexClose();
   nxWarshRepClose();
+  nxWarshHifzClose();
   nxWarshReadsRender();
   p.classList.remove('hidden');
   const cur = p.querySelector('.nx-warsh-rd.is-cur');
@@ -3144,6 +3281,7 @@ function nxWarshRepOpen(){
   if(!s) return;
   nxWarshIndexClose();
   nxWarshReadsClose();
+  nxWarshHifzClose();
   if(nxWA.ab){
     nxWarshRep = { a: nxWA.ab.a, b: nxWA.ab.b, n: nxWA.ab.max };
   } else {
@@ -3175,6 +3313,7 @@ function nxWarshRepStep(which, d){
 function nxWarshRepStart(){
   const s = nxWarshSuraByNo(nxWarshCur);
   if(!s) return;
+  if(nxWHf){ nxWHf = null; nxWarshHifzPaint(); }
   nxWarshRepBounds(s);
   const rep = { a: nxWarshRep.a, b: nxWarshRep.b, n: nxWarshRep.n };
   const surah = s.no;
@@ -3208,14 +3347,191 @@ function nxWarshRepToggle(){
   nxWarshRepStart();
 }
 
+/* ---------- v73 : تكرار كل آية للحفظ (تلاوة السورة آية بآية مع تكرار كل آية) ---------- */
+let nxWarshHifz = { n: 3, p: 2 };
+let nxWHf = null;
+function nxWarshHifzCfg(){
+  const c = state.nx.warshHifz;
+  if(c && typeof c === 'object'){
+    const n = Math.round(Number(c.n)), p = Math.round(Number(c.p));
+    if(isFinite(n) && n >= 1 && n <= 10) nxWarshHifz.n = n;
+    if(isFinite(p) && p >= 0 && p <= 10) nxWarshHifz.p = p;
+  }
+  return nxWarshHifz;
+}
+function nxWarshHifzSave(){
+  state.nx.warshHifz = { n: nxWarshHifz.n, p: nxWarshHifz.p };
+  saveState();
+}
+function nxWarshHifzPaint(){
+  const hf = nxWHf;
+  const btn = document.getElementById('nxWarshApHifz');
+  if(btn){ btn.classList.toggle('is-on', !!hf); btn.setAttribute('aria-pressed', hf ? 'true' : 'false'); }
+  const chip = document.getElementById('nxWarshApHf');
+  if(chip){
+    if(hf && nxWA.loaded && nxWA.surah === nxWarshCur){ chip.textContent = Math.min(hf.done + 1, hf.n) + '/' + hf.n; chip.classList.remove('hidden'); }
+    else chip.classList.add('hidden');
+  }
+  const s = nxWarshSuraByNo(nxWarshCur);
+  const su = document.getElementById('nxWarshHifzSura');
+  if(su) su.textContent = s ? ('سورة ' + s.name + ' • ' + s.count + ' آية') : '';
+  const nEl = document.getElementById('nxWarshHifzN'), pEl = document.getElementById('nxWarshHifzP');
+  if(nEl) nEl.textContent = String(nxWarshHifz.n);
+  if(pEl) pEl.textContent = String(nxWarshHifz.p);
+  const info = document.getElementById('nxWarshHifzInfo');
+  if(info){
+    if(hf){
+      if(hf.wait) info.textContent = 'توقف قصير…';
+      else info.textContent = 'الآية ' + hf.aya + ' — التكرار ' + Math.min(hf.done + 1, hf.n) + '/' + hf.n + (hf.p ? ' — توقف ' + hf.p + ' ثانية' : '');
+    } else {
+      info.textContent = 'تُعاد كل آية ' + nxWarshHifz.n + ' مرات' + (nxWarshHifz.p ? ' مع توقف ' + nxWarshHifz.p + ' ثانية قبل الانتقال إلى الآية التالية' : ' ثم تُقرأ الآية التالية مباشرة');
+    }
+  }
+  const go = document.getElementById('nxWarshHifzGo');
+  if(go){ go.textContent = hf ? 'إيقاف الحفظ' : 'ابدأ الحفظ'; go.classList.toggle('is-stop', !!hf); }
+}
+function nxWarshHifzOpen(){
+  const s = nxWarshSuraByNo(nxWarshCur);
+  if(!s) return;
+  nxWarshIndexClose();
+  nxWarshReadsClose();
+  nxWarshRepClose();
+  nxWarshHifzCfg();
+  nxWarshHifzPaint();
+  const p = document.getElementById('nxWarshHifz');
+  if(p) p.classList.remove('hidden');
+}
+function nxWarshHifzClose(){
+  const p = document.getElementById('nxWarshHifz');
+  if(p) p.classList.add('hidden');
+}
+function nxWarshHifzStep(which, d){
+  nxWarshHifzCfg();
+  if(which === 'n') nxWarshHifz.n = Math.max(1, Math.min(10, nxWarshHifz.n + d));
+  else if(which === 'p') nxWarshHifz.p = Math.max(0, Math.min(10, nxWarshHifz.p + d));
+  if(nxWHf){ nxWHf.n = nxWarshHifz.n; nxWHf.p = nxWarshHifz.p; }
+  nxWarshHifzSave();
+  nxWarshHifzPaint();
+}
+function nxWarshHifzReset(aya){
+  const hf = nxWHf;
+  if(!hf) return;
+  hf.tok = (hf.tok || 0) + 1;
+  hf.wait = false; hf.done = 0; hf.fin = 0; hf.hold = 0;
+  if(aya) hf.aya = Number(aya);
+  nxWarshHifzPaint();
+}
+function nxWarshHifzSeek(){
+  const hf = nxWHf;
+  if(!hf) return;
+  hf.tok = (hf.tok || 0) + 1;
+  hf.wait = false; hf.done = 0; hf.fin = 0; hf.hold = 0;
+  const cur = nxWarshTimingAyah(nxWA.timing, nxWAudio ? nxWAudio.currentTime : 0);
+  if(cur) hf.aya = cur;
+  nxWarshHifzPaint();
+}
+function nxWarshHifzPlay(){
+  const hf = nxWHf;
+  if(!hf || !hf.wait) return;
+  hf.tok = (hf.tok || 0) + 1;
+  hf.wait = false; hf.fin = 0;
+  const x = (nxWA.timing || []).find(v=>v.a === hf.aya);
+  if(x){ nxWarshAudioSeekTo(x.s); hf.hold = Date.now() + 900; }
+  nxWarshHifzPaint();
+}
+function nxWarshHifzWait(seekTo, aya, pause, resetDone){
+  const hf = nxWHf;
+  if(!hf) return;
+  const tok = hf.tok = (hf.tok || 0) + 1;
+  hf.wait = true;
+  const a = nxWAudio;
+  if(a) a.pause();
+  nxWarshHifzPaint();
+  setTimeout(()=>{
+    if(nxWHf !== hf || hf.tok !== tok || !nxWA.loaded) return;
+    hf.wait = false;
+    if(resetDone) hf.done = 0;
+    hf.aya = Number(aya); hf.fin = 0;
+    if(seekTo != null){ nxWarshAudioSeekTo(seekTo); hf.hold = Date.now() + 900; }
+    nxWarshRecAyah(hf.aya);
+    nxWarshHifzPaint();
+    nxWarshAudioResume();
+  }, Math.max(0, Number(pause) || 0) * 1000);
+}
+function nxWarshHifzTick(a){
+  const hf = nxWHf, list = nxWA.timing;
+  if(!hf || hf.wait || !list || !list.length) return;
+  if(hf.hold && Date.now() < hf.hold) return;
+  const idx = list.findIndex(v=>v.a === hf.aya);
+  if(idx < 0){
+    const cur = nxWarshTimingAyah(list, a.currentTime);
+    if(cur){ hf.aya = cur; hf.done = 0; hf.fin = 0; nxWarshHifzPaint(); }
+    return;
+  }
+  const x = list[idx];
+  if(a.currentTime < x.e - 0.05) return;
+  if(hf.fin !== x.a){ hf.fin = x.a; hf.done++; nxWarshHifzPaint(); }
+  if(hf.done < hf.n){ nxWarshHifzWait(x.s, x.a, hf.p, false); return; }
+  if(idx >= list.length - 1){
+    nxWHf = null;
+    nxWarshHifzPaint();
+    showToast('تمّ حفظ السورة ✓');
+    nxWarshAudioPaintState();
+    return;
+  }
+  const nxt = list[idx + 1];
+  nxWarshHifzWait(nxt.s, nxt.a, hf.p, true);
+}
+function nxWarshHifzStart(){
+  const s = nxWarshSuraByNo(nxWarshCur);
+  if(!s) return;
+  nxWarshHifzCfg();
+  const surah = s.no;
+  const readId = nxWarshReadId();
+  const r = nxWarshReadById(readId);
+  if(!r) return;
+  if(!nxWarshReadHasSurah(r, surah)){ showToast('سورة ' + nxWarshSuraName(surah) + ' غير متوفرة لدى ' + r.name); return; }
+  if(navigator.onLine === false){ showToast('التلاوة تحتاج اتصالاً بالإنترنت'); return; }
+  const lo = Number(s.ayat[0].aya_no), hi = Number(s.ayat[s.ayat.length - 1].aya_no);
+  const start = Math.max(lo, Math.min(hi, Number(nxWarshSel || nxWA.cur) || lo));
+  nxWarshTiming(readId, surah).then(list=>{
+    if(nxWarshCur !== surah || !nxWarshList) return;
+    if(!list.length){ showToast('توقيت هذه السورة غير متوفر لهذا القارئ — الحفظ يحتاج التوقيت'); return; }
+    const hit = list.find(v=>v.a === start) || list[0];
+    const st = { n: nxWarshHifz.n, p: nxWarshHifz.p, done: 0, aya: hit.a, fin: 0, wait: false, tok: 0, hold: 0 };
+    if(nxWA.loaded && nxWA.surah === surah && nxWA.read === readId && nxWA.timing && nxWA.timing.length){
+      if(nxWA.ab){ nxWA.ab = null; nxWarshAbPaint(); }
+      nxWHf = st;
+      nxWarshAudioSeekTo(hit.s);
+      nxWarshRecAyah(hit.a);
+      st.hold = Date.now() + 900;
+      nxWarshHifzPaint();
+      nxWarshAudioResume();
+    } else {
+      if(!nxWarshAudioLoad(readId, surah, true, hit.a)) return;
+      nxWHf = st;
+      st.hold = Date.now() + 1200;
+      nxWarshHifzPaint();
+    }
+    nxWarshHifzClose();
+  });
+}
+function nxWarshHifzToggle(){
+  if(nxWHf){ nxWHf = null; nxWarshHifzPaint(); nxWarshAudioPaintState(); return; }
+  nxWarshHifzStart();
+}
+
 /* ---------- v72 : المصحف النصي برواية حفص عن عاصم + تلاوة الشيوخ (clone du lecteur ورش v69-v71) ---------- */
 const NX_HAFS_DATA_URL = 'hafs/data/hafsData_v18.json';
+const NX_HAFS_HIZB = [[1,1],[2,75],[2,142],[2,203],[2,253],[3,15],[3,93],[3,171],[4,24],[4,88],[4,148],[5,27],[5,82],[6,36],[6,111],[7,1],[7,88],[7,171],[8,41],[9,34],[9,93],[10,26],[11,6],[11,84],[12,53],[13,19],[15,1],[16,51],[17,1],[17,99],[18,75],[20,1],[21,1],[22,1],[23,1],[24,21],[25,21],[26,111],[27,56],[28,51],[29,46],[31,22],[33,31],[34,24],[36,28],[37,145],[39,32],[40,41],[41,47],[43,24],[46,1],[48,18],[51,31],[55,1],[58,1],[62,1],[67,1],[72,1],[78,1],[87,1]];
 let nxHafsAyat = null;
 let nxHafsList = null;
 let nxHafsCur = 0;
 let nxHafsSel = 0;
 let nxHafsLoadP = null;
 let nxHafsKeyBound = false;
+let nxHafsIx = 'sura';
+let nxHafsIxData = null;
 
 function nxHafsFontSize(){
   const f = Number(state.nx.hafsFont);
@@ -3290,6 +3606,8 @@ function nxHafsKey(e){
   if(rd && !rd.classList.contains('hidden')){ nxHafsReadsClose(); return; }
   const rp = document.getElementById('nxHafsRep');
   if(rp && !rp.classList.contains('hidden')){ nxHafsRepClose(); return; }
+  const hz = document.getElementById('nxHafsHifz');
+  if(hz && !hz.classList.contains('hidden')){ nxHafsHifzClose(); return; }
   const idx = document.getElementById('nxHafsIndex');
   if(idx && !idx.classList.contains('hidden')) nxHafsIndexClose();
   else nxHafsClose();
@@ -3422,23 +3740,143 @@ function nxHafsPaintNav(){
   if(bp){ bp.disabled = !prev; bp.querySelector('.nx-hafs-pn-name').textContent = prev ? 'سورة ' + prev.name : '—'; }
   if(bn){ bn.disabled = !next; bn.querySelector('.nx-hafs-pn-name').textContent = next ? 'سورة ' + next.name : '—'; }
 }
+function nxHafsIxBuild(){
+  if(nxHafsIxData || !nxHafsAyat || !nxHafsList) return nxHafsIxData;
+  const ord = nxHafsAyat.slice().sort((a, b)=>(Number(a.sora) - Number(b.sora)) || (Number(a.aya_no) - Number(b.aya_no)));
+  const ref = v=>[Number(v.sora), Number(v.aya_no)];
+  const pg = v=>{ const p = String(v.page).split('-'); return [parseInt(p[0], 10) || 1, parseInt(p[p.length - 1], 10) || 1]; };
+  const label = r=>{ const s = nxHafsSuraByNo(r[0]); return (s ? s.name : ('سورة ' + r[0])) + ' ' + r[1]; };
+  const juz = [];
+  for(let j=1;j<=30;j++){
+    const first = ord.find(v=>Number(v.jozz) === j);
+    if(!first) continue;
+    let last = first;
+    for(const v of ord){ if(Number(v.jozz) === j) last = v; }
+    juz.push({n: j, ref: ref(first), s: label(ref(first)), e: label(ref(last))});
+  }
+  const hizb = [];
+  for(let k=0;k<NX_HAFS_HIZB.length;k++){
+    const r = NX_HAFS_HIZB[k];
+    const i = ord.findIndex(v=>Number(v.sora) === r[0] && Number(v.aya_no) === r[1]);
+    if(i < 0) continue;
+    const nx = k + 1 < NX_HAFS_HIZB.length ? NX_HAFS_HIZB[k + 1] : null;
+    let end = ref(ord[ord.length - 1]);
+    if(nx){
+      const j = ord.findIndex(v=>Number(v.sora) === nx[0] && Number(v.aya_no) === nx[1]);
+      if(j > 0) end = ref(ord[j - 1]);
+    }
+    hizb.push({n: k + 1, ref: r.slice(), s: label(r), e: label(end)});
+  }
+  const pages = [];
+  for(let p=1;p<=604;p++){
+    const v = ord.find(x=>{ const q = pg(x); return q[0] <= p && q[1] >= p; });
+    pages.push(v ? ref(v) : (pages.length ? pages[pages.length - 1] : [1, 1]));
+  }
+  nxHafsIxData = {juz: juz, hizb: hizb, pages: pages};
+  return nxHafsIxData;
+}
+function nxHafsIxRow(n, num, name, sub, act){
+  return '<button type="button" class="nx-hafs-su" data-n="' + n + '" onclick="' + act + '">' +
+    '<span class="nx-hafs-su-num">' + num + '</span>' +
+    '<span class="nx-hafs-su-main"><span class="nx-hafs-su-name">' + nxEsc(name) + '</span><span class="nx-hafs-su-sub">' + nxEsc(sub) + '</span></span>' +
+    '<svg class="nx-hafs-su-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
+  '</button>';
+}
 function nxHafsRenderIndex(){
   const list = document.getElementById('nxHafsIndexList');
   if(!list || !nxHafsList) return;
-  list.innerHTML = nxHafsList.map(s=>
-    '<button type="button" class="nx-hafs-su" data-sura="' + s.no + '" onclick="nxHafsPickSura(' + s.no + ')">' +
-      '<span class="nx-hafs-su-num">' + s.no + '</span>' +
-      '<span class="nx-hafs-su-main"><span class="nx-hafs-su-name">' + nxEsc(s.name) + '</span><span class="nx-hafs-su-sub">' + nxEsc(nxHafsMeta(s)) + '</span></span>' +
-      '<svg class="nx-hafs-su-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
-    '</button>'
-  ).join('');
+  const tab = nxHafsIx || 'sura';
+  const p = document.getElementById('nxHafsIndex');
+  if(p) p.querySelectorAll('.nx-ix-tab').forEach(b=>{ const on = b.dataset.ix === tab; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
   const tot = document.getElementById('nxHafsIndexTotal');
-  if(tot) tot.textContent = nxHafsList.length + ' سورة • ' + nxHafsAyat.length + ' آية';
+  if(tab === 'sura'){
+    list.innerHTML = nxHafsList.map(s=>
+      '<button type="button" class="nx-hafs-su" data-sura="' + s.no + '" onclick="nxHafsPickSura(' + s.no + ')">' +
+        '<span class="nx-hafs-su-num">' + s.no + '</span>' +
+        '<span class="nx-hafs-su-main"><span class="nx-hafs-su-name">' + nxEsc(s.name) + '</span><span class="nx-hafs-su-sub">' + nxEsc(nxHafsMeta(s)) + '</span></span>' +
+        '<svg class="nx-hafs-su-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
+      '</button>'
+    ).join('');
+    if(tot) tot.textContent = nxHafsList.length + ' سورة • ' + nxHafsAyat.length + ' آية';
+    return;
+  }
+  const d = nxHafsIxBuild();
+  if(!d) return;
+  if(tab === 'juz'){
+    list.innerHTML = d.juz.map(j=>nxHafsIxRow(j.n, j.n, 'الجزء ' + j.n, j.s + ' – ' + j.e, 'nxHafsPickIx(' + j.n + ')')).join('');
+    if(tot) tot.textContent = d.juz.length + ' جزءاً';
+  } else if(tab === 'hizb'){
+    list.innerHTML = d.hizb.map(h=>nxHafsIxRow(h.n, h.n, 'الحزب ' + h.n, h.s + ' – ' + h.e, 'nxHafsPickIx(' + h.n + ')')).join('');
+    if(tot) tot.textContent = d.hizb.length + ' حزباً';
+  } else {
+    list.innerHTML = d.pages.map((r, i)=>nxHafsIxRow(i + 1, i + 1, 'الصفحة ' + (i + 1), (nxHafsSuraByNo(r[0]) ? nxHafsSuraByNo(r[0]).name : ('سورة ' + r[0])) + ' • الآية ' + r[1], 'nxHafsPickIx(' + (i + 1) + ')')).join('');
+    if(tot) tot.textContent = d.pages.length + ' صفحة';
+  }
 }
 function nxHafsMarkIndex(){
   const list = document.getElementById('nxHafsIndexList');
   if(!list) return;
-  list.querySelectorAll('.nx-hafs-su').forEach(b=>b.classList.toggle('is-cur', Number(b.dataset.sura) === nxHafsCur));
+  const tab = nxHafsIx || 'sura';
+  if(tab === 'sura'){
+    list.querySelectorAll('.nx-hafs-su').forEach(b=>b.classList.toggle('is-cur', Number(b.dataset.sura) === nxHafsCur));
+    return;
+  }
+  const d = nxHafsIxBuild();
+  if(!d) return;
+  const aya = Number(nxHafsSel) || ((nxHA.loaded && nxHA.surah === nxHafsCur && nxHA.cur) ? Number(nxHA.cur) : 1);
+  const k = nxHafsCur * 1000 + aya;
+  let cur = 0;
+  if(tab === 'juz' || tab === 'hizb'){
+    const arr = tab === 'juz' ? d.juz : d.hizb;
+    for(const x of arr){ if(x.ref[0] * 1000 + x.ref[1] <= k) cur = x.n; else break; }
+  } else if(tab === 'page'){
+    const s = nxHafsSuraByNo(nxHafsCur);
+    const v = s ? s.ayat.find(x=>Number(x.aya_no) === aya) : null;
+    if(v) cur = Math.max(1, Math.min(604, parseInt(String(v.page).split('-')[0], 10) || 1));
+  }
+  list.querySelectorAll('.nx-hafs-su').forEach(b=>b.classList.toggle('is-cur', Number(b.dataset.n) === cur));
+}
+function nxHafsIxTab(tab){
+  if(tab !== 'sura' && tab !== 'juz' && tab !== 'hizb' && tab !== 'page') return;
+  nxHafsIx = tab;
+  nxHafsRenderIndex();
+  nxHafsMarkIndex();
+  const sc = document.getElementById('nxHafsIndexList');
+  if(sc){
+    sc.scrollTop = 0;
+    const cur = sc.querySelector('.is-cur');
+    if(cur && cur.scrollIntoView) cur.scrollIntoView({block: 'center'});
+  }
+}
+function nxHafsPickIx(n){
+  const no = Number(n);
+  const d = nxHafsIxBuild();
+  if(!d) return;
+  const tab = nxHafsIx || 'sura';
+  let r = null;
+  if(tab === 'juz'){ const x = d.juz.find(v=>v.n === no); if(x) r = x.ref; }
+  else if(tab === 'hizb'){ const x = d.hizb.find(v=>v.n === no); if(x) r = x.ref; }
+  else if(tab === 'page'){ r = d.pages[no - 1] || null; }
+  if(!r) return;
+  nxHafsJump(r[0], r[1]);
+}
+function nxHafsJump(sura, aya){
+  const no = Number(sura), a = Number(aya);
+  if(!nxHafsSuraByNo(no)) return;
+  nxHafsIndexClose();
+  if(nxHafsCur !== no) nxHafsShow(no);
+  nxHafsSel = a;
+  requestAnimationFrame(()=>{
+    const box = document.getElementById('nxHafsText');
+    const el = box ? box.querySelector('.nx-ayah[data-aya="' + a + '"]') : null;
+    if(!el) return;
+    box.querySelectorAll('.nx-ayah.is-sel').forEach(x=>{ x.classList.remove('is-sel'); x.setAttribute('aria-pressed', 'false'); });
+    el.classList.add('is-sel');
+    el.setAttribute('aria-pressed', 'true');
+    if(el.scrollIntoView) el.scrollIntoView({block: 'center'});
+    el.classList.add('is-jump');
+    setTimeout(()=>{ el.classList.remove('is-jump'); }, 2200);
+  });
 }
 function nxHafsIndexToggle(){
   const p = document.getElementById('nxHafsIndex');
@@ -3446,6 +3884,7 @@ function nxHafsIndexToggle(){
   if(p.classList.contains('hidden')){
     nxHafsReadsClose();
     nxHafsRepClose();
+    nxHafsHifzClose();
     nxHafsMarkIndex();
     p.classList.remove('hidden');
     const cur = p.querySelector('.nx-hafs-su.is-cur');
@@ -3466,6 +3905,7 @@ function nxHafsClose(){
   ov.classList.add('hidden');
   ov.classList.remove('nx-hafs-sel');
   document.body.classList.remove('nx-hafs-open');
+  nxHafsHifzClose();
   nxHafsSel = 0;
   nxHafsAudioStop();
   nxHafsReadsClose();
@@ -3631,6 +4071,7 @@ function nxHafsAudioTick(){
     const cur = nxHafsTimingAyah(nxHA.timing, a.currentTime);
     if(cur !== nxHA.cur) nxHafsRecAyah(cur);
     if(nxHA.ab) nxHafsAbTick(a);
+    else if(nxHHf) nxHafsHifzTick(a);
   }
 }
 function nxHafsAudioLoad(readId, surah, autoplay, startAya){
@@ -3645,9 +4086,11 @@ function nxHafsAudioLoad(readId, surah, autoplay, startAya){
   nxHA.read = r.id; nxHA.surah = no; nxHA.loaded = true; nxHA.loading = true; nxHA.timing = null; nxHA.pendingSeek = null;
   nxHA.startAya = Number(startAya) > 0 ? Number(startAya) : 0;
   nxHA.ab = null;
+  nxHHf = null;
   state.nx.hafsRead = r.id; saveState();
   nxHafsRecAyah(0);
   nxHafsAbPaint();
+  nxHafsHifzPaint();
   try{ a.pause(); }catch(e){}
   a.src = r.server + String(no).padStart(3, '0') + '.mp3';
   nxHafsMediaSet(r, no);
@@ -3689,6 +4132,7 @@ function nxHafsAudioToggle(){
   }
   if(a.paused || a.ended){
     if(a.ended) nxHafsAudioSeekTo(0);
+    nxHafsHifzPlay();
     nxHafsAudioResume();
   } else {
     a.pause();
@@ -3696,10 +4140,12 @@ function nxHafsAudioToggle(){
 }
 function nxHafsAudioStop(){
   nxHA.loaded = false; nxHA.loading = false; nxHA.timing = null; nxHA.pendingSeek = null; nxHA.startAya = 0; nxHA.surah = 0; nxHA.ab = null;
+  nxHHf = null;
   const a = nxHAudio;
   if(a){ try{ a.pause(); a.removeAttribute('src'); a.load(); }catch(e){} }
   nxHafsRecAyah(0);
   nxHafsAbPaint();
+  nxHafsHifzPaint();
   nxHafsRecitersRender();
   nxHafsAudioPaintState();
   nxHafsAudioPaintTime();
@@ -3708,6 +4154,7 @@ function nxHafsAudioStop(){
 function nxHafsAudioEnded(){
   if(!nxHA.loaded) return;
   if(nxHA.ab){ nxHA.ab = null; nxHafsAbPaint(); }
+  if(nxHHf){ nxHHf = null; nxHafsHifzPaint(); showToast('تمّ حفظ السورة ✓'); nxHafsAudioPaintState(); nxHafsAudioPaintTime(); return; }
   const r = nxHafsReadById(nxHA.read);
   const next = nxHafsReadNextSurah(r, nxHA.surah);
   if(next){ nxHafsShow(next, {autoplay: true}); return; }
@@ -3731,6 +4178,7 @@ function nxHafsAudioFollow(ayaNo){
     return;
   }
   if(nxHA.ab && (no < nxHA.ab.a || no > nxHA.ab.b)){ nxHA.ab = null; nxHafsAbPaint(); }
+  if(nxHHf) nxHafsHifzReset(no);
   if(nxHA.timing){
     const hit = nxHA.timing.find(x=>x.a === no);
     if(hit){ nxHafsAudioSeekTo(hit.s); nxHafsAudioTick(); }
@@ -3750,6 +4198,7 @@ function nxHafsAudioSeekEv(e){
   const x = e && typeof e.clientX === 'number' ? e.clientX : 0;
   const ratio = Math.max(0, Math.min(1, (rect.right - x) / rect.width));
   nxHafsAudioSeekTo(ratio * a.duration);
+  if(nxHHf) nxHafsHifzSeek();
   nxHafsAudioTick();
 }
 function nxHafsReadsRender(){
@@ -3774,6 +4223,7 @@ function nxHafsReadsOpen(){
   if(!p) return;
   nxHafsIndexClose();
   nxHafsRepClose();
+  nxHafsHifzClose();
   nxHafsReadsRender();
   p.classList.remove('hidden');
   const cur = p.querySelector('.nx-hafs-rd.is-cur');
@@ -3899,6 +4349,7 @@ function nxHafsRepOpen(){
   if(!s) return;
   nxHafsIndexClose();
   nxHafsReadsClose();
+  nxHafsHifzClose();
   if(nxHA.ab){
     nxHafsRep = { a: nxHA.ab.a, b: nxHA.ab.b, n: nxHA.ab.max };
   } else {
@@ -3930,6 +4381,7 @@ function nxHafsRepStep(which, d){
 function nxHafsRepStart(){
   const s = nxHafsSuraByNo(nxHafsCur);
   if(!s) return;
+  if(nxHHf){ nxHHf = null; nxHafsHifzPaint(); }
   nxHafsRepBounds(s);
   const rep = { a: nxHafsRep.a, b: nxHafsRep.b, n: nxHafsRep.n };
   const surah = s.no;
@@ -3962,6 +4414,181 @@ function nxHafsRepToggle(){
   if(nxHA.ab){ nxHA.ab = null; nxHafsAbPaint(); return; }
   nxHafsRepStart();
 }
+
+/* ---------- v73 : تكرار كل آية للحفظ (تلاوة السورة آية بآية مع تكرار كل آية) ---------- */
+let nxHafsHifz = { n: 3, p: 2 };
+let nxHHf = null;
+function nxHafsHifzCfg(){
+  const c = state.nx.hafsHifz;
+  if(c && typeof c === 'object'){
+    const n = Math.round(Number(c.n)), p = Math.round(Number(c.p));
+    if(isFinite(n) && n >= 1 && n <= 10) nxHafsHifz.n = n;
+    if(isFinite(p) && p >= 0 && p <= 10) nxHafsHifz.p = p;
+  }
+  return nxHafsHifz;
+}
+function nxHafsHifzSave(){
+  state.nx.hafsHifz = { n: nxHafsHifz.n, p: nxHafsHifz.p };
+  saveState();
+}
+function nxHafsHifzPaint(){
+  const hf = nxHHf;
+  const btn = document.getElementById('nxHafsApHifz');
+  if(btn){ btn.classList.toggle('is-on', !!hf); btn.setAttribute('aria-pressed', hf ? 'true' : 'false'); }
+  const chip = document.getElementById('nxHafsApHf');
+  if(chip){
+    if(hf && nxHA.loaded && nxHA.surah === nxHafsCur){ chip.textContent = Math.min(hf.done + 1, hf.n) + '/' + hf.n; chip.classList.remove('hidden'); }
+    else chip.classList.add('hidden');
+  }
+  const s = nxHafsSuraByNo(nxHafsCur);
+  const su = document.getElementById('nxHafsHifzSura');
+  if(su) su.textContent = s ? ('سورة ' + s.name + ' • ' + s.count + ' آية') : '';
+  const nEl = document.getElementById('nxHafsHifzN'), pEl = document.getElementById('nxHafsHifzP');
+  if(nEl) nEl.textContent = String(nxHafsHifz.n);
+  if(pEl) pEl.textContent = String(nxHafsHifz.p);
+  const info = document.getElementById('nxHafsHifzInfo');
+  if(info){
+    if(hf){
+      if(hf.wait) info.textContent = 'توقف قصير…';
+      else info.textContent = 'الآية ' + hf.aya + ' — التكرار ' + Math.min(hf.done + 1, hf.n) + '/' + hf.n + (hf.p ? ' — توقف ' + hf.p + ' ثانية' : '');
+    } else {
+      info.textContent = 'تُعاد كل آية ' + nxHafsHifz.n + ' مرات' + (nxHafsHifz.p ? ' مع توقف ' + nxHafsHifz.p + ' ثانية قبل الانتقال إلى الآية التالية' : ' ثم تُقرأ الآية التالية مباشرة');
+    }
+  }
+  const go = document.getElementById('nxHafsHifzGo');
+  if(go){ go.textContent = hf ? 'إيقاف الحفظ' : 'ابدأ الحفظ'; go.classList.toggle('is-stop', !!hf); }
+}
+function nxHafsHifzOpen(){
+  const s = nxHafsSuraByNo(nxHafsCur);
+  if(!s) return;
+  nxHafsIndexClose();
+  nxHafsReadsClose();
+  nxHafsRepClose();
+  nxHafsHifzCfg();
+  nxHafsHifzPaint();
+  const p = document.getElementById('nxHafsHifz');
+  if(p) p.classList.remove('hidden');
+}
+function nxHafsHifzClose(){
+  const p = document.getElementById('nxHafsHifz');
+  if(p) p.classList.add('hidden');
+}
+function nxHafsHifzStep(which, d){
+  nxHafsHifzCfg();
+  if(which === 'n') nxHafsHifz.n = Math.max(1, Math.min(10, nxHafsHifz.n + d));
+  else if(which === 'p') nxHafsHifz.p = Math.max(0, Math.min(10, nxHafsHifz.p + d));
+  if(nxHHf){ nxHHf.n = nxHafsHifz.n; nxHHf.p = nxHafsHifz.p; }
+  nxHafsHifzSave();
+  nxHafsHifzPaint();
+}
+function nxHafsHifzReset(aya){
+  const hf = nxHHf;
+  if(!hf) return;
+  hf.tok = (hf.tok || 0) + 1;
+  hf.wait = false; hf.done = 0; hf.fin = 0; hf.hold = 0;
+  if(aya) hf.aya = Number(aya);
+  nxHafsHifzPaint();
+}
+function nxHafsHifzSeek(){
+  const hf = nxHHf;
+  if(!hf) return;
+  hf.tok = (hf.tok || 0) + 1;
+  hf.wait = false; hf.done = 0; hf.fin = 0; hf.hold = 0;
+  const cur = nxHafsTimingAyah(nxHA.timing, nxHAudio ? nxHAudio.currentTime : 0);
+  if(cur) hf.aya = cur;
+  nxHafsHifzPaint();
+}
+function nxHafsHifzPlay(){
+  const hf = nxHHf;
+  if(!hf || !hf.wait) return;
+  hf.tok = (hf.tok || 0) + 1;
+  hf.wait = false; hf.fin = 0;
+  const x = (nxHA.timing || []).find(v=>v.a === hf.aya);
+  if(x){ nxHafsAudioSeekTo(x.s); hf.hold = Date.now() + 900; }
+  nxHafsHifzPaint();
+}
+function nxHafsHifzWait(seekTo, aya, pause, resetDone){
+  const hf = nxHHf;
+  if(!hf) return;
+  const tok = hf.tok = (hf.tok || 0) + 1;
+  hf.wait = true;
+  const a = nxHAudio;
+  if(a) a.pause();
+  nxHafsHifzPaint();
+  setTimeout(()=>{
+    if(nxHHf !== hf || hf.tok !== tok || !nxHA.loaded) return;
+    hf.wait = false;
+    if(resetDone) hf.done = 0;
+    hf.aya = Number(aya); hf.fin = 0;
+    if(seekTo != null){ nxHafsAudioSeekTo(seekTo); hf.hold = Date.now() + 900; }
+    nxHafsRecAyah(hf.aya);
+    nxHafsHifzPaint();
+    nxHafsAudioResume();
+  }, Math.max(0, Number(pause) || 0) * 1000);
+}
+function nxHafsHifzTick(a){
+  const hf = nxHHf, list = nxHA.timing;
+  if(!hf || hf.wait || !list || !list.length) return;
+  if(hf.hold && Date.now() < hf.hold) return;
+  const idx = list.findIndex(v=>v.a === hf.aya);
+  if(idx < 0){
+    const cur = nxHafsTimingAyah(list, a.currentTime);
+    if(cur){ hf.aya = cur; hf.done = 0; hf.fin = 0; nxHafsHifzPaint(); }
+    return;
+  }
+  const x = list[idx];
+  if(a.currentTime < x.e - 0.05) return;
+  if(hf.fin !== x.a){ hf.fin = x.a; hf.done++; nxHafsHifzPaint(); }
+  if(hf.done < hf.n){ nxHafsHifzWait(x.s, x.a, hf.p, false); return; }
+  if(idx >= list.length - 1){
+    nxHHf = null;
+    nxHafsHifzPaint();
+    showToast('تمّ حفظ السورة ✓');
+    nxHafsAudioPaintState();
+    return;
+  }
+  const nxt = list[idx + 1];
+  nxHafsHifzWait(nxt.s, nxt.a, hf.p, true);
+}
+function nxHafsHifzStart(){
+  const s = nxHafsSuraByNo(nxHafsCur);
+  if(!s) return;
+  nxHafsHifzCfg();
+  const surah = s.no;
+  const readId = nxHafsReadId();
+  const r = nxHafsReadById(readId);
+  if(!r) return;
+  if(!nxHafsReadHasSurah(r, surah)){ showToast('سورة ' + nxHafsSuraName(surah) + ' غير متوفرة لدى ' + r.name); return; }
+  if(navigator.onLine === false){ showToast('التلاوة تحتاج اتصالاً بالإنترنت'); return; }
+  const lo = Number(s.ayat[0].aya_no), hi = Number(s.ayat[s.ayat.length - 1].aya_no);
+  const start = Math.max(lo, Math.min(hi, Number(nxHafsSel || nxHA.cur) || lo));
+  nxHafsTiming(readId, surah).then(list=>{
+    if(nxHafsCur !== surah || !nxHafsList) return;
+    if(!list.length){ showToast('توقيت هذه السورة غير متوفر لهذا القارئ — الحفظ يحتاج التوقيت'); return; }
+    const hit = list.find(v=>v.a === start) || list[0];
+    const st = { n: nxHafsHifz.n, p: nxHafsHifz.p, done: 0, aya: hit.a, fin: 0, wait: false, tok: 0, hold: 0 };
+    if(nxHA.loaded && nxHA.surah === surah && nxHA.read === readId && nxHA.timing && nxHA.timing.length){
+      if(nxHA.ab){ nxHA.ab = null; nxHafsAbPaint(); }
+      nxHHf = st;
+      nxHafsAudioSeekTo(hit.s);
+      nxHafsRecAyah(hit.a);
+      st.hold = Date.now() + 900;
+      nxHafsHifzPaint();
+      nxHafsAudioResume();
+    } else {
+      if(!nxHafsAudioLoad(readId, surah, true, hit.a)) return;
+      nxHHf = st;
+      st.hold = Date.now() + 1200;
+      nxHafsHifzPaint();
+    }
+    nxHafsHifzClose();
+  });
+}
+function nxHafsHifzToggle(){
+  if(nxHHf){ nxHHf = null; nxHafsHifzPaint(); nxHafsAudioPaintState(); return; }
+  nxHafsHifzStart();
+}
+
 
 function nxHafsReciterSub(r){
   if(!r) return '';

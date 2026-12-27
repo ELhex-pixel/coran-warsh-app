@@ -1120,8 +1120,8 @@
       <button type="button" class="nx-ward-quiz" id="wardWarsh" onclick="nxGo('warshHome')">
         <span class="nx-ward-quiz-icon" aria-hidden="true"><span class="ic ic-quran-open ic-lg"></span></span>
         <span class="nx-ward-quiz-copy">
-          <span class="nx-ward-quiz-title">المصحف — ورش</span>
-          <span class="nx-ward-quiz-sub">تلاوات الشيوخ وقراءة النص برواية ورش عن نافع — 17 قارئاً</span>
+          <span class="nx-ward-quiz-title">المصحف — ورش وحفص</span>
+          <span class="nx-ward-quiz-sub">تلاوات الشيوخ وقراءة النص بروايتي ورش وحفص — 17 + 24 قارئاً</span>
         </span>
         <span class="nx-ward-quiz-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
       </button>
@@ -1595,7 +1595,7 @@
         <h2 id="nxWarshTitle">المصحف — رواية ورش</h2>
         <p id="nxWarshSub">قراءة النص بخط مجمع الملك فهد</p>
       </div>
-      <button type="button" class="nx-warsh-ic" id="nxWarshIndexBtn" onclick="nxWarshIndexToggle()" aria-label="فهرس السور"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
+      <button type="button" class="nx-warsh-ic" id="nxWarshIndexBtn" onclick="nxWarshIndexToggle()" aria-label="فهرس المصحف"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
     </div>
     <div class="nx-warsh-scroll" id="nxWarshScroll">
       <div class="nx-warsh-state" id="nxWarshState"><span class="nx-warsh-spin" aria-hidden="true"></span><span id="nxWarshStateTxt">جارٍ تحميل نص المصحف…</span><button type="button" class="nx-warsh-retry hidden" id="nxWarshRetry" onclick="nxWarshOpen()">إعادة المحاولة</button></div>
@@ -1611,11 +1611,13 @@
         <div class="nx-warsh-ap-row">
           <button type="button" class="nx-warsh-ap-rec" id="nxWarshApRec" onclick="nxWarshReadsOpen()" aria-label="اختيار القارئ"><span class="nx-warsh-ap-rec-name" id="nxWarshApRecName">القارئ ياسين</span><svg class="nx-warsh-ap-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
           <span class="nx-warsh-ap-ab hidden" id="nxWarshApAb"></span>
+          <span class="nx-warsh-ap-ab hidden" id="nxWarshApHf"></span>
           <span class="nx-warsh-ap-time" id="nxWarshApTime">0:00</span>
         </div>
         <div class="nx-warsh-ap-prog" id="nxWarshApProg" role="slider" aria-label="شريط تقدم التلاوة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" onclick="nxWarshAudioSeekEv(event)"><span class="nx-warsh-ap-fill" id="nxWarshApFill"></span></div>
       </div>
       <button type="button" class="nx-warsh-ap-rep" id="nxWarshApRep" onclick="nxWarshRepOpen()" aria-label="تكرار مقطع أ–ب" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
+      <button type="button" class="nx-warsh-ap-rep" id="nxWarshApHifz" onclick="nxWarshHifzOpen()" aria-label="تكرار كل آية للحفظ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><text x="12" y="15.4" text-anchor="middle" font-size="9" font-weight="700">1</text></svg></button>
     </div>
     <div class="nx-warsh-bar hidden" id="nxWarshBar" role="region" aria-label="الآية المحددة">
       <div class="nx-warsh-bar-copy">
@@ -1626,11 +1628,17 @@
       <button type="button" class="nx-warsh-act" id="nxWarshAyaPrev" onclick="nxWarshStepAya(-1)" aria-label="الآية السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button type="button" class="nx-warsh-act" id="nxWarshAyaNext" onclick="nxWarshStepAya(1)" aria-label="الآية التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
     </div>
-    <aside class="nx-warsh-index hidden" id="nxWarshIndex" aria-label="فهرس السور">
+    <aside class="nx-warsh-index hidden" id="nxWarshIndex" aria-label="فهرس المصحف">
       <div class="nx-warsh-index-head">
-        <h3>فهرس السور</h3>
+        <h3>فهرس المصحف</h3>
         <span id="nxWarshIndexTotal">114 سورة</span>
         <button type="button" class="nx-warsh-ic" onclick="nxWarshIndexClose()" aria-label="إغلاق الفهرس"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="nx-ix-tabs" role="tablist" aria-label="أقسام الفهرس">
+        <button type="button" class="nx-ix-tab is-on" data-ix="sura" role="tab" aria-selected="true" onclick="nxWarshIxTab('sura')">السور</button>
+        <button type="button" class="nx-ix-tab" data-ix="juz" role="tab" aria-selected="false" onclick="nxWarshIxTab('juz')">الأجزاء</button>
+        <button type="button" class="nx-ix-tab" data-ix="hizb" role="tab" aria-selected="false" onclick="nxWarshIxTab('hizb')">الأحزاب</button>
+        <button type="button" class="nx-ix-tab" data-ix="page" role="tab" aria-selected="false" onclick="nxWarshIxTab('page')">الصفحات</button>
       </div>
       <div class="nx-warsh-index-list" id="nxWarshIndexList"></div>
     </aside>
@@ -1678,6 +1686,33 @@
         <button type="button" class="nx-warsh-rep-go" id="nxWarshRepGo" onclick="nxWarshRepToggle()">ابدأ التكرار</button>
       </div>
     </aside>
+    <aside class="nx-warsh-index nx-warsh-rep hidden" id="nxWarshHifz" aria-label="تكرار كل آية للحفظ">
+      <div class="nx-warsh-index-head">
+        <h3>تكرار كل آية للحفظ</h3>
+        <span id="nxWarshHifzSura"></span>
+        <button type="button" class="nx-warsh-ic" onclick="nxWarshHifzClose()" aria-label="إغلاق الحفظ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="nx-warsh-index-list nx-warsh-rep-body">
+        <div class="nx-warsh-rep-row">
+          <span class="nx-warsh-rep-lbl">تكرار كل آية</span>
+          <div class="nx-warsh-step">
+            <button type="button" class="nx-warsh-step-btn" onclick="nxWarshHifzStep('n',-1)" aria-label="إنقاص عدد مرات التكرار">−</button>
+            <span class="nx-warsh-step-val" id="nxWarshHifzN">3</span>
+            <button type="button" class="nx-warsh-step-btn" onclick="nxWarshHifzStep('n',1)" aria-label="زيادة عدد مرات التكرار">+</button>
+          </div>
+        </div>
+        <div class="nx-warsh-rep-row">
+          <span class="nx-warsh-rep-lbl">توقف بين الآيات (ثانية)</span>
+          <div class="nx-warsh-step">
+            <button type="button" class="nx-warsh-step-btn" onclick="nxWarshHifzStep('p',-1)" aria-label="إنقاص مدة التوقف">−</button>
+            <span class="nx-warsh-step-val" id="nxWarshHifzP">2</span>
+            <button type="button" class="nx-warsh-step-btn" onclick="nxWarshHifzStep('p',1)" aria-label="زيادة مدة التوقف">+</button>
+          </div>
+        </div>
+        <p class="nx-warsh-rep-info" id="nxWarshHifzInfo"></p>
+        <button type="button" class="nx-warsh-rep-go" id="nxWarshHifzGo" onclick="nxWarshHifzToggle()">ابدأ الحفظ</button>
+      </div>
+    </aside>
   </div>
   <!-- v72 : المصحف النصي برواية حفص عن عاصم — خط KFGQPC -->
   <div class="nx-hafs hidden" id="nxHafs" role="dialog" aria-modal="true" aria-labelledby="nxHafsTitle">
@@ -1687,7 +1722,7 @@
         <h2 id="nxHafsTitle">المصحف — رواية حفص</h2>
         <p id="nxHafsSub">رواية حفص عن عاصم — خط مجمع الملك فهد</p>
       </div>
-      <button type="button" class="nx-hafs-ic" id="nxHafsIndexBtn" onclick="nxHafsIndexToggle()" aria-label="فهرس السور"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
+      <button type="button" class="nx-hafs-ic" id="nxHafsIndexBtn" onclick="nxHafsIndexToggle()" aria-label="فهرس المصحف"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
     </div>
     <div class="nx-hafs-scroll" id="nxHafsScroll">
       <div class="nx-hafs-state" id="nxHafsState"><span class="nx-hafs-spin" aria-hidden="true"></span><span id="nxHafsStateTxt">جارٍ تحميل نص المصحف…</span><button type="button" class="nx-hafs-retry hidden" id="nxHafsRetry" onclick="nxHafsOpen()">إعادة المحاولة</button></div>
@@ -1703,11 +1738,13 @@
         <div class="nx-hafs-ap-row">
           <button type="button" class="nx-hafs-ap-rec" id="nxHafsApRec" onclick="nxHafsReadsOpen()" aria-label="اختيار القارئ"><span class="nx-hafs-ap-rec-name" id="nxHafsApRecName">القارئ ياسين</span><svg class="nx-hafs-ap-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
           <span class="nx-hafs-ap-ab hidden" id="nxHafsApAb"></span>
+          <span class="nx-hafs-ap-ab hidden" id="nxHafsApHf"></span>
           <span class="nx-hafs-ap-time" id="nxHafsApTime">0:00</span>
         </div>
         <div class="nx-hafs-ap-prog" id="nxHafsApProg" role="slider" aria-label="شريط تقدم التلاوة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" onclick="nxHafsAudioSeekEv(event)"><span class="nx-hafs-ap-fill" id="nxHafsApFill"></span></div>
       </div>
       <button type="button" class="nx-hafs-ap-rep" id="nxHafsApRep" onclick="nxHafsRepOpen()" aria-label="تكرار مقطع أ–ب" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
+      <button type="button" class="nx-hafs-ap-rep" id="nxHafsApHifz" onclick="nxHafsHifzOpen()" aria-label="تكرار كل آية للحفظ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><text x="12" y="15.4" text-anchor="middle" font-size="9" font-weight="700">1</text></svg></button>
     </div>
     <div class="nx-hafs-bar hidden" id="nxHafsBar" role="region" aria-label="الآية المحددة">
       <div class="nx-hafs-bar-copy">
@@ -1718,11 +1755,17 @@
       <button type="button" class="nx-hafs-act" id="nxHafsAyaPrev" onclick="nxHafsStepAya(-1)" aria-label="الآية السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button type="button" class="nx-hafs-act" id="nxHafsAyaNext" onclick="nxHafsStepAya(1)" aria-label="الآية التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
     </div>
-    <aside class="nx-hafs-index hidden" id="nxHafsIndex" aria-label="فهرس السور">
+    <aside class="nx-hafs-index hidden" id="nxHafsIndex" aria-label="فهرس المصحف">
       <div class="nx-hafs-index-head">
-        <h3>فهرس السور</h3>
+        <h3>فهرس المصحف</h3>
         <span id="nxHafsIndexTotal">114 سورة</span>
         <button type="button" class="nx-hafs-ic" onclick="nxHafsIndexClose()" aria-label="إغلاق الفهرس"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="nx-ix-tabs" role="tablist" aria-label="أقسام الفهرس">
+        <button type="button" class="nx-ix-tab is-on" data-ix="sura" role="tab" aria-selected="true" onclick="nxHafsIxTab('sura')">السور</button>
+        <button type="button" class="nx-ix-tab" data-ix="juz" role="tab" aria-selected="false" onclick="nxHafsIxTab('juz')">الأجزاء</button>
+        <button type="button" class="nx-ix-tab" data-ix="hizb" role="tab" aria-selected="false" onclick="nxHafsIxTab('hizb')">الأحزاب</button>
+        <button type="button" class="nx-ix-tab" data-ix="page" role="tab" aria-selected="false" onclick="nxHafsIxTab('page')">الصفحات</button>
       </div>
       <div class="nx-hafs-index-list" id="nxHafsIndexList"></div>
     </aside>
@@ -1768,6 +1811,33 @@
         </div>
         <p class="nx-hafs-rep-info" id="nxHafsRepInfo"></p>
         <button type="button" class="nx-hafs-rep-go" id="nxHafsRepGo" onclick="nxHafsRepToggle()">ابدأ التكرار</button>
+      </div>
+    </aside>
+    <aside class="nx-hafs-index nx-hafs-rep hidden" id="nxHafsHifz" aria-label="تكرار كل آية للحفظ">
+      <div class="nx-hafs-index-head">
+        <h3>تكرار كل آية للحفظ</h3>
+        <span id="nxHafsHifzSura"></span>
+        <button type="button" class="nx-hafs-ic" onclick="nxHafsHifzClose()" aria-label="إغلاق الحفظ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="nx-hafs-index-list nx-hafs-rep-body">
+        <div class="nx-hafs-rep-row">
+          <span class="nx-hafs-rep-lbl">تكرار كل آية</span>
+          <div class="nx-hafs-step">
+            <button type="button" class="nx-hafs-step-btn" onclick="nxHafsHifzStep('n',-1)" aria-label="إنقاص عدد مرات التكرار">−</button>
+            <span class="nx-hafs-step-val" id="nxHafsHifzN">3</span>
+            <button type="button" class="nx-hafs-step-btn" onclick="nxHafsHifzStep('n',1)" aria-label="زيادة عدد مرات التكرار">+</button>
+          </div>
+        </div>
+        <div class="nx-hafs-rep-row">
+          <span class="nx-hafs-rep-lbl">توقف بين الآيات (ثانية)</span>
+          <div class="nx-hafs-step">
+            <button type="button" class="nx-hafs-step-btn" onclick="nxHafsHifzStep('p',-1)" aria-label="إنقاص مدة التوقف">−</button>
+            <span class="nx-hafs-step-val" id="nxHafsHifzP">2</span>
+            <button type="button" class="nx-hafs-step-btn" onclick="nxHafsHifzStep('p',1)" aria-label="زيادة مدة التوقف">+</button>
+          </div>
+        </div>
+        <p class="nx-hafs-rep-info" id="nxHafsHifzInfo"></p>
+        <button type="button" class="nx-hafs-rep-go" id="nxHafsHifzGo" onclick="nxHafsHifzToggle()">ابدأ الحفظ</button>
       </div>
     </aside>
   </div>
@@ -2830,7 +2900,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v72';
+const APP_BUILD='quran-program-v73';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

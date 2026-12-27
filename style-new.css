@@ -1892,3 +1892,10 @@ body.nx.dark .nx-riwaya-switch{background:#252629;border-color:#414044}
 body.nx.dark .nx-riwaya-switch-mark{background:#33291C;color:#E8D1AE}
 body.nx.dark .nx-riwaya-switch-title{color:#F2EFE9}
 body.nx.dark .nx-riwaya-switch-go{stroke:#E8D1AE}
+.nx-ix-tabs{flex:none;display:flex;gap:6px;padding:10px 14px 4px;background:var(--nbg);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nx-ix-tab{flex:1;min-width:66px;border:1.5px solid var(--nline);border-radius:14px;background:var(--ncard);color:var(--nmuted);font-family:var(--nfont);font-size:13px;font-weight:700;padding:9px 6px;cursor:pointer;white-space:nowrap}
+.nx-ix-tab.is-on{border-color:var(--ngold);background:var(--ngold-soft);color:#8A5A1C}
+body.nx.dark .nx-ix-tab.is-on{color:#E8D1AE}
+.nx-warsh-text .nx-ayah.is-jump,.nx-hafs-text .nx-ayah.is-jump{background:var(--ngold-soft);color:var(--ngreen-deep);border-radius:6px;box-shadow:0 0 0 2px rgba(195,146,77,.55)}
+body.nx.dark .nx-warsh-text .nx-ayah.is-jump,body.nx.dark .nx-hafs-text .nx-ayah.is-jump{background:#3A3122;color:#F4D9A8;box-shadow:0 0 0 2px rgba(195,146,77,.65)}
+.nx-warsh-ap-rep text,.nx-hafs-ap-rep text{font-family:var(--nfont);fill:currentColor;stroke:none}
