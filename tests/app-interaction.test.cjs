@@ -46,6 +46,7 @@ globalThis.__placeLabel=nxPlaceLabel;
 globalThis.__heroPeriod=nxHeroPeriod;
 globalThis.__heroPalette=nxHeroPalette;
 globalThis.__heroGradient=nxHeroGradientCss;
+globalThis.__heroMood=nxHeroMood;
 globalThis.__remainText=nxRemainText;
 globalThis.__nextPrayerSec=nxNextPrayerSec;
 globalThis.__time12=nxTime12;`, context);
@@ -660,6 +661,35 @@ test('home hero gradient gets darker as each prayer interval progresses', () => 
     assert.match(css, /linear-gradient/);
     assert.equal(ctx.__heroPalette('inconnu', 0).c1, ctx.__heroPalette('isha', 0).c1);
   }
+});
+
+test('home hero phrase is the exact phrase of the prayer shown', () => {
+  const ctx = loadPrayerContext();
+  assert.equal(ctx.__heroMood('fajr'), 'خير ما بدأت به ذكر الله 🌅');
+  assert.equal(ctx.__heroMood('dhuhr'), 'قف وأرح نفسك بالصلاة ☀️');
+  assert.equal(ctx.__heroMood('asr'), 'مالت الشمس 🌤️، فقم إلى الصلاة');
+  assert.equal(ctx.__heroMood('isha'), 'سكينة تختتم بها يومك 🤲');
+  assert.ok(ctx.__heroMood('sunrise').length > 4);
+  assert.ok(ctx.__heroMood('maghrib').length > 4);
+  assert.equal(ctx.__heroMood('inconnu'), ctx.__heroMood('isha'));
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  assert.match(app, /const mood = nxHeroMood\(next\.key\);/);
+});
+
+test('Qibla compass uses the small gold chevron cursor on the ring, centred with the needle', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+  const needle = html.match(/id="nxCompassNeedle"[\s\S]*?<\/div>/)[0];
+  assert.match(needle, /<line class="nx-qibla-trail" x1="160" y1="176" x2="160" y2="20"\/>/);
+  assert.match(needle, /<path class="nx-arrow-main" d="M160 125 L191 195 L160 179 L129 195 Z"\/>/);
+  assert.match(needle, /<g class="nx-qibla-cursor">/);
+  assert.match(needle, /<circle cx="160" cy="8" r="8" fill="url\(#nxQiblaGold\)" stroke="#fff" stroke-width="2\.5"\/>/);
+  assert.match(needle, /<path d="M155\.9 10\.05 160 6\.2l4\.1 3\.85"[^>]*stroke="#fff"/);
+  assert.match(css, /\.nx-qibla-cursor\{filter:drop-shadow/);
+  assert.match(css, /body\.nx #prayers\.active\.found \.nx-qibla-cursor\{opacity:0\}/);
+  const heroDot = html.match(/class="nx-hero-dot"[\s\S]*?<\/span>/)[0];
+  assert.match(heroDot, /<path d="M4 15\.5 12 8l8 7\.5" stroke="#fff" stroke-width="2\.4"/);
+  assert.match(css, /\.nx-hero-dot svg\{width:16px;height:16px;display:block\}/);
 });
 
 test('home hero countdown shows hours, minutes, seconds under an hour and tomorrow prefix', () => {
