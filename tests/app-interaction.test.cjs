@@ -12,7 +12,10 @@ const {
   pinchScale,
   shouldNotifyAppUpdate,
   sectionForTab,
-  updateAlignmentHysteresis
+  updateAlignmentHysteresis,
+  qiblaArcProgress,
+  updateHeroQiblaHysteresis,
+  compassNeedsCalibration
 } = require('../interaction-logic.js');
 
 function loadPrayerContext(){
@@ -736,4 +739,57 @@ test('bottom navigation is a floating dark pill with a raised gold circle on the
   assert.match(css, /body\.nx \.tab\.active \.tab-icon\{color:#fff\}/);
   assert.doesNotMatch(css, /rgba\(226,222,214,\.9\)/);
   assert.doesNotMatch(css, /body\.nx \.tab\.active \.tab-icon\{color:var\(--ngold\)\}/);
+});
+
+test('qibla arc mode maps the Qibla bearing onto the hero arc', () => {
+  assert.equal(qiblaArcProgress(119, 119).progress, 0.5);
+  assert.ok(Math.abs(qiblaArcProgress(79, 119).progress - (0.5 - 40 / 180)) < 1e-9);
+  assert.ok(Math.abs(qiblaArcProgress(159, 119).progress - (0.5 + 40 / 180)) < 1e-9);
+  assert.ok(Math.abs(qiblaArcProgress(29, 119).progress - 0) < 1e-9);
+  assert.ok(Math.abs(qiblaArcProgress(209, 119).progress - 1) < 1e-9);
+  assert.ok(Math.abs(qiblaArcProgress(0, 119).progress - 0) < 1e-9);
+  assert.ok(Math.abs(qiblaArcProgress(250, 119).progress - 1) < 1e-9);
+  assert.ok(Math.abs(qiblaArcProgress(10, 350).progress - (0.5 + 20 / 180)) < 1e-9); // passage par 0° : Qibla à gauche
+});
+
+test('hero Qibla alignment within 5 degrees vibrates once until moving 10 degrees away', () => {
+  let s = updateHeroQiblaHysteresis(true, 20);
+  assert.deepEqual(s, { aligned:false, armed:true, shouldVibrate:false });
+  s = updateHeroQiblaHysteresis(s.armed, 5);
+  assert.deepEqual(s, { aligned:true, armed:false, shouldVibrate:true });
+  s = updateHeroQiblaHysteresis(s.armed, 0);
+  assert.deepEqual(s, { aligned:true, armed:false, shouldVibrate:false });
+  s = updateHeroQiblaHysteresis(s.armed, 8);
+  assert.deepEqual(s, { aligned:false, armed:false, shouldVibrate:false });
+  s = updateHeroQiblaHysteresis(s.armed, 4);
+  assert.deepEqual(s, { aligned:true, armed:false, shouldVibrate:false });
+  s = updateHeroQiblaHysteresis(s.armed, 12);
+  assert.deepEqual(s, { aligned:false, armed:true, shouldVibrate:false });
+  s = updateHeroQiblaHysteresis(s.armed, 3);
+  assert.deepEqual(s, { aligned:true, armed:false, shouldVibrate:true });
+});
+
+test('compass calibration is requested only for low or invalid accuracy', () => {
+  assert.equal(compassNeedsCalibration(-1), true);
+  assert.equal(compassNeedsCalibration(30), true);
+  assert.equal(compassNeedsCalibration(10), false);
+  assert.equal(compassNeedsCalibration(null), false);
+  assert.equal(compassNeedsCalibration(undefined), false);
+});
+
+test('a tap on the prayer hero toggles the Qibla compass on the arc without leaving the home screen', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+  assert.match(html, /<button type="button" class="nx-hero" id="nxHero" onclick="nxHeroTap\(\)" aria-pressed="false" aria-label="تفعيل وضع القبلة على القوس">/);
+  assert.match(app, /function nxHeroTap\(\)\{\s*if\(nxHeroQibla\)\{ nxSetHeroQibla\(false\); return; \}/);
+  assert.match(app, /QuranInteraction\.qiblaArcProgress\(/);
+  assert.match(app, /QuranInteraction\.updateHeroQiblaHysteresis\(/);
+  assert.match(app, /QuranInteraction\.compassNeedsCalibration\(nxCompassAccuracy\)/);
+  assert.match(app, /navigator\.vibrate\(80\)/);
+  assert.match(app, /webkitCompassAccuracy/);
+  assert.match(app, /حرّك هاتفك على شكل رقم 8 لمعايرة البوصلة/);
+  assert.match(css, /\.nx-hero\.qibla \.nx-hero-fill\{opacity:0\}/);
+  assert.match(css, /\.nx-hero\.qibla-aligned \.nx-hero-dot\{opacity:0\}/);
+  assert.match(css, /\.nx-hero\.qibla-aligned \.nx-hero-kaaba::after\{animation:nxHeroHaloPulse /);
 });

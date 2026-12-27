@@ -768,7 +768,7 @@
       </div>
 
       <!-- Accueil : dôme, Kaaba et prière suivante, dégradé selon le moment de la journée -->
-      <button type="button" class="nx-hero" id="nxHero" onclick="nxGo('prayers')" aria-label="مواقيت الصلاة والقبلة">
+      <button type="button" class="nx-hero" id="nxHero" onclick="nxHeroTap()" aria-pressed="false" aria-label="تفعيل وضع القبلة على القوس">
         <span class="nx-hero-place"><span class="ic ic-map-pin-kaaba ic-sm" aria-hidden="true"></span><span id="nxHomeCity">الجزائر</span></span>
         <span class="nx-hero-text">
           <span class="nx-hero-remain" id="nxHomeNextRemain">تبقى --</span>
@@ -2420,7 +2420,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v55';
+const APP_BUILD='quran-program-v56';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

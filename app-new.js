@@ -10,6 +10,12 @@ const NX_ADHAN_COUNT = 15;
 const QuranInteraction = window.QuranInteraction;
 let nxQiblaHapticArmed = true;
 let nxQiblaAligned = false;
+let nxHeroQibla = false;
+let nxHeroQiblaAligned = false;
+let nxHeroQiblaArmed = true;
+let nxHeroProgress = 0;
+let nxCompassAccuracy = null;
+let nxHeroCompassPending = false;
 function nxAdhanUrl(i){ return 'Adhan%20mp3/azan' + i + '.mp3'; }
 const NX_PRAYERS = [
   { key: 'fajr',    name: 'الفجر',   icon: 'fajr' },
@@ -606,19 +612,26 @@ function nxHeroArcPoint(progress){
   const rad = a * Math.PI / 180;
   return { x: 175 + 136 * Math.cos(rad), y: 282 - 177 * Math.sin(rad), a };
 }
-function nxPaintHeroArc(progress){
+function nxHeroDotPlace(progress){
   const pt = nxHeroArcPoint(progress);
   const dot = document.getElementById('nxHeroDot');
   if(dot){
     dot.style.left = (pt.x / 350 * 100).toFixed(3) + '%';
     dot.style.top = (pt.y / 350 * 100).toFixed(3) + '%';
   }
+  return pt;
+}
+function nxPaintHeroArc(progress){
+  const p = Math.max(0, Math.min(1, progress));
+  nxHeroProgress = p;
+  const cf = document.getElementById('nxCompactFill');
+  if(cf) cf.style.width = (p * 100).toFixed(1) + '%';
+  if(nxHeroQibla) return;
+  const pt = nxHeroDotPlace(p);
   const fill = document.getElementById('nxHeroFill');
   if(fill){
     fill.setAttribute('d', Math.abs(pt.a - 90) < 1 ? '' : `M175 105 A136 177 0 0 ${pt.a < 90 ? 1 : 0} ${pt.x.toFixed(2)} ${pt.y.toFixed(2)}`);
   }
-  const cf = document.getElementById('nxCompactFill');
-  if(cf) cf.style.width = (Math.max(0, Math.min(1, progress)) * 100).toFixed(1) + '%';
 }
 let nxHeroThemePeriod = '';
 function nxApplyHeroTheme(period, pal){
@@ -656,7 +669,7 @@ function nxUpdateHero(prayers, now){
   if(remainEl && remainEl.textContent !== remain) remainEl.textContent = remain;
   const moodEl = document.getElementById('nxHomeMood');
   const mood = nxHeroMood(next.key);
-  if(moodEl && moodEl.textContent !== mood) moodEl.textContent = mood;
+  if(moodEl && !nxHeroQibla && moodEl.textContent !== mood) moodEl.textContent = mood;
   nxPaintHeroArc(moment.progress);
   nxApplyHeroTheme(moment.period, pal);
   const compactNext = document.getElementById('nxCompactNext');
@@ -678,6 +691,79 @@ function nxHeroTick(){
   const nameEl = document.getElementById('nxHomeNextName');
   if(nameEl && nameEl.textContent !== next.name){ nxRefresh(); return; }
   nxUpdateHero(nxLastPrayers, now);
+}
+/* ---------- Qibla sur l'arc de l'accueil : un clic active le mode, un second clic le quitte ---------- */
+function nxHeroQiblaHint(bearing, heading){
+  if(!Number.isFinite(heading)) return 'اتجاه القبلة من الشمال';
+  if(nxHeroQiblaAligned) return 'القبلة أمامك مباشرة';
+  const rel = ((bearing - heading) % 360 + 360) % 360;
+  if(rel < 180) return rel <= 75 ? 'انعطف يميناً' : 'انعطف يميناً بزاوية واسعة';
+  return rel >= 285 ? 'انعطف يساراً' : 'انعطف يساراً بزاوية واسعة';
+}
+function nxHeroQiblaPaint(){
+  const bearing = nxQiblaBearing(state.nx.lat, state.nx.lon);
+  const heading = Number.isFinite(state.nx.heading) ? state.nx.heading : null;
+  const arc = QuranInteraction.qiblaArcProgress(heading === null ? 0 : heading, bearing);
+  const transition = QuranInteraction.updateHeroQiblaHysteresis(nxHeroQiblaArmed, heading === null ? 180 : arc.difference);
+  nxHeroQiblaAligned = transition.aligned;
+  nxHeroQiblaArmed = transition.armed;
+  if(transition.shouldVibrate && typeof navigator.vibrate === 'function') navigator.vibrate(80);
+  nxHeroDotPlace(nxHeroQiblaAligned ? 0.5 : arc.progress);
+  const hero = document.getElementById('nxHero');
+  if(hero) hero.classList.toggle('qibla-aligned', nxHeroQiblaAligned);
+  const moodEl = document.getElementById('nxHomeMood');
+  if(moodEl){
+    const txt = QuranInteraction.compassNeedsCalibration(nxCompassAccuracy)
+      ? 'حرّك هاتفك على شكل رقم 8 لمعايرة البوصلة'
+      : nxHeroQiblaHint(bearing, heading);
+    if(moodEl.textContent !== txt) moodEl.textContent = txt;
+  }
+}
+function nxSetHeroQibla(on){
+  nxHeroQibla = !!on;
+  nxHeroQiblaAligned = false;
+  nxHeroQiblaArmed = true;
+  const hero = document.getElementById('nxHero');
+  if(hero){
+    hero.classList.toggle('qibla', nxHeroQibla);
+    hero.classList.remove('qibla-aligned');
+    hero.setAttribute('aria-pressed', nxHeroQibla ? 'true' : 'false');
+    hero.setAttribute('aria-label', nxHeroQibla ? 'إيقاف وضع القبلة' : 'تفعيل وضع القبلة على القوس');
+  }
+  if(nxHeroQibla){
+    nxHeroQiblaPaint();
+  } else if(nxLastPrayers){
+    nxUpdateHero(nxLastPrayers, new Date());
+  }
+}
+function nxEnsureHeroCompass(){
+  if(nxCompassHandler) return;
+  if(nxCompassNeedsPermission()){
+    if(nxHeroCompassPending) return;
+    nxHeroCompassPending = true;
+    DeviceOrientationEvent.requestPermission().then(res=>{
+      nxHeroCompassPending = false;
+      if(res === 'granted'){
+        nxCompassStart(true);
+      } else {
+        showToast('يرجى السماح بالوصول إلى الاتجاه');
+        nxSetHeroQibla(false);
+      }
+    }).catch(()=>{
+      nxHeroCompassPending = false;
+      showToast('تعذر تفعيل البوصلة');
+      nxSetHeroQibla(false);
+    });
+    return;
+  }
+  nxCompassStart(true);
+}
+function nxHeroTap(){
+  if(nxHeroQibla){ nxSetHeroQibla(false); return; }
+  if(!nxCompassSupported()){ showToast('هذا الجهاز لا يدعم مستشعر الاتجاه'); return; }
+  nxSetHeroQibla(true);
+  nxAutoLocate();
+  nxEnsureHeroCompass();
 }
 /* Réduction douce de l'en-tête fixe au défilement, sans décaler le contenu */
 function nxHeaderScrollNow(){
@@ -1277,6 +1363,7 @@ function nxCompassStart(silent){
   if(nxCompassHandler) return true;
   if(!nxCompassSupported()){ if(!silent) showToast('هذا الجهاز لا يدعم مستشعر الاتجاه'); return false; }
   const handler = (e)=>{
+    if(Number.isFinite(e.webkitCompassAccuracy)) nxCompassAccuracy = e.webkitCompassAccuracy;
     const heading = QuranInteraction.compassHeadingFromEvent(e);
     if(heading !== null){
       state.nx.heading = heading;
@@ -1292,6 +1379,7 @@ function nxCompassStart(silent){
         nxCompassRaf = requestAnimationFrame(()=>{
           nxCompassRaf = 0;
           nxUpdateCompassUI(nxQiblaBearing(state.nx.lat, state.nx.lon));
+          if(nxHeroQibla) nxHeroQiblaPaint();
         });
       }
     }

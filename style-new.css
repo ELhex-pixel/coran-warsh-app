@@ -1323,6 +1323,21 @@ body.nx .nx-head-status .save-ind{color:rgba(255,255,255,.8)}
 .nx-hero-dot{position:absolute;left:88.48%;top:73.53%;z-index:4;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;box-sizing:border-box;background:linear-gradient(145deg,#F3B54E,#DD8F2E);border:3px solid #fff;box-shadow:0 4px 12px rgba(10,15,30,.35);display:grid;place-items:center;pointer-events:none}
 .nx-hero-dot svg{width:16px;height:16px;display:block}
 .nx-hero-dot.live{transition:left 1s linear,top 1s linear}
+.nx-hero-fill{transition:opacity .3s ease}
+/* ---------- v56 : mode Qibla sur l'arc de l'accueil (curseur en temps réel, halo blanc sur la Kaaba) ---------- */
+.nx-hero.qibla .nx-hero-fill{opacity:0}
+.nx-hero.qibla .nx-hero-track{stroke:rgba(255,255,255,.42)}
+.nx-hero.qibla .nx-hero-dot{transition:left .22s ease-out,top .22s ease-out,opacity .25s ease}
+.nx-hero.qibla-aligned .nx-hero-dot{opacity:0}
+.nx-hero-kaaba{transition:box-shadow .35s ease}
+.nx-hero-kaaba::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2.5px solid rgba(255,255,255,.95);opacity:0;transform:scale(.85);pointer-events:none}
+.nx-hero.qibla-aligned .nx-hero-kaaba{box-shadow:0 0 0 5px rgba(255,255,255,.22),0 0 30px 10px rgba(255,255,255,.55),0 8px 22px rgba(10,15,30,.28)}
+.nx-hero.qibla-aligned .nx-hero-kaaba::after{animation:nxHeroHaloPulse 1.8s ease-out infinite}
+@keyframes nxHeroHaloPulse{0%{opacity:.9;transform:scale(.82)}75%{opacity:0;transform:scale(1.75)}100%{opacity:0;transform:scale(1.75)}}
+@media (prefers-reduced-motion: reduce){
+  .nx-hero.qibla .nx-hero-dot{transition:none}
+  .nx-hero.qibla-aligned .nx-hero-kaaba::after{animation:none;opacity:.55;transform:scale(1.15)}
+}
 .nx-quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:var(--ncard);border-radius:24px;padding:14px 4px 12px;margin-bottom:14px;box-shadow:0 5px 22px rgba(48,40,29,.06)}
 .nx-quick-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:transparent;padding:4px 0 2px;cursor:pointer;font-family:var(--nfont);font-size:12px;font-weight:500;color:#343740;line-height:1.4;border-radius:14px;-webkit-tap-highlight-color:transparent}
 .nx-quick-item:not(:last-child)::after{content:"";position:absolute;left:0;top:10px;bottom:12px;width:1px;background:var(--nline)}
