@@ -2189,6 +2189,7 @@ function nxInit(){
   nxSyncNativeSchedule(true);
   nxRecitersRender();
   nxHafsRecitersRender();
+  nxMushafRecitersRender();
   // Déverrouillage audio au premier geste (politique d'autoplay des navigateurs)
   ['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev, nxUnlockAudio, { once:true, passive:true }));
   // Préchargement hors ligne des adhans utilisés
@@ -2233,6 +2234,18 @@ const NX_QURAN_RECITERS = [
   {id:26,name:'رشيد إفراد',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/rachid-ifrad/r1/',surahs:[1,12,13,14,18,20,22,23,25,26,27,28,29,30,31,33,35,36,37,38,39,40,41,42,43,46,47,48,49,67,68,69,70,71,74,75,79,82,86,87,88,89,93,94,104,109,112]},
   {id:307,name:'عبدالعزيز سحيم',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/abdelaziz-sheim/r1/',surahs:[1,18,19,31,49,50,51,55,56,66,67,72,75,87,89,112]}
 ];
+const nxReciterBySlug = s => NX_QURAN_RECITERS.find(r => nxReciterSlug(r) === s);
+const NX_MUSHAF_RECITERS = {
+  asbahani: [
+    nxReciterBySlug('muhammad-abdulkareem'),
+    {name:'أحمد عيسى المعصراوي',riwaya:'ورش عن نافع من طريق الأصبهاني',slug:'ahmed-al-maasrawi',server:'https://media.way2quran.com/ahmed-al-maasrawi/warsh-an-nafi-min-tariq-al-asbahani/'},
+    {name:'محمد كريم سعيد راجح',riwaya:'ورش عن نافع من طريق الأصبهاني',slug:'muhammad-karim-saeed-rajeh',server:'https://media.way2quran.com/muhammad-karim-saeed-rajeh/warsh-an-nafi-min-tariq-al-asbahani/'},
+    {name:'أحمد الحداد',riwaya:'ورش عن نافع من طريق الأصبهاني',slug:'ahmed-al-haddad',server:'https://media.way2quran.com/ahmed-al-haddad/warsh-an-nafi-min-tariq-al-asbahani/'},
+    {name:'منصور بلحاج',riwaya:'ورش عن نافع من طريق الأصبهاني',slug:'mnswr-blhaj',server:'https://media.way2quran.com/mnswr-blhaj/warsh-an-nafi-min-tariq-al-asbahani/'}
+  ],
+  tajwid: ['yassen-jazairi','laayoun-kouchi','abdelmoujib-benkirane','rachid-belalia','muhammad-saayed'].map(nxReciterBySlug),
+  shatibiyya: ['ahmad-deeban','muhammad-iraoui','abdulbasit-abdulsamad','mahmoud-husary','omar-kazabri'].map(nxReciterBySlug)
+};
 const NX_QURAN_ALL_SURAHS = Array.from({length:114}, (_, i)=> i + 1);
 const NX_Q_SVG_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>';
 const NX_Q_SVG_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/></svg>';
@@ -2267,6 +2280,7 @@ function nxFmtTime(sec){
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
 function nxReciterSlug(r){
+  if(r && r.slug) return r.slug;
   const m = r && typeof r.server === 'string' ? /\/audio\/([a-z0-9-]+)\//.exec(r.server) : null;
   return m ? m[1] : '';
 }
@@ -2279,7 +2293,7 @@ function nxRecitersRender(){
   const box = document.getElementById('nxReciters');
   if(!box) return;
   box.innerHTML = NX_QURAN_RECITERS.map((r, i)=>{
-    const active = nxQCur && nxQCur.idx === i ? ' active' : '';
+    const active = nxQCur && !nxQCur.listKey && nxQCur.idx === i ? ' active' : '';
     const sub = nxReciterSub(r);
     return '<button type="button" class="nx-rec' + active + '" data-rec="' + i + '" onclick="nxOpenReciter(' + i + ')" aria-label="تلاوات ' + r.name + '">' +
       nxReciterIcon(r) +
@@ -2291,7 +2305,7 @@ function nxRecitersRender(){
 }
 function nxOpenRecitersSheet(){
   const html = '<div class="nx-su-list">' + NX_QURAN_RECITERS.map((r, i)=>{
-    const active = nxQCur && nxQCur.idx === i ? ' active' : '';
+    const active = nxQCur && !nxQCur.listKey && nxQCur.idx === i ? ' active' : '';
     const sub = nxReciterSub(r);
     return '<button type="button" class="nx-su-item' + active + '" onclick="nxOpenReciter(' + i + ')">' +
       '<span class="nx-su-num">' + (i + 1) + '</span>' +
@@ -2301,24 +2315,57 @@ function nxOpenRecitersSheet(){
   }).join('') + '</div>';
   nxShowSheet('تلاوات الشيوخ', html);
 }
-function nxOpenReciter(idx){
-  const r = NX_QURAN_RECITERS[idx];
+function nxOpenReciter(idx){ nxOpenReciterIn(NX_QURAN_RECITERS, idx, ''); }
+function nxOpenReciterIn(list, idx, listKey){
+  const r = list[idx];
   if(!r) return;
-  const list = nxReciterSurahs(r);
-  const html = '<div class="nx-su-list">' + list.map(s=>{
-    const cur = nxQCur && nxQCur.idx === idx && nxQCur.surah === s;
-    const playing = cur && nxQAudio && !nxQAudio.paused;
-    return '<button type="button" class="nx-su-item' + (cur ? ' active' : '') + '" data-su="' + s + '" onclick="nxPlaySurah(' + idx + ',' + s + ')">' +
+  const cur = nxQCur && nxQCur.list === list && nxQCur.idx === idx;
+  const surahs = nxReciterSurahs(r);
+  const arg = listKey ? ",'" + listKey + "'" : '';
+  const html = '<div class="nx-su-list">' + surahs.map(s=>{
+    const on = cur && nxQCur.surah === s;
+    const playing = on && nxQAudio && !nxQAudio.paused;
+    return '<button type="button" class="nx-su-item' + (on ? ' active' : '') + '" data-su="' + s + '" onclick="nxPlaySurah(' + idx + ',' + s + arg + ')">' +
       '<span class="nx-su-num">' + s + '</span>' +
       '<span class="nx-su-title">سورة ' + nxSurahName(s) + '</span>' +
-      '<span class="nx-su-go nx-su-play' + (cur ? ' is-on' : '') + '" aria-hidden="true">' + (playing ? NX_Q_SVG_PAUSE : NX_Q_SVG_PLAY) + '</span>' +
+      '<span class="nx-su-go nx-su-play' + (on ? ' is-on' : '') + '" aria-hidden="true">' + (playing ? NX_Q_SVG_PAUSE : NX_Q_SVG_PLAY) + '</span>' +
     '</button>';
   }).join('') + '</div>';
-  nxShowSheet(r.name, html, nxOpenRecitersSheet);
+  nxShowSheet(r.name, html, listKey ? function(){ nxOpenMushafRecitersSheet(listKey); } : nxOpenRecitersSheet);
 }
+function nxMushafRecitersHTML(kind){
+  const list = NX_MUSHAF_RECITERS[kind] || [];
+  return list.map((r, i)=>{
+    const active = nxQCur && nxQCur.listKey === kind && nxQCur.idx === i ? ' active' : '';
+    return '<button type="button" class="nx-rec' + active + '" data-mushaf-rec="' + i + '" onclick="nxOpenMushafReciter(\'' + kind + '\',' + i + ')" aria-label="تلاوات ' + r.name + '">' +
+      nxReciterIcon(r) +
+      '<span class="nx-rec-copy"><span class="nx-rec-name">' + r.name + '</span><span class="nx-rec-sub">' + nxReciterSub(r) + '</span></span>' +
+    '</button>';
+  }).join('');
+}
+function nxOpenMushafReciter(kind, idx){
+  const list = NX_MUSHAF_RECITERS[kind];
+  if(!list || !list[idx]) return;
+  nxOpenReciterIn(list, idx, kind);
+}
+function nxMushafRecitersRender(){
+  const kind = (typeof currentMushafKey === 'function') ? currentMushafKey() : 'asbahani';
+  const box = document.getElementById('mushafReciters');
+  if(box) box.innerHTML = nxMushafRecitersHTML(kind);
+  const sub = document.getElementById('mushafRecitersSub');
+  if(sub) sub.textContent = (typeof MUSHAFS !== 'undefined' && MUSHAFS[kind] && MUSHAFS[kind].name) || '';
+}
+function nxOpenMushafRecitersSheet(kind){
+  const k = (kind && NX_MUSHAF_RECITERS[kind]) ? kind : ((typeof currentMushafKey === 'function') ? currentMushafKey() : 'asbahani');
+  if(!NX_MUSHAF_RECITERS[k]) return;
+  const name = (typeof MUSHAFS !== 'undefined' && MUSHAFS[k] && MUSHAFS[k].name) || '';
+  const html = '<p class="muted" style="margin:0 0 12px;font-size:13px">' + name + '</p><div class="nx-rec-grid">' + nxMushafRecitersHTML(k) + '</div>';
+  nxShowSheet('شيوخ هذا المصحف', html);
+}
+function nxQList(){ return (nxQCur && nxQCur.list) || NX_QURAN_RECITERS; }
 function nxQNeighbors(){
   if(!nxQCur) return {prev: null, next: null};
-  const list = nxReciterSurahs(NX_QURAN_RECITERS[nxQCur.idx]);
+  const list = nxReciterSurahs(nxQList()[nxQCur.idx]);
   const i = list.indexOf(nxQCur.surah);
   return {prev: i > 0 ? list[i - 1] : null, next: i >= 0 && i < list.length - 1 ? list[i + 1] : null};
 }
@@ -2372,7 +2419,7 @@ function nxQPaintState(){
   }
 }
 function nxQPut(){
-  const r = NX_QURAN_RECITERS[nxQCur.idx];
+  const r = nxQList()[nxQCur.idx];
   const box = document.getElementById('nxQuranPlayer');
   if(box) box.classList.remove('hidden');
   const t = document.getElementById('nxQpTitle'); if(t) t.textContent = 'سورة ' + nxSurahName(nxQCur.surah);
@@ -2381,13 +2428,15 @@ function nxQPut(){
   nxQPaintProgress();
   nxQPaintState();
   nxRecitersRender();
+  nxMushafRecitersRender();
 }
-function nxPlaySurah(idx, surah){
-  const r = NX_QURAN_RECITERS[idx];
+function nxPlaySurah(idx, surah, listKey){
+  const list = (listKey && NX_MUSHAF_RECITERS[listKey]) ? NX_MUSHAF_RECITERS[listKey] : NX_QURAN_RECITERS;
+  const r = list[idx];
   if(!r) return;
   if(navigator.onLine === false){ showToast('التلاوة تحتاج اتصالاً بالإنترنت'); return; }
   const a = nxQEnsureAudio();
-  nxQCur = {idx: idx, surah: surah};
+  nxQCur = {idx: idx, surah: surah, list: list, listKey: listKey || ''};
   nxQSetLoading(true);
   try{ a.pause(); }catch(e){}
   a.src = nxReciterUrl(r, surah);
@@ -2419,13 +2468,14 @@ function nxQuranStop(){
   if(box){ box.classList.add('hidden'); box.classList.remove('loading'); }
   document.body.classList.remove('nx-qp-on');
   nxRecitersRender();
+  nxMushafRecitersRender();
   if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; }catch(e){} }
 }
 function nxQuranStep(dir){
   if(!nxQCur) return;
   const nb = nxQNeighbors();
   const s = dir < 0 ? nb.prev : nb.next;
-  if(s) nxPlaySurah(nxQCur.idx, s);
+  if(s) nxPlaySurah(nxQCur.idx, s, nxQCur.listKey);
 }
 function nxQuranPrev(){ nxQuranStep(-1); }
 function nxQuranNext(){ nxQuranStep(1); }
@@ -2446,11 +2496,12 @@ function nxQuranSeek(value){
 }
 function nxQuranOpenPicker(){
   if(!nxQCur){ nxOpenRecitersSheet(); return; }
-  nxOpenReciter(nxQCur.idx);
+  if(nxQCur.listKey) nxOpenMushafReciter(nxQCur.listKey, nxQCur.idx);
+  else nxOpenReciter(nxQCur.idx);
 }
 function nxMediaSession(){
   if(!('mediaSession' in navigator) || !nxQCur) return;
-  const r = NX_QURAN_RECITERS[nxQCur.idx];
+  const r = nxQList()[nxQCur.idx];
   const set = (k, fn)=>{ try{ navigator.mediaSession.setActionHandler(k, fn); }catch(e){} };
   try{
     if(typeof MediaMetadata === 'function'){
