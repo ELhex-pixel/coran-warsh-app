@@ -2551,10 +2551,13 @@ function nxWarshStepFont(d){
 function nxWarshLoad(){
   if(nxWarshList) return Promise.resolve(nxWarshList);
   if(nxWarshLoadP) return nxWarshLoadP;
-  nxWarshLoadP = fetch(NX_WARSH_DATA_URL)
+  const dataUrl = nxWarshProf().data;
+  nxWarshLoadP = fetch(dataUrl)
     .then(res=>{ if(!res.ok) throw new Error('warsh ' + res.status); return res.json(); })
     .then(data=>{
       if(!Array.isArray(data)) throw new Error('warsh data');
+      if(nxWarshProf().data !== dataUrl){ nxWarshLoadP = null; return nxWarshLoad(); }
+      nxWarshDataUrl = dataUrl;
       nxWarshAyat = data.slice();
       const map = new Map();
       for(const v of nxWarshAyat){
@@ -2612,9 +2615,11 @@ function nxWarshKey(e){
   if(idx && !idx.classList.contains('hidden')) nxWarshIndexClose();
   else nxWarshClose();
 }
-async function nxWarshOpen(sura){
+async function nxWarshOpen(sura, opts){
   const ov = document.getElementById('nxWarsh');
   if(!ov) return;
+  const wasOpen = !ov.classList.contains('hidden');
+  nxWarshSetProfile((opts && opts.profile) || (wasOpen ? nxWarshProfile : 'warsh'));
   if(nxQCur && nxQAudio && !nxQAudio.paused) nxQuranStop();
   if(nxHA.loaded) nxHafsAudioStop();
   if(!nxWarshKeyBound){ document.addEventListener('keydown', nxWarshKey); nxWarshKeyBound = true; }
@@ -2622,7 +2627,11 @@ async function nxWarshOpen(sura){
   document.body.classList.add('nx-warsh-open');
   nxWarshIndexClose();
   nxWarshReadsClose();
-  if(!nxWarshList) nxWarshSetState(true, 'جارٍ تحميل نص المصحف…');
+  if(!nxWarshList){
+    const tt = document.getElementById('nxWarshTitle');
+    if(tt) tt.textContent = 'المصحف — ' + nxWarshProf().name;
+    nxWarshSetState(true, 'جارٍ تحميل نص المصحف…');
+  }
   try{
     await nxWarshLoad();
   }catch(err){
@@ -2640,7 +2649,7 @@ function nxWarshShow(no, opts){
   state.nx.warshSura = s.no;
   saveState();
   document.getElementById('nxWarshTitle').textContent = 'سورة ' + s.name;
-  document.getElementById('nxWarshSub').textContent = nxWarshMeta(s) + ' — رواية ورش عن نافع';
+  document.getElementById('nxWarshSub').textContent = nxWarshMeta(s) + ' — ' + nxWarshProf().riwaya;
   const art = document.getElementById('nxWarshSura');
   art.innerHTML =
     '<div class="nx-warsh-sura-head">' +
@@ -2911,6 +2920,10 @@ function nxWarshClose(){
   nxWarshReadsClose();
   nxWarshRepClose();
 }
+function nxWarshOpenMushaf(){
+  const k = (typeof currentMushafKey === 'function') ? currentMushafKey() : 'asbahani';
+  nxWarshOpen(0, {profile: k});
+}
 
 /* ---------- v70 : تلاوة المصحف النصي (ورش) — توقيت الآيات عبر mp3quran.net ---------- */
 const NX_WARSH_TIMING_API = 'https://www.mp3quran.net/api/v3/ayat_timing';
@@ -2934,15 +2947,52 @@ const NX_WARSH_AUDIO_READS = [
   {id:10926,name:'مصطفى غربي',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/mustapha-gharbi/r1/'}
 ];
 NX_WARSH_AUDIO_READS.forEach(r=>{ const base = NX_QURAN_RECITERS.find(q=>q.server === r.server); if(base && base.surahs) r.surahs = base.surahs; });
+/* ---------- v79 : مصاحف نصية — الأصبهاني / التجويد الملون / الشاطبية ---------- */
+const NX_ASBAHANI_DATA_URL = 'asbahani/data/asbahaniData_v1.json';
+function nxReadsForMushaf(kind){
+  return (NX_MUSHAF_RECITERS[kind] || []).map((r, i)=>{
+    const a = NX_WARSH_AUDIO_READS.find(x=>x.server === r.server);
+    return a || {id: -(i + 1), name: r.name, riwaya: r.riwaya, server: r.server, surahs: r.surahs, noTiming: true};
+  });
+}
+const NX_READER_PROFILES = {
+  warsh: { name: 'ورش', data: NX_WARSH_DATA_URL, riwaya: 'رواية ورش عن نافع', album: 'القرآن الكريم — رواية ورش عن نافع', reads: NX_WARSH_AUDIO_READS, font: '' },
+  shatibiyya: { name: 'الشاطبية', data: NX_WARSH_DATA_URL, riwaya: 'رواية ورش عن نافع من طريق الشاطبية', album: 'القرآن الكريم — رواية ورش عن نافع من طريق الشاطبية', reads: nxReadsForMushaf('shatibiyya'), font: '' },
+  tajwid: { name: 'التجويد الملون', data: NX_WARSH_DATA_URL, riwaya: 'رواية ورش عن نافع — التجويد الملون', album: 'القرآن الكريم — رواية ورش عن نافع', reads: nxReadsForMushaf('tajwid'), font: '' },
+  asbahani: { name: 'الأصبهاني', data: NX_ASBAHANI_DATA_URL, riwaya: 'رواية ورش عن نافع من طريق الأصبهاني', album: 'القرآن الكريم — رواية ورش عن نافع من طريق الأصبهاني', reads: nxReadsForMushaf('asbahani'), font: 'is-asbahani' }
+};
+let nxWarshProfile = 'warsh';
+let nxWarshDataUrl = NX_WARSH_DATA_URL;
+function nxWarshProf(){ return NX_READER_PROFILES[nxWarshProfile] || NX_READER_PROFILES.warsh; }
+function nxWarshProfReads(){ return nxWarshProf().reads; }
+function nxWarshSetProfile(kind){
+  if(!NX_READER_PROFILES[kind]) kind = 'warsh';
+  if(nxWarshProfile === kind) return;
+  nxWarshAudioStop();
+  nxWarshProfile = kind;
+  const p = nxWarshProf();
+  const ov = document.getElementById('nxWarsh');
+  if(ov){
+    Object.keys(NX_READER_PROFILES).forEach(k=>{ if(NX_READER_PROFILES[k].font) ov.classList.remove(NX_READER_PROFILES[k].font); });
+    if(p.font) ov.classList.add(p.font);
+  }
+  if(nxWarshDataUrl !== p.data){
+    nxWarshAyat = null; nxWarshList = null; nxWarshIxData = null; nxWarshLoadP = null; nxWarshCur = 0; nxWarshSel = 0;
+  }
+  nxWarshReadsClose();
+  if(nxWarshList) nxWarshRenderIndex();
+}
 let nxWAudio = null;
 let nxWA = { read: 0, surah: 0, loaded: false, loading: false, timing: null, cur: 0, pendingSeek: null, startAya: 0, ab: null };
 let nxWarshRep = { a: 1, b: 1, n: 3 };
 const nxWTimingCache = new Map();
 
-function nxWarshReadById(id){ return NX_WARSH_AUDIO_READS.find(r=>r.id === Number(id)) || null; }
+function nxWarshReadById(id){ return nxWarshProfReads().find(r=>r.id === Number(id)) || null; }
 function nxWarshReadId(){
-  const id = Number(state.nx.warshRead);
-  return nxWarshReadById(id) ? id : NX_WARSH_AUDIO_READS[0].id;
+  const reads = nxWarshProfReads();
+  const map = state.nx.warshReads;
+  const saved = Number((map && typeof map === 'object' ? map[nxWarshProfile] : 0) || (nxWarshProfile === 'warsh' ? state.nx.warshRead : 0));
+  return nxWarshReadById(saved) ? saved : reads[0].id;
 }
 function nxWarshReadHasSurah(r, no){ return !!r && (!r.surahs || r.surahs.indexOf(Number(no)) >= 0); }
 function nxWarshReadNextSurah(r, no){
@@ -2957,6 +3007,8 @@ function nxWarshSuraName(no){
   return s ? s.name : ('سورة ' + no);
 }
 function nxWarshTiming(readId, surah){
+  const r = nxWarshReadById(readId);
+  if(r && r.noTiming) return Promise.resolve([]);
   const key = readId + ':' + surah;
   if(nxWTimingCache.has(key)) return Promise.resolve(nxWTimingCache.get(key));
   const url = NX_WARSH_TIMING_API + '?surah=' + Number(surah) + '&read=' + Number(readId);
@@ -3081,7 +3133,10 @@ function nxWarshAudioLoad(readId, surah, autoplay, startAya){
   nxWA.startAya = Number(startAya) > 0 ? Number(startAya) : 0;
   nxWA.ab = null;
   nxWHf = null;
-  state.nx.warshRead = r.id; saveState();
+  state.nx.warshRead = r.id;
+  if(!state.nx.warshReads || typeof state.nx.warshReads !== 'object') state.nx.warshReads = {};
+  state.nx.warshReads[nxWarshProfile] = r.id;
+  saveState();
   nxWarshRecAyah(0);
   nxWarshAbPaint();
   nxWarshHifzPaint();
@@ -3098,7 +3153,7 @@ function nxWarshAudioLoad(readId, surah, autoplay, startAya){
       nxWA.startAya = 0;
       const hit = list.find(x=>x.a === want);
       if(hit) nxWarshAudioSeekTo(hit.s);
-      else if(!list.length && want > 1) showToast('توقيت هذه السورة غير متوفر — التشغيل من بداية السورة');
+      else if(!list.length && want > 1) showToast(r.noTiming ? 'تلاوة ' + r.name + ' بدون توقيت للآيات — التشغيل من بداية السورة' : 'توقيت هذه السورة غير متوفر — التشغيل من بداية السورة');
     }
     nxWarshAudioTick();
   });
@@ -3132,7 +3187,7 @@ function nxWarshAudioToggle(){
   }
 }
 function nxWarshAudioStop(){
-  nxWA.loaded = false; nxWA.loading = false; nxWA.timing = null; nxWA.pendingSeek = null; nxWA.startAya = 0; nxWA.surah = 0; nxWA.ab = null;
+  nxWA.loaded = false; nxWA.loading = false; nxWA.timing = null; nxWA.pendingSeek = null; nxWA.startAya = 0; nxWA.surah = 0; nxWA.read = 0; nxWA.ab = null;
   nxWHf = null;
   const a = nxWAudio;
   if(a){ try{ a.pause(); a.removeAttribute('src'); a.load(); }catch(e){} }
@@ -3174,7 +3229,13 @@ function nxWarshAudioFollow(ayaNo){
   if(nxWA.timing){
     const hit = nxWA.timing.find(x=>x.a === no);
     if(hit){ nxWarshAudioSeekTo(hit.s); nxWarshAudioTick(); }
-    else if(!nxWA.timing.length && no > 1) showToast('توقيت هذه السورة غير متوفر — التشغيل من بداية السورة');
+    else if(!nxWA.timing.length && no > 1){
+      const r = nxWarshReadById(readId);
+      if(r && r.noTiming){
+        const paused = !nxWAudio || nxWAudio.paused || nxWAudio.ended;
+        if(paused) showToast('تلاوة ' + r.name + ' بدون توقيت للآيات — التشغيل من بداية السورة');
+      } else showToast('توقيت هذه السورة غير متوفر — التشغيل من بداية السورة');
+    }
   } else {
     nxWA.startAya = no;
   }
@@ -3197,18 +3258,22 @@ function nxWarshReadsRender(){
   const list = document.getElementById('nxWarshReadsList');
   if(!list) return;
   const cur = nxWarshReadId();
-  list.innerHTML = NX_WARSH_AUDIO_READS.map((r, i)=>{
+  const reads = nxWarshProfReads();
+  list.innerHTML = reads.map((r, i)=>{
     const on = r.id === cur;
     const na = !nxWarshReadHasSurah(r, nxWarshCur);
     return '<button type="button" class="nx-warsh-su nx-warsh-rd' + (on ? ' is-cur' : '') + (na ? ' is-na' : '') + '" data-read="' + r.id + '" onclick="nxWarshPickRead(' + r.id + ')">' +
       '<span class="nx-warsh-su-num">' + (i + 1) + '</span>' +
-      '<span class="nx-warsh-su-main"><span class="nx-warsh-su-name">' + nxEsc(r.name) + '</span><span class="nx-warsh-su-sub">' + nxEsc(nxReciterSub(r)) + '</span></span>' +
+      '<span class="nx-warsh-su-main"><span class="nx-warsh-su-name">' + nxEsc(r.name) + '</span><span class="nx-warsh-su-sub">' + nxEsc(nxReciterSub(r) + (r.noTiming ? ' • بدون توقيت الآيات' : '')) + '</span></span>' +
       (na ? '<span class="nx-warsh-na">غير متاحة</span>' : '') +
       '<svg class="nx-warsh-su-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
     '</button>';
   }).join('');
   const tot = document.getElementById('nxWarshReadsTotal');
-  if(tot) tot.textContent = NX_WARSH_AUDIO_READS.length + ' قارئاً • مع توقيت الآيات';
+  if(tot){
+    const timed = reads.filter(r=>!r.noTiming).length;
+    tot.textContent = reads.length + ' قارئاً' + (timed === reads.length ? ' • مع توقيت الآيات' : (timed ? ' • توقيت الآيات لـ ' + timed + ' منهم' : ''));
+  }
 }
 function nxWarshReadsOpen(){
   const p = document.getElementById('nxWarshReads');
@@ -3241,7 +3306,7 @@ function nxWarshMediaSet(r, surah){
       navigator.mediaSession.metadata = new MediaMetadata({
         title: 'سورة ' + nxWarshSuraName(surah),
         artist: r.name,
-        album: 'القرآن الكريم — رواية ورش عن نافع'
+        album: nxWarshProf().album
       });
     }
   }catch(e){}
