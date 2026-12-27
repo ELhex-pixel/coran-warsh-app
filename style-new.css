@@ -1605,7 +1605,6 @@ body.nx.nx-prayers-full.nx-qibla-found .tab:not(.active){color:rgba(240,243,249,
 .nx-rec-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .nx-rec-name{font-size:13px;font-weight:700;line-height:1.35;color:var(--nink);white-space:normal;word-break:break-word}
 .nx-rec-sub{font-size:11px;color:var(--nmuted);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nx-rec-note{margin:10px 2px 0;font-size:11.5px;color:var(--nmuted);line-height:1.7}
 .nx-su-list{display:flex;flex-direction:column;gap:6px}
 .nx-su-item{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--nline);border-radius:14px;background:#fff;color:var(--nink);font-family:var(--nfont);cursor:pointer;text-align:start}
 .nx-su-item:active{background:#FCF8F1}
