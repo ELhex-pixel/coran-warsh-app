@@ -981,6 +981,101 @@
 
     <!-- ========== ANCIENS ÉCRANS CONSERVÉS (intacts) ========== -->
     <section class="section" id="home">
+      <!-- v57 : onglet وردي structuré — وردي seul en tête, puis المصحف, المصاحف الثلاثة, الاختبار, ancien tableau de bord replié -->
+      <div class="card wird-card" id="todayPlanCard">
+        <div class="wird-head">
+          <div>
+            <h2 style="margin:0">وردك اليوم</h2>
+            <div class="muted" id="planDateLabel" style="margin-top:4px">—</div>
+          </div>
+          <span class="streak-pill" id="planStreakPill">0 أيام متتالية</span>
+        </div>
+
+        <div class="wird-progress">
+          <div class="ring-wrap">
+            <svg class="progress-ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+              <circle class="ring-fg" id="planRingFg" cx="60" cy="60" r="52"></circle>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-main" id="planRingMain">0/0</div>
+              <div class="ring-sub">مهام</div>
+            </div>
+          </div>
+          <div class="wird-progress-copy">
+            <div class="wird-remaining" id="planRemainingText">تبقّى 0 مهام</div>
+            <div class="muted" id="planEtaText">الوقت التقريبي: 0 دقيقة</div>
+            <button class="btn block" id="continuePlanBtn" type="button" onclick="continueNextPlanTask()">متابعة المهمة التالية</button>
+          </div>
+        </div>
+
+        <div class="week-strip" id="weekStrip" aria-label="تقدّم الأسبوع"></div>
+
+        <div class="plan-groups" id="todayCards"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn light small" type="button" onclick="refreshTodayPlan(true)">تغيير صفحات اليوم</button>
+        </div>
+      </div>
+
+      <!-- v57 : المصحف — bloc des شيوخ (étapes à venir) -->
+      <section class="nx-ward-block" id="wardMushaf" aria-labelledby="wardMushafTitle">
+        <div class="nx-ward-head">
+          <div>
+            <h2 class="nx-ward-title" id="wardMushafTitle">المصحف</h2>
+            <p class="nx-ward-sub">تلاوات الشيوخ</p>
+          </div>
+          <span class="nx-ward-soon">قريباً</span>
+        </div>
+        <div class="nx-ward-empty">
+          <span class="nx-ward-empty-icon" aria-hidden="true"><span class="ic ic-qari ic-lg"></span></span>
+          <p>تلاوات الشيوخ للقرآن الكريم</p>
+        </div>
+      </section>
+
+      <!-- v57 : المصاحف الثلاثة -->
+      <section class="nx-ward-block" id="wardMushafs" aria-labelledby="wardMushafsTitle">
+        <div class="nx-ward-head">
+          <div>
+            <h2 class="nx-ward-title" id="wardMushafsTitle">المصاحف الثلاثة</h2>
+            <p class="nx-ward-sub">برواية ورش عن نافع — 604 صفحات</p>
+          </div>
+        </div>
+        <div class="nx-ward-mushafs">
+          <button type="button" class="nx-ward-mushaf" data-mushaf="asbahani" onclick="nxOpenMushaf('asbahani')" aria-label="فتح مصحف الأصبهاني">
+            <span class="nx-ward-mushaf-icon" aria-hidden="true"><span class="ic ic-rehal"></span></span>
+            <span class="nx-ward-mushaf-name">الأصبهاني</span>
+            <span class="nx-ward-mushaf-sub">ورش عن نافع</span>
+          </button>
+          <button type="button" class="nx-ward-mushaf" data-mushaf="tajwid" onclick="nxOpenMushaf('tajwid')" aria-label="فتح مصحف التجويد الملون">
+            <span class="nx-ward-mushaf-icon" aria-hidden="true"><span class="ic ic-tajweed"></span></span>
+            <span class="nx-ward-mushaf-name">التجويد الملون</span>
+            <span class="nx-ward-mushaf-sub">ورش عن نافع</span>
+          </button>
+          <button type="button" class="nx-ward-mushaf" data-mushaf="shatibiyya" onclick="nxOpenMushaf('shatibiyya')" aria-label="فتح مصحف الشاطبية">
+            <span class="nx-ward-mushaf-icon" aria-hidden="true"><span class="ic ic-quran-open"></span></span>
+            <span class="nx-ward-mushaf-name">الشاطبية</span>
+            <span class="nx-ward-mushaf-sub">ورش عن نافع</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- v57 : الاختبار -->
+      <button type="button" class="nx-ward-quiz" id="wardQuiz" onclick="nxOpenQuiz()">
+        <span class="nx-ward-quiz-icon" aria-hidden="true"><span class="ic ic-hifz ic-lg"></span></span>
+        <span class="nx-ward-quiz-copy">
+          <span class="nx-ward-quiz-title">الاختبار</span>
+          <span class="nx-ward-quiz-sub">اختبر حفظك ومراجعتك: ورد اليوم، جزء كامل، أو ثقافة قرآنية وحديثية</span>
+        </span>
+        <span class="nx-ward-quiz-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+
+      <!-- v57 : ancien tableau de bord, replié en bas -->
+      <details class="nx-ward-more" id="wardMore">
+        <summary>
+          <span class="nx-ward-more-title">التقدم والمراجعة</span>
+          <span class="nx-ward-more-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+        </summary>
+        <div class="nx-ward-more-body">
       <div class="home-hero">
         <div class="home-hero-top">
           <div>
@@ -1076,6 +1171,8 @@
         <p class="muted" style="margin-top:0">صفحات حفظتها منذ فترة وتحتاج مراجعة بعيدة:</p>
         <div id="farList" class="muted">لا يوجد.</div>
       </div>
+        </div>
+      </details>
     </section>
 
     <section class="section" id="mushaf">
@@ -1136,41 +1233,6 @@
           </div>
           <div class="mushaf-checks" id="mushafChecks"></div>
           <div class="mushaf-checks mushaf-fullscreen-checks" id="mushafFullscreenChecks"></div>
-        </div>
-      </div>
-
-      <div class="card wird-card" id="todayPlanCard">
-        <div class="wird-head">
-          <div>
-            <h2 style="margin:0">وردك اليوم</h2>
-            <div class="muted" id="planDateLabel" style="margin-top:4px">—</div>
-          </div>
-          <span class="streak-pill" id="planStreakPill">0 أيام متتالية</span>
-        </div>
-
-        <div class="wird-progress">
-          <div class="ring-wrap">
-            <svg class="progress-ring" viewBox="0 0 120 120" aria-hidden="true">
-              <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
-              <circle class="ring-fg" id="planRingFg" cx="60" cy="60" r="52"></circle>
-            </svg>
-            <div class="ring-center">
-              <div class="ring-main" id="planRingMain">0/0</div>
-              <div class="ring-sub">مهام</div>
-            </div>
-          </div>
-          <div class="wird-progress-copy">
-            <div class="wird-remaining" id="planRemainingText">تبقّى 0 مهام</div>
-            <div class="muted" id="planEtaText">الوقت التقريبي: 0 دقيقة</div>
-            <button class="btn block" id="continuePlanBtn" type="button" onclick="continueNextPlanTask()">متابعة المهمة التالية</button>
-          </div>
-        </div>
-
-        <div class="week-strip" id="weekStrip" aria-label="تقدّم الأسبوع"></div>
-
-        <div class="plan-groups" id="todayCards"></div>
-        <div class="row" style="margin-top:12px">
-          <button class="btn light small" type="button" onclick="refreshTodayPlan(true)">تغيير صفحات اليوم</button>
         </div>
       </div>
 
@@ -1526,7 +1588,7 @@ function showTab(id){
   el.classList.add('active');
   const navKey = (typeof nxTabForSection==='function') ? nxTabForSection(target) : target;
   document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.tab===navKey;t.classList.toggle('active',active);if(active)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
-  if(target==='home' || target==='homeNew'){ renderTodayPlan(); renderReviewPlan(); renderBookmarks(); }
+  if(target==='home' || target==='homeNew'){ renderTodayPlan(); renderReviewPlan(); renderBookmarks(); syncMushafUI(); }
   if(target==='mushaf'){
     currentPage = Math.max(1, Math.min(604, parseInt(state.lastPage||state.currentPage||1,10)));
     state.currentPage = currentPage;
@@ -2420,7 +2482,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v56';
+const APP_BUILD='quran-program-v57';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

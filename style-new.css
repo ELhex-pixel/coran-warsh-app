@@ -1348,3 +1348,44 @@ body.nx.dark .nx-quick-item{color:var(--nink)}
 body.nx.dark .nx-quick-icon{background:#292A2D;border-color:#414044;color:#E8D1AE}
 body.nx.dark .nx-quick-item:not(:last-child)::after{background:#3A3937}
 body.nx #homeNew .nx-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* ---------- v57 : onglet وردي structuré (وردي seul, المصحف, المصاحف الثلاثة, الاختبار, التقدم والمراجعة replié) ---------- */
+.nx-ward-block{background:var(--ncard);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 5px 20px rgba(48,40,29,.045)}
+.nx-ward-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.nx-ward-title{margin:0;font-size:16px;font-weight:600;color:var(--nink);line-height:1.4}
+.nx-ward-sub{margin:3px 0 0;font-size:12.5px;color:var(--nmuted);line-height:1.6}
+.nx-ward-soon{flex:none;display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:var(--ngold-soft);color:#8A5A1C;font-size:12px;font-weight:600}
+.nx-ward-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 12px;border:1.5px dashed var(--nline);border-radius:16px;text-align:center}
+.nx-ward-empty-icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--ngold-soft);color:#9B6F23}
+.nx-ward-empty-icon .ic,.nx-ward-empty-icon svg{font-size:26px;width:26px;height:26px}
+.nx-ward-empty p{margin:0;font-size:12.5px;color:var(--nmuted);line-height:1.7}
+.nx-ward-mushafs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nx-ward-mushaf{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:120px;padding:14px 6px 12px;border:1.5px solid var(--nline);border-radius:18px;background:#fff;color:var(--nink);font-family:var(--nfont);cursor:pointer;text-align:center;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.nx-ward-mushaf:hover,.nx-ward-mushaf:active{transform:translateY(-1px);background:#FCF8F1;border-color:#D7BE9A}
+.nx-ward-mushaf.active{border-color:#D2AA70;background:linear-gradient(135deg,#FBF4E9,#FFFCF7);box-shadow:0 4px 14px rgba(143,91,35,.08)}
+.nx-ward-mushaf-icon{width:46px;height:46px;border-radius:15px;background:var(--ngold-soft);color:#9B6F23;display:grid;place-items:center;margin-bottom:4px}
+.nx-ward-mushaf.active .nx-ward-mushaf-icon{background:linear-gradient(150deg,#F4BA55 0%,#D48F2A 100%);color:#fff}
+.nx-ward-mushaf-icon .ic,.nx-ward-mushaf-icon svg{font-size:24px;width:24px;height:24px}
+.nx-ward-mushaf-name{font-size:13.5px;font-weight:700;color:var(--nink);line-height:1.4}
+.nx-ward-mushaf-sub{font-size:11px;color:var(--nmuted);line-height:1.5}
+.nx-ward-quiz{width:100%;display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:16px 18px;border:0;border-radius:22px;background:var(--ncard);color:var(--nink);font-family:var(--nfont);text-align:start;cursor:pointer;box-shadow:0 5px 20px rgba(48,40,29,.045);transition:transform .18s ease,box-shadow .18s ease}
+.nx-ward-quiz:hover,.nx-ward-quiz:active{transform:translateY(-1px);box-shadow:0 9px 24px rgba(48,40,29,.09)}
+.nx-ward-quiz-icon{flex:none;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(150deg,#F4BA55 0%,#D48F2A 100%);color:#fff}
+.nx-ward-quiz-icon .ic,.nx-ward-quiz-icon svg{font-size:26px;width:26px;height:26px}
+.nx-ward-quiz-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.nx-ward-quiz-title{font-size:16px;font-weight:700;color:var(--nink);line-height:1.4}
+.nx-ward-quiz-sub{font-size:12px;color:var(--nmuted);line-height:1.6}
+.nx-ward-quiz-go{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--ngold-soft);color:#8A5A1C}
+.nx-ward-quiz-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nx-ward-more{margin-top:4px}
+.nx-ward-more summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 18px;border-radius:18px;background:var(--ncard);color:var(--nink);font-family:var(--nfont);font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 5px 20px rgba(48,40,29,.045)}
+.nx-ward-more summary::-webkit-details-marker{display:none}
+.nx-ward-more-chev{display:grid;place-items:center;color:var(--nmuted);transition:transform .2s ease}
+.nx-ward-more-chev svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nx-ward-more[open] .nx-ward-more-chev{transform:rotate(180deg)}
+.nx-ward-more-body{padding-top:14px}
+body.nx.dark .nx-ward-mushaf{background:#252629;border-color:#414044}
+body.nx.dark .nx-ward-mushaf:hover,body.nx.dark .nx-ward-mushaf:active{background:#302F2B;border-color:#6D5838}
+body.nx.dark .nx-ward-mushaf.active{background:#342D23;border-color:#9B7545}
+body.nx.dark .nx-ward-soon,body.nx.dark .nx-ward-quiz-go{color:#E8D1AE}
+body.nx.dark .nx-ward-empty-icon{color:#E8D1AE}
