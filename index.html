@@ -2544,7 +2544,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v60';
+const APP_BUILD='quran-program-v61';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
@@ -2619,6 +2619,12 @@ function waitForAppWorker(registration){
     worker.addEventListener('statechange',onStateChange);
     onStateChange();
   });
+}
+let swRegistration=null;
+function wakeAppUpdateCheck(){
+  if(updateAvailable || updateCheckRunning) return;
+  if(swRegistration) swRegistration.update().catch(()=>{});
+  checkForAppUpdate();
 }
 let swControllerReloaded=false;
 function watchSwController(){
@@ -2911,6 +2917,7 @@ function init(){
   if ('serviceWorker' in navigator) {
     watchSwController();
     navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then((reg) => {
+      swRegistration=reg;
       watchForAppUpdate(reg);
       reg.update().then(checkForAppUpdate).catch((error) => {
         if(navigator.onLine) console.error('تعذر التحقق من تحديث التطبيق:', error);
@@ -2919,6 +2926,8 @@ function init(){
   }
   setTimeout(checkForAppUpdate,1500);
   window.addEventListener('online',checkForAppUpdate);
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') wakeAppUpdateCheck(); });
+  window.addEventListener('pageshow',(e)=>{ if(e.persisted) wakeAppUpdateCheck(); });
   setInterval(checkReminder, 30000);
   setTimeout(checkReminder, 1500);
 }

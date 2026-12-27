@@ -244,6 +244,9 @@ test('install branding uses قرآني and the Mushaf has a refined page frame',
   const publishedVersion = JSON.parse(fs.readFileSync(require.resolve('../version.json'), 'utf8')).version;
   assert.ok(sw.includes(`const CACHE_NAME = '${publishedVersion}'`));
   assert.ok(html.includes(`const APP_BUILD='${publishedVersion}'`));
+  assert.match(html, /function wakeAppUpdateCheck\(\)\{\r?\n  if\(updateAvailable \|\| updateCheckRunning\) return;/);
+  assert.match(html, /document\.addEventListener\('visibilitychange',\(\)=>\{ if\(document\.visibilityState==='visible'\) wakeAppUpdateCheck\(\); \}\);/);
+  assert.match(html, /window\.addEventListener\('pageshow',\(e\)=>\{ if\(e\.persisted\) wakeAppUpdateCheck\(\); \}\);/);
   assert.match(sw, /'\.\/icons\/qurani-mushaf-180-v40\.png'/);
   assert.match(sw, /'\.\/icons\/qurani-mushaf-192-v40\.png'/);
   assert.match(sw, /'\.\/icons\/qurani-mushaf-512-v40\.png'/);
