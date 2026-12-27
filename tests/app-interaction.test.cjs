@@ -711,17 +711,48 @@ test('home hero countdown shows hours, minutes, seconds under an hour and tomorr
   assert.equal(ctx.__time12('00:05'), '12:05 ص');
 });
 
-test('home keeps only the essentials: five shortcuts and the daily wird card', () => {
+test('home shows five shortcuts, the daily wird card, the progress bento (v59) and the live band', () => {
   const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
   const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
   const home = html.match(/<section class="section active" id="homeNew">[\s\S]*?<\/section>/)[0];
   const quick = home.match(/<div class="nx-quick"[\s\S]*?<\/div>/)[0];
   assert.equal((quick.match(/class="nx-quick-item"/g) || []).length, 5);
   ['المصحف', 'المواقيت', 'الأذكار', 'القبلة', 'السبحة'].forEach(label => assert.match(quick, new RegExp('>' + label + '<')));
   assert.match(home, /<h2 class="nx-wird-title">وردك الآن<\/h2>/);
   assert.match(home, /class="nx-wird-btn"[^>]*>افتح ورد اليوم<\/button>/);
+  const wirdPos = home.indexOf('class="nx-wird-card"');
+  const progPos = home.indexOf('id="homeProgCard"');
+  const livePos = home.indexOf('id="homeLiveBand"');
+  assert.ok(wirdPos > 0 && progPos > wirdPos && livePos > progPos, 'home order wird -> progress -> live: ' + [wirdPos, progPos, livePos].join(','));
+  assert.match(home, /<div class="nx-prog-card" id="homeProgCard" role="button" tabindex="0" onclick="showTab\('home'\)"/);
+  assert.match(home, /<h2 class="nx-prog-title">تقدم الحفظ<\/h2>/);
+  assert.match(home, /<span id="homeProgStreak">0 يوم مواظبة<\/span>/);
+  for(const id of ['homeProgRingPct', 'homeProgRing', 'homeProgTilawaPct', 'homeProgTilawaBar', 'homeProgHifdhPct', 'homeProgHifdhBar', 'homeProgNearPct', 'homeProgNearBar', 'homeProgFarPct', 'homeProgFarBar', 'homeProgTodayH', 'homeProgTodayN', 'homeProgTodayF']){
+    assert.ok(home.includes('id="' + id + '"'), 'progress element ' + id);
+  }
+  ['التلاوة', 'الحفظ', 'مراجعة قريبة', 'مراجعة بعيدة'].forEach(label => assert.ok(home.includes('<span>' + label + '</span>'), 'bar label ' + label));
+  assert.match(home, /<div class="nx-liveband" id="homeLiveBand">/);
+  assert.match(home, /<span class="nx-liveband-live" aria-hidden="true"><i><\/i>LIVE<\/span>/);
+  assert.match(home, /<h2 class="nx-liveband-title">البث المباشر<\/h2>/);
+  assert.match(home, /<span class="ic ic-kaaba"><\/span>/);
+  assert.match(home, /<span class="ic ic-mosque"><\/span>/);
+  assert.ok(home.includes('<strong>مكة المكرمة</strong>'));
+  assert.ok(home.includes('<strong>المدينة المنورة</strong>'));
+  assert.equal((home.match(/<a class="nx-liveband-btn" href="https:\/\/www\.youtube\.com\/watch\?v=[^"]+" target="_blank" rel="noopener noreferrer"/g) || []).length, 2);
+  assert.ok(home.includes('href="https://www.youtube.com/watch?v=IsJTAdC3-Jw"'));
+  assert.ok(home.includes('href="https://www.youtube.com/watch?v=N49rpEA5DiQ"'));
+  assert.match(home, /<p class="nx-liveband-sub" data-live-status="home">بث مباشر عبر يوتيوب \(رابط خارجي\)<\/p>/);
   assert.doesNotMatch(home, /nx-tiles|nx-live-section|nxHomeStreak|nxHomePlan|nxHomeBar|nxHomeTilawa|nxHomeHifdh|nxHomeNear|nxHomeFar|nxHomeLastPage/);
   assert.doesNotMatch(app, /nxHomeStreak|nxHomePlan|nxHomeBar|nxHomeTilawa|nxHomeHifdh|nxHomeNear|nxHomeFar|nxHomeLastPage|nxLiveSection/);
+  assert.match(app, /function nxRenderHomeProgress\(\)\{\s*if\(!document\.getElementById\('homeProgCard'\)\) return;/);
+  assert.match(app, /homeProgStreak', n\(calcStreak\(\)\)\+' يوم مواظبة'\)/);
+  assert.match(html, /renderReview\(\);\s*if\(typeof nxRenderHomeProgress==='function'\) nxRenderHomeProgress\(\);/);
+  assert.match(css, /\.nx-prog-card\{/);
+  assert.match(css, /\.nx-prog-ring-fill\{stroke-dasharray:314\.16;stroke-dashoffset:314\.16/);
+  assert.match(css, /\.nx-liveband-live i\{[^}]*animation:nxLivePulse 1\.7s ease-out infinite\}/);
+  assert.match(css, /@keyframes nxLivePulse\{/);
+  assert.match(css, /body\.nx\.dark \.nx-prog-card\{--nx-track:#34343A/);
 });
 
 test('bottom navigation is a floating dark pill with a raised gold circle on the active tab', () => {

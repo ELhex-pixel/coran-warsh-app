@@ -853,6 +853,67 @@
         </div>
         <button type="button" class="nx-wird-btn" onclick="showTab('home')">افتح ورد اليوم</button>
       </div>
+
+      <!-- v59 : carte تقدم الحفظ (anneau doré + 4 barres + pastilles du jour) -->
+      <div class="nx-prog-card" id="homeProgCard" role="button" tabindex="0" onclick="showTab('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showTab('home');}" aria-label="تقدم الحفظ — افتح وردي">
+        <div class="nx-prog-head">
+          <h2 class="nx-prog-title">تقدم الحفظ</h2>
+          <span class="nx-prog-flame" aria-label="أيام المواظبة"><span aria-hidden="true">🔥</span><span id="homeProgStreak">0 يوم مواظبة</span></span>
+        </div>
+        <div class="nx-prog-body">
+          <div class="nx-prog-ring" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <defs><linearGradient id="homeProgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4BA55"/><stop offset="1" stop-color="#D48F2A"/></linearGradient></defs>
+              <circle class="nx-prog-ring-track" cx="60" cy="60" r="50"></circle>
+              <circle class="nx-prog-ring-fill" id="homeProgRing" cx="60" cy="60" r="50" stroke="url(#homeProgGold)"></circle>
+            </svg>
+            <span class="nx-prog-ring-center"><b id="homeProgRingPct">0%</b><small>الحفظ</small></span>
+          </div>
+          <div class="nx-prog-bars">
+            <div class="nx-prog-bar-row">
+              <div class="nx-prog-bar-top"><span>التلاوة</span><b id="homeProgTilawaPct">0%</b></div>
+              <div class="nx-prog-bar"><i id="homeProgTilawaBar"></i></div>
+            </div>
+            <div class="nx-prog-bar-row">
+              <div class="nx-prog-bar-top"><span>الحفظ</span><b id="homeProgHifdhPct">0%</b></div>
+              <div class="nx-prog-bar"><i id="homeProgHifdhBar"></i></div>
+            </div>
+            <div class="nx-prog-bar-row">
+              <div class="nx-prog-bar-top"><span>مراجعة قريبة</span><b id="homeProgNearPct">0%</b></div>
+              <div class="nx-prog-bar"><i id="homeProgNearBar"></i></div>
+            </div>
+            <div class="nx-prog-bar-row">
+              <div class="nx-prog-bar-top"><span>مراجعة بعيدة</span><b id="homeProgFarPct">0%</b></div>
+              <div class="nx-prog-bar"><i id="homeProgFarBar"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="nx-prog-today">
+          <span class="nx-prog-today-label">اليوم</span>
+          <span class="nx-prog-chip">حفظ <b id="homeProgTodayH">0</b></span>
+          <span class="nx-prog-chip">مراجعة قريبة <b id="homeProgTodayN">0</b></span>
+          <span class="nx-prog-chip">مراجعة بعيدة <b id="homeProgTodayF">0</b></span>
+        </div>
+      </div>
+
+      <!-- v59 : bandeau البث المباشر (مكة المكرمة / المدينة المنورة) -->
+      <div class="nx-liveband" id="homeLiveBand">
+        <div class="nx-liveband-head">
+          <span class="nx-liveband-live" aria-hidden="true"><i></i>LIVE</span>
+          <h2 class="nx-liveband-title">البث المباشر</h2>
+        </div>
+        <p class="nx-liveband-sub" data-live-status="home">بث مباشر عبر يوتيوب (رابط خارجي)</p>
+        <div class="nx-liveband-seg">
+          <a class="nx-liveband-btn" href="https://www.youtube.com/watch?v=IsJTAdC3-Jw" target="_blank" rel="noopener noreferrer" aria-label="مكة المكرمة — البث المباشر على يوتيوب (قناة القرآن الكريم)">
+            <span class="nx-liveband-ic" aria-hidden="true"><span class="ic ic-kaaba"></span></span>
+            <span class="nx-liveband-copy"><strong>مكة المكرمة</strong><small>المسجد الحرام</small></span>
+          </a>
+          <a class="nx-liveband-btn" href="https://www.youtube.com/watch?v=N49rpEA5DiQ" target="_blank" rel="noopener noreferrer" aria-label="المدينة المنورة — البث المباشر على يوتيوب (قناة السنة النبوية)">
+            <span class="nx-liveband-ic" aria-hidden="true"><span class="ic ic-mosque"></span></span>
+            <span class="nx-liveband-copy"><strong>المدينة المنورة</strong><small>المسجد النبوي</small></span>
+          </a>
+        </div>
+      </div>
     </section>
 
     <!-- ========== ÉCRAN الصلاة (مواقيت + القبلة) — plein écran boussole ========== -->
@@ -1700,6 +1761,7 @@ function refreshAll(){
   updateReminderStatus();
 
   renderReview();
+  if(typeof nxRenderHomeProgress==='function') nxRenderHomeProgress();
   const active=document.querySelector('.section.active');
   if(active && active.id==='mushaf'){ renderPages(); renderMushaf(); }
   if(typeof nxRefresh==='function') nxRefresh();
@@ -2482,7 +2544,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v58';
+const APP_BUILD='quran-program-v59';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
