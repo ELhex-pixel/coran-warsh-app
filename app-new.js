@@ -559,29 +559,9 @@ function nxSyncHeaderSpacer(){
 }
 /* Cadran de la Qibla : anneau gradué, points cardinaux arabes (ش ق ج غ) qui tournent avec le cadran */
 function nxCompassRoseSvg(){
-  const pt = (deg, r) => {
-    const rad = deg * Math.PI / 180;
-    return [(160 + r * Math.sin(rad)).toFixed(1), (160 - r * Math.cos(rad)).toFixed(1)];
-  };
-  let ticks = '';
-  for(let deg = 0; deg < 360; deg += 5){
-    if(deg % 90 === 0) continue;
-    const major = deg % 45 === 0;
-    const medium = deg % 15 === 0;
-    const len = major ? 15 : medium ? 10 : 6;
-    const [x1, y1] = pt(deg, 139);
-    const [x2, y2] = pt(deg, 139 - len);
-    ticks += `<line class="nx-rose-tick${major ? ' major' : medium ? ' medium' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  }
-  const cardinals = [['ش', 0, 'north'], ['ق', 90, ''], ['ج', 180, ''], ['غ', 270, '']].map(([label, deg, cls]) => {
-    const [x, y] = pt(deg, 106);
-    return `<text class="nx-rose-cardinal${cls ? ' ' + cls : ''}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${label}</text>`;
-  }).join('');
   return `<svg viewBox="0 0 320 320" aria-hidden="true">
     <circle class="nx-rose-rim" cx="160" cy="160" r="152" fill="none"/>
-    <circle class="nx-rose-ring" cx="160" cy="160" r="139" fill="none"/>
-    <circle class="nx-rose-inner" cx="160" cy="160" r="121" fill="none"/>
-    ${ticks}${cardinals}
+    <circle class="nx-rose-inner" cx="160" cy="160" r="146" fill="none"/>
   </svg>`;
 }
 function nxBuildCompassRose(){
@@ -612,23 +592,20 @@ function nxUpdateCompassUI(bearing){
   const rose = document.getElementById('nxCompassRose');
   const found = !!nxQiblaAligned && nx.heading !== null;
   const prayersSec = document.getElementById('prayers');
-  if(prayersSec) prayersSec.classList.toggle('found', found);
-  if(prayersSec && prayersSec.classList.contains('active')) document.body.classList.toggle('nx-qibla-found', found);
+  const prayersActive = !!(prayersSec && prayersSec.classList.contains('active'));
+  if(prayersSec) prayersSec.classList.toggle('found', found && prayersActive);
+  document.body.classList.toggle('nx-qibla-found', found && prayersActive);
   if(compassWrap) compassWrap.classList.toggle('aligned', found);
-  if(rose) rose.style.transform = `rotate(${(nx.heading === null ? 0 : -nx.heading).toFixed(1)}deg)`;
+  if(rose) rose.style.transform = '';
   if(needle){
     const rot = nx.heading === null ? b : b - nx.heading;
     needle.style.transform = `rotate(${rot.toFixed(1)}deg)`;
   }
-  const hint = document.getElementById('nxQiblaHint');
-  const hintSpan = hint && hint.querySelector('span:not(.ic)');
-  if(hintSpan){
-    const htxt = nx.heading === null
-      ? 'فعّل اتجاه الجهاز لمعايرة البوصلة'
-      : nxTurnInstruction(b, nx.heading);
-    if(hintSpan.textContent !== htxt) hintSpan.textContent = htxt;
+  const turnEl = document.getElementById('nxCompassTurn');
+  if(turnEl){
+    const ttxt = nxTurnInstruction(b, nx.heading);
+    if(turnEl.textContent !== ttxt) turnEl.textContent = ttxt;
   }
-  if(hint) hint.classList.toggle('aligned', nxQiblaAligned && nx.heading !== null);
 }
 function nxRefresh(){
   if(document.hidden) return;
@@ -717,6 +694,12 @@ function nxRenderAvatar(){
 }
 
 /* ---------- Écran الصلاة ---------- */
+function nxTime12(str){
+  const m = /^(\d{1,2}):(\d{2})/.exec(str || '');
+  if(!m) return str || '';
+  const h = Number(m[1]);
+  return `${h % 12 === 0 ? 12 : h % 12}:${m[2]} ${h < 12 ? 'ص' : 'م'}`;
+}
 function nxRenderPrayers(prayers, now, bearing){
   const nx = state.nx;
   const next = nxNextPrayer(prayers, now);
@@ -727,6 +710,10 @@ function nxRenderPrayers(prayers, now, bearing){
   const sub = document.getElementById('nxCitySub');
   if(sub) sub.textContent = m.source || m.label;
   nxUpdateCompassUI(bearing);
+  const dateGregEl = document.getElementById('nxPrayerDateGreg');
+  if(dateGregEl) dateGregEl.textContent = nxGregString(now);
+  const dateHijriEl = document.getElementById('nxPrayerDateHijri');
+  if(dateHijriEl) dateHijriEl.textContent = nxHijriString(now).replace(/\s*هـ\s*$/, '');
   const distEl = document.getElementById('nxQiblaDist');
   if(distEl) distEl.textContent = n(nxDistanceKm(nx.lat, nx.lon)) + ' كم';
   const altEl = document.getElementById('nxQiblaAlt');
@@ -747,7 +734,7 @@ function nxRenderPrayers(prayers, now, bearing){
     return `<button type="button" class="nx-prayer-row ${isNext?'next':''}" data-prayer="${p.key}" data-mode="${modeChoice.key}${on?'':'-off'}" onclick="nxOpenPrayerAlerts('${p.key}')" aria-label="${p.name} ${n(t.str)} — ${on ? modeLabel : 'التنبيه متوقف'}">
       <span class="nx-prayer-row-name">${p.name}</span>
       <span class="nx-mode-indicator ${modeChoice.key}${on?'':' off'}" title="${on ? modeLabel : 'التنبيه متوقف'}" aria-hidden="true">${nxModeIcon(modeChoice)}</span>
-      <span class="nx-prayer-row-time">${n(t.str)}</span>
+      <span class="nx-prayer-row-time">${nxTime12(t.str)}</span>
     </button>`;
   }).join('');
 }
@@ -961,8 +948,11 @@ let nxCompassTapBound = false;
 function nxCompassSupported(){ return typeof DeviceOrientationEvent !== 'undefined'; }
 function nxCompassNeedsPermission(){ return nxCompassSupported() && typeof DeviceOrientationEvent.requestPermission === 'function'; }
 function nxUpdateCompassVisibility(){
+  const active = !!nxCompassHandler;
   const btn = document.getElementById('nxCompassEnableBtn');
-  if(btn) btn.classList.toggle('hidden', !!nxCompassHandler);
+  if(btn) btn.classList.toggle('hidden', active);
+  const wrap = document.getElementById('nxCompassWrap');
+  if(wrap) wrap.classList.toggle('no-compass', !active);
 }
 function nxCompassStart(silent){
   if(nxCompassHandler) return true;
