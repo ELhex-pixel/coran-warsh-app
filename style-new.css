@@ -1549,24 +1549,6 @@ body.nx .nx-review-list .task-card .task-check .check-mark{width:100%;height:100
 body.nx .nx-review-list .task-card .task-check input:checked + .check-mark{background:linear-gradient(150deg,#F4BA55 0%,#D48F2A 100%);color:#1A2338}
 body.nx.dark .nx-review-list .task-card .task-check{border-color:rgba(255,255,255,.34);background:transparent}
 body.nx.dark .nx-review-list .task-card .task-icon{background:rgba(244,186,85,.16);color:#F0C987}
-.nx-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.nx-pair-card{display:flex;align-items:center;gap:8px;min-width:0;padding:14px 12px;border-radius:22px;border:1px solid transparent;cursor:pointer;text-align:right;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform .15s ease}
-.nx-pair-card:active{transform:scale(.98)}
-.nx-pair-mushaf{background:#FBF3E5;border-color:#F1E3C9;color:#70471F}
-.nx-pair-quiz{background:#E7ECF5;border-color:#D8E0ED;color:#243350}
-.nx-pair-icon{flex:none;display:grid;place-items:center}
-.nx-pair-icon .ic,.nx-pair-icon svg{width:25px;height:25px}
-.nx-pair-icon svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nx-pair-copy{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;line-height:1.35}
-.nx-pair-title{font-size:15.5px;font-weight:700}
-.nx-pair-sub{font-size:11.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nx-pair-chev{flex:none;display:grid;place-items:center;opacity:.55}
-.nx-pair-chev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-body.nx.dark .nx-pair-mushaf{background:#392F20;border-color:#54452C;color:#F0C987}
-body.nx.dark .nx-pair-quiz{background:#232B3A;border-color:#33405A;color:#C9D6F0}
-.nx-ward-more-lead{display:inline-flex;align-items:center;gap:10px;min-width:0}
-.nx-ward-more-bars{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
-body.nx .nx-ward-more summary{font-size:15px;font-weight:700}
 @media(max-width:359px){
   .nx-day-card{padding:16px 12px 12px}
   .nx-day-head{gap:9px}
@@ -1579,15 +1561,9 @@ body.nx .nx-ward-more summary{font-size:15px;font-weight:700}
   .nx-week{gap:4px}
   .nx-week .week-name{font-size:8.6px}
   .nx-week .week-num{font-size:14px}
-  .nx-pair{gap:8px}
-  .nx-pair-card{padding:12px 10px;gap:6px}
-  .nx-pair-title{font-size:14.5px}
-  .nx-pair-icon .ic,.nx-pair-icon svg{width:22px;height:22px}
-  .nx-pair-sub{font-size:10.5px}
-  .nx-pair-chev svg{width:16px;height:16px}
 }
 @media (prefers-reduced-motion: reduce){
-  .nx-day-task,.nx-day-cta,.nx-pair-card,.nx-day-ring-fg{transition:none}
+  .nx-day-task,.nx-day-cta,.nx-day-ring-fg{transition:none}
 }
 body.nx .nx-week .week-day.future .week-dot{background:transparent;border-color:var(--nline)}
 body.nx .nx-week .week-day.missed .week-dot{background:#EFEAE2;border-color:#EFEAE2}

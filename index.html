@@ -1087,37 +1087,6 @@
         </div>
       </div>
 
-      <!-- v62 : cartes jumelées المصحف / الاختبار -->
-      <div class="nx-pair">
-        <button type="button" class="nx-pair-card nx-pair-mushaf" id="wardMushafBtn" onclick="nxOpenMushaf(currentMushafKey())">
-          <span class="nx-pair-icon" aria-hidden="true"><span class="ic ic-quran-open"></span></span>
-          <span class="nx-pair-copy">
-            <span class="nx-pair-title">المصحف</span>
-            <span class="nx-pair-sub" id="wardMushafSub">الأصبهاني</span>
-          </span>
-          <span class="nx-pair-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></span>
-        </button>
-        <button type="button" class="nx-pair-card nx-pair-quiz" id="wardQuiz" onclick="nxOpenQuiz()">
-          <span class="nx-pair-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12.2 2.6 2.6 5.4-5.6"/></svg></span>
-          <span class="nx-pair-copy">
-            <span class="nx-pair-title">الاختبار</span>
-            <span class="nx-pair-sub">اختبر حفظك</span>
-          </span>
-          <span class="nx-pair-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></span>
-        </button>
-      </div>
-
-      <!-- v57 : ancien tableau de bord, replié en bas -->
-      <details class="nx-ward-more" id="wardMore">
-        <summary>
-          <span class="nx-ward-more-lead">
-            <svg class="nx-ward-more-bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6"/><path d="M12 20V4.5"/><path d="M19 20v-9.5"/></svg>
-            <span class="nx-ward-more-title">التقدم والمراجعة</span>
-          </span>
-          <span class="nx-ward-more-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
-        </summary>
-        <div class="nx-ward-more-body">
-
       <!-- v57 : المصحف — bloc des شيوخ (étapes à venir) -->
       <section class="nx-ward-block" id="wardMushaf" aria-labelledby="wardMushafTitle">
         <div class="nx-ward-head">
@@ -1159,6 +1128,23 @@
           </button>
         </div>
       </section>
+      <!-- v57 : الاختبار -->
+      <button type="button" class="nx-ward-quiz" id="wardQuiz" onclick="nxOpenQuiz()">
+        <span class="nx-ward-quiz-icon" aria-hidden="true"><span class="ic ic-hifz ic-lg"></span></span>
+        <span class="nx-ward-quiz-copy">
+          <span class="nx-ward-quiz-title">الاختبار</span>
+          <span class="nx-ward-quiz-sub">اختبر حفظك ومراجعتك: ورد اليوم، جزء كامل، أو ثقافة قرآنية وحديثية</span>
+        </span>
+        <span class="nx-ward-quiz-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+
+      <!-- v57 : ancien tableau de bord, replié en bas -->
+      <details class="nx-ward-more" id="wardMore">
+        <summary>
+          <span class="nx-ward-more-title">التقدم والمراجعة</span>
+          <span class="nx-ward-more-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+        </summary>
+        <div class="nx-ward-more-body">
       <div class="home-hero">
         <div class="home-hero-top">
           <div>
@@ -2151,8 +2137,6 @@ function syncMushafUI(){
   });
   const select=document.getElementById('mushafFullscreenSelect');
   if(select) select.value=k;
-  const sub=document.getElementById('wardMushafSub');
-  if(sub){ const nm=document.querySelector('.nx-ward-mushaf[data-mushaf="'+k+'"] .nx-ward-mushaf-name'); if(nm) sub.textContent = nm.textContent.trim(); }
 }
 function changeMushaf(v){ if(!MUSHAFS[v]) return; state.settings.mushaf=v; saveState(); renderMushaf(); syncMushafUI(); showToast('تم تغيير المصحف'); }
 function setCurrentPage(p, openTab){
@@ -2559,7 +2543,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v62';
+const APP_BUILD='quran-program-v63';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
