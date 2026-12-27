@@ -1317,6 +1317,17 @@
         </div>
       </div>
 
+      <div class="card" id="mushafRecitersCard">
+        <div class="row-between" style="margin-bottom:10px;gap:10px;align-items:flex-start">
+          <div>
+            <h2 style="margin:0">شيوخ هذا المصحف</h2>
+            <div class="muted" id="mushafRecitersSub" style="margin-top:4px;font-size:14px">—</div>
+          </div>
+          <span class="score-pill">5 قرّاء</span>
+        </div>
+        <div class="nx-rec-grid" id="mushafReciters"></div>
+      </div>
+
       <div class="card juz-map-card" id="juzMapCard">
         <div class="row-between" style="margin-bottom:10px;gap:10px;align-items:flex-start">
           <div>
@@ -2492,6 +2503,7 @@ function syncMushafUI(){
   });
   const select=document.getElementById('mushafFullscreenSelect');
   if(select) select.value=k;
+  if(typeof nxMushafRecitersRender==='function') nxMushafRecitersRender();
 }
 function changeMushaf(v){ if(!MUSHAFS[v]) return; state.settings.mushaf=v; saveState(); renderMushaf(); syncMushafUI(); showToast('تم تغيير المصحف'); }
 function setCurrentPage(p, openTab){
@@ -2748,7 +2760,7 @@ function renderMushafChecks(){
   const fullscreenBox=document.getElementById('mushafFullscreenChecks');
   if(fullscreenBox){
     const fullscreenChecks=checks.filter(c=>['t','h','n'].includes(c.field)).map(c=>c.field==='n'?Object.assign({},c,{label:'مراجعة'}):c);
-    fullscreenBox.innerHTML=render(fullscreenChecks,true);
+    fullscreenBox.innerHTML='<button type="button" class="check-chip mushaf-listen-chip" onclick="nxOpenMushafRecitersSheet()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg><span>استماع</span></button>'+render(fullscreenChecks,true);
   }
 }
 function prevPage(){ setCurrentPage(currentPage-1,false); }
@@ -2898,7 +2910,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v77';
+const APP_BUILD='quran-program-v78';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

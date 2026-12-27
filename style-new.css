@@ -1909,3 +1909,10 @@ body.nx.dark .nx-rec-photo{background:#33291C}
 /* ---------- v77 : icône de secours masquée quand la photo est affichée ---------- */
 .nx-rec-ic.has-photo .ic{display:none}
 .nx-rec-ic.has-photo{background:transparent}
+
+/* v78 : réciteurs du mushaf */
+body.mushaf-fullscreen .nx-qp{z-index:110}
+body.nx.mushaf-fullscreen .mushaf-fullscreen-checks .check-chip.mushaf-listen-chip{background:linear-gradient(150deg,#F4BA55 0%,#D48F2A 100%);border-color:transparent;color:#231a0b;height:42px;justify-content:center}
+body.mushaf-fullscreen .mushaf-fullscreen-checks{gap:4px}
+body.mushaf-fullscreen .mushaf-fullscreen-checks .check-chip{padding:8px 8px;gap:6px}
+.mushaf-listen-chip svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

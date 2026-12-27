@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quran-program-v77';
+﻿const CACHE_NAME = 'quran-program-v78';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const ICONS_CACHE = 'quran-islamicons-v1';
@@ -322,6 +322,8 @@ const RECITER_PHOTOS = [
   './reciters/abubakr-shatri.jpg',
   './reciters/ahmad-ajmi.jpg',
   './reciters/ahmad-deeban.jpg',
+  './reciters/ahmed-al-haddad.jpg',
+  './reciters/ahmed-al-maasrawi.jpg',
   './reciters/ali-hudhaifi.jpg',
   './reciters/ali-jaber.jpg',
   './reciters/bandar-baleela.jpg',
@@ -336,9 +338,11 @@ const RECITER_PHOTOS = [
   './reciters/mahmoud-banna.jpg',
   './reciters/mahmoud-husary.jpg',
   './reciters/mishary-alafasy.jpg',
+  './reciters/mnswr-blhaj.jpg',
   './reciters/muhammad-abdulkareem.jpg',
   './reciters/muhammad-ayyub.jpg',
   './reciters/muhammad-iraoui.jpg',
+  './reciters/muhammad-karim-saeed-rajeh.jpg',
   './reciters/muhammad-minshawi.jpg',
   './reciters/muhammad-saayed.jpg',
   './reciters/mustapha-gharbi.jpg',
