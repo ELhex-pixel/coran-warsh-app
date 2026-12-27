@@ -343,12 +343,12 @@ test('adhkar, duas, ruqya and friday texts are all sourced with Dalail/Shamela l
   const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
   const sandbox = {};
   vm.createContext(sandbox);
-  vm.runInContext(app.match(/const NX_ADHKAR = \[[\s\S]*?\n\];/)[0] +
-    app.match(/const NX_ADHKAR_GENERAL = \[[\s\S]*?\n\];/)[0] +
-    app.match(/const NX_DUAS = \[[\s\S]*?\n\];/)[0] +
-    app.match(/const NX_RUQYA = \[[\s\S]*?\n\];/)[0] +
-    app.match(/const NX_FRIDAY = \[[\s\S]*?\n\];/)[0] +
-    '\nthis.data = { NX_ADHKAR, NX_ADHKAR_GENERAL, NX_DUAS, NX_RUQYA, NX_FRIDAY };', sandbox);
+  const sources = ['NX_ADHKAR_CORE', 'NX_ADHKAR_GENERAL', 'NX_DUAS', 'NX_RUQYA', 'NX_FRIDAY', 'NX_EVENING']
+    .map(name => app.match(new RegExp('const ' + name + ' = [\\s\\S]*?\\];'))[0])
+    .join('\n');
+  vm.runInContext(sources +
+    '\nconst NX_ADHKAR = [...NX_ADHKAR_CORE, ...NX_EVENING, ...NX_ADHKAR_GENERAL];' +
+    '\nthis.data = { NX_ADHKAR, NX_DUAS, NX_RUQYA, NX_FRIDAY };', sandbox);
   for (const [name, items] of Object.entries(sandbox.data)) {
     assert.ok(items.length >= 2, `${name} should have entries`);
     for (const [i, it] of items.entries()) {
@@ -359,14 +359,14 @@ test('adhkar, duas, ruqya and friday texts are all sourced with Dalail/Shamela l
     }
   }
   const [morning, evening] = sandbox.data.NX_ADHKAR;
-  assert.equal(sandbox.data.NX_ADHKAR.length, 2, 'الأذكار should contain only morning and evening');
-  assert.equal(sandbox.data.NX_ADHKAR_GENERAL.length, 6);
+  assert.equal(sandbox.data.NX_ADHKAR.length, 14, 'الأذكار should merge all adhkar into one view');
   assert.equal(morning.cat, 'صباح');
   assert.match(morning.text, /وَإِلَيْكَ المَصِيرُ$/);
   assert.match(morning.ref, /3391/);
   assert.equal(evening.cat, 'مساء');
   assert.match(evening.text, /وَإِلَيْكَ النُّشُورُ$/);
   assert.match(evening.ref, /3391/);
+  assert.match(app, /const NX_ADHKAR = \[\.\.\.NX_ADHKAR_CORE, \.\.\.NX_EVENING, \.\.\.NX_ADHKAR_GENERAL\];/);
   assert.match(app, /nx-dua-source[^>]*href="\$\{it\.sourceUrl\}"/);
 });
 
@@ -394,12 +394,17 @@ test('evening adhkar, revelation causes and Quran benefits are all sourced with 
   }
   vm.runInContext(app.match(/const NX_CONTENT_VIEWS = \[[\s\S]*?\n\];/)[0] + '\nthis.NX_CONTENT_VIEWS = NX_CONTENT_VIEWS;', sandbox);
   const keys = sandbox.NX_CONTENT_VIEWS.map(v => v.key);
-  for (const key of ['evening', 'adhkar-general', 'revelation', 'benefits']) {
+  for (const key of ['revelation', 'benefits']) {
     assert.ok(keys.includes(key), `content view ${key} should be registered`);
     assert.match(app, new RegExp(`'${key}'`));
     assert.match(html, new RegExp(`nxGo\\('content',\\{view:'${key}'\\}\\)`));
   }
-  assert.match(app, /out\.contentView = \[[^\]]*'evening'[^\]]*'adhkar-general'[^\]]*'revelation'[^\]]*'benefits'/);
+  for (const removed of ['evening', 'adhkar-general']) {
+    assert.ok(!keys.includes(removed), `separate ${removed} view should be removed`);
+    assert.doesNotMatch(html, new RegExp(`nxGo\\('content',\\{view:'${removed}'\\}\\)`));
+  }
+  assert.match(app, /out\.contentView = \['adhkar','dua','ruqya','friday','revelation','benefits','tasbih','live','library'\]/);
+  assert.match(app, /const NX_ADHKAR = \[\.\.\.NX_ADHKAR_CORE, \.\.\.NX_EVENING, \.\.\.NX_ADHKAR_GENERAL\];/);
   for (const [name, items] of Object.entries({
     NX_EVENING: sandbox.NX_EVENING,
     NX_REVELATION: sandbox.NX_REVELATION,
@@ -422,10 +427,15 @@ test('evening adhkar, revelation causes and Quran benefits are all sourced with 
   assert.match(app, /class="nx-dua-extra"/);
   assert.match(app, /it\.quranUrl \? `<a class="nx-dua-source"/);
   const normalize = loadPrayerNormalizer();
-  for (const key of ['evening', 'adhkar-general', 'revelation', 'benefits']) {
+  for (const key of ['revelation', 'benefits']) {
     const state = { nx: { contentView: key } };
     normalize(state);
     assert.equal(state.nx.contentView, key);
+  }
+  for (const oldKey of ['evening', 'adhkar-general']) {
+    const state = { nx: { contentView: oldKey } };
+    normalize(state);
+    assert.equal(state.nx.contentView, 'adhkar', `${oldKey} should fall back to adhkar`);
   }
 });
 
