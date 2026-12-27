@@ -982,3 +982,64 @@ test('bottom nav becomes translucent only on the prayers screen (v65)', () => {
   const at = css.indexOf("/* ---------- v65 : barre du bas translucide");
   assert.ok(at > css.indexOf('body.nx.dark .tabs{'), 'v65 rules must override the base nav rules');
 });
+
+test('general quiz bank is enriched with dalail sources (v66)', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const bankMatch = html.match(/const GENERAL_QUIZ = (\[[\s\S]*?\n\]);/);
+  assert.ok(bankMatch, 'general quiz question bank should exist');
+  const questions = vm.runInNewContext(bankMatch[1]);
+  const count = (topic) => questions.filter(question => question.topic === topic).length;
+  assert.equal(questions.length, 84);
+  assert.equal(count('surahs'), 20);
+  assert.equal(count('ayahs'), 24);
+  assert.equal(count('stories'), 16);
+  assert.equal(count('hadith'), 24);
+  assert.equal(new Set(questions.map(question => question.q)).size, questions.length);
+  const dalail = questions.filter(question => question.sourceUrl.startsWith('https://chat.dalail.ai/'));
+  assert.ok(dalail.length >= 50, 'at least 50 questions must cite dalail');
+  for(const question of questions){
+    assert.ok(Array.isArray(question.options) && question.options.length === 4, question.q);
+    assert.equal(new Set(question.options).size, 4, question.q);
+    assert.ok(question.options.includes(question.answer), question.q);
+    assert.match(question.sourceUrl, /^https:\/\//, question.q);
+  }
+  const mushaf = dalail.filter(question => question.sourceUrl.startsWith('https://chat.dalail.ai/mushaf/page/'));
+  const library = dalail.filter(question => /^https:\/\/chat\.dalail\.ai\/library\/sh\/\d+\/page\/\d+\?page_id=\d+$/.test(question.sourceUrl));
+  assert.equal(mushaf.length + library.length, dalail.length);
+  assert.ok(library.length >= 14, 'new hadith questions cite dalail library pages');
+  const surahPages = {
+    'القرآن الكريم — البقرة 2:43': 7, 'القرآن الكريم — البقرة 2:153': 23, 'القرآن الكريم — الكافرون 109:6': 603,
+    'القرآن الكريم — الكوثر 108:1': 602, 'القرآن الكريم — النصر 110:1': 603, 'القرآن الكريم — المسد 111:1': 603,
+    'القرآن الكريم — التكاثر 102:1': 600, 'القرآن الكريم — الفيل 105:1': 601, 'القرآن الكريم — الماعون 107:1': 602,
+    'القرآن الكريم — الناس 114:1': 604, 'القرآن الكريم — الشرح 94:6': 596, 'القرآن الكريم — الحجر 15:9': 262,
+    'القرآن الكريم — الذاريات 51:56': 523, 'القرآن الكريم — طه 20:114': 320, 'القرآن الكريم — الطلاق 65:2': 558,
+    'القرآن الكريم — الصافات 37:142': 451, 'القرآن الكريم — النمل 27:16': 378, 'القرآن الكريم — الأنبياء 21:83': 329,
+    'القرآن الكريم — آل عمران 3:38': 55, 'القرآن الكريم — البقرة 2:251': 41, 'القرآن الكريم — الشعراء 26:32': 368,
+    'القرآن الكريم — مريم 19:25': 306, 'القرآن الكريم — القصص 28:76': 394, 'القرآن الكريم — الأعراف 7:73': 159,
+    'القرآن الكريم — البقرة 2:127': 20
+  };
+  for(const [source, page] of Object.entries(surahPages)){
+    const question = questions.find(item => item.source === source);
+    assert.ok(question, source + ' should exist');
+    assert.equal(question.sourceUrl, 'https://chat.dalail.ai/mushaf/page/' + page, source);
+    assert.ok(question.passage && question.passage.length > 0, source);
+  }
+  const surahMeta = {
+    'دلائل — بيانات سورة البقرة': 2, 'دلائل — بيانات سورة آل عمران': 50, 'دلائل — بيانات سورة الأنعام': 128,
+    'دلائل — بيانات سورة العلق': 597, 'دلائل — بيانات سورة النصر': 603, 'دلائل — بيانات سورة الكوثر': 602,
+    'دلائل — بيانات سورة يس': 440, 'دلائل — بيانات سورة الكهف': 293, 'دلائل — بيانات سورة الملك': 562,
+    'دلائل — بيانات سورة مريم': 305, 'دلائل — بيانات سورة المجادلة': 542, 'دلائل — بيانات سورة الحديد': 537,
+    'دلائل — بيانات سورة المدثر': 575
+  };
+  for(const [source, page] of Object.entries(surahMeta)){
+    const question = questions.find(item => item.source === source);
+    assert.ok(question, source + ' should exist');
+    assert.equal(question.sourceUrl, 'https://chat.dalail.ai/mushaf/page/' + page, source);
+    assert.ok(!question.passage, source + ' is a metadata question');
+  }
+  const hadithCounts = {'صحيح مسلم (223، التركية)':1,'صحيح مسلم (47، التركية)':1,'صحيح مسلم (482، التركية)':1,'صحيح مسلم (1955، التركية)':1,'صحيح مسلم (2137، التركية)':1,'سنن الترمذي (1956، ت شاكر)':1,'صحيح البخاري (6011، ط السلطانية)':1};
+  for(const [source, n] of Object.entries(hadithCounts)){
+    assert.equal(questions.filter(item => item.source === source).length, n, source);
+  }
+  assert.equal(html.indexOf("const APP_BUILD='quran-program-v66';") > 0, true);
+});
