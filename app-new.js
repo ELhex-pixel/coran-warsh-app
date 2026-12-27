@@ -2523,6 +2523,8 @@ function nxWarshKey(e){
   if(e.key !== 'Escape') return;
   const ov = document.getElementById('nxWarsh');
   if(!ov || ov.classList.contains('hidden')) return;
+  const rd = document.getElementById('nxWarshReads');
+  if(rd && !rd.classList.contains('hidden')){ nxWarshReadsClose(); return; }
   const idx = document.getElementById('nxWarshIndex');
   if(idx && !idx.classList.contains('hidden')) nxWarshIndexClose();
   else nxWarshClose();
@@ -2530,10 +2532,12 @@ function nxWarshKey(e){
 async function nxWarshOpen(sura){
   const ov = document.getElementById('nxWarsh');
   if(!ov) return;
+  if(nxQCur && nxQAudio && !nxQAudio.paused) nxQuranStop();
   if(!nxWarshKeyBound){ document.addEventListener('keydown', nxWarshKey); nxWarshKeyBound = true; }
   ov.classList.remove('hidden');
   document.body.classList.add('nx-warsh-open');
   nxWarshIndexClose();
+  nxWarshReadsClose();
   if(!nxWarshList) nxWarshSetState(true, 'جارٍ تحميل نص المصحف…');
   try{
     await nxWarshLoad();
@@ -2544,7 +2548,7 @@ async function nxWarshOpen(sura){
   const wanted = Number(sura) || Number(state.nx.warshSura) || 1;
   nxWarshShow(nxWarshSuraByNo(wanted) ? wanted : 1);
 }
-function nxWarshShow(no){
+function nxWarshShow(no, opts){
   const s = nxWarshSuraByNo(no);
   if(!s) return;
   nxWarshCur = s.no;
@@ -2580,6 +2584,7 @@ function nxWarshShow(no){
   nxWarshMarkIndex();
   const sc = document.getElementById('nxWarshScroll');
   if(sc) sc.scrollTop = 0;
+  nxWarshAudioOnShow(s.no, opts);
 }
 function nxWarshBar(show){
   const bar = document.getElementById('nxWarshBar');
@@ -2609,6 +2614,7 @@ function nxWarshPick(ayaNo){
   if(prev) prev.disabled = no <= Number(s.ayat[0].aya_no);
   const next = document.getElementById('nxWarshAyaNext');
   if(next) next.disabled = no >= Number(s.ayat[s.ayat.length - 1].aya_no);
+  nxWarshAudioFollow(no);
 }
 function nxWarshAyahKey(e, ayaNo){
   if(e.key !== 'Enter' && e.key !== ' ') return;
@@ -2671,6 +2677,7 @@ function nxWarshIndexToggle(){
   const p = document.getElementById('nxWarshIndex');
   if(!p || !nxWarshList) return;
   if(p.classList.contains('hidden')){
+    nxWarshReadsClose();
     nxWarshMarkIndex();
     p.classList.remove('hidden');
     const cur = p.querySelector('.nx-warsh-su.is-cur');
@@ -2692,4 +2699,328 @@ function nxWarshClose(){
   ov.classList.remove('nx-warsh-sel');
   document.body.classList.remove('nx-warsh-open');
   nxWarshSel = 0;
+  nxWarshAudioStop();
+  nxWarshReadsClose();
+}
+
+/* ---------- v70 : تلاوة المصحف النصي (ورش) — توقيت الآيات عبر mp3quran.net ---------- */
+const NX_WARSH_TIMING_API = 'https://www.mp3quran.net/api/v3/ayat_timing';
+const NX_WARSH_AUDIO_READS = [
+  {id:14,name:'القارئ ياسين',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/yassen-jazairi/r1/'},
+  {id:16,name:'العيون الكوشي',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/laayoun-kouchi/r1/'},
+  {id:26,name:'رشيد إفراد',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/rachid-ifrad/r1/'},
+  {id:27,name:'رشيد بلعالية',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/rachid-belalia/r1/'},
+  {id:52,name:'عبدالباسط عبدالصمد',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r2/'},
+  {id:80,name:'عمر القزابري',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/omar-kazabri/r1/'},
+  {id:104,name:'محمد الأيراوي',riwaya:'ورش عن نافع من طريق الأزرق',server:'https://cdn.mp3quran.net/audio/muhammad-iraoui/r1/'},
+  {id:120,name:'محمود خليل الحصري',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/mahmoud-husary/r3/'},
+  {id:134,name:'محمد سايد',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/muhammad-saayed/r1/'},
+  {id:178,name:'إبراهيم الدوسري',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/ibrahim-dosari/r1/'},
+  {id:210,name:'محمد عبدالكريم',riwaya:'ورش عن نافع من طريق أبي بكر الأصبهاني',server:'https://cdn.mp3quran.net/audio/muhammad-abdulkareem/r2/'},
+  {id:264,name:'يونس اسويلص',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/younes-souilass/r1/'},
+  {id:301,name:'أحمد ديبان',riwaya:'ورش عن نافع من طريق الأزرق',server:'https://cdn.mp3quran.net/audio/ahmad-deeban/r7/'},
+  {id:317,name:'هشام الهراز',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/hicham-lharraz/r1/'},
+  {id:319,name:'عبدالعزيز سحيم',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/abdelaziz-sheim/r1/'},
+  {id:10920,name:'عبد المجيب بنكيران',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/abdelmoujib-benkirane/r1/'},
+  {id:10926,name:'مصطفى غربي',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/mustapha-gharbi/r1/'}
+];
+NX_WARSH_AUDIO_READS.forEach(r=>{ const base = NX_QURAN_RECITERS.find(q=>q.server === r.server); if(base && base.surahs) r.surahs = base.surahs; });
+let nxWAudio = null;
+let nxWA = { read: 0, surah: 0, loaded: false, loading: false, timing: null, cur: 0, pendingSeek: null, startAya: 0 };
+const nxWTimingCache = new Map();
+
+function nxWarshReadById(id){ return NX_WARSH_AUDIO_READS.find(r=>r.id === Number(id)) || null; }
+function nxWarshReadId(){
+  const id = Number(state.nx.warshRead);
+  return nxWarshReadById(id) ? id : NX_WARSH_AUDIO_READS[0].id;
+}
+function nxWarshReadHasSurah(r, no){ return !!r && (!r.surahs || r.surahs.indexOf(Number(no)) >= 0); }
+function nxWarshReadNextSurah(r, no){
+  const n = Number(no);
+  if(!r) return null;
+  if(!r.surahs) return n < 114 ? n + 1 : null;
+  for(const s of r.surahs){ if(s > n) return s; }
+  return null;
+}
+function nxWarshSuraName(no){
+  const s = nxWarshSuraByNo(no);
+  return s ? s.name : ('سورة ' + no);
+}
+function nxWarshTiming(readId, surah){
+  const key = readId + ':' + surah;
+  if(nxWTimingCache.has(key)) return Promise.resolve(nxWTimingCache.get(key));
+  const url = NX_WARSH_TIMING_API + '?surah=' + Number(surah) + '&read=' + Number(readId);
+  return fetch(url)
+    .then(res=>{ if(!res.ok) throw new Error('timing ' + res.status); return res.json(); })
+    .then(data=>{
+      const list = (Array.isArray(data) ? data : [])
+        .map(x=>({a: Number(x && x.ayah), s: Number(x && x.start_time) / 1000, e: Number(x && x.end_time) / 1000}))
+        .filter(x=>x.a >= 1 && isFinite(x.s) && isFinite(x.e))
+        .sort((p, q)=>p.a - q.a);
+      nxWTimingCache.set(key, list);
+      return list;
+    })
+    .catch(()=>[]);
+}
+function nxWarshTimingAyah(list, t){
+  if(!list || !list.length || t < list[0].s) return 0;
+  let lo = 0, hi = list.length - 1, ans = 0;
+  while(lo <= hi){
+    const m = (lo + hi) >> 1;
+    if(list[m].s <= t){ ans = m; lo = m + 1; }
+    else hi = m - 1;
+  }
+  return list[ans].a;
+}
+function nxWarshAudioEl(){
+  if(nxWAudio) return nxWAudio;
+  const a = new Audio();
+  a.preload = 'metadata';
+  a.addEventListener('timeupdate', nxWarshAudioTick);
+  a.addEventListener('durationchange', nxWarshAudioPaintTime);
+  a.addEventListener('loadedmetadata', nxWarshAudioMeta);
+  a.addEventListener('play', nxWarshAudioPaintState);
+  a.addEventListener('pause', nxWarshAudioPaintState);
+  a.addEventListener('playing', ()=>{ nxWA.loading = false; nxWarshAudioPaintState(); });
+  a.addEventListener('waiting', ()=>{ if(nxWA.loaded){ nxWA.loading = true; nxWarshAudioPaintState(); } });
+  a.addEventListener('canplay', ()=>{ nxWA.loading = false; nxWarshAudioPaintState(); });
+  a.addEventListener('ended', nxWarshAudioEnded);
+  a.addEventListener('error', ()=>{
+    if(!nxWA.loaded) return;
+    nxWarshAudioStop();
+    showToast('تعذّر تشغيل التلاوة — تحقق من اتصالك بالإنترنت');
+  });
+  nxWarshMediaSession();
+  nxWAudio = a;
+  return a;
+}
+function nxWarshAudioSeekTo(sec){
+  const a = nxWAudio;
+  if(!a || !nxWA.loaded) return;
+  const s = Math.max(0, Number(sec) || 0);
+  if(a.readyState >= 1){ try{ a.currentTime = s; }catch(e){} nxWA.pendingSeek = null; }
+  else nxWA.pendingSeek = s;
+  nxWarshAudioPaintTime();
+}
+function nxWarshAudioMeta(){
+  const a = nxWAudio;
+  if(a && nxWA.pendingSeek != null){ try{ a.currentTime = nxWA.pendingSeek; }catch(e){} nxWA.pendingSeek = null; }
+  nxWarshAudioPaintTime();
+}
+function nxWarshAudioPaintTime(){
+  const a = nxWAudio;
+  const on = !!(a && nxWA.loaded);
+  const t = on ? a.currentTime : 0;
+  const d = on && isFinite(a.duration) ? a.duration : 0;
+  const pct = d ? Math.max(0, Math.min(100, t / d * 100)) : 0;
+  const fill = document.getElementById('nxWarshApFill');
+  if(fill) fill.style.width = pct.toFixed(2) + '%';
+  const tm = document.getElementById('nxWarshApTime');
+  if(tm) tm.textContent = d ? (nxFmtTime(t) + ' / ' + nxFmtTime(d)) : '0:00';
+  const pr = document.getElementById('nxWarshApProg');
+  if(pr) pr.setAttribute('aria-valuenow', String(Math.round(pct)));
+}
+function nxWarshAudioPaintState(){
+  const a = nxWAudio;
+  const playing = !!(a && nxWA.loaded && a.src && !a.paused && !a.ended);
+  const bar = document.getElementById('nxWarshAp');
+  if(bar) bar.classList.toggle('is-loading', !!(nxWA.loaded && nxWA.loading));
+  const btn = document.getElementById('nxWarshApPlay');
+  if(btn){
+    btn.innerHTML = playing ? NX_Q_SVG_PAUSE : NX_Q_SVG_PLAY;
+    btn.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل التلاوة');
+    btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+  }
+  const nm = document.getElementById('nxWarshApRecName');
+  if(nm){ const r = nxWarshReadById(nxWA.read || nxWarshReadId()); if(r) nm.textContent = r.name; }
+  if('mediaSession' in navigator && nxWA.loaded){ try{ navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'; }catch(e){} }
+}
+function nxWarshRecAyah(no){
+  const box = document.getElementById('nxWarshText');
+  const next = Number(no) || 0;
+  if(box && next !== nxWA.cur){ const p = box.querySelector('.nx-ayah.is-rec'); if(p) p.classList.remove('is-rec'); }
+  nxWA.cur = next;
+  if(!box || !next) return;
+  const el = box.querySelector('.nx-ayah[data-aya="' + next + '"]');
+  if(el && !el.classList.contains('is-rec')){
+    el.classList.add('is-rec');
+    if(el.scrollIntoView) el.scrollIntoView({block: 'center', behavior: 'smooth'});
+  }
+}
+function nxWarshAudioTick(){
+  const a = nxWAudio;
+  if(!a || !nxWA.loaded) return;
+  nxWarshAudioPaintTime();
+  if(nxWA.timing && nxWA.timing.length){
+    const cur = nxWarshTimingAyah(nxWA.timing, a.currentTime);
+    if(cur !== nxWA.cur) nxWarshRecAyah(cur);
+  }
+}
+function nxWarshAudioLoad(readId, surah, autoplay, startAya){
+  const r = nxWarshReadById(readId);
+  const no = Number(surah);
+  if(!r) return false;
+  if(!nxWarshReadHasSurah(r, no)){ showToast('سورة ' + nxWarshSuraName(no) + ' غير متوفرة لدى ' + r.name); return false; }
+  if(navigator.onLine === false){ showToast('التلاوة تحتاج اتصالاً بالإنترنت'); return false; }
+  if(nxQCur) nxQuranStop();
+  const a = nxWarshAudioEl();
+  nxWA.read = r.id; nxWA.surah = no; nxWA.loaded = true; nxWA.loading = true; nxWA.timing = null; nxWA.pendingSeek = null;
+  nxWA.startAya = Number(startAya) > 1 ? Number(startAya) : 0;
+  state.nx.warshRead = r.id; saveState();
+  nxWarshRecAyah(0);
+  try{ a.pause(); }catch(e){}
+  a.src = r.server + String(no).padStart(3, '0') + '.mp3';
+  nxWarshMediaSet(r, no);
+  nxWarshAudioPaintState();
+  nxWarshAudioPaintTime();
+  nxWarshTiming(r.id, no).then(list=>{
+    if(!nxWA.loaded || nxWA.read !== r.id || nxWA.surah !== no) return;
+    nxWA.timing = list;
+    if(nxWA.startAya){
+      const hit = list.find(x=>x.a === nxWA.startAya);
+      nxWA.startAya = 0;
+      if(hit) nxWarshAudioSeekTo(hit.s);
+    }
+    nxWarshAudioTick();
+  });
+  if(autoplay){
+    const p = a.play();
+    if(p && typeof p.catch === 'function') p.catch(err=>{
+      if(err && err.name === 'AbortError') return;
+      if(nxWA.read === r.id && nxWA.surah === no){ nxWA.loading = false; nxWarshAudioPaintState(); showToast('تعذّر تشغيل التلاوة — تحقق من اتصالك بالإنترنت'); }
+    });
+  } else {
+    nxWA.loading = false;
+    nxWarshAudioPaintState();
+  }
+  return true;
+}
+function nxWarshAudioToggle(){
+  if(nxWA.loading) return;
+  const readId = nxWarshReadId();
+  const surah = nxWarshCur || 1;
+  const a = nxWarshAudioEl();
+  if(!nxWA.loaded || nxWA.surah !== surah || nxWA.read !== readId){
+    nxWarshAudioLoad(readId, surah, true, nxWarshSel);
+    return;
+  }
+  if(a.paused || a.ended){
+    if(a.ended) nxWarshAudioSeekTo(0);
+    const p = a.play();
+    if(p && typeof p.catch === 'function') p.catch(err=>{
+      if(err && err.name === 'AbortError') return;
+      nxWarshAudioPaintState();
+      showToast('تعذّر تشغيل التلاوة — تحقق من اتصالك بالإنترنت');
+    });
+  } else {
+    a.pause();
+  }
+}
+function nxWarshAudioStop(){
+  nxWA.loaded = false; nxWA.loading = false; nxWA.timing = null; nxWA.pendingSeek = null; nxWA.startAya = 0; nxWA.surah = 0;
+  const a = nxWAudio;
+  if(a){ try{ a.pause(); a.removeAttribute('src'); a.load(); }catch(e){} }
+  nxWarshRecAyah(0);
+  nxWarshAudioPaintState();
+  nxWarshAudioPaintTime();
+  if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; }catch(e){} }
+}
+function nxWarshAudioEnded(){
+  if(!nxWA.loaded) return;
+  const r = nxWarshReadById(nxWA.read);
+  const next = nxWarshReadNextSurah(r, nxWA.surah);
+  if(next){ nxWarshShow(next, {autoplay: true}); return; }
+  nxWarshAudioPaintState();
+  nxWarshAudioPaintTime();
+}
+function nxWarshAudioOnShow(no, opts){
+  const wasPlaying = !!(nxWAudio && nxWA.loaded && !nxWAudio.paused && !nxWAudio.ended);
+  if(!nxWA.loaded){ nxWarshAudioPaintState(); return; }
+  if(nxWA.surah === no) return;
+  const readId = nxWA.read || nxWarshReadId();
+  const wantPlay = wasPlaying || !!(opts && opts.autoplay);
+  if(!nxWarshAudioLoad(readId, no, wantPlay, 0)) nxWarshAudioStop();
+}
+function nxWarshAudioFollow(ayaNo){
+  if(!nxWA.loaded || nxWA.surah !== nxWarshCur) return;
+  const no = Number(ayaNo);
+  if(nxWA.timing){
+    const hit = nxWA.timing.find(x=>x.a === no);
+    if(hit){ nxWarshAudioSeekTo(hit.s); nxWarshAudioTick(); }
+  } else {
+    nxWA.startAya = no;
+  }
+}
+function nxWarshAudioSeekEv(e){
+  const a = nxWAudio;
+  if(!a || !nxWA.loaded || !isFinite(a.duration) || a.duration <= 0) return;
+  const tr = document.getElementById('nxWarshApProg');
+  if(!tr) return;
+  const rect = tr.getBoundingClientRect();
+  if(!(rect.width > 0)) return;
+  const x = e && typeof e.clientX === 'number' ? e.clientX : 0;
+  const ratio = Math.max(0, Math.min(1, (rect.right - x) / rect.width));
+  nxWarshAudioSeekTo(ratio * a.duration);
+  nxWarshAudioTick();
+}
+function nxWarshReadsRender(){
+  const list = document.getElementById('nxWarshReadsList');
+  if(!list) return;
+  const cur = nxWarshReadId();
+  list.innerHTML = NX_WARSH_AUDIO_READS.map((r, i)=>{
+    const on = r.id === cur;
+    const na = !nxWarshReadHasSurah(r, nxWarshCur);
+    return '<button type="button" class="nx-warsh-su nx-warsh-rd' + (on ? ' is-cur' : '') + (na ? ' is-na' : '') + '" data-read="' + r.id + '" onclick="nxWarshPickRead(' + r.id + ')">' +
+      '<span class="nx-warsh-su-num">' + (i + 1) + '</span>' +
+      '<span class="nx-warsh-su-main"><span class="nx-warsh-su-name">' + nxEsc(r.name) + '</span><span class="nx-warsh-su-sub">' + nxEsc(nxReciterSub(r)) + '</span></span>' +
+      (na ? '<span class="nx-warsh-na">غير متاحة</span>' : '') +
+      '<svg class="nx-warsh-su-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
+    '</button>';
+  }).join('');
+  const tot = document.getElementById('nxWarshReadsTotal');
+  if(tot) tot.textContent = NX_WARSH_AUDIO_READS.length + ' قارئاً • مع توقيت الآيات';
+}
+function nxWarshReadsOpen(){
+  const p = document.getElementById('nxWarshReads');
+  if(!p) return;
+  nxWarshIndexClose();
+  nxWarshReadsRender();
+  p.classList.remove('hidden');
+  const cur = p.querySelector('.nx-warsh-rd.is-cur');
+  if(cur && cur.scrollIntoView) cur.scrollIntoView({block: 'center'});
+}
+function nxWarshReadsClose(){
+  const p = document.getElementById('nxWarshReads');
+  if(p) p.classList.add('hidden');
+}
+function nxWarshPickRead(id){
+  const r = nxWarshReadById(id);
+  if(!r) return;
+  nxWarshReadsClose();
+  const surah = nxWarshCur || 1;
+  if(!nxWarshReadHasSurah(r, surah)){ showToast('سورة ' + nxWarshSuraName(surah) + ' غير متوفرة لدى ' + r.name); return; }
+  if(nxWA.read === r.id && nxWA.loaded && nxWA.surah === surah) return;
+  nxWarshAudioLoad(r.id, surah, true, nxWarshSel);
+}
+function nxWarshMediaSet(r, surah){
+  if(!('mediaSession' in navigator)) return;
+  try{
+    if(typeof MediaMetadata === 'function'){
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: 'سورة ' + nxWarshSuraName(surah),
+        artist: r.name,
+        album: 'القرآن الكريم — رواية ورش عن نافع'
+      });
+    }
+  }catch(e){}
+}
+function nxWarshMediaSession(){
+  if(!('mediaSession' in navigator)) return;
+  const set = (k, fn)=>{ try{ navigator.mediaSession.setActionHandler(k, fn); }catch(e){} };
+  set('play', ()=>{ if(nxWA.loaded && nxWAudio){ const p = nxWAudio.play(); if(p && typeof p.catch === 'function') p.catch(()=>{}); } });
+  set('pause', ()=>{ if(nxWAudio) nxWAudio.pause(); });
+  set('stop', ()=>{ nxWarshAudioStop(); });
+  set('previoustrack', ()=>{ if(nxWA.loaded) nxWarshStep(-1); });
+  set('nexttrack', ()=>{ if(nxWA.loaded) nxWarshStep(1); });
+  set('seekto', ev=>{ if(ev && ev.seekTime != null) nxWarshAudioSeekTo(ev.seekTime); });
 }

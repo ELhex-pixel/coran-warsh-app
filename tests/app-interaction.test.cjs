@@ -1183,3 +1183,80 @@ test('Warsh text mushaf ships local KFGQPC warsh data and font with verbatim cli
   assert.ok(!/warsh\//.test(assetsBlock), 'warsh assets stay out of the versioned ASSETS precache');
   assert.match(html, /const APP_BUILD='quran-program-v\d+';/);
 });
+
+test('Warsh text mushaf audio: 17 Warsh reads with ayah timings (mp3quran), play/pause, reciter and surah choice (v70)', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+
+  assert.ok(app.includes("const NX_WARSH_TIMING_API = 'https://www.mp3quran.net/api/v3/ayat_timing';"));
+  const block = app.slice(app.indexOf('const NX_WARSH_AUDIO_READS = ['), app.indexOf('];', app.indexOf('const NX_WARSH_AUDIO_READS = [')));
+  const reads = [];
+  for(const m of block.matchAll(/\{id:(\d+),name:'([^']+)',riwaya:'([^']+)',server:'([^']+)'\}/g)) reads.push({id: Number(m[1]), name: m[2], riwaya: m[3], server: m[4]});
+  const expected = [
+    {id: 14, name: 'القارئ ياسين', riwaya: 'ورش عن نافع', server: 'https://cdn.mp3quran.net/audio/yassen-jazairi/r1/'},
+    {id: 16, name: 'العيون الكوشي', riwaya: 'ورش عن نافع', server: 'https://cdn.mp3quran.net/audio/laayoun-kouchi/r1/'},
+    {id: 26, name: 'رشيد إفراد', riwaya: 'ورش عن نافع', server: 'https://cdn.mp3quran.net/audio/rachid-ifrad/r1/'},
+    {id: 27, name: 'رشيد بلعالية', riwaya: 'ورش عن نافع', server: 'https://cdn.mp3quran.net/audio/rachid-belalia/r1/'},
+    {id: 52, name: 'عبدالباسط عبدالصمد', riwaya: 'ورش عن نافع', server: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r2/'},
+    {id: 80, name: 'عمر القزابري', riwaya: 'ورش عن نافع', server: 'https://cdn.mp3quran.net/audio/omar-kazabri/r1/'},
+    {id: 104, name: 'محمد الأيراوي', riwaya: 'ورش عن نافع من طريق الأزرق', server: 'https://cdn.mp3quran.net/audio/muhammad-iraoui/r1/'},
+    {id: 120, name: 'محمود خليل الحصري', riwaya: 'ورش عن نافع', server: 'https://cdn.mp3quran.net/audio/mahmoud-husary/r3/'},
+    {id: 134, name: 'محمد سايد', riwaya: 'ورش عن نافع', server: 'https://cdn.mp3quran.net/audio/muhammad-saayed/r1/'},
+    {id: 178, name: 'إبراهيم الدوسري', riwaya: 'ورش عن نافع', server: 'https://cdn.mp3quran.net/audio/ibrahim-dosari/r1/'},
+    {id: 210, name: 'محمد عبدالكريم', riwaya: 'ورش عن نافع من طريق أبي بكر الأصبهاني', server: 'https://cdn.mp3quran.net/audio/muhammad-abdulkareem/r2/'},
+    {id: 264, name: 'يونس اسويلص', riwaya: 'ورش عن نافع', server: 'https://cdn.mp3quran.net/audio/younes-souilass/r1/'},
+    {id: 301, name: 'أحمد ديبان', riwaya: 'ورش عن نافع من طريق الأزرق', server: 'https://cdn.mp3quran.net/audio/ahmad-deeban/r7/'},
+    {id: 317, name: 'هشام الهراز', riwaya: 'ورش عن نافع', server: 'https://cdn.mp3quran.net/audio/hicham-lharraz/r1/'},
+    {id: 319, name: 'عبدالعزيز سحيم', riwaya: 'ورش عن نافع', server: 'https://cdn.mp3quran.net/audio/abdelaziz-sheim/r1/'},
+    {id: 10920, name: 'عبد المجيب بنكيران', riwaya: 'ورش عن نافع', server: 'https://cdn.mp3quran.net/audio/abdelmoujib-benkirane/r1/'},
+    {id: 10926, name: 'مصطفى غربي', riwaya: 'ورش عن نافع', server: 'https://cdn.mp3quran.net/audio/mustapha-gharbi/r1/'}
+  ];
+  assert.deepEqual(reads, expected);
+  assert.equal(new Set(reads.map(r=>r.server)).size, 17);
+  const v68 = app.slice(app.indexOf('const NX_QURAN_RECITERS = ['), app.indexOf('const NX_QURAN_ALL_SURAHS'));
+  const v68Lines = v68.split('\n').filter(l=>l.includes('{id:'));
+  const surahCountFor = (server) => {
+    const line = v68Lines.find(l=>l.includes("server:'" + server + "'"));
+    if(!line) return null;
+    const m = line.match(/surahs:\[([^\]]+)\]/);
+    return m ? m[1].split(',').length : 114;
+  };
+  const counts = {};
+  for(const r of reads) counts[r.id] = surahCountFor(r.server);
+  assert.deepEqual(counts, {14: 114, 16: 114, 26: 47, 27: 114, 52: 114, 80: 114, 104: 111, 120: 114, 134: 114, 178: 114, 210: 114, 264: 65, 301: 114, 317: 113, 319: 16, 10920: 114, 10926: 114});
+  assert.ok(app.includes('NX_WARSH_AUDIO_READS.forEach(r=>{ const base = NX_QURAN_RECITERS.find(q=>q.server === r.server); if(base && base.surahs) r.surahs = base.surahs; });'));
+
+  assert.ok(app.includes("const url = NX_WARSH_TIMING_API + '?surah=' + Number(surah) + '&read=' + Number(readId);"));
+  assert.ok(app.includes('const list = (Array.isArray(data) ? data : [])'));
+  assert.match(app, /\.filter\(x=>x\.a >= 1 && isFinite\(x\.s\) && isFinite\(x\.e\)\)/);
+  assert.ok(app.includes("a.src = r.server + String(no).padStart(3, '0') + '.mp3';"));
+  for(const fn of ['nxWarshReadById', 'nxWarshReadId', 'nxWarshReadHasSurah', 'nxWarshReadNextSurah', 'nxWarshTiming', 'nxWarshTimingAyah', 'nxWarshAudioEl', 'nxWarshAudioSeekTo', 'nxWarshAudioMeta', 'nxWarshAudioPaintTime', 'nxWarshAudioPaintState', 'nxWarshRecAyah', 'nxWarshAudioTick', 'nxWarshAudioLoad', 'nxWarshAudioToggle', 'nxWarshAudioStop', 'nxWarshAudioEnded', 'nxWarshAudioOnShow', 'nxWarshAudioFollow', 'nxWarshAudioSeekEv', 'nxWarshReadsRender', 'nxWarshReadsOpen', 'nxWarshReadsClose', 'nxWarshPickRead', 'nxWarshMediaSet', 'nxWarshMediaSession']){
+    assert.ok(new RegExp('function ' + fn + '\\(').test(app), fn + ' should exist');
+  }
+  assert.match(app, /function nxWarshShow\(no, opts\)\{/);
+  assert.ok(app.includes('  nxWarshAudioOnShow(s.no, opts);'));
+  assert.ok(app.includes('  nxWarshAudioFollow(no);'));
+  assert.ok(app.includes("if(rd && !rd.classList.contains('hidden')){ nxWarshReadsClose(); return; }"));
+  assert.ok(app.includes('  nxWarshSel = 0;\n  nxWarshAudioStop();\n  nxWarshReadsClose();\n}'));
+  assert.ok(app.includes('  if(nxQCur && nxQAudio && !nxQAudio.paused) nxQuranStop();'));
+  assert.ok(app.includes("if(next){ nxWarshShow(next, {autoplay: true}); return; }"));
+  assert.ok(app.includes("if(!nxWarshAudioLoad(readId, no, wantPlay, 0)) nxWarshAudioStop();"));
+  const v69 = app.slice(app.indexOf('const NX_WARSH_DATA_URL'));
+  assert.ok(!/SURAHS/.test(v69), 'Warsh reader must not reuse the Hafs SURAHS table');
+  const v70 = app.slice(app.indexOf('const NX_WARSH_TIMING_API'));
+  assert.ok(v70.indexOf('const NX_WARSH_AUDIO_READS') > 0 && v70.includes('function nxWarshAudioToggle('));
+
+  const ov = html.slice(html.indexOf('<div class="nx-warsh hidden" id="nxWarsh"'), html.indexOf('<input type="file" id="nxAvatarFile"'));
+  for(const marker of ['id="nxWarshAp"', 'id="nxWarshApPlay"', 'onclick="nxWarshAudioToggle()"', 'id="nxWarshApRec"', 'onclick="nxWarshReadsOpen()"', 'id="nxWarshApRecName"', 'id="nxWarshApTime"', 'id="nxWarshApProg"', 'id="nxWarshApFill"', 'onclick="nxWarshAudioSeekEv(event)"', 'id="nxWarshReads"', 'id="nxWarshReadsList"', 'id="nxWarshReadsTotal"', 'onclick="nxWarshReadsClose()"']){
+    assert.ok(ov.includes(marker), 'reader audio markup keeps ' + marker);
+  }
+  assert.ok(ov.indexOf('id="nxWarshAp"') > ov.indexOf('id="nxWarshScroll"'));
+  assert.ok(ov.indexOf('id="nxWarshReads"') > ov.indexOf('id="nxWarshIndex"'));
+
+  for(const cls of ['.nx-warsh-ap{', '.nx-warsh-ap-play{', '.nx-warsh-ap-prog{', '.nx-warsh-ap-fill{', '.nx-warsh-ap.is-loading .nx-warsh-ap-play::after{', '.nx-warsh-text .nx-ayah.is-rec:not(.is-sel){', '.nx-warsh-na{']){
+    assert.ok(css.includes(cls), 'CSS should define ' + cls);
+  }
+  assert.ok(css.includes('.nx-warsh-bar{bottom:calc(68px + env(safe-area-inset-bottom))}'));
+  assert.match(html, /const APP_BUILD='quran-program-v\d+';/);
+});
