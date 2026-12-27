@@ -11,7 +11,7 @@ Application web installable (PWA) pour le suivi du Coran (Warsh) :
 
 ## Nouvelle interface (accueil, prières, Qibla, contenus)
 - Interface modernisée (fond ivoire `#F2F2F1`, cartes blanches, accents ardoise et dorés, IBM Plex Sans Arabic, commandes du Mushaf harmonisées sans modifier les pages du Coran) : 4 raccourcis, carte « prochaine prière » avec mini-boussole, tuiles السبحة / البث المباشر / الرقية / الدعاء / الجمعة, carte « وردك الآن » ouvrant l'écran de suivi existant, navigation basse الرئيسية / وردي / المحتوى / القائمة
-- écran الصلاة : calcul local hors ligne des 6 prières (méthode UOIF par défaut, modifiable : الجزائر, MWL, أم القرى, Égypte, المغرب, كراتشي, ISNA, مخصصة), GPS automatique ou choix de ville, boussole Qibla (angle, distance, altitude, consigne) avec vibration à l'alignement sur les navigateurs compatibles et indicateur visuel vert; l'API vibration n'est pas prise en charge par les apps web iPhone, dates grégorienne et hégirienne, notifications et réglage sonore séparés pour chaque prière
+- écran الصلاة simplifié (v49, style réveil iPhone, couleurs de l'app) : nom de la ville + méthode de calcul en haut, chevron en haut à droite ouvrant إعدادات الصلاة والقبلة (méthode, ville, adhan, alertes, permissions), grande boussole Qibla avec distance à la Kaaba et altitude à gauche/droite, liste des 6 prières avec heure et icône son / vibration / silencieux par prière (appui sur une ligne pour changer le mode, choisir l'adhan ou activer/désactiver l'alerte); calcul local hors ligne (méthode UOIF par défaut, modifiable : الجزائر, MWL, أم القرى, Égypte, المغرب, كراتشي, ISNA, مخصصة), GPS automatique (demandé une fois à l'ouverture de l'écran, suivi de position tant que l'écran est ouvert) ou choix de ville, boussole activée automatiquement si le navigateur le permet (sinon bouton « تفعيل بوصلة الجهاز », et sur iOS permission demandée au premier toucher); l'API vibration n'est pas prise en charge par les apps web iPhone, notifications et réglage sonore séparés pour chaque prière
 - écran المحتوى : الأذكار، الأدعية، الرقية، الجمعة، السبحة، البث المباشر، المكتبة — textes exclusivement issus du Coran et de hadiths authentiques, avec références affichées, recherche et favoris
 - écran القائمة : filtres, grille de cartes et lignes de réglages (اللغة، الإعدادات، المساعدة، الشروط، سياسة الخصوصية، تسجيل الخروج)
 - Aucune fonction Hajj, Omra, voyage ou boutique ; toutes les données existantes (`quran_program_v4`) sont conservées, les nouveaux réglages sont stockés sous `state.nx`
@@ -22,11 +22,36 @@ Application web installable (PWA) pour le suivi du Coran (Warsh) :
 - Calendrier hégirien : calendrier islamique civil tabulaire (approximatif, peut différer d'un jour selon la vision locale).
 - Invocations : Coran (sourate/verset) et hadiths sahihs (Bukhari, Muslim, Abu Dawud, Tirmidhi) avec numéros de référence ; aucune invocation inventée.
 - Adhan : 15 récitations (`Adhan mp3/azan1.mp3` à `azan15.mp3`) avec écoute préalable et cache hors ligne permanent (`quran-adhan-audio`). Touchez une prière pour régler séparément **صوت واهتزاز**, **اهتزاز فقط** ou **صامت**, et choisir parmi les 15 morceaux. Les nouvelles installations démarrent avec l'adhan 1 pour الفجر, l'adhan 15 pour العشاء et les autres prières silencieuses; les préférences déjà enregistrées sont conservées.
+- Adhan en arrière-plan / app fermée (APK Android v49 uniquement) : l'application native planifie les 8 prochains jours d'alertes via `AlarmManager` (alarmes exactes `setExactAndAllowWhileIdle`, repli `setAndAllowWhileIdle`) et les reprogramme au démarrage du téléphone, au changement d'heure/fuseau et après mise à jour de l'app. À l'heure de la prière, un service de premier plan `mediaPlayback` joue l'adhan complet embarqué dans l'APK (`assets/adhan/azanN.mp3`, canal audio alarme), affiche une notification avec bouton « إيقاف » et lance un écran plein écran de type réveil (au-dessus de l'écran de verrouillage) avec « إيقاف الأذان ». Les modes **صوت واهتزاز** (adhan + vibration), **اهتزاز فقط** (vibration + écran) et **صامت** (notification seule, pas d'écran) sont respectés. Sur le web (PWA / iPhone), l'adhan ne fonctionne que lorsque l'application est ouverte.
+
+### Alertes et permissions Android (APK v49)
+Autorisations demandées par l'app (écran إعدادات الصلاة والقبلة → alertes natives) :
+- **Notifications** (`POST_NOTIFICATIONS`) : obligatoires pour l'alerte.
+- **Alarmes exactes** (`SCHEDULE_EXACT_ALARM` / `USE_EXACT_ALARM`) : pour sonner à la minute près ; à autoriser dans Paramètres → Alarmes et rappels.
+- **Écran plein écran** (`USE_FULL_SCREEN_INTENT`) : pour l'écran type réveil sur téléphone verrouillé.
+- **Batterie sans restriction** : recommandé pour que le constructeur n'arrête pas le service.
+- **Localisation** (`ACCESS_FINE_LOCATION`) : pour le GPS des horaires de prière.
+L'écran des alertes natives affiche l'état de chaque permission et propose « اختبار الأذان » pour vérifier immédiatement son, vibration, notification et écran plein écran.
 
 ## Utilisation
 Ouvrir index.html via un serveur web / GitHub Pages, puis "Ajouter à l'écran d'accueil".
 
-## Installation Android
+## Installation Android (APK v49 — coque native Capacitor)
 Après le téléchargement, ouvrir le fichier APK depuis la notification de téléchargement ou le dossier Downloads du téléphone, puis confirmer l'installation. Ouvrir l'URL APK dans Google/Chrome ne lance pas l'installation.
 
-L'APK est une Trusted Web Activity. Pour qu'elle s'ouvre en plein écran sans barre d'adresse Chrome, Android doit trouver les Digital Asset Links à la racine du domaine. Le fichier est publié ici : `https://elhex-pixel.github.io/.well-known/assetlinks.json` (dépôt GitHub Pages `ELhex-pixel/ELhex-pixel.github.io`). Si l'APK est signé avec une nouvelle clé, il faut aussi mettre à jour l'empreinte dans ce fichier.
+- **Nouveau package `io.github.elhex_pixel.qurani` et nouvelle signature (v49)** : l'APK n'est plus une Trusted Web Activity. Il faut **désinstaller l'ancienne application** avant d'installer cette version (données locales de l'ancienne app non transférées : réglages et progression à refaire).
+- L'APK est une coque Capacitor 9 qui charge le site publié `https://elhex-pixel.github.io/coran-warsh-app/` dans une WebView (plus besoin d'assetlinks.json). Le code Android est dans `android/` (Capacitor 9.2.1, Gradle 9.8.2, AGP 9.4.1, compileSdk 37, minSdk 26, Java 25 / JBR d'Android Studio).
+- Les 15 adhans sont embarqués dans l'APK (`assets/adhan/azanN.mp3`) au build par la tâche Gradle `syncAdhanAssets` depuis le dossier `Adhan mp3/`.
+- Code natif de l'adhan : `android/app/src/main/java/io/github/elhex_pixel/qurani/` — `AdhanSchedulerPlugin.java` (pont JS `AdhanScheduler`), `AdhanScheduler.java` (planification AlarmManager + persistance), `AdhanAlarmReceiver.java`, `AdhanService.java` (lecture MediaPlayer + vibration en service de premier plan), `AdhanAlertActivity.java` (écran plein écran type réveil), `BootReceiver.java` (replanification). Côté web, `app-new.js` construit le planning via `buildAdhanSchedule` (`interaction-logic.js`) et synchronise chaque changement de réglage.
+
+### Construire l'APK
+Dans le dossier `android/` :
+```bash
+export JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"
+./gradlew assembleRelease
+```
+Sortie : `android/app/build/outputs/apk/release/app-release.apk`, à copier vers `downloads/coran-warsh.apk`.
+
+La signature release utilise `android/keystore.properties` → `android/keystore/qurani-release.jks` (alias `qurani`, valable 10 000 jours). Ces deux fichiers sont **ignorés par Git** : à sauvegarder hors du dépôt et à ne jamais publier. Sans ce keystore, les mises à jour de l'APK ne pourront plus être installées par-dessus l'app existante.
+
+La PWA publiée sur GitHub Pages reste utilisable sur iPhone et Android via « Ajouter à l'écran d'accueil » ; seules les fonctionnalités natives (adhan en arrière-plan, alarme plein écran) sont réservées à l'APK Android.

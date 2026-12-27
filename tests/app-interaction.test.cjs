@@ -455,3 +455,74 @@ test('own TikTok and YouTube channels are linked without tracking parameters', (
   assert.match(html, /href="https:\/\/www\.youtube\.com\/channel\/UCDqijfXNTBlQmB-wLOoExAg"/);
   assert.doesNotMatch(html, /_t=|_r=/);
 });
+
+test('v49 simplified prayer screen keeps city, method, compass facts and per-prayer mode icons', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+  const section = html.match(/<section class="section" id="prayers">[\s\S]*?<\/section>/)[0];
+  assert.match(section, /class="nx-prayer-menu-btn"[^>]*onclick="nxOpenPrayerMenu\(\)"/);
+  assert.match(section, /id="nxCityName"/);
+  assert.match(section, /id="nxCitySub"/);
+  assert.match(section, /id="nxCompassRose"/);
+  assert.match(section, /id="nxCompassNeedle"/);
+  assert.match(section, /id="nxQiblaDist"/);
+  assert.match(section, /id="nxQiblaAlt"/);
+  assert.match(section, /id="nxPrayerList"/);
+  assert.match(section, /id="nxCompassEnableBtn"[^>]*onclick="nxEnableCompass\(\)"/);
+  assert.doesNotMatch(section, /nxDateGreg|nxDateHijri|nxQiblaHint|nxQiblaVibrateSwitch|nx-prayer-row-right|nx-next-badge/);
+  assert.match(app, /function nxOpenPrayerMenu\(\)/);
+  assert.match(app, /function nxEnterPrayers\(\)/);
+  assert.match(app, /function nxAutoLocate\(\)/);
+  assert.match(app, /function nxAutoCompass\(\)/);
+  assert.match(html, /if\(target==='prayers' && typeof nxEnterPrayers==='function'\) nxEnterPrayers\(\);/);
+  assert.match(app, /window\.addEventListener\('deviceorientationabsolute', handler, true\)/);
+  assert.match(app, /function nxNativePlugin\(\)/);
+  assert.match(app, /QuranInteraction\.buildAdhanSchedule\(/);
+  assert.match(css, /\.nx-prayer-menu-btn\{/);
+  assert.match(css, /\.nx-qibla-side-distance\{/);
+  assert.match(css, /\.nx-qibla-side-altitude\{/);
+});
+
+test('buildAdhanSchedule builds sorted native prayer alarms and skips disabled or past times', () => {
+  assert.equal(typeof QuranInteraction.buildAdhanSchedule, 'function');
+  const fixedNow = new Date(2026, 11, 27, 10, 0, 0);
+  const dayTimes = () => ({
+    fajr: { h: 6, m: 30, day: 0 },
+    sunrise: { h: 8, m: 0, day: 0 },
+    dhuhr: { h: 12, m: 30, day: 0 },
+    asr: { h: 15, m: 0, day: 0 },
+    maghrib: { h: 17, m: 15, day: 0 },
+    isha: { h: 18, m: 45, day: 0 }
+  });
+  const items = QuranInteraction.buildAdhanSchedule({
+    now: fixedNow,
+    days: 2,
+    prayers: [{ key: 'fajr', name: 'الفجر' }, { key: 'sunrise', name: 'الشروق' }, { key: 'dhuhr', name: 'الظهر' }],
+    calcDay: dayTimes,
+    enabled: key => key !== 'sunrise',
+    mode: key => key === 'dhuhr' ? 'vibrate' : 'audio',
+    track: key => key === 'fajr' ? 1 : 15
+  });
+  assert.equal(items.length, 3);
+  assert.deepEqual(items.map(i => i.key), ['dhuhr', 'fajr', 'dhuhr']);
+  assert.equal(items[0].mode, 'vibrate');
+  assert.equal(items[0].track, 15);
+  assert.equal(items[1].mode, 'audio');
+  assert.equal(items[1].track, 1);
+  assert.ok(items[0].at < items[1].at && items[1].at < items[2].at);
+  const fallback = QuranInteraction.buildAdhanSchedule({
+    now: fixedNow,
+    days: 1,
+    prayers: [{ key: 'dhuhr', name: 'الظهر' }],
+    calcDay: dayTimes,
+    enabled: () => true,
+    mode: () => 'boom',
+    track: () => 99
+  });
+  assert.equal(fallback[0].mode, 'silent');
+  assert.equal(fallback[0].track, 15);
+  assert.deepEqual(QuranInteraction.buildAdhanSchedule({
+    now: fixedNow, days: 1, prayers: [{ key: 'dhuhr' }], calcDay: dayTimes, enabled: () => false
+  }), []);
+});

@@ -925,69 +925,43 @@
 
     <!-- ========== ÉCRAN الصلاة (مواقيت + القبلة) ========== -->
     <section class="section" id="prayers">
-      <div class="nx-prayer-head">
-        <button type="button" class="nx-city-btn" onclick="nxOpenCity()">
-          <span class="ic ic-map-pin-kaaba" aria-hidden="true"></span>
-          <span><span class="nx-city-name" id="nxCityName">الجزائر</span><span class="nx-city-sub" id="nxCitySub">اضغط لتغيير المدينة أو تفعيل الموقع</span></span>
+      <div class="nx-prayer-head nx-prayer-head-simple">
+        <button type="button" class="nx-prayer-menu-btn" onclick="nxOpenPrayerMenu()" aria-label="إعدادات المواقيت والقبلة">
+          <svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
         </button>
-        <button type="button" class="nx-method-btn" onclick="nxOpenSettings()"><span id="nxMethodLabel">تلقائي</span><svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="nx-prayer-title">
+          <h2 class="nx-city-name" id="nxCityName">الجزائر</h2>
+          <p class="nx-city-sub" id="nxCitySub">اختيار يدوي</p>
+        </div>
       </div>
 
-      <div class="nx-compass-card" id="nxQiblaCard">
+      <div class="nx-compass-card nx-compass-card-simple" id="nxQiblaCard">
         <div class="nx-compass-wrap" id="nxCompassWrap">
           <div class="nx-compass-rose" id="nxCompassRose" aria-hidden="true"></div>
           <div class="nx-compass-needle" id="nxCompassNeedle">
             <svg viewBox="0 0 320 320" aria-hidden="true">
-              <defs><linearGradient id="nxNeedleGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#986126"/><stop offset="1" stop-color="#C3924D"/></linearGradient></defs>
-              <path class="nx-arrow-main" d="M160 56 175 160 160 146 145 160 160 56Z" fill="url(#nxNeedleGrad)"/>
-              <path class="nx-arrow-tail" d="M160 264 145 160 160 174 175 160 160 264Z" fill="#D8C3A5" opacity=".8"/>
-              <circle class="nx-arrow-hub" cx="160" cy="160" r="6" fill="#986126"/>
+              <defs><linearGradient id="nxNeedleGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26344D"/><stop offset="1" stop-color="#C3924D"/></linearGradient></defs>
+              <path class="nx-arrow-main" d="M160 62 178 160 160 148 142 160 160 62Z" fill="url(#nxNeedleGrad)"/>
+              <path class="nx-arrow-tail" d="M160 258 142 160 160 172 178 160 160 258Z" fill="#D8C3A5" opacity=".7"/>
+              <circle class="nx-arrow-hub" cx="160" cy="160" r="6" fill="#33445F"/>
             </svg>
             <div class="nx-kaaba-marker" title="الكعبة المشرفة" aria-label="الكعبة المشرفة">
               <span class="ic ic-kaaba" aria-hidden="true"></span>
             </div>
           </div>
-          <div class="nx-compass-center">
-            <div class="nx-compass-deg" id="nxQiblaAngle">--°</div>
-            <div class="nx-compass-dir">اتجاه القبلة</div>
+          <div class="nx-qibla-side nx-qibla-side-distance" aria-label="المسافة إلى الكعبة">
+            <span class="ic ic-kaaba" aria-hidden="true"></span>
+            <span><strong id="nxQiblaDist">-- كم</strong><small>إلى الكعبة</small></span>
+          </div>
+          <div class="nx-qibla-side nx-qibla-side-altitude" aria-label="الارتفاع عن سطح البحر">
+            <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 19 6-9 4 5 3-4 5 8H3Z"/></svg>
+            <span><strong id="nxQiblaAlt">-- م</strong><small>فوق سطح البحر</small></span>
           </div>
         </div>
-        <p class="nx-qibla-hint" id="nxQiblaHint"><span class="ic ic-qibla-arrow ic-sm" aria-hidden="true"></span><span>فعّل اتجاه الجهاز لمعايرة البوصلة</span></p>
-        <button type="button" class="nx-btn-green" style="width:100%;margin-top:10px" onclick="nxEnableCompass()"><span class="ic ic-qibla-compass ic-sm" aria-hidden="true"></span><span>تفعيل بوصلة الجهاز</span></button>
-        <div class="nx-qibla-facts">
-          <div class="nx-qibla-fact"><span>المسافة إلى الكعبة</span><strong id="nxQiblaDist">-- كم</strong></div>
-          <div class="nx-qibla-fact"><span>الارتفاع</span><strong id="nxQiblaAlt">-- م</strong></div>
-          <div class="nx-qibla-fact"><span>خط العرض / الطول</span><strong id="nxQiblaCoords">--</strong></div>
-        </div>
-        <div class="nx-qibla-controls">
-          <label class="nx-qibla-vibrate"><input type="checkbox" id="nxQiblaVibrateSwitch" onchange="nxSetQiblaVibrate(this.checked)"><span>اهتزاز عند القبلة</span></label>
-          <button type="button" class="nx-qibla-test" onclick="nxTestQiblaVibration()">اختبار الاهتزاز</button>
-        </div>
-        <p class="nx-qibla-support">عند المحاذاة يصبح المؤشر أخضر مع اهتزاز خفيف (خلال ±3°). اهتزاز الويب غير متاح على iPhone؛ سيبقى مؤشر القبلة الأخضر يعمل.</p>
-      </div>
-
-      <div class="nx-dates">
-        <div class="nx-date-item"><span>التاريخ الميلادي</span><strong id="nxDateGreg">--</strong></div>
-        <div class="nx-date-sep"></div>
-        <div class="nx-date-item"><span>التاريخ الهجري</span><strong id="nxDateHijri">--</strong></div>
+        <button type="button" class="nx-compass-enable hidden" id="nxCompassEnableBtn" onclick="nxEnableCompass()"><span class="ic ic-qibla-compass ic-sm" aria-hidden="true"></span><span>تفعيل بوصلة الجهاز</span></button>
       </div>
 
       <div class="nx-prayer-list" id="nxPrayerList"></div>
-      <div class="nx-card nx-card-tight" style="margin-top:12px">
-        <button type="button" class="nx-setting-row" style="box-shadow:none;padding:4px 2px" onclick="nxOpenSettings()">
-          <span class="nx-setting-left"><span class="ic ic-prayer-times" aria-hidden="true"></span><span>الموقع والطريقة وتصحيح الدقائق</span></span>
-          <svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
-        </button>
-        <button type="button" class="nx-setting-row" style="box-shadow:none;padding:4px 2px" onclick="nxOpenAdhan()">
-          <span class="nx-setting-left"><span class="ic ic-adhan" aria-hidden="true"></span><span>الأذان الافتراضي — <span id="nxAdhanLabel">الأذان 1</span></span></span>
-          <svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
-        </button>
-        <button type="button" class="nx-setting-row" style="box-shadow:none;padding:4px 2px" onclick="nxOpenPrayerAlerts()">
-          <span class="nx-setting-left"><span class="ic ic-prayer-tracker" aria-hidden="true"></span><span>تنبيهات كل صلاة (صوت / اهتزاز / صامت)</span></span>
-          <svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
-        </button>
-      </div>
-      <p class="nx-source-note" id="nxPrayerSource">الحساب محلي بدون إنترنت • المرجع:_method_</p>
     </section>
 
     <!-- ========== ÉCRAN المحتوى ========== -->
@@ -1600,6 +1574,7 @@ function showTab(id){
     toggleMushafFullscreen(true);
   }
   if(target==='quiz'){ buildQuizJuzSelect(); }
+  if(target==='prayers' && typeof nxEnterPrayers==='function') nxEnterPrayers();
   if(typeof nxRefresh==='function') nxRefresh();
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -2487,7 +2462,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v48';
+const APP_BUILD='quran-program-v49';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

@@ -558,28 +558,14 @@ function nxSyncHeaderSpacer(){
   header.style.setProperty('--nx-collapse', prev || '0');
   header.classList.toggle('compact', wasCompact);
 }
-/* Cadran de la Qibla : roses des vents et graduations en arabe */
+/* Cadran de la Qibla : anneau épuré (écran simplifié) */
 function nxBuildCompassRose(){
   const rose = document.getElementById('nxCompassRose');
   if(!rose || rose.dataset.ready) return;
   rose.dataset.ready = '1';
-  let ticks = '';
-  for(let deg=0;deg<360;deg+=5){
-    const major = deg % 30 === 0, mid = deg % 15 === 0;
-    const r1 = major ? 130 : (mid ? 137 : 142), r2 = 148;
-    const rad = deg * Math.PI / 180;
-    const x1 = 160 + r1 * Math.sin(rad), y1 = 160 - r1 * Math.cos(rad);
-    const x2 = 160 + r2 * Math.sin(rad), y2 = 160 - r2 * Math.cos(rad);
-    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${major?'#B49770':'#D7C5A9'}" stroke-width="${major?2:1}"/>`;
-  }
   rose.innerHTML = `<svg viewBox="0 0 320 320" aria-hidden="true">
-    <circle cx="160" cy="160" r="148" fill="none" stroke="#E5D6BC" stroke-width="1"/>
-    <circle cx="160" cy="160" r="122" fill="none" stroke="#EDE2CE" stroke-width="1" stroke-dasharray="3 5"/>
-    ${ticks}
-    <text x="160" y="47" class="nx-rose-cardinal major">شمال</text>
-    <text x="275" y="165" class="nx-rose-cardinal">شرق</text>
-    <text x="160" y="283" class="nx-rose-cardinal">جنوب</text>
-    <text x="45" y="165" class="nx-rose-cardinal">غرب</text>
+    <circle cx="160" cy="160" r="148" fill="none" stroke="#DCC7A3" stroke-width="1.5"/>
+    <circle cx="160" cy="160" r="139" fill="none" stroke="#EADCC4" stroke-width="1" stroke-dasharray="2 6"/>
   </svg>`;
 }
 
@@ -679,6 +665,7 @@ function nxRefresh(){
   nxRenderPrayers(prayers, now, bearing);
   nxUpdateAdhanLabel();
   nxBuildCompassRose();
+  nxSyncNativeSchedule(false);
   const liveCards = document.getElementById('nxLiveCards');
   if(liveCards && !liveCards.children.length) liveCards.innerHTML = nxLiveCardsHtml();
   const contentActive = document.getElementById('content')?.classList.contains('active');
@@ -709,20 +696,15 @@ function nxRenderPrayers(prayers, now, bearing){
   const next = nxNextPrayer(prayers, now);
   const m = nxMethodDef(nx);
   const place = nxPlaceLabel(nx);
-  document.getElementById('nxCityName').textContent = place.main;
+  const cityEl = document.getElementById('nxCityName');
+  if(cityEl) cityEl.textContent = place.main;
   const sub = document.getElementById('nxCitySub');
-  if(sub) sub.textContent = place.sub;
-  document.getElementById('nxMethodLabel').textContent = m.label;
-  document.getElementById('nxPrayerSource').textContent = 'الحساب محلي بدون إنترنت • ' + (place.country || place.code || '') + ' • المرجع: ' + m.source;
-
-  const hapticSwitch = document.getElementById('nxQiblaVibrateSwitch');
-  if(hapticSwitch) hapticSwitch.checked = nx.qiblaVibrate;
+  if(sub) sub.textContent = m.source || m.label;
   nxUpdateCompassUI(bearing);
-  document.getElementById('nxQiblaDist').textContent = n(nxDistanceKm(nx.lat, nx.lon)) + ' كم';
-  document.getElementById('nxQiblaAlt').textContent = nx.elevation === null ? 'غير متاح' : n(Math.round(nx.elevation)) + ' م';
-  document.getElementById('nxQiblaCoords').textContent = n(nx.lat.toFixed(2)) + '° / ' + n(nx.lon.toFixed(2)) + '°';
-  document.getElementById('nxDateGreg').textContent = nxGregString(now);
-  document.getElementById('nxDateHijri').textContent = nxHijriString(now);
+  const distEl = document.getElementById('nxQiblaDist');
+  if(distEl) distEl.textContent = n(nxDistanceKm(nx.lat, nx.lon)) + ' كم';
+  const altEl = document.getElementById('nxQiblaAlt');
+  if(altEl) altEl.textContent = nx.elevation === null ? 'غير متاح' : n(Math.round(nx.elevation)) + ' م';
 
   const list = document.getElementById('nxPrayerList');
   if(!list) return;
@@ -736,19 +718,20 @@ function nxRenderPrayers(prayers, now, bearing){
     const mode = nx.modes[p.key] || 'silent';
     const modeChoice = NX_MODES.find(m=>m.key===mode) || NX_MODES[2];
     const modeLabel = modeChoice.key === 'audio' ? `صوت واهتزاز، ${nxAdhanName(nxPrayerAdhan(p.key))}` : modeChoice.key === 'vibrate' ? 'اهتزاز فقط' : 'صامت';
-    return `<button type="button" class="nx-prayer-row ${isNext?'next':''}" onclick="nxOpenPrayerAlerts('${p.key}')" aria-label="إعدادات ${p.name}: ${modeLabel}${on?'، التنبيه مفعّل':'، التنبيه متوقف'}">
-      <span class="nx-prayer-row-name"><span class="ic ic-${p.icon}" aria-hidden="true"></span><span>${p.name}</span></span>
-      <span class="nx-prayer-row-right">
-        ${isNext ? '<span class="nx-next-badge">القادمة</span>' : ''}
-        <span class="nx-prayer-row-time">${n(t.str)}</span>
-        <span class="nx-mode-indicator ${modeChoice.key}" title="${modeLabel}" aria-hidden="true">${nxModeIcon(modeChoice)}</span>
-      </span>
+    return `<button type="button" class="nx-prayer-row ${isNext?'next':''}" data-prayer="${p.key}" data-mode="${modeChoice.key}${on?'':'-off'}" onclick="nxOpenPrayerAlerts('${p.key}')" aria-label="${p.name} ${n(t.str)} — ${on ? modeLabel : 'التنبيه متوقف'}">
+      <span class="nx-prayer-row-name">${p.name}</span>
+      <span class="nx-mode-indicator ${modeChoice.key}${on?'':' off'}" title="${on ? modeLabel : 'التنبيه متوقف'}" aria-hidden="true">${nxModeIcon(modeChoice)}</span>
+      <span class="nx-prayer-row-time">${n(t.str)}</span>
     </button>`;
   }).join('');
 }
 function nxToggleAlert(key){
   state.nx.alerts[key] = !state.nx.alerts[key];
-  if(state.nx.alerts[key]) nxRequestNotifications();
+  if(state.nx.alerts[key]){
+    const plugin = nxNativePlugin();
+    if(plugin) Promise.resolve(plugin.requestNotificationPermission()).catch(()=>{});
+    else nxRequestNotifications();
+  }
   saveState();
   nxRefresh();
   if(typeof nxSheetDetailKey !== 'undefined' && nxSheetDetailKey && document.getElementById('nxSheet').classList.contains('show')){
@@ -806,6 +789,36 @@ function nxMaybeStartLocationWatch(){
       if(r.state === 'granted') nxStartLocationWatch();
     }).catch(()=>{});
   }
+}
+/* v49 : détection GPS automatique à l'entrée sur l'écran الصلاة */
+let nxGeoAutoAsked = false;
+function nxAutoLocate(){
+  if(!('geolocation' in navigator) || state.nx.autoMethod === false) return;
+  const ask = ()=>{ if(nxGeoAutoAsked) return; nxGeoAutoAsked = true; nxLocateSilent(); };
+  if(navigator.permissions && typeof navigator.permissions.query === 'function'){
+    navigator.permissions.query({name:'geolocation'}).then(res=>{
+      if(res.state === 'granted'){
+        if(state.nx.gps || !nxGeoAutoAsked){ nxGeoAutoAsked = true; nxLocateSilent(); }
+      } else if(res.state === 'prompt') ask();
+    }).catch(ask);
+  } else ask();
+}
+function nxLocateSilent(){
+  if(state.nx.autoMethod === false) return;
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const { latitude, longitude, altitude, accuracy } = pos.coords;
+    const res = nxApplyPosition(latitude, longitude, altitude, accuracy, true);
+    nxStartLocationWatch();
+    showToast('تم تحديد موقعك ✓ ' + (res.country || '') + ' • ' + nxMethodDef(state.nx).label);
+  }, ()=>{ /* refus ou indisponible : on garde la ville sélectionnée */ },
+  { enableHighAccuracy:true, timeout:15000, maximumAge:120000 });
+}
+function nxEnterPrayers(){
+  if(!state.nx) return;
+  nxEnsureNativePermissions();
+  nxAutoLocate();
+  nxAutoCompass();
+  nxSyncNativeSchedule(true);
 }
 function nxOpenCity(){
   const cities = NX_CITIES.map(c=>`<button type="button" class="nx-list-btn ${state.nx.cityKey===c.key?'active':''}" onclick="nxChooseCity('${c.key}')"><span>${c.name}</span><span class="nx-muted">${n(c.lat.toFixed(2))}°, ${n(c.lon.toFixed(2))}°</span></button>`).join('');
@@ -916,41 +929,76 @@ function nxOpenSettings(){
   `);
 }
 let nxCompassRaf = 0;
-function nxEnableCompass(){
-  const start = ()=>{
-    if(typeof DeviceOrientationEvent === 'undefined'){
-      showToast('هذا الجهاز لا يدعم مستشعر الاتجاه'); return;
-    }
-    let handler = (e)=>{
-      const heading = QuranInteraction.compassHeadingFromEvent(e);
-      if(heading !== null){
-        state.nx.heading = heading;
-        const bearing = nxQiblaBearing(state.nx.lat, state.nx.lon);
-        const difference = QuranInteraction.angularDifference(heading, bearing);
-        const transition = QuranInteraction.updateAlignmentHysteresis(nxQiblaHapticArmed, difference);
-        nxQiblaAligned = transition.aligned;
-        nxQiblaHapticArmed = transition.armed;
-        if(transition.shouldVibrate && state.nx.qiblaVibrate && typeof navigator.vibrate === 'function'){
-          if(navigator.vibrate(80) === false) showToast('تعذر الاهتزاز على هذا الجهاز');
-        }
-        if(!nxCompassRaf){
-          nxCompassRaf = requestAnimationFrame(()=>{
-            nxCompassRaf = 0;
-            nxUpdateCompassUI(nxQiblaBearing(state.nx.lat, state.nx.lon));
-          });
-        }
-      }
-    };
-    if(nxCompassHandler) window.removeEventListener('deviceorientation', nxCompassHandler, true);
-    window.addEventListener('deviceorientation', handler, true);
-    nxCompassHandler = handler;
-    showToast('تم تفعيل بوصلة الجهاز ✓');
-  };
-  if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
-    DeviceOrientationEvent.requestPermission().then(res=>{ if(res==='granted') start(); else showToast('يرجى السماح بالوصول إلى الاتجاه'); }).catch(()=>showToast('تعذر تفعيل البوصلة'));
-  } else start();
-}
 let nxCompassHandler = null;
+let nxCompassPermPending = false;
+let nxCompassTapBound = false;
+function nxCompassSupported(){ return typeof DeviceOrientationEvent !== 'undefined'; }
+function nxCompassNeedsPermission(){ return nxCompassSupported() && typeof DeviceOrientationEvent.requestPermission === 'function'; }
+function nxUpdateCompassVisibility(){
+  const btn = document.getElementById('nxCompassEnableBtn');
+  if(btn) btn.classList.toggle('hidden', !!nxCompassHandler);
+}
+function nxCompassStart(silent){
+  if(nxCompassHandler) return true;
+  if(!nxCompassSupported()){ if(!silent) showToast('هذا الجهاز لا يدعم مستشعر الاتجاه'); return false; }
+  const handler = (e)=>{
+    const heading = QuranInteraction.compassHeadingFromEvent(e);
+    if(heading !== null){
+      state.nx.heading = heading;
+      const bearing = nxQiblaBearing(state.nx.lat, state.nx.lon);
+      const difference = QuranInteraction.angularDifference(heading, bearing);
+      const transition = QuranInteraction.updateAlignmentHysteresis(nxQiblaHapticArmed, difference);
+      nxQiblaAligned = transition.aligned;
+      nxQiblaHapticArmed = transition.armed;
+      if(transition.shouldVibrate && state.nx.qiblaVibrate && typeof navigator.vibrate === 'function'){
+        if(navigator.vibrate(80) === false) showToast('تعذر الاهتزاز على هذا الجهاز');
+      }
+      if(!nxCompassRaf){
+        nxCompassRaf = requestAnimationFrame(()=>{
+          nxCompassRaf = 0;
+          nxUpdateCompassUI(nxQiblaBearing(state.nx.lat, state.nx.lon));
+        });
+      }
+    }
+  };
+  window.addEventListener('deviceorientationabsolute', handler, true);
+  window.addEventListener('deviceorientation', handler, true);
+  nxCompassHandler = handler;
+  nxUpdateCompassVisibility();
+  if(!silent) showToast('تم تفعيل بوصلة الجهاز ✓');
+  return true;
+}
+function nxEnableCompass(){
+  if(nxCompassHandler || nxCompassPermPending) return;
+  if(nxCompassNeedsPermission()){
+    nxCompassPermPending = true;
+    DeviceOrientationEvent.requestPermission().then(res=>{
+      nxCompassPermPending = false;
+      if(res === 'granted'){
+        nxCompassStart(false);
+      } else {
+        showToast('يرجى السماح بالوصول إلى الاتجاه');
+        nxUpdateCompassVisibility();
+      }
+    }).catch(()=>{
+      nxCompassPermPending = false;
+      showToast('تعذر تفعيل البوصلة');
+    });
+    return;
+  }
+  nxCompassStart(false);
+}
+/* Activation automatique à l'entrée sur l'écran الصلاة (iOS : 1er toucher) */
+function nxAutoCompass(){
+  if(nxCompassHandler || !nxCompassSupported()) return;
+  if(!nxCompassNeedsPermission()){ nxCompassStart(true); return; }
+  nxUpdateCompassVisibility();
+  if(!nxCompassTapBound){
+    nxCompassTapBound = true;
+    const sec = document.getElementById('prayers');
+    if(sec) sec.addEventListener('pointerdown', ()=>{ if(!nxCompassHandler) nxEnableCompass(); }, { capture:true, once:true });
+  }
+}
 function nxSetQiblaVibrate(enabled){
   if(enabled && typeof navigator.vibrate !== 'function'){
     state.nx.qiblaVibrate = false;
@@ -1218,6 +1266,24 @@ function nxMenuFilter(cat){
 
 /* ---------- الأذان : 15 مقطعاً + اختيار صوت / اهتزاز / صامت لكل صلاة ---------- */
 let nxAdhanAudio = null;
+let nxAudioCtx = null;
+let nxAudioUnlocked = false;
+function nxUnlockAudio(){
+  if(nxAudioUnlocked) return;
+  nxAudioUnlocked = true;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(AC){
+      nxAudioCtx = nxAudioCtx || new AC();
+      if(nxAudioCtx.state === 'suspended') nxAudioCtx.resume().catch(()=>{});
+    }
+    const a = new Audio();
+    a.muted = true;
+    a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';
+    const p = a.play();
+    if(p && typeof p.then === 'function') p.then(()=>{ try{ a.pause(); }catch(e){} }).catch(()=>{});
+  }catch(e){}
+}
 const NX_MODES = [
   { key:'audio',   label:'صوت واهتزاز', icon:'adhan' },
   { key:'vibrate', label:'اهتزاز فقط', icon:'' },
@@ -1251,7 +1317,10 @@ function nxPlayAdhan(num, mode){
     if(idx > 0){
       try{
         nxAdhanAudio = new Audio(nxAdhanUrl(idx));
-        nxAdhanAudio.play().catch(()=>showToast('تعذر تشغيل الأذان. تحقق من إعدادات الصوت أو اتصالك بالإنترنت.'));
+        nxAdhanAudio.preload = 'auto';
+        try{ if(nxAudioCtx && nxAudioCtx.state === 'suspended') nxAudioCtx.resume().catch(()=>{}); }catch(e){}
+        const p = nxAdhanAudio.play();
+        if(p && typeof p.catch === 'function') p.catch(()=>showToast('تعذر تشغيل الأذان. تحقق من إعدادات الصوت أو اتصالك بالإنترنت.'));
       }catch(error){
         console.error('تعذر تشغيل الأذان:',error);
         showToast('تعذر تشغيل الأذان في هذا المتصفح.');
@@ -1290,6 +1359,98 @@ function nxChooseAdhan(i){
   state.nx.adhan = Math.max(0, Math.min(NX_ADHAN_COUNT, parseInt(i,10)||0));
   saveState(); nxUpdateAdhanLabel(); nxCloseSheet(); nxWarmAdhan(state.nx.adhan);
   showToast(state.nx.adhan > 0 ? `الأذان الافتراضي: ${nxAdhanName(state.nx.adhan)} ✓` : 'تم إيقاف صوت الأذان الافتراضي');
+}
+
+/* ---------- v49 : pont natif Capacitor (planification de l'adhan en arrière-plan) ---------- */
+let nxNativeLastSig = '';
+function nxNativePlugin(){
+  try{
+    const C = window.Capacitor;
+    if(!C) return null;
+    const platform = typeof C.getPlatform === 'function' ? C.getPlatform() : C.platform;
+    const isNative = platform === 'android' || platform === 'ios' || (typeof C.isNativePlatform === 'function' && C.isNativePlatform());
+    if(!isNative) return null;
+    if(C.Plugins && C.Plugins.AdhanScheduler) return C.Plugins.AdhanScheduler;
+    if(typeof C.registerPlugin === 'function') return C.registerPlugin('AdhanScheduler');
+  }catch(e){}
+  return null;
+}
+function nxBuildNativeSchedule(now, days){
+  const nx = state.nx;
+  return QuranInteraction.buildAdhanSchedule({
+    now: now || new Date(),
+    days: days || 8,
+    prayers: NX_PRAYERS,
+    calcDay: (day)=> nxCalcPrayers(day, nx),
+    enabled: (key)=> !!nx.alerts[key],
+    mode: (key)=> nx.modes[key] || 'silent',
+    track: (key)=> nxPrayerAdhan(key)
+  });
+}
+function nxSyncNativeSchedule(force){
+  const plugin = nxNativePlugin();
+  if(!plugin || !state.nx) return;
+  try{
+    const items = nxBuildNativeSchedule(new Date(), 8);
+    const sig = JSON.stringify(items);
+    if(!force && sig === nxNativeLastSig) return;
+    nxNativeLastSig = sig;
+    Promise.resolve(plugin.schedule({ items })).catch(()=>{});
+  }catch(e){}
+}
+function nxEnsureNativePermissions(){
+  const plugin = nxNativePlugin();
+  if(!plugin) return;
+  Promise.resolve(plugin.ensurePermissions()).catch(()=>{});
+}
+function nxRequestNativePermissions(){
+  const plugin = nxNativePlugin();
+  if(!plugin) return;
+  Promise.resolve(plugin.requestPermissions()).then(()=>{
+    showToast('تم تحديث أذونات الأذان ✓');
+    nxSyncNativeSchedule(true);
+  }).catch(()=>{});
+}
+function nxTestNativeAdhan(){
+  const plugin = nxNativePlugin();
+  if(!plugin) return;
+  Promise.resolve(plugin.testAdhan({})).catch(()=>{});
+  nxCloseSheet();
+  showToast('سيُشغَّل الأذان التجريبي');
+}
+function nxOpenNativeAlerts(){
+  const plugin = nxNativePlugin();
+  if(!plugin){ showToast('هذه الميزة متاحة في تطبيق أندرويد'); return; }
+  Promise.resolve(plugin.getStatus()).then(st=>{
+    const s = st || {};
+    const mark = (v)=> v ? '<span class="nx-muted">مفعّل ✓</span>' : '<span class="nx-muted">غير مفعّل</span>';
+    const html = `
+      <div class="nx-source-box" style="margin-bottom:12px;line-height:2">
+        <div><strong>الإشعارات:</strong> ${mark(s.notifications === 'granted')}</div>
+        <div><strong>المنبّه الدقيق (Alarme exacte):</strong> ${mark(!!s.exactAlarm)}</div>
+        <div><strong>شاشة كاملة عند الأذان:</strong> ${mark(!!s.fullScreen)}</div>
+        <div><strong>عدم تقييد البطارية:</strong> ${mark(!!s.batteryUnrestricted)}</div>
+      </div>
+      <button type="button" class="nx-btn-green" style="width:100%;margin-bottom:8px" onclick="nxRequestNativePermissions()">منح الأذونات المطلوبة</button>
+      <button type="button" class="nx-btn-ghost" style="width:100%;margin-bottom:12px" onclick="nxTestNativeAdhan()">تجربة الأذان الآن</button>
+      <p class="nx-source-box">ليعمل الأذان والتطبيق مغلق، يحتاج أندرويد إلى إذن الإشعارات والمنبّه الدقيق والشاشة الكاملة. يُجدوَل الأذان 8 أيام قادمة محلياً، ويُعاد ضبطه تلقائياً عند فتح التطبيق أو تغيير المدينة أو الطريقة أو إعدادات الصلوات.</p>`;
+    nxShowSheet('الأذان والتطبيق مغلق', html, nxOpenPrayerMenu);
+  }).catch(()=>{ showToast('تعذر قراءة حالة الأذونات'); });
+}
+function nxOpenPrayerMenu(){
+  const native = !!nxNativePlugin();
+  const arrow = '<svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>';
+  const row = (fn, label)=>`<button type="button" class="nx-list-btn" onclick="${fn}"><span>${label}</span>${arrow}</button>`;
+  const html = `
+    <div class="nx-field" style="margin-bottom:12px">
+      ${row('nxOpenSettings()', 'الموقع والطريقة وتصحيح الدقائق')}
+      ${row('nxOpenCity()', 'تغيير المدينة')}
+      ${row('nxOpenAdhan()', `الأذان الافتراضي — ${nxAdhanName(state.nx.adhan)}`)}
+      ${row('nxOpenPrayerAlerts()', 'تنبيهات كل صلاة (صوت / اهتزاز / صامت)')}
+      ${native ? row('nxOpenNativeAlerts()', 'الأذان والتطبيق مغلق (أذونات النظام)') : ''}
+    </div>
+    <p class="nx-source-box">${native ? 'يعمل الأذان في الخلفية عبر خدمة أصلية في تطبيق أندرويد: صوت كامل، اهتزاز، إشعار وشاشة كاملة.' : 'في المتصفح يعمل الأذان والتطبيق مفتوح فقط. لتشغيله والتطبيق مغلق استعمل تطبيق أندرويد.'}</p>`;
+  nxShowSheet('إعدادات الصلاة والقبلة', html, null);
 }
 
 /* إعدادات كل صلاة على حدة : تفعيل + صوت/اهتزاز/صامت + اختيار المقطع */
@@ -1394,6 +1555,11 @@ function nxCheckPrayerAlerts(){
     if(Object.keys(nx.fired).length > 40) nx.fired = { [key]: true };
     saveState();
     const msg = `حان وقت صلاة ${p.name} — ${nx.cityName}`;
+    // En natif Android, le service d'arrière-plan gère seul l'adhan, la vibration et l'écran complet.
+    if(nxNativePlugin()){
+      nxSyncNativeSchedule(true);
+      continue;
+    }
     if('Notification' in window && Notification.permission === 'granted'){
       try{ navigator.serviceWorker.ready.then(reg=>reg.showNotification('مواقيت الصلاة', { body:msg, icon:'icons/qurani-mushaf-192-v40.png', badge:'icons/qurani-mushaf-192-v40.png', dir:'rtl', lang:'ar' })).catch(()=>new Notification('مواقيت الصلاة',{body:msg})); }
       catch(e){ try{ new Notification('مواقيت الصلاة',{body:msg}); }catch(_){} }
@@ -1419,6 +1585,16 @@ function nxInit(){
   nxRefresh();
   nxCheckPrayerAlerts();
   nxMaybeStartLocationWatch();
+  nxSyncNativeSchedule(true);
+  // Déverrouillage audio au premier geste (politique d'autoplay des navigateurs)
+  ['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev, nxUnlockAudio, { once:true, passive:true }));
+  // Préchargement hors ligne des adhans utilisés
+  try{
+    const tracks = new Set();
+    NX_PRAYERS.forEach(p=>{ if(state.nx.alerts[p.key] && (state.nx.modes[p.key] || 'silent') === 'audio') tracks.add(nxPrayerAdhan(p.key)); });
+    if(state.nx.adhan > 0) tracks.add(state.nx.adhan);
+    tracks.forEach(i=>nxWarmAdhan(i));
+  }catch(e){}
   setInterval(nxRefresh, 30000);
   setInterval(nxCheckPrayerAlerts, 15000);
   window.addEventListener('scroll', nxHeaderScroll, {passive:true});

@@ -153,6 +153,43 @@
     return items;
   }
 
+  function buildAdhanSchedule(options){
+    const config = options || {};
+    const nowDate = config.now instanceof Date ? config.now : new Date(config.now === undefined ? Date.now() : Number(config.now));
+    const now = nowDate.getTime();
+    if(!Number.isFinite(now)) return [];
+    const rawDays = Number(config.days);
+    const horizon = Number.isFinite(rawDays) ? Math.max(1, Math.min(14, Math.floor(rawDays))) : 8;
+    const prayers = Array.isArray(config.prayers) ? config.prayers : [];
+    const calcDay = typeof config.calcDay === 'function' ? config.calcDay : () => ({});
+    const enabled = typeof config.enabled === 'function' ? config.enabled : () => true;
+    const mode = typeof config.mode === 'function' ? config.mode : () => 'audio';
+    const track = typeof config.track === 'function' ? config.track : () => 0;
+    const items = [];
+    for(let d = 0; d < horizon; d++){
+      const day = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() + d, 12, 0, 0);
+      const times = calcDay(day) || {};
+      for(const p of prayers){
+        if(!p || !p.key || !enabled(p.key)) continue;
+        const t = times[p.key];
+        if(!t || !Number.isFinite(t.h) || !Number.isFinite(t.m)) continue;
+        const when = new Date(day.getFullYear(), day.getMonth(), day.getDate() + (t.day || 0), t.h, t.m, 0, 0);
+        const at = when.getTime();
+        if(at <= now) continue;
+        const rawTrack = Math.floor(Number(track(p.key)) || 0);
+        items.push({
+          key: p.key,
+          name: p.name || p.key,
+          at,
+          mode: ['audio','vibrate','silent'].includes(mode(p.key)) ? mode(p.key) : 'silent',
+          track: Math.max(0, Math.min(15, rawTrack))
+        });
+      }
+    }
+    items.sort((a, b) => a.at - b.at);
+    return items;
+  }
+
   function shouldNotifyAppUpdate(lastNotifiedVersion, currentVersion){
     return !!currentVersion && currentVersion !== lastNotifiedVersion;
   }
@@ -163,5 +200,5 @@
     return tabKey;
   }
 
-  return { normalizePrayerPreferences, angularDifference, compassHeadingFromEvent, updateAlignmentHysteresis, pageFromSwipe, pinchScale, doubleTapScale, buildTodayPlan, shouldNotifyAppUpdate, sectionForTab };
+  return { normalizePrayerPreferences, angularDifference, compassHeadingFromEvent, updateAlignmentHysteresis, pageFromSwipe, pinchScale, doubleTapScale, buildTodayPlan, buildAdhanSchedule, shouldNotifyAppUpdate, sectionForTab };
 });
