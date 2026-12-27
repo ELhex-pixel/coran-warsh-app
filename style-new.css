@@ -681,6 +681,8 @@ body.nx #prayers .nx-card{background:rgba(255,255,255,.92)}
 }
 .nx-dua-text{font-size:19px;line-height:2.05;color:#1B2A24;margin:0;font-weight:400}
 .nx-dua-ref{font-size:11.5px;color:var(--ngreen);background:var(--ngreen-soft);display:inline-block;padding:4px 10px;border-radius:999px;margin-top:10px}
+.nx-dua-source{display:inline-flex;align-items:center;gap:5px;margin:10px 0 0 8px;padding:4px 10px;border:1px solid var(--nline);border-radius:999px;font-size:11.5px;color:var(--nmuted);text-decoration:none}
+.nx-dua-source .ic{width:13px;height:13px}
 .nx-dua-fr{font-size:13px;color:var(--nmuted);line-height:1.8;margin:8px 0 0}
 .nx-dua-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .nx-dua-actions button{
