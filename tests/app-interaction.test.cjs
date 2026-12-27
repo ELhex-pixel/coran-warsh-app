@@ -967,3 +967,18 @@ test('header stays compact on secondary pages and only opens by a downward drag 
   assert.match(html, /id="nxCompactProfileBtn"/);
   assert.match(html, /<div class="nx-compact-bar" id="nxCompactBar" aria-hidden="true">\s*<span class="nx-compact-name" id="nxCompactNext">--<\/span>\s*<span class="nx-compact-time" id="nxCompactTime">--:--<\/span>\s*<span class="nx-compact-remain" id="nxCompactRemain">--<\/span>/);
 });
+
+test('bottom nav becomes translucent only on the prayers screen (v65)', () => {
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+  const base = css.slice(css.indexOf('body.nx .tabs{'), css.indexOf('body.nx.dark .tabs{'));
+  assert.match(base, /background:linear-gradient\(160deg,#2E3D59 0%,#212D45 55%,#1A2338 100%\);/);
+  assert.match(base, /backdrop-filter:none;-webkit-backdrop-filter:none;/);
+  const scoped = css.slice(css.indexOf("/* ---------- v65 : barre du bas translucide"));
+  assert.match(scoped, /body\.nx\.nx-prayers-full \.tabs\{\s*background:linear-gradient\(160deg,rgba\([^)]*\) 0%,rgba\([^)]*\) 55%,rgba\([^)]*\) 100%\);/);
+  assert.match(scoped, /body\.nx\.nx-prayers-full \.tabs\{[^}]*backdrop-filter:blur\(16px\) saturate\(1\.3\);-webkit-backdrop-filter:blur\(16px\) saturate\(1\.3\);/);
+  assert.match(scoped, /body\.nx\.dark\.nx-prayers-full \.tabs\{\s*background:linear-gradient\(160deg,rgba\(/);
+  assert.match(scoped, /body\.nx\.nx-prayers-full\.nx-qibla-found \.tabs\{\s*background:linear-gradient\(160deg,rgba\(/);
+  assert.match(scoped, /body\.nx\.nx-prayers-full\.nx-qibla-found \.tab:not\(\.active\)\{color:rgba\(/);
+  const at = css.indexOf("/* ---------- v65 : barre du bas translucide");
+  assert.ok(at > css.indexOf('body.nx.dark .tabs{'), 'v65 rules must override the base nav rules');
+});
