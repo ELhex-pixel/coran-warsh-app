@@ -252,9 +252,11 @@ function nxRenderLiveStatus(){
   });
 }
 
-/* قناتنا — تُملأ روابط قناتي تيك توك ويوتيوب عند توفيرها من صاحب التطبيق.
-   لا يُفترض أي رابط قبل تزويده، ولا يظهر القسم إلا بعد تعبئة رابط واحد على الأقل. */
-const NX_OWN_CHANNELS = { tiktok:'', youtube:'' };
+/* قناتنا — روابط قناتي صاحب التطبيق (دون معاملات التتبع) */
+const NX_OWN_CHANNELS = {
+  tiktok:'https://www.tiktok.com/@anes_ss.31',
+  youtube:'https://www.youtube.com/channel/UCDqijfXNTBlQmB-wLOoExAg'
+};
 function nxOwnChannelsHtml(){
   const channels = [
     { key:'tiktok', label:'تيك توك' },
