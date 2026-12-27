@@ -1297,8 +1297,8 @@ test('Warsh text mushaf follows the current ayah with timings, tap plays at that
   for(const cls of ['.nx-warsh-ap-ab{', '.nx-warsh-ap-rep{', '.nx-warsh-ap-rep.is-on{', '.nx-warsh-text .nx-ayah.is-ab{', 'body.nx.dark .nx-warsh-text .nx-ayah.is-ab{', '.nx-warsh-rep-body{', '.nx-warsh-rep-row{', '.nx-warsh-step-btn{', '.nx-warsh-step-val{', '.nx-warsh-rep-info{', '.nx-warsh-rep-go{', '.nx-warsh-rep-go.is-stop{']){
     assert.ok(css.includes(cls), 'CSS should define ' + cls);
   }
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v72'));
-  assert.ok(fs.readFileSync(require.resolve('../sw.js'), 'utf8').includes("CACHE_NAME = 'quran-program-v72'"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v73'));
+  assert.ok(fs.readFileSync(require.resolve('../sw.js'), 'utf8').includes("CACHE_NAME = 'quran-program-v73'"));
 });
 
 test('Warsh chyoukh get their own ورش section and Hafs ships the same text mushaf with 24 reads and timings (v72)', () => {
@@ -1448,7 +1448,93 @@ test('Warsh chyoukh get their own ورش section and Hafs ships the same text mu
   assert.match(sw, /if \(isHafsAsset\) \{\n\s*const hafsCache = await caches\.open\(HAFS_CACHE\);/);
   const assetsBlock = sw.slice(sw.indexOf('const ASSETS = ['), sw.indexOf('];', sw.indexOf('const ASSETS = [')));
   assert.ok(!/hafs\//.test(assetsBlock) && !/warsh\//.test(assetsBlock));
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v72'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v72'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v72';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v73'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v73'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v73';"));
+});
+
+test('Mushaf index tabs (سور / أجزاء / أحزاب / صفحات) and memorization repeat per ayah for ورش and حفص (v73)', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+  const sw = fs.readFileSync(require.resolve('../sw.js'), 'utf8');
+
+  // carte المصحف de وردي : titre et sous-titre généralisés
+  const homeSeg = html.slice(html.indexOf('<section class="section" id="home">'), html.indexOf('<section class="section" id="mushaf">'));
+  assert.ok(homeSeg.includes('<span class="nx-ward-quiz-title">المصحف — ورش وحفص</span>'));
+  assert.ok(homeSeg.includes('<span class="nx-ward-quiz-sub">تلاوات الشيوخ وقراءة النص بروايتي ورش وحفص — 17 + 24 قارئاً</span>'));
+  assert.ok(homeSeg.includes('id="wardWarsh" onclick="nxGo(\'warshHome\')"'));
+
+  // دليل الأحزاب : 60 حزباً لكل رواية حسب ترقيمها
+  const hv = (name) => {
+    const m = app.match(new RegExp('const ' + name + ' = (\\[\\[.*?\\]\\]);'));
+    assert.ok(m, name + ' should be defined');
+    return JSON.parse(m[1]);
+  };
+  const wHizb = hv('NX_WARSH_HIZB');
+  const hHizb = hv('NX_HAFS_HIZB');
+  assert.equal(wHizb.length, 60);
+  assert.equal(hHizb.length, 60);
+  assert.deepEqual(wHizb[0], [1, 1]);
+  assert.deepEqual(wHizb[59], [87, 1]);
+  assert.deepEqual(hHizb[0], [1, 1]);
+  assert.deepEqual(hHizb[59], [87, 1]);
+  const wData = JSON.parse(fs.readFileSync(require.resolve('../warsh/data/warshData_v10.json'), 'utf8'));
+  const hData = JSON.parse(fs.readFileSync(require.resolve('../hafs/data/hafsData_v18.json'), 'utf8'));
+  for(const r of wHizb) assert.ok(wData.some((v) => Number(v.sura_no) === r[0] && Number(v.aya_no) === r[1]), 'warsh hizb start exists ' + r);
+  for(const r of hHizb) assert.ok(hData.some((v) => Number(v.sora) === r[0] && Number(v.aya_no) === r[1]), 'hafs hizb start exists ' + r);
+  assert.notDeepEqual(wHizb, hHizb, 'chaque رواية garde sa propre numérotation des أحزاب');
+  for(let i = 1; i < 60; i++){
+    assert.ok(wHizb[i][0] * 1000 + wHizb[i][1] > wHizb[i - 1][0] * 1000 + wHizb[i - 1][1], 'warsh hizb ordered ' + (i + 1));
+    assert.ok(hHizb[i][0] * 1000 + hHizb[i][1] > hHizb[i - 1][0] * 1000 + hHizb[i - 1][1], 'hafs hizb ordered ' + (i + 1));
+  }
+
+  // onglets du فهرس (les deux lecteurs)
+  assert.equal(html.split('<h3>فهرس المصحف</h3>').length - 1, 2, 'les deux فهرس s appellent فهرس المصحف');
+  assert.equal(html.split('class="nx-ix-tabs"').length - 1, 2, 'deux barres d onglets (ورش + حفص)');
+  const ov = html.slice(html.indexOf('<div class="nx-warsh hidden" id="nxWarsh"'), html.indexOf('<input type="file" id="nxAvatarFile"'));
+  for(const id of ['nxWarsh', 'nxHafs']){
+    for(const marker of ['id="' + id + 'Index"', 'id="' + id + 'IndexList"', 'id="' + id + 'IndexTotal"']){
+      assert.ok(ov.includes(marker), 'index keeps ' + marker);
+    }
+    for(const tab of ['sura', 'juz', 'hizb', 'page']){
+      const btn = 'class="nx-ix-tab' + (tab === 'sura' ? ' is-on' : '') + '" data-ix="' + tab + '" role="tab" aria-selected="' + (tab === 'sura' ? 'true' : 'false') + '" onclick="' + id + "IxTab('" + tab + "')" + '"';
+      assert.ok(ov.includes(btn), id + ' tab ' + tab);
+    }
+  }
+  for(const fn of ['IxBuild', 'IxRow', 'IxTab', 'PickIx', 'Jump', 'HifzCfg', 'HifzSave', 'HifzPaint', 'HifzOpen', 'HifzClose', 'HifzStep', 'HifzReset', 'HifzSeek', 'HifzPlay', 'HifzWait', 'HifzTick', 'HifzStart', 'HifzToggle']){
+    assert.ok(new RegExp('function nxWarsh' + fn + '\\(').test(app), 'nxWarsh' + fn + ' should exist');
+    assert.ok(new RegExp('function nxHafs' + fn + '\\(').test(app), 'nxHafs' + fn + ' should exist');
+  }
+  assert.ok(app.includes("let nxWarshIx = 'sura';\nlet nxWarshIxData = null;"));
+  assert.ok(app.includes("let nxHafsIx = 'sura';\nlet nxHafsIxData = null;"));
+  assert.ok(app.includes('let nxWarshHifz = { n: 3, p: 2 };'));
+  assert.ok(app.includes('let nxHafsHifz = { n: 3, p: 2 };'));
+  assert.ok(app.includes('let nxWHf = null;'));
+  assert.ok(app.includes('let nxHHf = null;'));
+  assert.ok(app.includes('state.nx.warshHifz = { n: nxWarshHifz.n, p: nxWarshHifz.p };'));
+  assert.ok(app.includes('state.nx.hafsHifz = { n: nxHafsHifz.n, p: nxHafsHifz.p };'));
+  assert.ok(app.includes('    if(nxWA.ab) nxWarshAbTick(a);\n    else if(nxWHf) nxWarshHifzTick(a);'));
+  assert.ok(app.includes('    if(nxHA.ab) nxHafsAbTick(a);\n    else if(nxHHf) nxHafsHifzTick(a);'));
+  assert.ok(app.includes("  if(nxWHf) nxWarshHifzReset(no);\n  if(nxWA.timing){"));
+  assert.ok(app.includes("  if(nxHHf) nxHafsHifzReset(no);\n  if(nxHA.timing){"));
+  const cloneBody = app.slice(app.indexOf('const NX_HAFS_DATA_URL'), app.indexOf('function nxHafsReciterSub(')).split('if(nxWA.loaded) nxWarshAudioStop();').join('');
+  assert.ok(!/warsh/i.test(cloneBody), 'no Warsh token left in the Hafs clone (v73)');
+
+  // bouton + pastille + panneau حفظ (les deux lecteurs)
+  for(const p of ['nxWarsh', 'nxHafs']){
+    const cls = p === 'nxWarsh' ? 'nx-warsh' : 'nx-hafs';
+    for(const marker of ['id="' + p + 'ApHf"', 'id="' + p + 'ApHifz"', 'onclick="' + p + 'HifzOpen()"', 'id="' + p + 'Hifz"', 'id="' + p + 'HifzSura"', 'id="' + p + 'HifzN"', 'id="' + p + 'HifzP"', 'id="' + p + 'HifzInfo"', 'id="' + p + 'HifzGo"', 'onclick="' + p + 'HifzToggle()"', 'onclick="' + p + 'HifzClose()"', "onclick=\"" + p + "HifzStep('n',-1)\"", "onclick=\"" + p + "HifzStep('n',1)\"", "onclick=\"" + p + "HifzStep('p',-1)\"", "onclick=\"" + p + "HifzStep('p',1)\"", 'aria-label="تكرار كل آية للحفظ"']){
+      assert.ok(ov.includes(marker), 'hifz markup keeps ' + marker);
+    }
+    assert.ok(ov.indexOf('id="' + p + 'Hifz"') > ov.indexOf('id="' + p + 'Rep"'));
+    assert.ok(ov.includes('class="' + cls + '-ap-ab hidden" id="' + p + 'ApHf"'));
+    assert.ok(ov.indexOf('id="' + p + 'ApHifz"') > ov.indexOf('id="' + p + 'ApRep"'));
+  }
+  for(const cls of ['.nx-ix-tabs{', '.nx-ix-tab{', '.nx-ix-tab.is-on{', 'body.nx.dark .nx-ix-tab.is-on{', '.nx-warsh-text .nx-ayah.is-jump', '.nx-hafs-text .nx-ayah.is-jump', '.nx-warsh-ap-rep text,']){
+    assert.ok(css.includes(cls), 'CSS should define ' + cls);
+  }
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v73'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v73'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v73';"));
 });
