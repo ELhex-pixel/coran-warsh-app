@@ -1193,10 +1193,10 @@ body.nx #prayers.active .nx-compass-needle svg{width:100%;height:100%;display:bl
 .nx-arrow-main{fill:#fff;filter:drop-shadow(0 3px 8px rgba(10,18,32,.30));transition:fill .45s ease}
 body.nx #prayers.active .nx-compass-wrap.aligned .nx-arrow-main{fill:#fff !important;filter:drop-shadow(0 4px 10px rgba(140,85,15,.32))}
 .nx-qibla-trail{stroke:rgba(255,255,255,.7);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 10;transition:stroke .45s ease}
-.nx-qibla-dot{fill:#E8922A;stroke:#fff;stroke-width:3;filter:drop-shadow(0 2px 5px rgba(10,18,32,.25));transition:opacity .3s ease}
+.nx-qibla-cursor{filter:drop-shadow(0 2px 5px rgba(10,18,32,.25));transition:opacity .3s ease}
 body.nx #prayers.active.found .nx-arrow-main{fill:#fff;filter:drop-shadow(0 4px 10px rgba(140,85,15,.32))}
 body.nx #prayers.active.found .nx-qibla-trail{stroke:rgba(255,255,255,.95)}
-body.nx #prayers.active.found .nx-qibla-dot{opacity:0}
+body.nx #prayers.active.found .nx-qibla-cursor{opacity:0}
 
 body.nx #prayers.active .nx-kaaba-marker{
   position:absolute;top:0;left:50%;z-index:3;width:16%;height:auto;aspect-ratio:1;
@@ -1322,7 +1322,7 @@ body.nx .nx-head-status .save-ind{color:rgba(255,255,255,.8)}
 .nx-hero-kaaba{position:absolute;left:50%;top:30%;z-index:2;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff;color:#26344D;display:grid;place-items:center;box-shadow:0 8px 22px rgba(10,15,30,.28),inset 0 -2px 6px rgba(38,52,77,.1);pointer-events:none}
 .nx-hero-kaaba .ic{font-size:22px;width:22px;height:22px;line-height:1}
 .nx-hero-dot{position:absolute;left:88.48%;top:73.53%;z-index:4;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;box-sizing:border-box;background:linear-gradient(145deg,#F3B54E,#DD8F2E);border:3px solid #fff;box-shadow:0 4px 12px rgba(10,15,30,.35);display:grid;place-items:center;pointer-events:none}
-.nx-hero-dot svg{width:12px;height:12px;display:block}
+.nx-hero-dot svg{width:16px;height:16px;display:block}
 .nx-hero-dot.live{transition:left 1s linear,top 1s linear}
 .nx-quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:var(--ncard);border-radius:24px;padding:14px 4px 12px;margin-bottom:14px;box-shadow:0 5px 22px rgba(48,40,29,.06)}
 .nx-quick-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:transparent;padding:4px 0 2px;cursor:pointer;font-family:var(--nfont);font-size:12px;font-weight:500;color:#343740;line-height:1.4;border-radius:14px;-webkit-tap-highlight-color:transparent}

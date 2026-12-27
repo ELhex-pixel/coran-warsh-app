@@ -552,13 +552,16 @@ function nxPlaceLabel(nx){
 
 /* ---------- Accueil : moment de la journée, dégradé et arc (style Nusuk) ---------- */
 const NX_HERO_PERIODS = {
-  fajr:    { mood: 'ابدأ يومك بذكر الله 🤲',             start: ['#243066','#463E92','#2A2F5A','#7361CC'], end: ['#141B44','#2B2868','#1B2044','#47409A'], gx: 54, gy: 32 },
+  fajr:    { mood: 'خير ما بدأت به ذكر الله 🌅',         start: ['#243066','#463E92','#2A2F5A','#7361CC'], end: ['#141B44','#2B2868','#1B2044','#47409A'], gx: 54, gy: 32 },
   sunrise: { mood: 'صباح النور... لا تنسَ أذكارك ☀️',   start: ['#57AFC6','#8ED9DE','#5DBACA','#FFF3C8'], end: ['#3E93AE','#62BFCB','#459FB4','#F3DFA9'], gx: 50, gy: 84 },
   dhuhr:   { mood: 'قف وأرح نفسك بالصلاة ☀️',           start: ['#35B3B0','#63D2BE','#40BCB4','#FFF4C6'], end: ['#1F8A93','#2BA7A3','#268892','#EFD28B'], gx: 50, gy: 88 },
-  asr:     { mood: 'مالت الشمس... قم إلى الصلاة 🌇',     start: ['#8E9BB0','#E27A4E','#8A8298','#FFC46C'], end: ['#5B6683','#A14A3F','#54516B','#E6994E'], gx: 53, gy: 46 },
-  maghrib: { mood: 'لحظة الغروب... أذكار المساء 🌅',     start: ['#A65452','#E0824E','#5C4B7E','#FFB268'], end: ['#5D3A61','#9F5150','#38325F','#D7875A'], gx: 50, gy: 76 },
+  asr:     { mood: 'مالت الشمس 🌤️، فقم إلى الصلاة',     start: ['#8E9BB0','#E27A4E','#8A8298','#FFC46C'], end: ['#5B6683','#A14A3F','#54516B','#E6994E'], gx: 53, gy: 46 },
+  maghrib: { mood: 'لحظة الغروب... أذكار المساء 🌇',     start: ['#A65452','#E0824E','#5C4B7E','#FFB268'], end: ['#5D3A61','#9F5150','#38325F','#D7875A'], gx: 50, gy: 76 },
   isha:    { mood: 'سكينة تختتم بها يومك 🤲',           start: ['#202A4D','#3C376F','#4F5A7B','#9071D0'], end: ['#0F142B','#1D1C42','#2C314A','#594890'], gx: 56, gy: 30 }
 };
+function nxHeroMood(key){
+  return (NX_HERO_PERIODS[key] || NX_HERO_PERIODS.isha).mood;
+}
 function nxHexRgb(hex){
   const v = parseInt(hex.slice(1), 16);
   return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
@@ -652,7 +655,8 @@ function nxUpdateHero(prayers, now){
   const remainEl = document.getElementById('nxHomeNextRemain');
   if(remainEl && remainEl.textContent !== remain) remainEl.textContent = remain;
   const moodEl = document.getElementById('nxHomeMood');
-  if(moodEl && moodEl.textContent !== pal.mood) moodEl.textContent = pal.mood;
+  const mood = nxHeroMood(next.key);
+  if(moodEl && moodEl.textContent !== mood) moodEl.textContent = mood;
   nxPaintHeroArc(moment.progress);
   nxApplyHeroTheme(moment.period, pal);
   const compactNext = document.getElementById('nxCompactNext');
