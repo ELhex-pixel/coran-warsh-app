@@ -816,6 +816,27 @@
     </button>
   </nav>
 
+  <!-- v68 : mini-lecteur تلاوات الشيوخ -->
+  <div class="nx-qp hidden" id="nxQuranPlayer" role="region" aria-label="مشغل التلاوة">
+    <div class="nx-qp-top">
+      <button type="button" class="nx-qp-info" onclick="nxQuranOpenPicker()" aria-label="قائمة السور">
+        <span class="nx-qp-title" id="nxQpTitle">—</span>
+        <span class="nx-qp-sub" id="nxQpSub">—</span>
+      </button>
+      <button type="button" class="nx-qp-close" onclick="nxQuranStop()" aria-label="إغلاق المشغل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="nx-qp-mid">
+      <span class="nx-qp-time" id="nxQpCur">0:00</span>
+      <input type="range" class="nx-qp-seek" id="nxQpSeek" min="0" max="1000" step="1" value="0" oninput="nxQuranSeek(this.value)" aria-label="موضع التلاوة" />
+      <span class="nx-qp-time" id="nxQpDur">0:00</span>
+    </div>
+    <div class="nx-qp-ctrl">
+      <button type="button" class="nx-qp-btn" id="nxQpPrev" onclick="nxQuranPrev()" aria-label="السورة السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5.5v13"/><path d="M18 12L6 5.5v13z" fill="currentColor" stroke="none"/></svg></button>
+      <button type="button" class="nx-qp-btn main" id="nxQpPlay" onclick="nxQuranPlayPause()" aria-label="تشغيل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg></button>
+      <button type="button" class="nx-qp-btn" id="nxQpNext" onclick="nxQuranNext()" aria-label="السورة التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5v13"/><path d="M6 12l12-6.5v13z" fill="currentColor" stroke="none"/></svg></button>
+    </div>
+  </div>
+
   <main>
     <!-- ========== NOUVEL ACCUEIL ========== -->
     <section class="section active" id="homeNew">
@@ -1087,19 +1108,17 @@
         </div>
       </div>
 
-      <!-- v57 : المصحف — bloc des شيوخ (étapes à venir) -->
+      <!-- v68 : المصحف — تلاوات الشيوخ (lecteur intégré mp3quran.net) -->
       <section class="nx-ward-block" id="wardMushaf" aria-labelledby="wardMushafTitle">
         <div class="nx-ward-head">
           <div>
             <h2 class="nx-ward-title" id="wardMushafTitle">المصحف</h2>
-            <p class="nx-ward-sub">تلاوات الشيوخ</p>
+            <p class="nx-ward-sub">تلاوات الشيوخ — رواية ورش عن نافع</p>
           </div>
-          <span class="nx-ward-soon">قريباً</span>
+          <span class="nx-ward-soon" id="nxRecCount">17 قارئاً</span>
         </div>
-        <div class="nx-ward-empty">
-          <span class="nx-ward-empty-icon" aria-hidden="true"><span class="ic ic-qari ic-lg"></span></span>
-          <p>تلاوات الشيوخ للقرآن الكريم</p>
-        </div>
+        <div class="nx-rec-grid" id="nxReciters"></div>
+        <p class="nx-rec-note">اختر قارئاً ثم السورة للاستماع. التلاوات تُبثّ عبر الإنترنت (mp3quran.net).</p>
       </section>
 
       <!-- v57 : المصاحف الثلاثة -->
@@ -2543,7 +2562,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v67';
+const APP_BUILD='quran-program-v68';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
