@@ -1112,144 +1112,168 @@ body.nx.dark .nx-prayer-row .nx-mode-indicator{background:#2F333D;color:#B4B0A7}
 body.nx.dark .nx-prayer-row .nx-mode-indicator.audio{background:#392F20;color:#E8D1AE}
 body.nx.dark .nx-prayer-row .nx-mode-indicator.vibrate{background:#2C3444;color:#AFC1DD}
 
-/* ---------- v50 : écran الصلاة en plein écran (boussole style réveil, couleurs de l'app) ---------- */
+/* ---------- v50 : écran الصلاة plein écran, une seule page (boussole style Mawaqit + date + horaires) ---------- */
 body.nx.nx-prayers-full #nxAppHeader,
 body.nx.nx-prayers-full .nx-header-spacer{display:none}
-html.nx-prayers-full,html.nx-prayers-full body{overflow-x:hidden;overflow-x:clip}
-body.nx.nx-prayers-full .tabs{width:auto}
+html.nx-prayers-full,html.nx-prayers-full body{overflow:hidden}
 body.nx.nx-prayers-full{background:#2F3E58;transition:background-color .45s ease}
-body.nx.nx-prayers-full.nx-qibla-found{background:#F1E8D8}
-body.nx.nx-prayers-full main{padding:0 0 calc(104px + env(safe-area-inset-bottom))}
+body.nx.nx-prayers-full.nx-qibla-found{background:#E9BD74}
+body.nx.nx-prayers-full .tabs{border-radius:22px 22px 0 0}
+body.nx.nx-prayers-full main{max-width:none;padding:0;height:100dvh;overflow:hidden}
 body.nx #prayers.active{
-  position:relative;isolation:isolate;
-  min-height:100dvh;
-  padding:calc(env(safe-area-inset-top) + 10px) 16px 30px;
-  background:linear-gradient(180deg,#F8F2E6 0%,#F5EFE4 44%,#EEE4D1 100%);
+  position:relative;isolation:isolate;overflow:hidden;
+  height:100dvh;max-height:100dvh;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 6px) 16px calc(84px + env(safe-area-inset-bottom));
+  background:#FBF8F3;
 }
-body.nx.dark #prayers.active{background:linear-gradient(180deg,#F8F2E6 0%,#F5EFE4 44%,#EEE4D1 100%)}
+body.nx.dark #prayers.active{background:#FBF8F3}
 body.nx #prayers.active::before{
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:
-    radial-gradient(ellipse at 85% 0%,rgba(205,159,95,.24),transparent 52%),
-    radial-gradient(ellipse at 8% 100%,rgba(104,113,125,.35),transparent 55%),
+    radial-gradient(circle at 50% -6%,rgba(255,255,255,.08) 0 26%,rgba(255,255,255,0) 26.4%),
+    radial-gradient(circle at 50% -6%,rgba(255,255,255,.05) 0 40%,rgba(255,255,255,0) 40.4%),
+    radial-gradient(ellipse at 85% 0%,rgba(205,159,95,.22),transparent 52%),
     linear-gradient(180deg,#26344D 0%,#2E3C56 46%,#3D4E68 100%);
   opacity:1;transition:opacity .45s ease;
 }
+body.nx #prayers.active::after{
+  content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(circle at 50% -6%,rgba(255,255,255,.26) 0 26%,rgba(255,255,255,0) 26.4%),
+    radial-gradient(circle at 50% -6%,rgba(255,255,255,.14) 0 40%,rgba(255,255,255,0) 40.4%),
+    linear-gradient(180deg,#B87725 0%,#CC8E34 9%,#E3AE5E 22%,#F0CF99 34%,#F7E8CF 46%,#FBF6EE 58%,#FCFAF6 100%);
+  opacity:0;transition:opacity .45s ease;
+}
 body.nx #prayers.active.found::before{opacity:0}
+body.nx #prayers.active.found::after{opacity:1}
 
-/* En-tête : موقعك الحالي + ville */
-body.nx #prayers .nx-prayer-head-simple{min-height:auto;padding:2px 56px 10px}
-.nx-prayer-kicker{margin:0;font-size:12.5px;font-weight:600;color:#D9B57A;line-height:1.5;transition:color .45s ease}
-.nx-prayer-locline{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
-.nx-prayer-locline .ic{width:19px;height:19px;color:#D9B57A;flex:none;transition:color .45s ease}
-body.nx #prayers .nx-prayer-head-simple .nx-city-name{font-size:25px;font-weight:700;color:#FFF9EE;line-height:1.25;transition:color .45s ease}
-body.nx #prayers .nx-prayer-head-simple .nx-city-sub{font-size:11.5px;color:#C3CDDD;max-width:300px;transition:color .45s ease}
-body.nx #prayers.found .nx-prayer-kicker{color:#8C682B}
-body.nx #prayers.found .nx-prayer-locline .ic{color:#B07A2E}
-body.nx #prayers.found .nx-prayer-head-simple .nx-city-name{color:#26344D}
-body.nx #prayers.found .nx-prayer-head-simple .nx-city-sub{color:#8A7C67}
-body.nx #prayers .nx-prayer-menu-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#F8EFE0;box-shadow:none;transition:background .45s ease,border-color .45s ease,color .45s ease}
-body.nx #prayers.found .nx-prayer-menu-btn{background:rgba(255,255,255,.9);border-color:rgba(195,146,77,.4);color:#3D4E68;box-shadow:0 3px 12px rgba(38,52,77,.12)}
+/* En-tête : ville + méthode centrées, chevron à droite */
+body.nx #prayers .nx-prayer-head-simple{position:relative;flex:none;min-height:auto;padding:2px 48px 2px;text-align:center}
+body.nx #prayers .nx-prayer-title{gap:1px}
+body.nx #prayers .nx-prayer-head-simple .nx-city-name{
+  margin:0;font-size:clamp(20px,5.8vw,25px);font-weight:700;color:#FFF9EE;line-height:1.25;
+  transition:color .45s ease;text-shadow:0 1px 10px rgba(0,0,0,.12);
+}
+body.nx #prayers .nx-prayer-head-simple .nx-city-sub{
+  margin:0;font-size:clamp(10.5px,3vw,12.5px);color:#C9D3E2;font-weight:500;line-height:1.5;
+  max-width:320px;transition:color .45s ease;
+}
+body.nx #prayers.found .nx-prayer-head-simple .nx-city-name{color:#FFFDF8;text-shadow:0 1px 12px rgba(120,70,10,.28)}
+body.nx #prayers.found .nx-prayer-head-simple .nx-city-sub{color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(120,70,10,.25)}
+body.nx #prayers .nx-prayer-menu-btn{
+  position:absolute;top:2px;right:2px;left:auto;width:40px;height:40px;border-radius:50%;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);color:#F8EFE0;box-shadow:none;
+  transition:background .45s ease,border-color .45s ease,color .45s ease,box-shadow .45s ease;
+}
+body.nx #prayers.found .nx-prayer-menu-btn{background:#fff;border-color:rgba(255,255,255,.9);color:#26344D;box-shadow:0 4px 14px rgba(120,70,10,.22)}
 
-/* Boussole : cadran ivoire sur fond plein écran, anneau doré */
+/* Boussole : anneau fin, Kaaba en haut, flèche centrale, point Qibla sur l'anneau */
 body.nx #prayers.active .nx-compass-card-simple{
-  background:none;border:0;box-shadow:none;border-radius:0;
-  padding:8px 0 2px;margin-bottom:12px;
+  flex:none;display:grid;place-items:center;
+  background:none;border:0;box-shadow:none;border-radius:0;padding:24px 0 10px;margin:0;
 }
 body.nx #prayers.active .nx-compass-wrap{
-  width:min(86vw,360px);height:min(86vw,360px);
-  background:radial-gradient(circle at 50% 38%,#FFFFFF 0%,#FCF7EE 56%,#F0E4CE 100%);
-  border:3px solid #E0CA9E;
-  box-shadow:0 0 0 10px rgba(224,202,158,.22),0 18px 40px rgba(10,18,32,.38);
-  transition:border-color .45s ease,box-shadow .45s ease,background .45s ease;
-}
-@keyframes nxQiblaFoundPulse{
-  0%{box-shadow:0 0 0 10px rgba(195,146,77,.42),0 0 0 22px rgba(195,146,77,.18),0 18px 40px rgba(195,146,77,.30)}
-  100%{box-shadow:0 0 0 10px rgba(195,146,77,.20),0 0 0 30px rgba(195,146,77,0),0 18px 40px rgba(195,146,77,.24)}
+  position:relative;display:block;width:min(62vw,36dvh,300px);height:min(62vw,36dvh,300px);
+  margin:0;border:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.12) 0%,rgba(255,255,255,.05) 60%,rgba(255,255,255,0) 71%);
+  box-shadow:none;transition:background .45s ease;
 }
 body.nx #prayers.active.found .nx-compass-wrap{
-  border-color:#C3924D;
-  box-shadow:0 0 0 10px rgba(195,146,77,.22),0 0 0 22px rgba(195,146,77,.09),0 18px 40px rgba(195,146,77,.28);
-  animation:nxQiblaFoundPulse .9s ease-out 1;
+  background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.5) 0%,rgba(255,255,255,.22) 58%,rgba(255,255,255,.04) 100%);
 }
-.nx-rose-rim{stroke:#D9BE8E;stroke-width:2}
-.nx-rose-ring{stroke:#C3924D;stroke-width:1;opacity:.55}
-.nx-rose-inner{stroke:#E4D2AF;stroke-width:1;stroke-dasharray:2 5;opacity:.9}
-.nx-rose-tick{stroke:#B5966A;stroke-width:1.3;stroke-linecap:round}
-.nx-rose-tick.medium{stroke-width:1.7}
-.nx-rose-tick.major{stroke:#C3924D;stroke-width:2.2}
-.nx-rose-cardinal{fill:#3B4A62;font-family:var(--nfont);font-size:21px;font-weight:700}
-.nx-rose-cardinal.north{fill:#B07A2E;font-size:24px}
-body.nx #prayers.active.found .nx-rose-ring{stroke:#C3924D;opacity:.8}
+body.nx #prayers.active .nx-compass-rose{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+body.nx #prayers.active .nx-compass-rose svg{width:100%;height:100%;display:block}
+.nx-rose-rim{stroke:rgba(255,255,255,.5);stroke-width:2;fill:none;transition:stroke .45s ease}
+.nx-rose-inner{stroke:rgba(255,255,255,.12);stroke-width:1;fill:none;transition:stroke .45s ease}
+body.nx #prayers.active.found .nx-rose-rim{stroke:#fff;stroke-width:2.4}
+body.nx #prayers.active.found .nx-rose-inner{stroke:rgba(255,255,255,.35)}
 
-/* Kaaba posée sur le bord du cadran à la direction de la Qibla */
+body.nx #prayers.active .nx-compass-needle{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;transition:transform .12s linear}
+body.nx #prayers.active .nx-compass-needle svg{width:100%;height:100%;display:block;overflow:visible}
+.nx-arrow-main{fill:#fff;filter:drop-shadow(0 3px 8px rgba(10,18,32,.30));transition:fill .45s ease}
+body.nx #prayers.active .nx-compass-wrap.aligned .nx-arrow-main{fill:#fff !important;filter:drop-shadow(0 4px 10px rgba(140,85,15,.32))}
+.nx-qibla-trail{stroke:rgba(255,255,255,.7);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 10;transition:stroke .45s ease}
+.nx-qibla-dot{fill:#E8922A;stroke:#fff;stroke-width:3;filter:drop-shadow(0 2px 5px rgba(10,18,32,.25));transition:opacity .3s ease}
+body.nx #prayers.active.found .nx-arrow-main{fill:#fff;filter:drop-shadow(0 4px 10px rgba(140,85,15,.32))}
+body.nx #prayers.active.found .nx-qibla-trail{stroke:rgba(255,255,255,.95)}
+body.nx #prayers.active.found .nx-qibla-dot{opacity:0}
+
 body.nx #prayers.active .nx-kaaba-marker{
-  top:-1.5%;left:50%;width:15%;height:auto;border:0;border-radius:0;
-  background:none;box-shadow:none;color:inherit;transform:translateX(-50%);overflow:visible;
+  position:absolute;top:0;left:50%;z-index:3;width:16%;height:auto;aspect-ratio:1;
+  transform:translate(-50%,-50%);border:0;border-radius:50%;
+  background:#fff;box-shadow:0 4px 12px rgba(10,18,32,.24);
+  display:grid;place-items:center;overflow:visible;pointer-events:none;color:inherit;
 }
-body.nx .nx-kaaba-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 8px rgba(20,28,45,.35))}
-body.nx .nx-kaaba-pin{
-  position:absolute;left:50%;bottom:-3px;width:8px;height:8px;
-  background:#C3924D;border:1.5px solid #FFF8EA;border-radius:1.5px;
-  transform:translateX(-50%) rotate(45deg);
-  box-shadow:0 1px 4px rgba(20,28,45,.3);
-}
-body.nx #prayers.active .nx-compass-wrap.aligned .nx-arrow-main{fill:url(#nxNeedleGrad) !important}
-body.nx #prayers.active .nx-compass-wrap.aligned .nx-arrow-hub{fill:#C3924D !important}
-body.nx #prayers.active.found .nx-needle-stop-top{stop-color:#B07A2E}
-body.nx #prayers.active.found .nx-needle-stop-bottom{stop-color:#E3B96F}
-body.nx #prayers.active.found .nx-arrow-tail{fill:#D9B57A}
+body.nx #prayers.active .nx-kaaba-svg{width:62%;height:auto;display:block;filter:none}
 
-/* Distance à la Kaaba + altitude sous la boussole */
-body.nx #prayers.active .nx-qibla-meta{display:flex;justify-content:center;align-items:stretch;gap:10px;margin-top:16px;flex-wrap:wrap}
+/* Distance à la Kaaba (arc gauche) + altitude (arc droit) */
 body.nx #prayers.active .nx-qibla-side{
-  position:static;top:auto;width:auto;height:auto;margin:0;right:auto;left:auto;transform:none;
-  display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
-  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
-  color:#CBD4E2;font-size:10.5px;line-height:1.15;white-space:nowrap;
-  transition:background .45s ease,border-color .45s ease,color .45s ease;
+  position:absolute;top:50%;left:50%;right:auto;z-index:2;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;pointer-events:none;
+  width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;
+  color:#E9DFCB;font-size:10.5px;line-height:1;transition:color .45s ease;
 }
-body.nx #prayers.active .nx-qibla-side strong{color:#FFF6E6;font-size:12.5px}
-body.nx #prayers.active .nx-qibla-side small{color:#C3CDDD;font-size:10px}
-body.nx #prayers.active .nx-qibla-side .ic,body.nx #prayers.active .nx-qibla-side .nx-icon{color:#E2BC84}
-body.nx #prayers.active.found .nx-qibla-side{background:rgba(255,255,255,.78);border-color:rgba(195,146,77,.36);color:#7E7059}
-body.nx #prayers.active.found .nx-qibla-side strong{color:#26344D}
-body.nx #prayers.active.found .nx-qibla-side small{color:#8A7C67}
-body.nx #prayers.active.found .nx-qibla-side .ic,body.nx #prayers.active.found .nx-qibla-side .nx-icon{color:#9B682F}
-body.nx #prayers.active .nx-compass-enable{
-  margin-top:16px;
-  background:linear-gradient(135deg,#26344D,#3D4E68);color:#F8EFE0;
-  border:1px solid rgba(217,181,122,.4);
-  box-shadow:0 6px 16px rgba(10,18,32,.25);
-}
-body.nx #prayers.active.found .nx-compass-enable{
-  background:linear-gradient(135deg,#C3924D,#D9B57A);color:#26344D;border-color:transparent;
-  box-shadow:0 6px 16px rgba(195,146,77,.3);
-}
+body.nx #prayers.active .nx-qibla-side strong{font-size:12px;font-weight:700;color:#FFF6E6;letter-spacing:.1px;transition:color .45s ease}
+body.nx #prayers.active .nx-qibla-side small{font-size:10.5px;color:#D5CCB8;margin-inline-start:3px;transition:color .45s ease}
+body.nx #prayers.active .nx-qibla-side .ic,body.nx #prayers.active .nx-qibla-side .nx-icon{width:15px;height:15px;flex:none;color:#E2BC84;transition:color .45s ease}
+body.nx #prayers.active .nx-qibla-side-distance{transform:translate(-50%,-50%) rotate(90deg) translateY(calc(min(62vw,36dvh,300px) * .47 + 16px))}
+body.nx #prayers.active .nx-qibla-side-altitude{transform:translate(-50%,-50%) rotate(-90deg) translateY(calc(min(62vw,36dvh,300px) * .47 + 16px))}
+body.nx #prayers.active.found .nx-qibla-side{color:#3E2F17}
+body.nx #prayers.active.found .nx-qibla-side strong{color:#2B2318}
+body.nx #prayers.active.found .nx-qibla-side small{color:#4A3A22}
+body.nx #prayers.active.found .nx-qibla-side .ic,body.nx #prayers.active.found .nx-qibla-side .nx-icon{color:#3E2F17}
 
-/* Horaires sous la boussole */
-body.nx #prayers.active .nx-prayer-list{gap:9px}
-body.nx #prayers.active .nx-prayer-row{
-  min-height:52px;padding:11px 18px;border-radius:18px;
-  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);
-  box-shadow:none;
-  transition:background .45s ease,border-color .45s ease,box-shadow .45s ease;
+/* Consigne au centre bas de l'anneau */
+body.nx #prayers.active .nx-compass-turn{
+  position:absolute;left:0;right:0;top:67%;z-index:2;margin:0;text-align:center;
+  font-size:clamp(12px,3.4vw,14px);font-weight:600;color:#D9B57A;pointer-events:none;
+  transition:color .45s ease;
 }
-body.nx #prayers.active .nx-prayer-row-name{color:#F8F2E7;font-size:16px}
-body.nx #prayers.active .nx-prayer-row-time{color:#F0E1C5;font-size:15.5px}
-body.nx #prayers.active .nx-prayer-row .nx-mode-indicator{background:rgba(255,255,255,.12);color:#E8D8BA}
-body.nx #prayers.active .nx-prayer-row .nx-mode-indicator.audio{background:rgba(195,146,77,.32);color:#F5D9A6}
-body.nx #prayers.active .nx-prayer-row .nx-mode-indicator.vibrate{background:rgba(150,175,215,.24);color:#DCE7F8}
-body.nx #prayers.active .nx-prayer-row .nx-mode-indicator.silent{background:rgba(255,255,255,.1);color:#BAC3D1}
+body.nx #prayers.active.found .nx-compass-turn{color:#B07A2E}
+body.nx #prayers.active .nx-compass-wrap.no-compass .nx-compass-turn{opacity:0}
+body.nx #prayers.active .nx-compass-wrap.no-compass .nx-compass-needle{visibility:hidden}
+body.nx #prayers.active .nx-compass-enable{
+  position:absolute;left:50%;top:62%;z-index:4;transform:translate(-50%,-50%);
+  margin:0;padding:9px 16px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,255,255,.14);color:#F8EFE0;border:1px solid rgba(255,255,255,.32);
+  box-shadow:none;font-size:12px;transition:background .45s ease,color .45s ease,border-color .45s ease;
+}
+body.nx #prayers.active.found .nx-compass-enable{background:#fff;color:#26344D;border-color:rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(120,70,10,.2)}
+
+/* Date grégorienne + hégirienne */
+body.nx #prayers .nx-prayer-date{flex:none;text-align:center;padding:4px 0 6px;line-height:1.35}
+body.nx #prayers .nx-date-greg{margin:0;font-size:clamp(15px,4.4vw,18px);font-weight:600;color:#F8F2E7;letter-spacing:.2px;transition:color .45s ease}
+body.nx #prayers .nx-date-hijri{margin:1px 0 0;font-size:clamp(11.5px,3.3vw,13px);font-weight:500;color:#C3CDDD;transition:color .45s ease}
+body.nx #prayers.found .nx-date-greg{color:#26344D}
+body.nx #prayers.found .nx-date-hijri{color:#5C6472}
+
+/* Horaires : 6 lignes, la prochaine en pastille blanche */
+body.nx #prayers.active .nx-prayer-list{
+  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;
+  gap:0;padding:0 2px;
+}
+body.nx #prayers.active .nx-prayer-row{
+  flex:1 1 0;min-height:0;max-height:52px;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;
+  padding:0 14px;border:0;border-radius:999px;background:transparent;box-shadow:none;
+  transition:background .35s ease,box-shadow .35s ease;
+}
+body.nx #prayers.active .nx-prayer-row-name{justify-self:start;font-size:clamp(15px,4.4vw,17px);font-weight:700;color:#F8F2E7;transition:color .35s ease}
+body.nx #prayers.active .nx-prayer-row-time{justify-self:end;font-size:clamp(14px,4vw,16px);font-weight:600;color:#F0E1C5;direction:ltr;font-variant-numeric:tabular-nums;transition:color .35s ease}
+body.nx #prayers.active .nx-prayer-row .nx-mode-indicator{justify-self:center;width:24px;height:24px;background:transparent;color:#EADFC8;transition:color .35s ease,opacity .35s ease}
+body.nx #prayers.active .nx-prayer-row .nx-mode-indicator svg,body.nx #prayers.active .nx-prayer-row .nx-mode-indicator .ic{width:22px;height:22px}
+body.nx #prayers.active .nx-prayer-row .nx-mode-indicator.audio{background:transparent;color:#F3D7A2}
+body.nx #prayers.active .nx-prayer-row .nx-mode-indicator.vibrate{background:transparent;color:#CFE0F5}
+body.nx #prayers.active .nx-prayer-row .nx-mode-indicator.silent{background:transparent;color:#C9CFD9}
 body.nx #prayers.active .nx-prayer-row .nx-mode-indicator.off{opacity:.4}
-body.nx #prayers.active .nx-prayer-row.next{background:rgba(195,146,77,.2);border-color:rgba(217,181,122,.8);box-shadow:0 6px 18px rgba(10,18,32,.25)}
-body.nx #prayers.active .nx-prayer-row.next .nx-prayer-row-name,body.nx #prayers.active .nx-prayer-row.next .nx-prayer-row-time{color:#F8DFB2}
-body.nx #prayers.active.found .nx-prayer-row{background:rgba(255,255,255,.8);border-color:rgba(195,146,77,.22);box-shadow:0 2px 10px rgba(120,90,40,.06)}
+body.nx #prayers.active .nx-prayer-row.next{background:rgba(217,181,122,.18);box-shadow:inset 0 0 0 1px rgba(217,181,122,.45)}
+body.nx #prayers.active .nx-prayer-row.next .nx-prayer-row-name,body.nx #prayers.active .nx-prayer-row.next .nx-prayer-row-time{color:#FBE4B8}
+
 body.nx #prayers.active.found .nx-prayer-row-name{color:#26344D}
-body.nx #prayers.active.found .nx-prayer-row-time{color:#33445F}
-body.nx #prayers.active.found .nx-prayer-row .nx-mode-indicator{background:#F1EDE6;color:#7A6A52}
-body.nx #prayers.active.found .nx-prayer-row .nx-mode-indicator.audio{background:#F7EDDF;color:#9B682F}
-body.nx #prayers.active.found .nx-prayer-row .nx-mode-indicator.vibrate{background:#EEF2F8;color:#3D4E68}
-body.nx #prayers.active.found .nx-prayer-row .nx-mode-indicator.silent{background:#F1EDE6;color:#9C917F}
-body.nx #prayers.active.found .nx-prayer-row.next{background:#fff;border-color:rgba(195,146,77,.62);box-shadow:0 6px 18px rgba(195,146,77,.18)}
-body.nx #prayers.active.found .nx-prayer-row.next .nx-prayer-row-name,body.nx #prayers.active.found .nx-prayer-row.next .nx-prayer-row-time{color:#70471F}
+body.nx #prayers.active.found .nx-prayer-row-time{color:#26344D}
+body.nx #prayers.active.found .nx-prayer-row .nx-mode-indicator{background:transparent;color:#3A3F4A}
+body.nx #prayers.active.found .nx-prayer-row .nx-mode-indicator.audio{background:transparent;color:#26344D}
+body.nx #prayers.active.found .nx-prayer-row .nx-mode-indicator.vibrate{background:transparent;color:#26344D}
+body.nx #prayers.active.found .nx-prayer-row .nx-mode-indicator.silent{background:transparent;color:#5C6472}
+body.nx #prayers.active.found .nx-prayer-row.next{background:#fff;box-shadow:0 6px 18px rgba(120,80,20,.12)}
+body.nx #prayers.active.found .nx-prayer-row.next .nx-prayer-row-name,body.nx #prayers.active.found .nx-prayer-row.next .nx-prayer-row-time{color:#26344D}
