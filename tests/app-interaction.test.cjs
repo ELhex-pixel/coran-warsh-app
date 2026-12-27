@@ -894,7 +894,7 @@ test('the وردي tab opens on the dark daily wird card, the week strip, مرا
   }
   assert.ok(!moreBody.includes('id="reviewPlanCard"'), 'review card moved out of the collapsed dashboard');
   assert.ok(!homeSeg.includes('wardLearn'));
-  assert.match(homeSeg, /<span class="nx-ward-soon">قريباً<\/span>/);
+  assert.match(homeSeg, /<span class="nx-ward-soon" id="nxRecCount">17 قارئاً<\/span>/);
   assert.match(html, /function planRemainingPhrase\(remaining\)\{[\s\S]*?'لا مهام متبقية'[\s\S]*?'بقيت مهمة واحدة'[\s\S]*?'بقيت مهمتان'/);
   assert.match(html, /function planDayLeftLabel\(\)\{[\s\S]*?'ساعة واحدة'/);
   assert.match(html, /const names=\['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'\];/);
@@ -1041,5 +1041,61 @@ test('general quiz bank is enriched with dalail sources (v66)', () => {
   for(const [source, n] of Object.entries(hadithCounts)){
     assert.equal(questions.filter(item => item.source === source).length, n, source);
   }
+  assert.match(html, /const APP_BUILD='quran-program-v\d+';/);
+});
+
+test('mushaf block lists the 17 Warsh reciters with an integrated streaming player (v68)', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+  const recitersSrc = app.match(/const NX_QURAN_RECITERS = (\[[\s\S]*?\n\]);/);
+  assert.ok(recitersSrc, 'NX_QURAN_RECITERS should exist');
+  const reciters = vm.runInNewContext(recitersSrc[1]);
+  assert.equal(reciters.length, 17);
+  for(const name of ['محمود خليل الحصري', 'عبدالباسط عبدالصمد', 'عمر القزابري', 'القارئ ياسين', 'العيون الكوشي', 'عبد المجيب بنكيران', 'هشام الهراز', 'رشيد بلعالية', 'محمد عبدالكريم', 'أحمد ديبان', 'محمد سايد', 'إبراهيم الدوسري', 'مصطفى غربي', 'محمد الأيراوي', 'يونس اسويلص', 'رشيد إفراد', 'عبدالعزيز سحيم']){
+    assert.ok(reciters.some(r => r.name === name), name + ' should be listed');
+  }
+  assert.equal(new Set(reciters.map(r => r.server)).size, reciters.length);
+  assert.equal(new Set(reciters.map(r => r.id)).size, reciters.length);
+  const partial = {};
+  for(const r of reciters){
+    assert.match(r.riwaya, /^ورش عن نافع/);
+    assert.match(r.server, /^https:\/\/cdn\.mp3quran\.net\/audio\/[a-z0-9-]+\/r\d+\/$/);
+    assert.ok(r.id > 0 && r.name.length > 0);
+    if(r.surahs){
+      assert.equal(new Set(r.surahs).size, r.surahs.length);
+      assert.equal(JSON.stringify(r.surahs), JSON.stringify(Array.from(r.surahs).sort((a, b) => a - b)));
+      assert.ok(r.surahs.every(s => s >= 1 && s <= 114));
+      partial[r.name] = r.surahs.length;
+    }
+  }
+  assert.deepEqual(partial, {'هشام الهراز': 113, 'محمد الأيراوي': 111, 'يونس اسويلص': 65, 'رشيد إفراد': 47, 'عبدالعزيز سحيم': 16});
+  assert.equal(reciters.filter(r => !r.surahs).length, 12);
+  const urlFn = app.match(/function nxReciterUrl\(r, surah\)\{[^\n]*\}/);
+  assert.ok(urlFn, 'nxReciterUrl should exist');
+  const nxReciterUrl = vm.runInNewContext('(' + urlFn[0] + ')');
+  assert.equal(nxReciterUrl(reciters[0], 1), reciters[0].server + '001.mp3');
+  assert.equal(nxReciterUrl(reciters[0], 114), reciters[0].server + '114.mp3');
+  assert.equal(nxReciterUrl(reciters[1], 47), reciters[1].server + '047.mp3');
+  for(const fn of ['nxRecitersRender', 'nxOpenRecitersSheet', 'nxOpenReciter', 'nxPlaySurah', 'nxQuranPlayPause', 'nxQuranStop', 'nxQuranPrev', 'nxQuranNext', 'nxQuranSeek', 'nxQuranOpenPicker', 'nxMediaSession', 'nxReciterShort', 'nxFmtTime']){
+    assert.ok(new RegExp('function ' + fn + '\\(').test(app), fn + ' should exist');
+  }
+  assert.match(app, /function nxInit\(\)\{[\s\S]{0,800}nxRecitersRender\(\);/);
+  assert.match(app, /function nxMediaSession\(\)\{[\s\S]*mediaSession\.metadata[\s\S]*set\('previoustrack'[\s\S]*set\('nexttrack'[\s\S]*set\('seekto'/);
+  assert.match(app, /new MediaMetadata\(\{[\s\S]*artist: r\.name[\s\S]*album:/);
+  assert.match(app, /padStart\(3, '0'\) \+ '\.mp3'/);
+  const wardSeg = html.slice(html.indexOf('id="wardMushaf"'), html.indexOf('id="wardMushafs"'));
+  assert.match(wardSeg, /<div class="nx-rec-grid" id="nxReciters"><\/div>/);
+  assert.ok(wardSeg.includes('id="nxRecCount">17 قارئاً<'));
+  assert.ok(!wardSeg.includes('قريباً'));
+  assert.ok(!wardSeg.includes('nx-ward-empty'));
+  for(const marker of ['id="nxQuranPlayer"', 'id="nxQpTitle"', 'id="nxQpSub"', 'id="nxQpSeek"', 'id="nxQpCur"', 'id="nxQpDur"', 'id="nxQpPrev"', 'id="nxQpPlay"', 'id="nxQpNext"', 'onclick="nxQuranStop()"', 'onclick="nxQuranPlayPause()"', 'oninput="nxQuranSeek(this.value)"', 'onclick="nxQuranOpenPicker()"']){
+    assert.ok(html.includes(marker), 'player markup keeps ' + marker);
+  }
+  assert.ok(html.indexOf('id="nxQuranPlayer"') > html.indexOf('</nav>'));
+  for(const cls of ['.nx-rec-grid{', '.nx-rec{', '.nx-su-item{', '.nx-qp{', '.nx-qp-btn.main{']){
+    assert.ok(css.includes(cls), 'CSS should define ' + cls);
+  }
+  assert.match(css, /body\.nx\.nx-qp-on main\{padding-bottom:/);
   assert.match(html, /const APP_BUILD='quran-program-v\d+';/);
 });
