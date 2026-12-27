@@ -2272,8 +2272,8 @@ function nxReciterSlug(r){
 }
 function nxReciterIcon(r){
   const slug = nxReciterSlug(r);
-  const photo = slug ? '<img class="nx-rec-photo" src="reciters/' + slug + '.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '';
-  return '<span class="nx-rec-ic" aria-hidden="true">' + photo + '<span class="ic ic-qari"></span></span>';
+  const photo = slug ? '<img class="nx-rec-photo" src="reciters/' + slug + '.jpg" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'has-photo\');this.remove()">' : '';
+  return '<span class="nx-rec-ic' + (slug ? ' has-photo' : '') + '" aria-hidden="true">' + photo + '<span class="ic ic-qari"></span></span>';
 }
 function nxRecitersRender(){
   const box = document.getElementById('nxReciters');

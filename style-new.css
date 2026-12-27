@@ -1904,3 +1904,8 @@ body.nx.dark .nx-warsh-text .nx-ayah.is-jump,body.nx.dark .nx-hafs-text .nx-ayah
 .nx-rec-ic{position:relative;overflow:hidden}
 .nx-rec-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
 body.nx.dark .nx-rec-photo{background:#33291C}
+
+
+/* ---------- v77 : icône de secours masquée quand la photo est affichée ---------- */
+.nx-rec-ic.has-photo .ic{display:none}
+.nx-rec-ic.has-photo{background:transparent}
