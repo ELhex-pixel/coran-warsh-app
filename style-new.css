@@ -1569,3 +1569,7 @@ body.nx .nx-week .week-day.future .week-dot{background:transparent;border-color:
 body.nx .nx-week .week-day.missed .week-dot{background:#EFEAE2;border-color:#EFEAE2}
 body.nx.dark .nx-week .week-day.future .week-dot{background:transparent;border-color:#3A3937}
 body.nx.dark .nx-week .week-day.missed .week-dot{background:#34343A;border-color:#34343A}
+
+/* ---------- v64 : en-tête fixe repliable au glissement sur les pages secondaires ---------- */
+body.nx .app-header[data-nx-route="page"]{touch-action:none;-webkit-user-select:none;user-select:none}
+body.nx .app-header.nx-dragging{box-shadow:0 10px 30px rgba(20,32,48,.22)}

@@ -786,7 +786,7 @@
         <span class="nx-hero-dot" id="nxHeroDot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 15.5 12 8l8 7.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </div>
 
-      <!-- Barre compacte fixe apparaissant au défilement -->
+      <!-- Barre compacte fixe : visible au défilement (accueil) et à l'état replié des autres pages -->
       <div class="nx-compact-bar" id="nxCompactBar" aria-hidden="true">
         <span class="nx-compact-name" id="nxCompactNext">--</span>
         <span class="nx-compact-time" id="nxCompactTime">--:--</span>
@@ -2543,7 +2543,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v63';
+const APP_BUILD='quran-program-v64';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

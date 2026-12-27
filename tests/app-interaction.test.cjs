@@ -936,3 +936,34 @@ test('the اختبار card opens the quiz screen while keeping the وردي tab
   assert.match(css, /\.nx-ward-quiz\{/);
   assert.match(css, /\.nx-ward-quiz-icon\{/);
 });
+
+test('header stays compact on secondary pages and only opens by a downward drag on the header zone (v64)', () => {
+  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
+  const app = fs.readFileSync(require.resolve('../app-new.js'), 'utf8');
+  assert.match(app, /const sec = document\.querySelector\('\.section\.active'\);\s*const secId = sec \? sec\.id : '';\s*const mode = secId === 'homeNew' \? 'home' : 'page';/);
+  assert.match(app, /header\.dataset\.nxRoute = mode;/);
+  assert.match(app, /if\(mode === 'page'\) nxHeaderApplyCollapse\(1\);/);
+  const scrollNow = app.slice(app.indexOf('function nxHeaderScrollNow(){'), app.indexOf('let nxHeaderRaf = 0;'));
+  assert.match(scrollNow, /if\(nxHeaderMode === 'page'\)\{\s*\/\/[^\n]*\n\s*if\(!nxHeaderTween && !nxHdrDrag\) nxHeaderApplyCollapse\(1 - nxHeaderManual\);\s*return;\s*\}/);
+  const pageBranch = scrollNow.slice(scrollNow.indexOf("if(nxHeaderMode === 'page'){"));
+  assert.doesNotMatch(pageBranch.slice(0, pageBranch.indexOf('const p = Math.max')), /scrollY/);
+  assert.match(scrollNow, /const p = Math\.max\(0, Math\.min\(1, \(window\.scrollY \|\| 0\) \/ 150\)\);/);
+  assert.match(app, /function nxHeaderDragStart\(e\)\{\s*if\(nxHeaderMode !== 'page'\) return;/);
+  assert.match(app, /nxHeaderSetManual\(d\.from \+ dy \/ nxHeaderExpandSpan\(\), false\);/);
+  assert.match(app, /const target = Math\.abs\(v\) > 0\.35 \? \(v > 0 \? 1 : 0\) : \(nxHeaderManual >= 0\.5 \? 1 : 0\);/);
+  assert.match(app, /header\.addEventListener\('pointerdown', nxHeaderDragStart\);/);
+  assert.match(app, /header\.addEventListener\('pointermove', nxHeaderDragMove\);/);
+  assert.match(app, /header\.addEventListener\('pointerup', nxHeaderDragEnd\);/);
+  assert.match(app, /header\.addEventListener\('pointercancel', nxHeaderDragEnd\);/);
+  assert.match(app, /nxSyncHeaderSpacer\(\);\s*nxHeaderScrollNow\(\);\s*nxHeaderRouteBind\(\);\s*nxRefresh\(\);/);
+  assert.match(app, /if\(nxHeaderMode === 'page' && nxHeaderManual > 0 && !nxHdrDrag && !nxHeaderTween\)\{\s*\/\/[^\n]*\n\s*nxHeaderSetManual\(0, true\);/);
+  assert.match(app, /if\(nxHeaderMode === 'page' && hMin > 0\) spacer\.style\.height = hMin \+ 'px';/);
+  assert.match(app, /if\(nxHeaderMode === 'page'\)\{\s*const spacer = document\.getElementById\('nxHeaderSpacer'\);\s*if\(spacer && nxHeaderCompactH\) spacer\.style\.height = nxHeaderCompactH \+ 'px';/);
+  assert.match(css, /body\.nx \.app-header\[data-nx-route="page"\]\{touch-action:none;-webkit-user-select:none;user-select:none\}/);
+  assert.match(css, /\.nx-hero\{position:relative;display:block;width:min\(100vw, 560px\);height:var\(--nx-hero-h\);max-height:calc\(var\(--nx-hero-h\) \* \(1 - var\(--nx-collapse\)\)\)/);
+  assert.match(html, /<p class="nx-head-title">قرآني<\/p>/);
+  assert.match(html, /<p class="nx-head-sub" id="nxHeadDate">/);
+  assert.match(html, /id="nxCompactProfileBtn"/);
+  assert.match(html, /<div class="nx-compact-bar" id="nxCompactBar" aria-hidden="true">\s*<span class="nx-compact-name" id="nxCompactNext">--<\/span>\s*<span class="nx-compact-time" id="nxCompactTime">--:--<\/span>\s*<span class="nx-compact-remain" id="nxCompactRemain">--<\/span>/);
+});
