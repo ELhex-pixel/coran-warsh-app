@@ -2290,7 +2290,7 @@ const nxReciterBySlug = s => NX_QURAN_RECITERS.find(r => nxReciterSlug(r) === s)
 const nxAzRec = (slug, az) => Object.assign({}, nxReciterBySlug(slug), {riwaya: 'ورش عن نافع من طريق الأزرق', az: az, sub: 'طريق الأزرق • توقيت الآيات'});
 const NX_MUSHAF_RECITERS = {
   asbahani: [
-    {name:'توفيق الخزاعي',riwaya:'ورش عن نافع من طريق الأصبهاني',rid:-101,asb:'khouzai',sub:'المصحف المرتل • توقيت الآيات'},
+    {name:'توفيق الخزاعي',riwaya:'ورش عن نافع من طريق الأصبهاني',slug:'toufik-khouzai',rid:-101,asb:'khouzai',sub:'المصحف المرتل • توقيت الآيات'},
     {name:'أحمد الحداد',riwaya:'ورش عن نافع من طريق الأصبهاني',slug:'ahmed-al-haddad',asb:'haddad',sub:'آية بآية • 64kbps'},
     nxReciterBySlug('muhammad-abdulkareem'),
     {name:'أحمد عيسى المعصراوي',riwaya:'ورش عن نافع من طريق الأصبهاني',slug:'ahmed-al-maasrawi',rid:-2,server:'https://media.way2quran.com/ahmed-al-maasrawi/warsh-an-nafi-min-tariq-al-asbahani/'},
