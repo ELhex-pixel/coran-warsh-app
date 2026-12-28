@@ -36,6 +36,17 @@ CONTINUOUS_RELEASE = 'https://github.com/samirkhalifaa77/mushaf/releases/tag/aud
 CONTINUOUS_API = 'https://api.github.com/repos/samirkhalifaa77/mushaf/releases/tags/audio-v1'
 RUQYA_RELEASE = 'https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217'
 RUQYA_API = 'https://api.github.com/repos/Abduallahali12/tilawat-audio/releases/tags/ruqyah-backup-20261217'
+# v89 : seuls les fichiers de shaykhs de ruqya sont exposés dans l'app (en filtre) ;
+# les fichiers thématiques sans shaykh (ايات فك السحر, العين و الحسد, العلم و الحكمه, canser)
+# sont exclus du manifeste.
+RUQYA_SHAYKHS = {
+    'صلاح الهاشم': 'صلاح الهاشم', 'فارس عباد': 'فارس عباد',
+    'الشيخ سعد الغامدي 1442': 'سعد الغامدي', 'أحمد بن عبدالعزيز النفيس': 'أحمد بن عبدالعزيز النفيس',
+    'رقية فارس عباد': 'فارس عباد', 'رقية ناصر القطامي': 'ناصر القطامي',
+    'رقية ياسر الدوسري': 'ياسر الدوسري', 'عبد العزيز الزهراني': 'عبد العزيز الزهراني',
+    'عبد البديع غيلان': 'عبد البديع غيلان', 'هشام المقدشي': 'هشام المقدشي',
+    'محمد البخيت': 'محمد البخيت',
+}
 
 UA = {'User-Agent': 'qurani-audio-manifest/1.0'}
 
@@ -198,7 +209,9 @@ def main():
                                'size': int(asset['size']),
                                'source': CONTINUOUS_RELEASE})
 
-    ruqya = parse_ruqya_body(ruq_rel.get('body', ''), ruq_rel['assets'])
+    ruqya = [dict(r, shaykh=RUQYA_SHAYKHS[r['title']])
+             for r in parse_ruqya_body(ruq_rel.get('body', ''), ruq_rel['assets'])
+             if r['title'] in RUQYA_SHAYKHS]
     for r in ruqya:
         r['source'] = RUQYA_RELEASE
 

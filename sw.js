@@ -1,7 +1,7 @@
-﻿const CACHE_NAME = 'quran-program-v88';
+﻿const CACHE_NAME = 'quran-program-v89';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
-const CONTENT_AUDIO_CACHE = 'quran-content-audio-v1';
+const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2'; // v89 : purge le cache v1, qui pouvait contenir des plages partielles
 const ICONS_CACHE = 'quran-islamicons-v1';
 const WARSH_CACHE = 'quran-warsh-v1';
 const HAFS_CACHE = 'quran-hafs-v1';
@@ -410,7 +410,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('quran-program-') && key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => (key.startsWith('quran-program-') && key !== CACHE_NAME) || (key.startsWith('quran-content-audio-') && key !== CONTENT_AUDIO_CACHE)).map((key) => caches.delete(key))))
       .then(() => caches.open(PAGES_CACHE).then((cache) => cache.keys().then((reqs) => Promise.all(reqs.filter((r) => /\/pages_asbahani\/\d{3}\.webp$/.test(new URL(r.url).pathname)).map((r) => cache.delete(r))))).catch(() => {}))
       .then(() => caches.open(PAGES_CACHE).then((cache) => cache.keys().then((reqs) => Promise.all(reqs.filter((r) => /\/pages_shatibiyya\/\d{3}\.webp$/.test(new URL(r.url).pathname)).map((r) => cache.delete(r))))).catch(() => {}))
       .then(() => caches.open(PAGES_CACHE).then((cache) => cache.keys().then((reqs) => Promise.all(reqs.filter((r) => /\/pages_tajwid\/\d{3}\.webp$/.test(new URL(r.url).pathname)).map((r) => cache.delete(r))))).catch(() => {}))
@@ -487,31 +487,34 @@ self.addEventListener('fetch', (event) => {
       if (saved) { finishCache(); return saved; }
       try {
         const response = await fetch(event.request);
-        // Ne mettre en cache que la requête initiale sans plage ou « bytes=0- » :
-        // une plage partielle (seek-test, reprise) ne doit jamais devenir le fichier complet.
-        const isFullRequest = !range || /^bytes=0-$/.test(range.trim());
-        if (isFullRequest && response && (response.ok || response.type === 'opaque')) {
-          const clone = response.clone();
-          let toCache = clone;
-          const cr = clone.headers.get('content-range') || '';
-          // Le Cache API refuse les réponses 206 : quand la plage couvre tout le fichier,
-          // on reconstruit une réponse 200 partageant le même flux, afin de mettre en cache
-          // en une seule fois sans retarder la lecture ni doubler le téléchargement.
-          if ((!clone.type || clone.type === 'cors') && clone.status === 206 && (!cr || /^bytes 0-\d+\/\d+$/.test(cr))) {
+        // v89 : ne mettre en cache que le fichier COMPLET et lisible.
+        // - Réponse opaque (releases GitHub) : impossible de vérifier qu'elle couvre
+        //   tout le fichier (une plage Range partielle serait servie comme fichier
+        //   entier et casserait la lecture) -> jamais mise en cache, streaming direct.
+        // - 206 : seulement si Content-Range couvre tout le fichier (0..total-1),
+        //   reconstruit en 200 avec Content-Length ; un chunk partiel n'est jamais caché.
+        let toCache = null;
+        if (response && response.type !== 'opaque' && response.status === 200 && !range) {
+          toCache = response.clone();
+        } else if (response && response.type !== 'opaque' && response.status === 206) {
+          const cr = /^bytes 0-(\d+)\/(\d+)$/.exec((response.headers.get('content-range') || '').trim());
+          if (cr && Number(cr[1]) === Number(cr[2]) - 1) {
+            const clone = response.clone();
             toCache = new Response(clone.body, {
               status: 200,
               headers: {
                 'Content-Type': clone.headers.get('Content-Type') || 'audio/mpeg',
+                'Content-Length': cr[2],
                 'Accept-Ranges': 'bytes'
               }
             });
           }
-          if (toCache.type === 'opaque' || toCache.status === 200) {
-            const mode = toCache.type === 'opaque' ? 'no-cors' : 'cors';
-            finishCache(audioCache.put(new Request(url.href, { mode }), toCache).catch(() => {}));
-          } else finishCache();
+        }
+        if (toCache) {
+          finishCache(audioCache.put(new Request(url.href, { mode: 'cors' }), toCache).catch(() => {}));
         } else finishCache();
         return response;
+
       } catch (error) {
         finishCache();
         return saved || new Response('', { status: 504 });

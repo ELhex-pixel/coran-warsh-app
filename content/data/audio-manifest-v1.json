@@ -614,44 +614,13 @@
  ],
  "ruqya": [
   {
-   "title": "ايات فك السحر",
-   "sha256": "2612d1d1eda7db6aff50c4957dfd6b4807977e7d14ab37d789d78e93bebbd3c1",
-   "size": 29157674,
-   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1740001.mp3",
-   "file": "ruqyah-1740001.mp3",
-   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
-  },
-  {
-   "title": "ايات العين و الحسد",
-   "sha256": "f7760dee361bf4449a0d0bd96ba381127c9431cebcf3424acb06df1070dedb0d",
-   "size": 28511418,
-   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1740002.mp3",
-   "file": "ruqyah-1740002.mp3",
-   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
-  },
-  {
-   "title": "ايات العلم و الحكمه",
-   "sha256": "7e9cb8d317b7b0544796e0ef89bf45a13ae6e83dfd261ea4dc846ee7b3c45130",
-   "size": 28537678,
-   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1830001.mp3",
-   "file": "ruqyah-1830001.mp3",
-   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
-  },
-  {
-   "title": "canser (12)",
-   "sha256": "bfd396cc1d915e9664dd672f4006a21448ee4a5421ceb983ca94cdf917788a0b",
-   "size": 30040229,
-   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1860001.mp3",
-   "file": "ruqyah-1860001.mp3",
-   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
-  },
-  {
    "title": "صلاح الهاشم",
    "sha256": "86568c02aaf43d7659e0450e5e818ae114a3fc3db4c5c8f3766ca39c3a6a6613",
    "size": 96858697,
    "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1890001.mp3",
    "file": "ruqyah-1890001.mp3",
-   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217",
+   "shaykh": "صلاح الهاشم"
   },
   {
    "title": "فارس عباد",
@@ -659,7 +628,8 @@
    "size": 61264457,
    "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1920001.mp3",
    "file": "ruqyah-1920001.mp3",
-   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217",
+   "shaykh": "فارس عباد"
   },
   {
    "title": "الشيخ سعد الغامدي 1442",
@@ -667,7 +637,8 @@
    "size": 42848758,
    "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1950001.mp3",
    "file": "ruqyah-1950001.mp3",
-   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217",
+   "shaykh": "سعد الغامدي"
   },
   {
    "title": "أحمد بن عبدالعزيز النفيس",
@@ -675,7 +646,8 @@
    "size": 57767393,
    "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1980001.mp3",
    "file": "ruqyah-1980001.mp3",
-   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217",
+   "shaykh": "أحمد بن عبدالعزيز النفيس"
   },
   {
    "title": "رقية فارس عباد",
@@ -683,7 +655,8 @@
    "size": 29720178,
    "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-2010004.mp3",
    "file": "ruqyah-2010004.mp3",
-   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217",
+   "shaykh": "فارس عباد"
   },
   {
    "title": "رقية ناصر القطامي",
@@ -691,7 +664,8 @@
    "size": 36920807,
    "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-2040001.mp3",
    "file": "ruqyah-2040001.mp3",
-   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217",
+   "shaykh": "ناصر القطامي"
   },
   {
    "title": "رقية ياسر الدوسري",
@@ -699,7 +673,8 @@
    "size": 29119487,
    "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-2040003.mp3",
    "file": "ruqyah-2040003.mp3",
-   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217",
+   "shaykh": "ياسر الدوسري"
   },
   {
    "title": "عبد العزيز الزهراني",
@@ -707,7 +682,8 @@
    "size": 38004359,
    "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-2070001.m4a",
    "file": "ruqyah-2070001.m4a",
-   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217",
+   "shaykh": "عبد العزيز الزهراني"
   },
   {
    "title": "عبد البديع غيلان",
@@ -715,7 +691,8 @@
    "size": 30496082,
    "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-2100001.m4a",
    "file": "ruqyah-2100001.m4a",
-   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217",
+   "shaykh": "عبد البديع غيلان"
   },
   {
    "title": "هشام المقدشي",
@@ -723,7 +700,8 @@
    "size": 32138609,
    "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-2100002.m4a",
    "file": "ruqyah-2100002.m4a",
-   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217",
+   "shaykh": "هشام المقدشي"
   },
   {
    "title": "محمد البخيت",
@@ -731,7 +709,8 @@
    "size": 40864139,
    "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-2130001.m4a",
    "file": "ruqyah-2130001.m4a",
-   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217",
+   "shaykh": "محمد البخيت"
   }
  ],
  "missing": [

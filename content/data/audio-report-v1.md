@@ -8,7 +8,7 @@
 - adhkar: 78
 - dua: 6
 - continuous: 2
-- ruqya: 15
+- ruqya: 11 (شيوخ الرقية فقط — v89 : les 4 fichiers thématiques sans shaykh sont retirés de l'interface)
 
 ## Missing / unverified
 - `r-735-5403` (ruqya): release contains full recitations only; no per-text audio mapping
@@ -40,3 +40,4 @@
 - checked: 82
 - ok: 82
 - failed: 0
+- rechecked v89 (Range bytes=0-1023) : 82/82 URLs répondent 206 ; hisnmuslim.com et raw.githubusercontent.com envoient Access-Control-Allow-Origin: * ; les releases GitHub (continu + ruqya) sont opaques (pas de CORS) et ne sont plus mises en cache par le service worker

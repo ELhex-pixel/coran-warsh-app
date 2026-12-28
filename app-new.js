@@ -153,13 +153,15 @@ function nxLoadContent(){
 }
 function nxContentRetry(){ nxRenderContent(true); nxLoadContent(); nxLoadAudioManifest(); }
 
-/* ---------- v88 : audio vérifié pour adhkar / douas / roqya (chargement à la demande + cache hors ligne) ---------- */
+/* ---------- v89 : audio adhkar / douas / roqya — filtres par shaykh, sans compteur de fichiers manquants ---------- */
 const NX_AUDIO_URL = 'content/data/audio-manifest-v1.json';
 let NX_AUDIO = null;
 let NX_AUDIO_PROMISE = null;
 let NX_AUDIO_ERROR = false;
 let nxContentAudio = null;
 let nxContentAudioKey = '';
+let nxContentAudioUrl = '';
+let nxContentAudioRetried = false;
 const NX_AUDIO_ICON = '<svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const NX_AUDIO_STOP_ICON = '<svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 function nxLoadAudioManifest(){
@@ -210,6 +212,16 @@ function nxPlayContentAudio(key){
       nxContentAudio.preload = 'none';
       nxContentAudio.addEventListener('ended', ()=>nxStopContentAudio());
       nxContentAudio.addEventListener('error', ()=>{
+        // Repli : si la demande CORS échoue (hôte sans en-têtes CORS), réessayer
+        // une fois en lecture simple, qui n'exige pas CORS pour un <audio>.
+        if(nxContentAudio.crossOrigin && !nxContentAudioRetried && nxContentAudioUrl){
+          nxContentAudioRetried = true;
+          nxContentAudio.removeAttribute('crossorigin');
+          nxContentAudio.src = nxContentAudioUrl;
+          const rp = nxContentAudio.play();
+          if(rp && typeof rp.catch === 'function') rp.catch(()=>{});
+          return;
+        }
         nxStopContentAudio();
         showToast('تعذّر تحميل ملف الصوت — تحقق من الاتصال أو من حفظه مسبقاً');
       });
@@ -218,6 +230,8 @@ function nxPlayContentAudio(key){
     // ملفات إصدارات GitHub لا ترسل Access-Control-Allow-Origin فتُشغَّل وتُحفظ دون cors.
     if(/^https:\/\/(www\.hisnmuslim\.com|server8\.mp3quran\.net|raw\.githubusercontent\.com)\//.test(rec.url)) nxContentAudio.crossOrigin = 'anonymous';
     else nxContentAudio.removeAttribute('crossorigin');
+    nxContentAudioUrl = rec.url;
+    nxContentAudioRetried = false;
     nxContentAudio.src = rec.url; // يُطلب عند الضغط فقط، ويُحفظ تلقائياً في Service Worker للعمل دون اتصال
     nxContentAudioKey = key;
   }
@@ -229,58 +243,95 @@ function nxAudioButton(id, view){
   if(!NX_AUDIO) return '';
   const key = 'item:' + id;
   const rec = NX_AUDIO.items[id];
-  if(!rec) return `<span class="nx-audio-missing" title="لا يوجد ملف صوت موثّق مطابق لهذا النص"><span class="ic ic-adhan-off" aria-hidden="true"></span>${view === 'ruqya' ? 'لا يوجد صوت لكل نص' : 'صوت غير متوفر'}</span>`;
+  if(!rec) return ''; // v89 : aucun badge sur les cartes sans audio
   const active = nxContentAudioKey === key;
   return `<button type="button" class="nx-audio-btn${active ? ' playing' : ''}" data-audio-key="${key}" aria-pressed="${active ? 'true' : 'false'}" onclick="nxPlayContentAudio('${key}')"><span class="nx-audio-ic">${active ? NX_AUDIO_STOP_ICON : NX_AUDIO_ICON}</span><span class="nx-audio-lbl">${active ? 'إيقاف' : 'استمع'}</span></button>`;
 }
 function nxAudioStatus(view){
-  if(!NX_AUDIO) return NX_AUDIO_ERROR ? '<div class="nx-audio-status"><span>تعذّر تحميل فهرس الصوت</span><button type="button" onclick="nxLoadAudioManifest()">إعادة المحاولة</button></div>' : '';
-  const items = nxViewData(view) || [];
-  const ok = items.filter(it=>!!NX_AUDIO.items[it.id]).length;
-  const miss = items.length - ok;
-  if(!items.length) return '';
-  return `<div class="nx-audio-status"><span><span class="ic ic-adhan" aria-hidden="true"></span>الصوت الموثّق: ${n(ok)} / ${n(items.length)}</span>${miss ? `<button type="button" onclick="nxShowAudioMissing('${view}')">${n(miss)} ملف غير متوفر</button>` : ''}</div>`;
+  // v89 : plus de compteur de fichiers audio manquants dans l'interface ;
+  // seul un échec de chargement du manifeste est signalé, avec réessai.
+  if(!NX_AUDIO && NX_AUDIO_ERROR) return '<div class="nx-audio-status"><span>تعذّر تحميل فهرس الصوت</span><button type="button" onclick="nxLoadAudioManifest()">إعادة المحاولة</button></div>';
+  return '';
 }
-function nxShowAudioMissing(view){
-  if(!NX_AUDIO) return;
-  const items = nxViewData(view) || [];
-  const miss = items.filter(it=>!NX_AUDIO.items[it.id]);
-  nxShowSheet('ملفات صوت غير متوفرة', `<p class="nx-muted">لم يُعثر على ملف صوت مطابق للنص في المصادر الموثّقة، فلم يُنسب أي صوت تخميناً.</p>
-    <ul class="nx-audio-miss-list">${miss.map(it=>`<li><b>${nxBidiRange(it.id)}</b> — ${(it.title || it.text || '').slice(0, 110)}</li>`).join('')}</ul>
-    <a class="nx-dua-source" href="content/data/audio-report-v1.md" target="_blank" rel="noopener noreferrer">تقرير الملفات</a>`);
+function nxAudioVoiceName(rec){
+  const m = /\((.+)\)/.exec((rec && rec.sourceLabel) || '');
+  return m ? m[1] : ((rec && rec.sourceLabel) || '');
 }
 function nxAudioContinuousHtml(cat){
   if(!NX_AUDIO || !NX_AUDIO.continuous || !NX_AUDIO.continuous.length) return '';
-  const order = cat === 'evening' ? ['adhkar-masaa','adhkar-sabah'] : ['adhkar-sabah','adhkar-masaa'];
-  const list = order.map(id=>NX_AUDIO.continuous.find(c=>c.id === id)).filter(Boolean);
+  // v89 : أذكار الصباح n'affiche que l'audio du matin, أذكار المساء que celui du soir ;
+  // أذكار عامة n'affiche aucun des deux (ils ne correspondent pas à cette catégorie).
+  const id = cat === 'morning' ? 'adhkar-sabah' : cat === 'evening' ? 'adhkar-masaa' : null;
+  if(!id) return '';
+  const c = NX_AUDIO.continuous.find(x=>x.id === id);
+  if(!c) return '';
+  const key = 'continuous:' + c.id;
+  const active = nxContentAudioKey === key;
   return `<div class="nx-audio-block">
     <div class="nx-audio-block-head"><h3>الاستماع المتواصل</h3><a class="nx-dua-source" href="${NX_AUDIO.sources.continuous}" target="_blank" rel="noopener noreferrer">المصدر</a></div>
-    <p class="nx-audio-hint">أذكار الصباح والمساء كاملة بصوت فارس عباد — يُحمّل الملف عند الطلب ويُحفظ للعمل دون اتصال.</p>
-    <div class="nx-audio-playlist">${list.map(c=>{
-      const key = 'continuous:' + c.id;
-      const active = nxContentAudioKey === key;
-      return `<button type="button" class="nx-audio-row${active ? ' playing' : ''}" data-audio-key="${key}" aria-pressed="${active ? 'true' : 'false'}" onclick="nxPlayContentAudio('${key}')">
+    <p class="nx-audio-hint">${cat === 'morning' ? 'أذكار الصباح' : 'أذكار المساء'} كاملة بصوت فارس عباد — يُحمّل الملف عند الطلب ويُحفظ للعمل دون اتصال.</p>
+    <div class="nx-audio-playlist">
+      <button type="button" class="nx-audio-row${active ? ' playing' : ''}" data-audio-key="${key}" aria-pressed="${active ? 'true' : 'false'}" onclick="nxPlayContentAudio('${key}')">
         <span class="nx-audio-ic">${active ? NX_AUDIO_STOP_ICON : NX_AUDIO_ICON}</span>
         <span class="nx-audio-row-copy"><strong>${c.title}</strong><small>${(c.size / 1048576).toFixed(1)} ميغابايت</small></span>
         <span class="nx-audio-lbl">${active ? 'إيقاف' : 'استمع'}</span>
-      </button>`;
-    }).join('')}</div>
+      </button>
+    </div>
   </div>`;
+}
+function nxRuqyaShaykh(file){
+  if(!NX_AUDIO || !(NX_AUDIO.ruqya || []).some(r=>r.file === file)) return;
+  nxStopContentAudio();
+  state.nx.ruqyaShaykh = file; saveState();
+  nxRenderContent(true);
 }
 function nxAudioRuqyaHtml(){
   if(!NX_AUDIO || !NX_AUDIO.ruqya || !NX_AUDIO.ruqya.length) return '';
+  // v89 : uniquement les shaykhs de ruqya, en filtre (chips) — pas en liste ;
+  // seule la récitation du shaykh choisi est affichée, avec son bouton lecture.
+  const list = NX_AUDIO.ruqya.filter(r=>r.shaykh);
+  if(!list.length) return '';
+  const sel = list.find(r=>r.file === state.nx.ruqyaShaykh) || list[0];
+  const key = 'ruqya:' + sel.file;
+  const active = nxContentAudioKey === key;
+  const chipLabel = r => r.title.replace(/^الشيخ\s+/, '').replace(/\s+1442$/, '');
   return `<div class="nx-audio-block">
-    <div class="nx-audio-block-head"><h3>تلاوات الرقية الصوتية (${n(NX_AUDIO.ruqya.length)})</h3><a class="nx-dua-source" href="${NX_AUDIO.sources.ruqya}" target="_blank" rel="noopener noreferrer">المصدر</a></div>
-    <p class="nx-audio-hint">تلاوات كاملة بعناوينها الموثّقة من الإصدار، لا يُنسب أي ملف إلى نص بعينه. الملفات كبيرة وتُحمّل عند الطلب فقط.</p>
-    <div class="nx-audio-playlist">${NX_AUDIO.ruqya.map(r=>{
-      const key = 'ruqya:' + r.file;
-      const active = nxContentAudioKey === key;
-      return `<button type="button" class="nx-audio-row${active ? ' playing' : ''}" data-audio-key="${key}" aria-pressed="${active ? 'true' : 'false'}" onclick="nxPlayContentAudio('${key}')">
+    <div class="nx-audio-block-head"><h3>شيوخ الرقية (${n(list.length)})</h3><a class="nx-dua-source" href="${NX_AUDIO.sources.ruqya}" target="_blank" rel="noopener noreferrer">المصدر</a></div>
+    <p class="nx-audio-hint">اختر شيخاً للاستماع إلى رقيته كاملة. الملفات كبيرة وتُحمّل عند الطلب فقط.</p>
+    <div class="nx-audio-filter" role="tablist" aria-label="شيوخ الرقية">${list.map(r=>`<button type="button" role="tab" aria-selected="${r.file === sel.file}" class="nx-chip ${r.file === sel.file ? 'active' : ''}" onclick="nxRuqyaShaykh('${r.file}')">${chipLabel(r)}</button>`).join('')}</div>
+    <div class="nx-audio-playlist">
+      <button type="button" class="nx-audio-row${active ? ' playing' : ''}" data-audio-key="${key}" aria-pressed="${active ? 'true' : 'false'}" onclick="nxPlayContentAudio('${key}')">
         <span class="nx-audio-ic">${active ? NX_AUDIO_STOP_ICON : NX_AUDIO_ICON}</span>
-        <span class="nx-audio-row-copy"><strong>${r.title}</strong><small>${(r.size / 1048576).toFixed(1)} ميغابايت</small></span>
+        <span class="nx-audio-row-copy"><strong>${sel.title}</strong><small>${(sel.size / 1048576).toFixed(1)} ميغابايت</small></span>
         <span class="nx-audio-lbl">${active ? 'إيقاف' : 'استمع'}</span>
-      </button>`;
-    }).join('')}</div>
+      </button>
+    </div>
+  </div>`;
+}
+function nxDuaVoice(voice){
+  nxStopContentAudio();
+  state.nx.duaVoice = voice; saveState();
+  nxRenderContent(true);
+}
+function nxAudioDuaHtml(){
+  if(!NX_AUDIO || !NX_CONTENT) return '';
+  // v89 : filtre par shaykh/voix pour les douas — seules les voix dont un fichier
+  // correspond au texte d'une doua affichée sont proposées (reliées au contenu).
+  const items = (NX_CONTENT.sections && NX_CONTENT.sections.dua) || [];
+  const voices = [];
+  for(const it of items){
+    const rec = NX_AUDIO.items[it.id];
+    if(rec){ const v = nxAudioVoiceName(rec); if(v && !voices.includes(v)) voices.push(v); }
+  }
+  if(!voices.length) return '';
+  const sel = voices.includes(state.nx.duaVoice) ? state.nx.duaVoice : 'all';
+  return `<div class="nx-audio-block">
+    <div class="nx-audio-block-head"><h3>صوت الأدعية</h3></div>
+    <p class="nx-audio-hint">اختر الشيخ لعرض الأدعية المسجّلة بصوته فقط، أو «الكل» لعرض جميع النصوص.</p>
+    <div class="nx-audio-filter" role="tablist" aria-label="شيوخ الأدعية">
+      <button type="button" role="tab" aria-selected="${sel === 'all'}" class="nx-chip ${sel === 'all' ? 'active' : ''}" onclick="nxDuaVoice('all')">الكل</button>
+      ${voices.map(v=>`<button type="button" role="tab" aria-selected="${v === sel}" class="nx-chip ${v === sel ? 'active' : ''}" onclick="nxDuaVoice('${v}')">${v}</button>`).join('')}
+    </div>
   </div>`;
 }
 function nxAdhkarCat(key){
@@ -414,7 +465,7 @@ function nxDefault(){
     iqama:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}, mosque:null,
     alerts:{fajr:true,sunrise:false,dhuhr:true,asr:true,maghrib:true,isha:true},
     modes:prayerPreferences.modes, adhans:prayerPreferences.adhans,
-    adhan:1, fired:{}, favs:[], avatar:'', tasbihCount:0, tasbihPhrase:0, contentView:'adhkar', adhkarCat:'morning', adhkarCounts:{}, menuFilter:'all', heading:null,
+    adhan:1, fired:{}, favs:[], avatar:'', tasbihCount:0, tasbihPhrase:0, contentView:'adhkar', adhkarCat:'morning', adhkarCounts:{}, menuFilter:'all', heading:null, ruqyaShaykh:'', duaVoice:'all',
     qiblaVibrate:false
   };
 }
@@ -486,6 +537,8 @@ function nxNormalizeState(st){
     }
   }
   out.menuFilter = ['all','quran','worship','media'].includes(nx.menuFilter) ? nx.menuFilter : 'all';
+  out.ruqyaShaykh = typeof nx.ruqyaShaykh === 'string' ? nx.ruqyaShaykh.slice(0,80) : '';
+  out.duaVoice = typeof nx.duaVoice === 'string' && nx.duaVoice.trim() ? nx.duaVoice.slice(0,80) : 'all';
   out.heading = (nx.heading === null || !Number.isFinite(Number(nx.heading))) ? null : nxNum(nx.heading,0,0,360);
   out.cityName = typeof nx.cityName === 'string' && nx.cityName.trim() ? nx.cityName.slice(0,60) : d.cityName;
   out.cityKey = typeof nx.cityKey === 'string' ? nx.cityKey.slice(0,40) : d.cityKey;
@@ -1820,7 +1873,10 @@ function nxRenderContent(force){
       return;
     }
     if(!NX_AUDIO && !NX_AUDIO_ERROR) nxLoadAudioManifest();
-    const items = nxViewData(view) || [];
+    let items = nxViewData(view) || [];
+    if(view === 'dua' && NX_AUDIO && state.nx.duaVoice && state.nx.duaVoice !== 'all'){
+      items = items.filter(it=>{ const rec = NX_AUDIO.items[it.id]; return rec && nxAudioVoiceName(rec) === state.nx.duaVoice; });
+    }
     const sourceNote = view==='revelation'
       ? 'الآيات من المصحف الشريف، وأسباب النزول منقولة حرفياً من كتب التفسير أو الحديث، وكل نص مرفق بمصدره ورابط التحقق.'
       : 'جميع النصوص منقولة من القرآن الكريم أو كتب السنة حرفياً عبر دلائل، ومع كل نص حكمه ومصدره وجزؤه وصفحته. لا يوجد نص مؤلَّف أو مجهول المصدر.';
@@ -1830,7 +1886,8 @@ function nxRenderContent(force){
       ? `<div class="nx-adhkar-cats" role="tablist">${cats.map(c=>`<button type="button" role="tab" aria-selected="${c.key===state.nx.adhkarCat}" class="nx-chip ${c.key===state.nx.adhkarCat?'active':''}" onclick="nxAdhkarCat('${c.key}')">${c.label}<small>${n(c.items.length)}</small></button>`).join('')}</div>`
       : '';
     const audioControls = view === 'adhkar' ? nxAudioContinuousHtml(activeCat && activeCat.key)
-      : view === 'ruqya' ? nxAudioRuqyaHtml() : '';
+      : view === 'ruqya' ? nxAudioRuqyaHtml()
+      : view === 'dua' ? nxAudioDuaHtml() : '';
     body.innerHTML = nxContentHead(view) + catBar + nxAudioStatus(view) + audioControls
       + `<div class="nx-content-search"><span class="ic ic-ayah-search" aria-hidden="true"></span><input type="text" id="nxContentSearch" placeholder="ابحث في النصوص..." oninput="nxFilterContent()" /></div>
       <div id="nxContentItems">${items.map(it=>nxTextCard(it, it.id, activeCat && it.cat === activeCat.label, view)).join('')}</div>
