@@ -1950,3 +1950,9 @@ body.mushaf-fullscreen #mushafViewer .asb-player .asb-pbtn,body.mushaf-fullscree
 body.mushaf-fullscreen #mushafViewer .asb-player .asb-pname{color:#F4E6D1}
 body.mushaf-fullscreen #mushafViewer .asb-player .asb-pref{color:#D9C6A6}
 body.mushaf-fullscreen.asb-on.mushaf-controls-visible #mushaf .mushaf-fullscreen-checks{bottom:calc(env(safe-area-inset-bottom, 0px) + 84px)}
+/* v82 : accès par سورة et جزء en plein écran (barre au-dessus des chips, visible avec les contrôles) */
+body.mushaf-fullscreen #mushafViewer .mushaf-goto{display:flex; position:absolute; z-index:7; left:max(10px,env(safe-area-inset-left)); right:max(10px,env(safe-area-inset-right)); top:calc(env(safe-area-inset-top, 0px) + 84px); margin:0; padding:8px 10px; border:1px solid rgba(255,255,255,.12); border-radius:16px; background:rgba(11,16,13,.94); opacity:0; pointer-events:none; transform:translateY(-8px); transition:opacity .18s ease,transform .18s ease}
+body.mushaf-fullscreen.mushaf-controls-visible #mushafViewer .mushaf-goto{opacity:1; pointer-events:auto; transform:translateY(0)}
+body.mushaf-fullscreen #mushafViewer .mushaf-goto .field{gap:4px}
+body.mushaf-fullscreen #mushafViewer .mushaf-goto label{color:#dfeee7; font-size:11px}
+body.mushaf-fullscreen #mushafViewer .mushaf-goto select{background:#183f34; color:#fff; border-color:rgba(255,255,255,.22); border-radius:10px; min-height:38px; padding:6px 8px; font:700 12px var(--font)}

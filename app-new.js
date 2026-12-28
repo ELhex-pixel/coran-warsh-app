@@ -2235,6 +2235,7 @@ const NX_QURAN_RECITERS = [
   {id:307,name:'عبدالعزيز سحيم',riwaya:'ورش عن نافع',server:'https://cdn.mp3quran.net/audio/abdelaziz-sheim/r1/',surahs:[1,18,19,31,49,50,51,55,56,66,67,72,75,87,89,112]}
 ];
 const nxReciterBySlug = s => NX_QURAN_RECITERS.find(r => nxReciterSlug(r) === s);
+const nxAzRec = (slug, az) => Object.assign({}, nxReciterBySlug(slug), {riwaya: 'ورش عن نافع من طريق الأزرق', az: az, sub: 'طريق الأزرق • توقيت الآيات'});
 const NX_MUSHAF_RECITERS = {
   asbahani: [
     {name:'توفيق الخزاعي',riwaya:'ورش عن نافع من طريق الأصبهاني',rid:-101,asb:'khouzai',sub:'المصحف المرتل • توقيت الآيات'},
@@ -2245,7 +2246,19 @@ const NX_MUSHAF_RECITERS = {
     {name:'منصور بلحاج',riwaya:'ورش عن نافع من طريق الأصبهاني',slug:'mnswr-blhaj',rid:-5,server:'https://media.way2quran.com/mnswr-blhaj/warsh-an-nafi-min-tariq-al-asbahani/'}
   ],
   tajwid: ['yassen-jazairi','laayoun-kouchi','abdelmoujib-benkirane','rachid-belalia','muhammad-saayed'].map(nxReciterBySlug),
-  shatibiyya: ['ahmad-deeban','muhammad-iraoui','abdulbasit-abdulsamad','mahmoud-husary','omar-kazabri'].map(nxReciterBySlug)
+  /* ---------- v82 : الشاطبية (tariq azraq) — 9 récitateurs de az_quran.db fusionnés avec محمد الأيراوي (sans doublons) ---------- */
+  shatibiyya: [
+    nxAzRec('yassen-jazairi', 'yacine'),
+    nxAzRec('mahmoud-husary', '7osari_warch'),
+    nxAzRec('abdulbasit-abdulsamad', 'abd_lbaset_warch'),
+    nxAzRec('ibrahim-dosari', 'ibrahim_dosary'),
+    nxAzRec('ahmad-deeban', 'ahmed_deban'),
+    nxAzRec('laayoun-kouchi', 'laayoun_lkouchi'),
+    nxAzRec('mustapha-gharbi', 'mustapha_gharbi'),
+    nxAzRec('omar-kazabri', 'omar_l9azabiri'),
+    nxAzRec('muhammad-saayed', 'Mohamed_Sayed'),
+    nxReciterBySlug('muhammad-iraoui')
+  ]
 };
 const NX_QURAN_ALL_SURAHS = Array.from({length:114}, (_, i)=> i + 1);
 const NX_Q_SVG_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>';
@@ -2338,7 +2351,7 @@ function nxOpenReciterIn(list, idx, listKey){
 function nxMushafRecitersHTML(kind){
   const list = NX_MUSHAF_RECITERS[kind] || [];
   return list.map((r, i)=>{
-    const active = (nxQCur && nxQCur.listKey === kind && nxQCur.idx === i) || (r && r.asb && typeof nxAsb === 'object' && nxAsb.rec === r.asb) ? ' active' : '';
+    const active = (nxQCur && nxQCur.listKey === kind && nxQCur.idx === i) || (r && typeof nxAsbRecActive === 'function' && nxAsbRecActive(kind, r)) ? ' active' : '';
     return '<button type="button" class="nx-rec' + active + '" data-mushaf-rec="' + i + '" onclick="nxOpenMushafReciter(\'' + kind + '\',' + i + ')" aria-label="تلاوات ' + r.name + '">' +
       nxReciterIcon(r) +
       '<span class="nx-rec-copy"><span class="nx-rec-name">' + r.name + '</span><span class="nx-rec-sub">' + nxReciterSub(r) + '</span></span>' +
@@ -2349,6 +2362,7 @@ function nxOpenMushafReciter(kind, idx){
   const list = NX_MUSHAF_RECITERS[kind];
   if(!list || !list[idx]) return;
   if(list[idx].asb && typeof nxAsbChoose === 'function'){ nxAsbChoose(list[idx].asb); return; }
+  if(list[idx].az && typeof nxAsbChoose === 'function'){ nxAsbChoose(list[idx].az); return; }
   nxOpenReciterIn(list, idx, kind);
 }
 function nxMushafRecitersRender(){
@@ -2965,6 +2979,7 @@ function nxReadsForMushaf(kind){
       return;
     }
     const a = NX_WARSH_AUDIO_READS.find(x=>x.server === r.server);
+    if(r.az && a){ out.push(Object.assign({}, a, {az: r.az, sub: r.sub})); return; }
     out.push(a || {id: (r.rid || -(i + 1)), name: r.name, riwaya: r.riwaya, server: r.server, surahs: r.surahs, noTiming: true});
   });
   return out;
@@ -2995,7 +3010,7 @@ function nxWarshSetProfile(kind){
   }
   nxWarshReadsClose();
   if(nxWarshList) nxWarshRenderIndex();
-  if(kind === 'asbahani' && typeof nxAsbLoad === 'function') nxAsbLoad().catch(()=>{});
+  if(kind === 'asbahani' && typeof nxAsbLoadKind === 'function') nxAsbLoadKind('asbahani').catch(()=>{});
 }
 let nxWAudio = null;
 let nxWA = { read: 0, surah: 0, loaded: false, loading: false, timing: null, cur: 0, pendingSeek: null, startAya: 0, ab: null };
@@ -3025,16 +3040,27 @@ function nxWarshReadUrl(r, no){
   if(r && r.khzai) return nxAsbKhouzaiUrl(no);
   return r.server + String(no).padStart(3, '0') + '.mp3';
 }
+function nxWarshTimingKey(r, surah){ return ((r && r.az) ? 'az:' + r.az : (r && r.id)) + ':' + surah; }
 function nxWarshTiming(readId, surah){
   const r = nxWarshReadById(readId);
   if(r && r.noTiming) return Promise.resolve([]);
-  const key = readId + ':' + surah;
+  const key = nxWarshTimingKey(r, surah);
   if(nxWTimingCache.has(key)) return Promise.resolve(nxWTimingCache.get(key));
   if(r && r.khzai){
     let list = [];
     try{ list = nxAsbKhouzaiBase(surah).map(x=>({a: x.a, s: x.s, e: x.e})); }catch(e){ list = []; }
     if(list.length) nxWTimingCache.set(key, list);
     return Promise.resolve(list);
+  }
+  /* ---------- v82 : توقيت الآيات من az_quran.db (durées par آية) pour les récitateurs tariq azraq ---------- */
+  if(r && r.az){
+    const ready = (typeof nxAsbLoadKind === 'function') ? nxAsbLoadKind('shatibiyya').catch(()=>null) : Promise.resolve(null);
+    return ready.then(()=>{
+      let list = [];
+      try{ list = nxAsbAzBase(r.az, surah).map(x=>({a: x.a, s: x.s, e: x.e})); }catch(e){ list = []; }
+      if(list.length) nxWTimingCache.set(key, list);
+      return list;
+    });
   }
   const url = NX_WARSH_TIMING_API + '?surah=' + Number(surah) + '&read=' + Number(readId);
   return fetch(url)
@@ -3090,12 +3116,12 @@ function nxWarshAudioSeekTo(sec){
   nxWarshAudioPaintTime();
 }
 function nxWarshTimingScale(r, list){
-  if(!r || !r.khzai || !list || !list.length) return list;
+  if(!r || (!r.khzai && !r.az) || !list || !list.length) return list;
   const a = nxWAudio;
   const tot = list[list.length - 1].e;
   const d = a && isFinite(a.duration) && a.duration > 0 ? a.duration : 0;
   if(!d || !tot) return list;
-  const k = Math.max(0.9, Math.min(1.1, d / tot));
+  const k = r.az ? Math.max(0.5, Math.min(2, d / tot)) : Math.max(0.9, Math.min(1.1, d / tot));
   if(Math.abs(k - 1) < 0.002) return list;
   return list.map(x=>({a: x.a, s: x.s * k, e: x.e * k}));
 }
@@ -3103,8 +3129,8 @@ function nxWarshScaleTiming(){
   const a = nxWAudio;
   if(!a || !nxWA.loaded || !nxWA.read || !nxWA.surah) return;
   const r = nxWarshReadById(nxWA.read);
-  if(!r || !r.khzai) return;
-  const base = nxWTimingCache.get(r.id + ':' + nxWA.surah);
+  if(!r || (!r.khzai && !r.az)) return;
+  const base = nxWTimingCache.get(nxWarshTimingKey(r, nxWA.surah));
   if(!base || !base.length) return;
   nxWA.timing = nxWarshTimingScale(r, base);
   if(nxWA.startAya){
@@ -3176,8 +3202,8 @@ function nxWarshAudioLoad(readId, surah, autoplay, startAya){
   if(!r) return false;
   if(!nxWarshReadHasSurah(r, no)){ showToast('سورة ' + nxWarshSuraName(no) + ' غير متوفرة لدى ' + r.name); return false; }
   if(navigator.onLine === false){ showToast('التلاوة تحتاج اتصالاً بالإنترنت'); return false; }
-  if(r.khzai && !nxAsbData && typeof nxAsbLoad === 'function' && typeof nxAsbKhouzaiUrl === 'function'){
-    nxAsbLoad().then(()=>{ nxWarshAudioLoad(readId, surah, autoplay, startAya); }).catch(()=>showToast('تعذّر تحميل تلاوة ' + r.name));
+  if(r.khzai && typeof nxAsbReady === 'function' && !nxAsbReady('asbahani') && typeof nxAsbLoadKind === 'function' && typeof nxAsbKhouzaiUrl === 'function'){
+    nxAsbLoadKind('asbahani').then(()=>{ nxWarshAudioLoad(readId, surah, autoplay, startAya); }).catch(()=>showToast('تعذّر تحميل تلاوة ' + r.name));
     return true;
   }
   if(nxQCur) nxQuranStop();
@@ -4808,51 +4834,111 @@ function nxHafsOpenRec(id){
 
 
 /* ---------- v81 : mushaf الأصبهاني (big_mushaf) — surlignage des آيات، توفيق الخزاعي (توقيت) et أحمد الحداد (آية بآية) ---------- */
+/* ---------- v82 : الشاطبية (big_mushaf azraq) — même مشغّل، données et état séparés، 9 récitateurs tariq azraq ---------- */
 const NX_ASB_MUSHAF_URL = 'asbahani/data/asbahaniMushaf_v1.json';
+const NX_SHB_MUSHAF_URL = 'shatibiyya/data/shatibiyyaMushaf_v1.json';
 const NX_ASB_HADDAD_BASE = 'https://raw.githubusercontent.com/mahmoud01090723076-max/ahmad-alhaddad-warsh-asbahani-64kbps-ayat/main/';
 const NX_ASB_KHOUZAI_BASE = 'https://archive.org/download/x_202208xxxxxxxxxxxxxxxxxx/';
-let nxAsbData = null;
-let nxAsbDataP = null;
-const nxAsb = { rec: '', cur: null, playing: false, loading: false, audio: null, audioSura: 0, audioAya: 0, srcKey: '', seq: [0, 0], seqIx: 0, khPending: 0, khK: 1 };
-const nxAsbKhBase = {};
+const NX_JUZ_AYAT = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+function nxAsbFresh(){ return { rec: '', cur: null, playing: false, loading: false, audio: null, audioSura: 0, audioAya: 0, srcKey: '', seq: [0, 0], seqIx: 0, khPending: 0, khK: 1 }; }
+const nxAsbStore = {
+  asbahani: { url: NX_ASB_MUSHAF_URL, data: null, prom: null, st: nxAsbFresh(), base: {}, azBase: {}, map: null },
+  shatibiyya: { url: NX_SHB_MUSHAF_URL, data: null, prom: null, st: nxAsbFresh(), base: {}, azBase: {}, map: null }
+};
 
-function nxAsbIsOn(){ return typeof currentMushafKey === 'function' && currentMushafKey() === 'asbahani'; }
-function nxAsbLoad(){
-  if(nxAsbData) return Promise.resolve(nxAsbData);
-  if(nxAsbDataP) return nxAsbDataP;
-  nxAsbDataP = fetch(NX_ASB_MUSHAF_URL).then(res=>{ if(!res.ok) throw new Error('asb ' + res.status); return res.json(); }).then(d=>{
-    if(!d || !d.gl || !d.pg || !d.sr || !d.mp) throw new Error('asb data');
-    nxAsbData = d;
-    nxAsbLayout();
-    nxAsbPaint();
-    nxAsbPaintPlayer();
+function nxAsbKind(){ const k = (typeof currentMushafKey === 'function') ? currentMushafKey() : ''; return nxAsbStore[k] ? k : ''; }
+function nxAsbIsOn(){ return !!nxAsbKind(); }
+function nxAsbReady(kind){ const p = nxAsbStore[kind || nxAsbKind()]; return !!(p && p.data); }
+function nxAsbD(){ const p = nxAsbStore[nxAsbKind()]; return p ? p.data : null; }
+function nxAsbSt(){ const p = nxAsbStore[nxAsbKind()]; return p ? p.st : null; }
+function nxAsbLoadKind(kind){
+  const p = nxAsbStore[kind];
+  if(!p) return Promise.reject(new Error('asb kind'));
+  if(p.data) return Promise.resolve(p.data);
+  if(p.prom) return p.prom;
+  p.prom = fetch(p.url).then(res=>{ if(!res.ok) throw new Error('asb ' + res.status); return res.json(); }).then(d=>{
+    if(!d || !d.gl || !d.pg || !d.sr || !(d.mp || d.rc)) throw new Error('asb data');
+    p.data = d;
+    if(kind === nxAsbKind()){
+      nxAsbLayout();
+      nxAsbPaint();
+      nxAsbPaintPlayer();
+      if(typeof nxMushafMappingReady === 'function') nxMushafMappingReady();
+    }
     return d;
-  }).catch(err=>{ nxAsbDataP = null; throw err; });
-  return nxAsbDataP;
+  }).catch(err=>{ p.prom = null; throw err; });
+  return p.prom;
 }
+function nxAsbLoad(){ const k = nxAsbKind(); return k ? nxAsbLoadKind(k) : Promise.reject(new Error('asb off')); }
 function nxAsbKhouzaiBase(no){
   const s = Number(no);
-  if(!nxAsbData) return [];
-  if(nxAsbKhBase[s]) return nxAsbKhBase[s];
-  const sr = nxAsbData.sr[s - 1];
-  const tm = nxAsbData.tm || {};
+  const p = nxAsbStore.asbahani;
+  const d = p.data;
+  if(!d) return [];
+  if(p.base[s]) return p.base[s];
+  const sr = d.sr[s - 1];
+  const tm = d.tm || {};
   const list = [];
   let t = 0;
   for(let a = 1; a <= (sr ? sr[2] : 0); a++){
-    const d = Number(tm[s + ':' + a]) || 0;
-    list.push({a: a, s: t, e: t + d});
-    t += d;
+    const sec = Number(tm[s + ':' + a]) || 0;
+    list.push({a: a, s: t, e: t + sec});
+    t += sec;
   }
-  nxAsbKhBase[s] = list;
+  p.base[s] = list;
   return list;
 }
 function nxAsbKhouzaiUrl(no){
-  const name = nxAsbData && nxAsbData.kh && nxAsbData.kh[Number(no) - 1];
+  const d = nxAsbStore.asbahani.data;
+  const name = d && d.kh && d.kh[Number(no) - 1];
   return name ? NX_ASB_KHOUZAI_BASE + encodeURIComponent(name) : '';
+}
+function nxAsbAzRec(key){
+  const d = nxAsbD();
+  if(!d || !d.rc) return null;
+  for(let i = 0; i < d.rc.length; i++) if(d.rc[i].k === key) return d.rc[i];
+  return null;
+}
+function nxAsbAzBase(key, no){
+  const p = nxAsbStore.shatibiyya;
+  const d = p.data;
+  if(!d || !d.tm || !d.tm[key]) return [];
+  const s = Number(no);
+  const ck = key + ':' + s;
+  if(p.azBase[ck]) return p.azBase[ck];
+  const sr = d.sr[s - 1];
+  const tm = d.tm[key];
+  const list = [];
+  let t = 0;
+  for(let a = 1; a <= (sr ? sr[2] : 0); a++){
+    const sec = Number(tm[s + ':' + a]) || 0;
+    list.push({a: a, s: t, e: t + sec});
+    t += sec;
+  }
+  p.azBase[ck] = list;
+  return list;
+}
+function nxAsbDefaultAz(){ const d = nxAsbStore.shatibiyya.data; return (d && d.rc && d.rc[0]) ? d.rc[0].k : ''; }
+function nxAsbBaseOf(kind, s){
+  if(kind === 'shatibiyya'){
+    const st = nxAsbStore.shatibiyya.st;
+    return (st.rec && st.rec !== 'khouzai' && st.rec !== 'haddad') ? nxAsbAzBase(st.rec, s) : [];
+  }
+  return nxAsbKhouzaiBase(s);
+}
+function nxAsbBase(s){ return nxAsbBaseOf(nxAsbKind(), s); }
+function nxAsbSurahUrl(no){
+  const k = nxAsbKind();
+  if(k === 'shatibiyya'){
+    const rc = nxAsbAzRec(nxAsbStore.shatibiyya.st.rec);
+    return rc ? rc.u + String(Number(no)).padStart(3, '0') + '.mp3' : '';
+  }
+  return nxAsbKhouzaiUrl(no);
 }
 function nxAsbHaddadUrl(s, k){ return NX_ASB_HADDAD_BASE + String(s).padStart(3, '0') + String(k).padStart(3, '0') + '.mp3'; }
 function nxAsbPageOf(s, a){
-  const pg = nxAsbData && nxAsbData.pg;
+  const d = nxAsbD();
+  const pg = d && d.pg;
   if(!pg) return 1;
   for(let i = 0; i < pg.length; i++){
     const r = pg[i];
@@ -4861,24 +4947,82 @@ function nxAsbPageOf(s, a){
   return 1;
 }
 function nxAsbAyahsOnPage(p){
-  const row = nxAsbData && nxAsbData.pg && nxAsbData.pg[p - 1];
+  const d = nxAsbD();
+  const row = d && d.pg && d.pg[p - 1];
   if(!row) return [];
   const out = [];
   for(let s = row[1]; s <= row[3]; s++){
     const a0 = s === row[1] ? row[2] : 1;
-    const a1 = s === row[3] ? row[4] : nxAsbData.sr[s - 1][2];
+    const a1 = s === row[3] ? row[4] : d.sr[s - 1][2];
     for(let a = a0; a <= a1; a++) out.push([s, a]);
   }
   return out;
 }
 function nxAsbNextAyah(s, a){
-  const cnt = nxAsbData.sr[s - 1][2];
+  const d = nxAsbD();
+  if(!d) return null;
+  const cnt = d.sr[s - 1][2];
   if(a < cnt) return [s, a + 1];
   return s < 114 ? [s + 1, 1] : null;
 }
 function nxAsbPrevAyah(s, a){
+  const d = nxAsbD();
+  if(!d) return null;
   if(a > 1) return [s, a - 1];
-  return s > 1 ? [s - 1, nxAsbData.sr[s - 2][2]] : null;
+  return s > 1 ? [s - 1, d.sr[s - 2][2]] : null;
+}
+/* ---------- v82 : accès par سورة et جزء selon la pagination du mushaf affiché ---------- */
+function nxAsbMapping(){
+  const k = nxAsbKind();
+  const p = nxAsbStore[k];
+  if(!p || !p.data) return null;
+  if(p.map) return p.map;
+  const d = p.data;
+  const suraStart = [];
+  for(let s = 1; s <= 114; s++) suraStart[s] = nxAsbPageOf(s, 1);
+  const jzAyat = (d.jz && d.jz.length === 30) ? d.jz : NX_JUZ_AYAT;
+  const jzStart = [];
+  for(let j = 1; j <= 30; j++) jzStart[j] = nxAsbPageOf(jzAyat[j - 1][0], jzAyat[j - 1][1]);
+  p.map = { suraStart: suraStart, jzStart: jzStart };
+  return p.map;
+}
+function nxAsbSurahNoAt(p){
+  const m = nxAsbMapping();
+  if(!m) return 0;
+  let s = 1;
+  for(let i = 1; i <= 114; i++){ if(m.suraStart[i] <= p) s = i; else break; }
+  return s;
+}
+function nxAsbSurahAt(p){
+  const s = nxAsbSurahNoAt(p);
+  const d = nxAsbD();
+  return (d && d.sr[s - 1]) ? d.sr[s - 1][0] : '';
+}
+function nxAsbSurahName(s){
+  const d = nxAsbD();
+  return (d && d.sr[s - 1]) ? d.sr[s - 1][0] : '';
+}
+function nxAsbSurahStartPage(s){ const m = nxAsbMapping(); return m ? m.suraStart[s] : 0; }
+function nxAsbJuzAt(p){
+  const m = nxAsbMapping();
+  if(!m) return 0;
+  let j = 1;
+  for(let i = 1; i <= 30; i++){ if(m.jzStart[i] <= p) j = i; else break; }
+  return j;
+}
+function nxAsbJuzRange(j){
+  const m = nxAsbMapping();
+  if(!m) return null;
+  const d = nxAsbStore[nxAsbKind()].data;
+  const end = j < 30 ? m.jzStart[j + 1] - 1 : d.pg[d.pg.length - 1][0];
+  return { start: m.jzStart[j], end: end };
+}
+function nxAsbRecActive(kind, r){
+  const p = nxAsbStore[kind];
+  if(!p || !r) return false;
+  if(r.asb) return p.st.rec === r.asb;
+  if(r.az) return p.st.rec === r.az;
+  return false;
 }
 function nxAsbLayout(){
   const img = document.getElementById('mushafImg');
@@ -4894,19 +5038,21 @@ function nxAsbPaint(){
   const hl = document.getElementById('asbHl');
   if(!hl) return;
   if(!nxAsbIsOn()){ hl.innerHTML = ''; hl.classList.remove('on'); hl.style.transform = ''; return; }
-  const d = nxAsbData;
-  if(!d || !nxAsb.cur){ hl.innerHTML = ''; hl.classList.remove('on'); return; }
-  const rows = (d.gl[String(currentPage)] || []).filter(g => g[0] === nxAsb.cur[0] && g[1] === nxAsb.cur[1]);
+  const d = nxAsbD();
+  const st = nxAsbSt();
+  if(!d || !st || !st.cur){ hl.innerHTML = ''; hl.classList.remove('on'); return; }
+  const rows = (d.gl[String(currentPage)] || []).filter(g => g[0] === st.cur[0] && g[1] === st.cur[1]);
   const cv = d.cv || [1224, 1824];
   hl.innerHTML = rows.map(g=>{
     const x0 = Math.max(0, g[2]), x1 = Math.min(cv[0], g[3]), y0 = Math.max(0, g[4]), y1 = Math.min(cv[1], g[5]);
-    return '<i class="asb-box' + (nxAsb.playing ? ' is-on' : '') + '" style="left:' + (x0 / cv[0] * 100).toFixed(3) + '%;top:' + (y0 / cv[1] * 100).toFixed(3) + '%;width:' + ((x1 - x0) / cv[0] * 100).toFixed(3) + '%;height:' + ((y1 - y0) / cv[1] * 100).toFixed(3) + '%"></i>';
+    return '<i class="asb-box' + (st.playing ? ' is-on' : '') + '" style="left:' + (x0 / cv[0] * 100).toFixed(3) + '%;top:' + (y0 / cv[1] * 100).toFixed(3) + '%;width:' + ((x1 - x0) / cv[0] * 100).toFixed(3) + '%;height:' + ((y1 - y0) / cv[1] * 100).toFixed(3) + '%"></i>';
   }).join('');
   hl.classList.toggle('on', rows.length > 0);
 }
 function nxAsbTapAt(x, y){
-  const d = nxAsbData;
-  if(!d || !nxAsbIsOn()) return;
+  const d = nxAsbD();
+  const st = nxAsbSt();
+  if(!d || !st || !nxAsbIsOn()) return;
   const img = document.getElementById('mushafImg');
   if(!img) return;
   const rect = img.getBoundingClientRect();
@@ -4924,48 +5070,58 @@ function nxAsbTapAt(x, y){
     if(score < bestScore){ bestScore = score; best = g; }
   }
   if(!best) return;
-  if(nxAsb.cur && nxAsb.cur[0] === best[0] && nxAsb.cur[1] === best[1]){ nxAsbToggle(); return; }
+  if(st.cur && st.cur[0] === best[0] && st.cur[1] === best[1]){ nxAsbToggle(); return; }
   nxAsbPick(best[0], best[1]);
 }
 function nxAsbPick(s, a){
-  if(!nxAsb.rec) nxAsb.rec = 'khouzai';
+  const st = nxAsbSt();
+  if(!st) return;
+  if(!st.rec) st.rec = nxAsbKind() === 'asbahani' ? 'khouzai' : nxAsbDefaultAz();
   nxAsbPlayAyah(s, a, true);
 }
 function nxAsbAudio(){
-  if(nxAsb.audio) return nxAsb.audio;
+  const k = nxAsbKind();
+  const p = nxAsbStore[k];
+  if(!p) return null;
+  const st = p.st;
+  if(st.audio) return st.audio;
   const a = new Audio();
   a.preload = 'auto';
-  a.addEventListener('loadedmetadata', nxAsbMeta);
-  a.addEventListener('durationchange', nxAsbMeta);
-  a.addEventListener('timeupdate', nxAsbTick);
-  a.addEventListener('play', ()=>{ nxAsb.playing = true; nxAsbPaint(); nxAsbPaintPlayer(); });
-  a.addEventListener('pause', ()=>{ nxAsb.playing = false; nxAsbPaint(); nxAsbPaintPlayer(); });
-  a.addEventListener('waiting', ()=>{ nxAsb.loading = true; nxAsbPaintPlayer(); });
-  a.addEventListener('playing', ()=>{ nxAsb.loading = false; nxAsbPaintPlayer(); });
-  a.addEventListener('canplay', ()=>{ nxAsb.loading = false; nxAsbPaintPlayer(); });
-  a.addEventListener('ended', nxAsbEnded);
+  a.addEventListener('loadedmetadata', ()=>nxAsbMeta(k));
+  a.addEventListener('durationchange', ()=>nxAsbMeta(k));
+  a.addEventListener('timeupdate', ()=>nxAsbTick(k));
+  a.addEventListener('play', ()=>{ st.playing = true; nxAsbPaint(); nxAsbPaintPlayer(); });
+  a.addEventListener('pause', ()=>{ st.playing = false; nxAsbPaint(); nxAsbPaintPlayer(); });
+  a.addEventListener('waiting', ()=>{ st.loading = true; nxAsbPaintPlayer(); });
+  a.addEventListener('playing', ()=>{ st.loading = false; nxAsbPaintPlayer(); });
+  a.addEventListener('canplay', ()=>{ st.loading = false; nxAsbPaintPlayer(); });
+  a.addEventListener('ended', ()=>nxAsbEnded(k));
   a.addEventListener('error', ()=>{
-    if(!nxAsb.srcKey) return;
-    nxAsb.loading = false; nxAsb.playing = false;
+    if(!st.srcKey) return;
+    st.loading = false; st.playing = false;
     nxAsbPaint(); nxAsbPaintPlayer();
     showToast('تعذّر تشغيل التلاوة — تحقق من اتصالك بالإنترنت');
   });
-  nxAsb.audio = a;
+  st.audio = a;
   nxAsbMediaSession();
   return a;
 }
 function nxAsbPlay(){
+  const st = nxAsbSt();
   const aEl = nxAsbAudio();
+  if(!st || !aEl) return;
   const p = aEl.play();
   if(p && typeof p.catch === 'function') p.catch(err=>{
     if(err && err.name === 'AbortError') return;
-    nxAsb.loading = false; nxAsb.playing = false;
+    st.loading = false; st.playing = false;
     nxAsbPaint(); nxAsbPaintPlayer();
-    if(nxAsb.srcKey) showToast('تعذّر تشغيل التلاوة — تحقق من اتصالك بالإنترنت');
+    if(st.srcKey) showToast('تعذّر تشغيل التلاوة — تحقق من اتصالك بالإنترنت');
   });
 }
 function nxAsbSetCur(s, a){
-  nxAsb.cur = [s, a];
+  const st = nxAsbSt();
+  if(!st) return;
+  st.cur = [s, a];
   const page = nxAsbPageOf(s, a);
   if(page !== currentPage) setCurrentPage(page, false);
   nxAsbPaint();
@@ -4974,46 +5130,55 @@ function nxAsbSetCur(s, a){
 function nxAsbPlayAyah(s, a, autoplay){
   s = Number(s); a = Number(a);
   const play = autoplay !== false;
-  if(!nxAsbData){ nxAsbLoad().then(()=>nxAsbPlayAyah(s, a, autoplay)).catch(()=>{}); return; }
+  const k = nxAsbKind();
+  if(!k) return;
+  if(!nxAsbReady(k)){ nxAsbLoad().then(()=>nxAsbPlayAyah(s, a, autoplay)).catch(()=>{}); return; }
   if(play && navigator.onLine === false){ showToast('التلاوة تحتاج اتصالاً بالإنترنت'); return; }
-  if(!nxAsb.rec) nxAsb.rec = 'khouzai';
+  const st = nxAsbStore[k].st;
+  if(!st.rec) st.rec = k === 'asbahani' ? 'khouzai' : nxAsbDefaultAz();
   if(nxQCur && typeof nxQuranStop === 'function') nxQuranStop();
   if(nxWA.loaded && typeof nxWarshAudioStop === 'function') nxWarshAudioStop();
   nxAsbSetCur(s, a);
-  if(nxAsb.rec === 'haddad') nxAsbHaddadStart(s, a, play);
+  if(k === 'asbahani' && st.rec === 'haddad') nxAsbHaddadStart(s, a, play);
   else nxAsbKhStart(s, a, play);
   if(typeof nxMushafRecitersRender === 'function') nxMushafRecitersRender();
   nxAsbPaintPlayer();
 }
 function nxAsbHaddadStart(s, a, play){
+  const st = nxAsbSt();
   const aEl = nxAsbAudio();
-  const rng = (nxAsbData.mp && nxAsbData.mp[String(s)] && nxAsbData.mp[String(s)][a - 1]) || [a, a];
-  nxAsb.srcKey = 'h';
-  nxAsb.audioSura = s; nxAsb.audioAya = a; nxAsb.seq = [rng[0], rng[1]]; nxAsb.seqIx = 0; nxAsb.khPending = 0;
+  if(!st || !aEl) return;
+  const d = nxAsbD();
+  const rng = (d.mp && d.mp[String(s)] && d.mp[String(s)][a - 1]) || [a, a];
+  st.srcKey = 'h';
+  st.audioSura = s; st.audioAya = a; st.seq = [rng[0], rng[1]]; st.seqIx = 0; st.khPending = 0;
   try{ aEl.pause(); }catch(e){}
   aEl.src = nxAsbHaddadUrl(s, rng[0]);
-  nxAsb.loading = play;
+  st.loading = play;
   nxAsbPaint();
   nxAsbPaintPlayer();
   if(play) nxAsbPlay();
 }
 function nxAsbKhStart(s, a, play){
+  const st = nxAsbSt();
   const aEl = nxAsbAudio();
-  const url = nxAsbKhouzaiUrl(s);
+  if(!st || !aEl) return;
+  const url = nxAsbSurahUrl(s);
   if(!url){ showToast('تلاوة هذه السورة غير متوفرة'); return; }
-  const same = nxAsb.srcKey === 'k:' + s && nxAsb.audioSura === s;
+  const key = 'k:' + st.rec + ':' + s;
+  const same = st.srcKey === key && st.audioSura === s;
   if(!same){
-    nxAsb.srcKey = 'k:' + s;
-    nxAsb.audioSura = s; nxAsb.audioAya = a; nxAsb.khPending = a; nxAsb.khK = 1;
+    st.srcKey = key;
+    st.audioSura = s; st.audioAya = a; st.khPending = a; st.khK = 1;
     try{ aEl.pause(); }catch(e){}
     aEl.src = url;
-    nxAsb.loading = play;
+    st.loading = play;
     nxAsbPaint();
     nxAsbPaintPlayer();
     if(play) nxAsbPlay();
     return;
   }
-  nxAsb.audioAya = a;
+  st.audioAya = a;
   nxAsbKhSeek(a);
   nxAsbPaint();
   if(play){ if(aEl.ended || aEl.paused) nxAsbPlay(); }
@@ -5021,190 +5186,242 @@ function nxAsbKhStart(s, a, play){
   nxAsbPaintPlayer();
 }
 function nxAsbKhSeek(a){
-  const aEl = nxAsb.audio;
+  const st = nxAsbSt();
+  if(!st) return;
+  const aEl = st.audio;
   if(!aEl) return;
-  const base = nxAsbKhouzaiBase(nxAsb.audioSura);
-  if(aEl.readyState < 1 || !base.length){ nxAsb.khPending = a; return; }
+  const base = nxAsbBase(st.audioSura);
+  if(aEl.readyState < 1 || !base.length){ st.khPending = a; return; }
   const hit = base.find(x=>x.a === a);
-  if(hit){ try{ aEl.currentTime = hit.s * (nxAsb.khK || 1); }catch(e){} }
-  nxAsb.khPending = 0;
+  if(hit){ try{ aEl.currentTime = hit.s * (st.khK || 1); }catch(e){} }
+  st.khPending = 0;
 }
-function nxAsbMeta(){
-  const aEl = nxAsb.audio;
-  if(!aEl || !nxAsb.srcKey) return;
-  if(nxAsb.srcKey.indexOf('k:') === 0){
-    const s = nxAsb.audioSura;
-    const base = nxAsbKhouzaiBase(s);
+function nxAsbMeta(kind){
+  const k = kind || nxAsbKind();
+  const p = nxAsbStore[k];
+  if(!p) return;
+  const st = p.st;
+  const aEl = st.audio;
+  if(!aEl || !st.srcKey) return;
+  if(st.srcKey.indexOf('k:') === 0){
+    const s = st.audioSura;
+    const base = nxAsbBaseOf(k, s);
     const tot = base.length ? base[base.length - 1].e : 0;
     const d = isFinite(aEl.duration) && aEl.duration > 0 ? aEl.duration : 0;
-    nxAsb.khK = (d && tot) ? Math.max(0.9, Math.min(1.1, d / tot)) : 1;
-    if(nxAsb.khPending){
-      const hit = base.find(x=>x.a === nxAsb.khPending);
-      if(hit && aEl.readyState >= 1){ try{ aEl.currentTime = hit.s * nxAsb.khK; }catch(e){} nxAsb.khPending = 0; }
+    if(d && tot){
+      const r = d / tot;
+      st.khK = (k === 'asbahani') ? Math.max(0.9, Math.min(1.1, r)) : Math.max(0.5, Math.min(2, r));
+    } else st.khK = 1;
+    if(st.khPending){
+      const hit = base.find(x=>x.a === st.khPending);
+      if(hit && aEl.readyState >= 1){ try{ aEl.currentTime = hit.s * st.khK; }catch(e){} st.khPending = 0; }
     }
   }
   nxAsbPaintPlayer();
 }
-function nxAsbTick(){
-  const aEl = nxAsb.audio;
-  if(!aEl || !nxAsb.srcKey || !nxAsbData) return;
-  if(nxAsb.srcKey.indexOf('k:') !== 0 || nxAsb.khPending) return;
-  const s = nxAsb.audioSura;
-  const base = nxAsbKhouzaiBase(s);
+function nxAsbTick(kind){
+  const k = kind || nxAsbKind();
+  const p = nxAsbStore[k];
+  if(!p || !p.data) return;
+  const st = p.st;
+  const aEl = st.audio;
+  if(!aEl || !st.srcKey || st.srcKey.indexOf('k:') !== 0 || st.khPending) return;
+  if(k !== nxAsbKind()) return;
+  const s = st.audioSura;
+  const base = nxAsbBaseOf(k, s);
   if(!base.length) return;
-  const t = aEl.currentTime / (nxAsb.khK || 1);
+  const t = aEl.currentTime / (st.khK || 1);
   let lo = 0, hi = base.length - 1, ans = 0;
   while(lo <= hi){
     const m = (lo + hi) >> 1;
     if(base[m].s <= t + 0.05){ ans = m; lo = m + 1; } else hi = m - 1;
   }
   const ay = base[ans].a;
-  if(!nxAsb.cur || nxAsb.cur[0] !== s || nxAsb.cur[1] !== ay) nxAsbSetCur(s, ay);
+  if(!st.cur || st.cur[0] !== s || st.cur[1] !== ay) nxAsbSetCur(s, ay);
 }
-function nxAsbEnded(){
-  if(!nxAsb.srcKey || !nxAsbData) return;
-  const s = nxAsb.audioSura, ay = nxAsb.audioAya;
-  if(nxAsb.srcKey === 'h'){
-    const rng = (nxAsbData.mp[String(s)] && nxAsbData.mp[String(s)][ay - 1]) || [ay, ay];
-    if(nxAsb.seqIx < rng[1] - rng[0]){
-      nxAsb.seqIx++;
-      nxAsb.audio.src = nxAsbHaddadUrl(s, rng[0] + nxAsb.seqIx);
+function nxAsbEnded(kind){
+  const k = kind || nxAsbKind();
+  const p = nxAsbStore[k];
+  if(!p || !p.data) return;
+  const st = p.st;
+  if(!st.srcKey) return;
+  const s = st.audioSura, ay = st.audioAya;
+  if(st.srcKey === 'h'){
+    const rng = (p.data.mp[String(s)] && p.data.mp[String(s)][ay - 1]) || [ay, ay];
+    if(st.seqIx < rng[1] - rng[0]){
+      st.seqIx++;
+      st.audio.src = nxAsbHaddadUrl(s, rng[0] + st.seqIx);
       nxAsbPlay();
       return;
     }
-    const next = nxAsbNextAyah(s, ay);
+    const next = (k === nxAsbKind()) ? nxAsbNextAyah(s, ay) : null;
     if(next) nxAsbPlayAyah(next[0], next[1], true);
-    else { nxAsb.playing = false; nxAsbPaint(); nxAsbPaintPlayer(); }
+    else { st.playing = false; nxAsbPaint(); nxAsbPaintPlayer(); }
     return;
   }
-  if(nxAsb.srcKey.indexOf('k:') === 0){
+  if(st.srcKey.indexOf('k:') === 0){
     if(s < 114) nxAsbPlayAyah(s + 1, 1, true);
-    else { nxAsb.playing = false; nxAsbPaint(); nxAsbPaintPlayer(); }
+    else { st.playing = false; nxAsbPaint(); nxAsbPaintPlayer(); }
   }
 }
 function nxAsbToggle(){
-  if(!nxAsb.cur || !nxAsb.srcKey){
-    if(!nxAsbData){ nxAsbLoad().then(()=>nxAsbToggle()).catch(()=>{}); return; }
+  const st = nxAsbSt();
+  if(!st) return;
+  const k = nxAsbKind();
+  if(!st.cur || !st.srcKey){
+    if(!nxAsbReady(k)){ nxAsbLoad().then(()=>nxAsbToggle()).catch(()=>{}); return; }
     const list = nxAsbAyahsOnPage(currentPage);
     if(list.length) nxAsbPlayAyah(list[0][0], list[0][1], true);
     return;
   }
   const aEl = nxAsbAudio();
+  if(!aEl) return;
   if(!aEl.paused && !aEl.ended){ try{ aEl.pause(); }catch(e){} return; }
   if(navigator.onLine === false){ showToast('التلاوة تحتاج اتصالاً بالإنترنت'); return; }
-  if(aEl.ended){ nxAsbPlayAyah(nxAsb.cur[0], nxAsb.cur[1], true); return; }
-  if(nxAsb.srcKey.indexOf('k:') === 0){
-    const base = nxAsbKhouzaiBase(nxAsb.audioSura);
-    const hit = base.find(x=>x.a === nxAsb.cur[1]);
-    const k = nxAsb.khK || 1;
-    if(nxAsb.audioSura !== nxAsb.cur[0]){ nxAsbPlayAyah(nxAsb.cur[0], nxAsb.cur[1], true); return; }
-    if(hit && (aEl.currentTime < hit.s * k - 0.4 || aEl.currentTime > hit.e * k + 0.4)){ try{ aEl.currentTime = hit.s * k; }catch(e){} }
+  if(aEl.ended){ nxAsbPlayAyah(st.cur[0], st.cur[1], true); return; }
+  if(st.srcKey.indexOf('k:') === 0){
+    const base = nxAsbBaseOf(k, st.audioSura);
+    const hit = base.find(x=>x.a === st.cur[1]);
+    const scl = st.khK || 1;
+    if(st.audioSura !== st.cur[0]){ nxAsbPlayAyah(st.cur[0], st.cur[1], true); return; }
+    if(hit && (aEl.currentTime < hit.s * scl - 0.4 || aEl.currentTime > hit.e * scl + 0.4)){ try{ aEl.currentTime = hit.s * scl; }catch(e){} }
   }
-  nxAsb.loading = true;
+  st.loading = true;
   nxAsbPaintPlayer();
   nxAsbPlay();
 }
 function nxAsbStep(d){
-  if(!nxAsbData){ nxAsbLoad().then(()=>nxAsbStep(d)).catch(()=>{}); return; }
-  let cur = nxAsb.cur;
+  const k = nxAsbKind();
+  if(!k) return;
+  if(!nxAsbReady(k)){ nxAsbLoad().then(()=>nxAsbStep(d)).catch(()=>{}); return; }
+  const st = nxAsbStore[k].st;
+  let cur = st.cur;
   if(!cur){
     const list = nxAsbAyahsOnPage(currentPage);
     if(!list.length) return;
     cur = d > 0 ? list[0] : list[list.length - 1];
-    if(!nxAsb.rec) nxAsb.rec = 'khouzai';
+    if(!st.rec) st.rec = k === 'asbahani' ? 'khouzai' : nxAsbDefaultAz();
     nxAsbPlayAyah(cur[0], cur[1], true);
     return;
   }
   const next = d > 0 ? nxAsbNextAyah(cur[0], cur[1]) : nxAsbPrevAyah(cur[0], cur[1]);
   if(!next) return;
-  const wasActive = !!nxAsb.srcKey;
-  const playing = nxAsb.audio ? (!nxAsb.audio.paused && !nxAsb.audio.ended) : false;
-  if(!nxAsb.rec) nxAsb.rec = 'khouzai';
+  const wasActive = !!st.srcKey;
+  const playing = st.audio ? (!st.audio.paused && !st.audio.ended) : false;
+  if(!st.rec) st.rec = k === 'asbahani' ? 'khouzai' : nxAsbDefaultAz();
   nxAsbPlayAyah(next[0], next[1], wasActive ? playing : true);
 }
-function nxAsbStop(){
-  const aEl = nxAsb.audio;
-  nxAsb.srcKey = ''; nxAsb.rec = ''; nxAsb.cur = null; nxAsb.playing = false; nxAsb.loading = false; nxAsb.audioSura = 0; nxAsb.audioAya = 0; nxAsb.seq = [0, 0]; nxAsb.seqIx = 0; nxAsb.khPending = 0; nxAsb.khK = 1;
+function nxAsbStopOf(k){
+  const p = nxAsbStore[k];
+  if(!p) return;
+  const st = p.st;
+  const aEl = st.audio;
+  st.srcKey = ''; st.rec = ''; st.cur = null; st.playing = false; st.loading = false; st.audioSura = 0; st.audioAya = 0; st.seq = [0, 0]; st.seqIx = 0; st.khPending = 0; st.khK = 1;
   if(aEl){ try{ aEl.pause(); aEl.removeAttribute('src'); aEl.load(); }catch(e){} }
   if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; }catch(e){} }
+}
+function nxAsbStop(){
+  nxAsbStopOf(nxAsbKind());
   nxAsbPaint();
   nxAsbPaintPlayer();
   if(typeof nxMushafRecitersRender === 'function') nxMushafRecitersRender();
 }
 function nxAsbPause(){
-  const aEl = nxAsb.audio;
+  const st = nxAsbSt();
+  const aEl = st && st.audio;
   if(aEl && !aEl.paused){ try{ aEl.pause(); }catch(e){} }
 }
 function nxAsbChoose(rec){
-  if(rec !== 'khouzai' && rec !== 'haddad') return;
+  const k = nxAsbKind();
+  if(!k) return;
+  if(k === 'asbahani'){
+    if(rec !== 'khouzai' && rec !== 'haddad') return;
+  } else if(!nxAsbAzRec(rec)) return;
   if(typeof nxCloseSheet === 'function') nxCloseSheet();
-  if(nxAsb.rec === rec && nxAsb.srcKey){
+  if(!nxAsbReady(k)){ nxAsbLoad().then(()=>nxAsbChoose(rec)).catch(()=>{}); return; }
+  const st = nxAsbStore[k].st;
+  if(st.rec === rec && st.srcKey){
     nxAsbPaintPlayer();
     if(typeof nxMushafRecitersRender === 'function') nxMushafRecitersRender();
     return;
   }
-  nxAsb.rec = rec;
+  st.rec = rec;
   nxAsbPaintPlayer();
   if(typeof nxMushafRecitersRender === 'function') nxMushafRecitersRender();
-  const cur = nxAsb.cur || (function(){ const l = nxAsbAyahsOnPage(currentPage); return l.length ? l[0] : null; })();
+  const cur = st.cur || (function(){ const l = nxAsbAyahsOnPage(currentPage); return l.length ? l[0] : null; })();
   if(cur) nxAsbPlayAyah(cur[0], cur[1], true);
 }
 function nxAsbOnRender(){
-  if(!nxAsbIsOn()){ nxAsbPaint(); nxAsbPaintPlayer(); return; }
-  if(!nxAsbData){ nxAsbLoad().then(()=>{ nxAsbLayout(); nxAsbPaint(); nxAsbPaintPlayer(); }).catch(()=>{}); return; }
+  const k = nxAsbKind();
+  if(!k){ nxAsbPaint(); nxAsbPaintPlayer(); return; }
+  if(!nxAsbReady(k)){ nxAsbLoad().then(()=>{ nxAsbLayout(); nxAsbPaint(); nxAsbPaintPlayer(); }).catch(()=>{}); return; }
   nxAsbLayout();
   nxAsbPaint();
   nxAsbPaintPlayer();
 }
 function nxAsbOnMushafChange(v){
-  if(v !== 'asbahani' && nxAsb.srcKey) nxAsbStop();
+  Object.keys(nxAsbStore).forEach(k=>{ if(v !== k && nxAsbStore[k].st.srcKey) nxAsbStopOf(k); });
   nxAsbPaint();
   nxAsbPaintPlayer();
 }
+function nxAsbRecLabel(kind, rec){
+  if(kind === 'asbahani') return rec === 'haddad' ? 'أحمد الحداد' : 'توفيق الخزاعي';
+  const list = NX_MUSHAF_RECITERS.shatibiyya || [];
+  for(let i = 0; i < list.length; i++) if(list[i].az === rec) return list[i].name;
+  const rc = nxAsbStore.shatibiyya.data && nxAsbStore.shatibiyya.data.rc;
+  if(rc) for(let i = 0; i < rc.length; i++) if(rc[i].k === rec) return rc[i].n;
+  return rec;
+}
 function nxAsbPaintPlayer(){
   const bar = document.getElementById('asbPlayer');
-  const show = nxAsbIsOn() && !!nxAsb.rec && !!nxAsb.cur;
+  const k = nxAsbKind();
+  const st = k ? nxAsbStore[k].st : null;
+  const show = !!k && !!st && !!st.rec && !!st.cur;
   document.body.classList.toggle('asb-on', show);
   if(bar) bar.classList.toggle('hidden', !show);
   if(!show) return;
   const btn = document.getElementById('asbPlayBtn');
   if(btn){
-    btn.innerHTML = nxAsb.playing ? NX_Q_SVG_PAUSE : NX_Q_SVG_PLAY;
-    btn.classList.toggle('is-loading', !!nxAsb.loading);
-    btn.setAttribute('aria-label', nxAsb.playing ? 'إيقاف مؤقت' : 'تشغيل التلاوة');
-    btn.setAttribute('aria-pressed', nxAsb.playing ? 'true' : 'false');
+    btn.innerHTML = st.playing ? NX_Q_SVG_PAUSE : NX_Q_SVG_PLAY;
+    btn.classList.toggle('is-loading', !!st.loading);
+    btn.setAttribute('aria-label', st.playing ? 'إيقاف مؤقت' : 'تشغيل التلاوة');
+    btn.setAttribute('aria-pressed', st.playing ? 'true' : 'false');
   }
   const nm = document.getElementById('asbRecName');
-  if(nm) nm.textContent = nxAsb.rec === 'haddad' ? 'أحمد الحداد' : 'توفيق الخزاعي';
+  if(nm) nm.textContent = nxAsbRecLabel(k, st.rec);
   const rf = document.getElementById('asbRef');
-  if(rf && nxAsbData && nxAsb.cur){
-    const sr = nxAsbData.sr[nxAsb.cur[0] - 1];
-    rf.textContent = 'سورة ' + (sr ? sr[0] : nxAsb.cur[0]) + ' • آية ' + nxAsb.cur[1];
+  const d = k ? nxAsbStore[k].data : null;
+  if(rf && d && st.cur){
+    const sr = d.sr[st.cur[0] - 1];
+    rf.textContent = 'سورة ' + (sr ? sr[0] : st.cur[0]) + ' • آية ' + st.cur[1];
   }
   nxAsbMedia();
 }
 function nxAsbMedia(){
-  if(!('mediaSession' in navigator) || !nxAsbData || !nxAsb.cur || !nxAsb.rec) return;
+  const k = nxAsbKind();
+  const p = nxAsbStore[k];
+  if(!('mediaSession' in navigator) || !p || !p.data || !p.st.cur || !p.st.rec) return;
+  const st = p.st;
   try{
     if(typeof MediaMetadata === 'function'){
-      const sr = nxAsbData.sr[nxAsb.cur[0] - 1];
+      const sr = p.data.sr[st.cur[0] - 1];
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: 'سورة ' + (sr ? sr[0] : nxAsb.cur[0]) + ' — آية ' + nxAsb.cur[1],
-        artist: nxAsb.rec === 'haddad' ? 'أحمد الحداد' : 'توفيق الخزاعي',
-        album: 'المصحف المرتل برواية ورش عن نافع من طريق الأصبهاني'
+        title: 'سورة ' + (sr ? sr[0] : st.cur[0]) + ' — آية ' + st.cur[1],
+        artist: nxAsbRecLabel(k, st.rec),
+        album: k === 'asbahani' ? 'المصحف المرتل برواية ورش عن نافع من طريق الأصبهاني' : 'المصحف المرتل برواية ورش عن نافع من طريق الأزرق — الشاطبية'
       });
     }
-    navigator.mediaSession.playbackState = nxAsb.playing ? 'playing' : 'paused';
+    navigator.mediaSession.playbackState = st.playing ? 'playing' : 'paused';
   }catch(e){}
 }
 function nxAsbMediaSession(){
   if(!('mediaSession' in navigator)) return;
   const set = (k, fn)=>{ try{ navigator.mediaSession.setActionHandler(k, fn); }catch(e){} };
-  set('play', ()=>{ if(nxAsb.cur && nxAsb.audio && nxAsb.audio.paused) nxAsbToggle(); });
+  set('play', ()=>{ const st = nxAsbSt(); if(st && st.cur && st.audio && st.audio.paused) nxAsbToggle(); });
   set('pause', ()=>{ nxAsbPause(); });
-  set('stop', ()=>{ if(nxAsb.cur) nxAsbStop(); });
-  set('nexttrack', ()=>{ if(nxAsb.cur) nxAsbStep(1); });
-  set('previoustrack', ()=>{ if(nxAsb.cur) nxAsbStep(-1); });
+  set('stop', ()=>{ const st = nxAsbSt(); if(st && st.cur) nxAsbStop(); });
+  set('nexttrack', ()=>{ const st = nxAsbSt(); if(st && st.cur) nxAsbStep(1); });
+  set('previoustrack', ()=>{ const st = nxAsbSt(); if(st && st.cur) nxAsbStep(-1); });
 }
 (function(){
   if(typeof ResizeObserver !== 'function') return;
