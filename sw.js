@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quran-program-v91';
+﻿const CACHE_NAME = 'quran-program-v92';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2'; // v89 : purge le cache v1, qui pouvait contenir des plages partielles
@@ -444,19 +444,19 @@ async function networkFirst(request) {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  // v90 : seuls les hôtes CORS sont interceptés (cache hors-ligne + Range servi
-  // depuis le cache). Les fichiers GitHub Releases (أذكار متواصلة، رقية) ne sont
-  // PLUS interceptés : github.com répond 302 vers release-assets (octet-stream,
-  // attachment, sans CORS), et renvoyer cette réponse opaque partielle (Range)
-  // via respondWith cassait la lecture sur Chrome Android / WebView. Sans
-  // interception, le navigateur gère redirection + Range nativement en streaming.
-  // Conséquence assumée : ces gros fichiers ne sont plus disponibles hors-ligne.
-  const isContentAudio = url.protocol.startsWith('http') && (
+  // v92 : hôtes CORS interceptés (cache hors-ligne + Range servi depuis le
+  // cache), plus les 3 fichiers de ruqya hébergés dans le dépôt (même origine,
+  // audio/ruqya/*.mp3, servis en audio/mpeg par GitHub Pages : lisibles iOS).
+  // Les GitHub Releases ne sont toujours pas interceptées (302 octet-stream
+  // opaque, lecture cassée sur mobile) : plus aucun audio de l'app n'en vient.
+  const isLocalRuqya = url.origin === self.location.origin &&
+    /\/audio\/ruqya\/ruqyah-(ghamdi|qatami|dosari)\.mp3$/.test(url.pathname);
+  const isContentAudio = isLocalRuqya || (url.protocol.startsWith('http') && (
     url.hostname === 'www.hisnmuslim.com' ||
     url.hostname === 'server8.mp3quran.net' ||
     url.hostname === 'raw.githubusercontent.com' ||
     url.hostname === 'archive.org' || url.hostname.endsWith('.archive.org')
-  ) && /\.(mp3|m4a)$/i.test(url.pathname);
+  ) && /\.(mp3|m4a)$/i.test(url.pathname));
   if (url.origin !== self.location.origin && !isContentAudio) return;
 
   if (isContentAudio) {

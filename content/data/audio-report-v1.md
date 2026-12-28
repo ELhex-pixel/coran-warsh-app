@@ -1,14 +1,14 @@
 # تقرير ملفات الصوت / Audio association report
 
 - أذكار الصباح والمساء + الأدعية: مطابقة نصية صارمة مع رقم الحصن في المصدر، دون أي تخمين.
-- الاستماع المتواصل: ملفان من إصدار `audio-v1` (فارس عباد).
-- الرقية: ملفات تلاوة كاملة بعناوينها الموثقة من ملاحظات إصدار `ruqyah-backup-20261217`، دون إسناد أي ملف إلى نص بعينه.
+- الاستماع المتواصل: ملفان من archive.org (فارس عباد، audio/mpeg + CORS).
+- الرقية: 3 ملفات أصلية فقط (الغامدي، القطامي، الدوسري) منقولة كما هي إلى `audio/ruqya/` في المستودع، بعناوينها الموثقة من ملاحظات إصدار `ruqyah-backup-20261217` وبالتحقق من sha256، دون إسناد أي ملف إلى نص بعينه.
 
 ## Matched
 - adhkar: 78
 - dua: 6
 - continuous: 2
-- ruqya: 11 (شيوخ الرقية فقط — v89 : les 4 fichiers thématiques sans shaykh sont retirés de l'interface)
+- ruqya: 3 (v92 : الغامدي، القطامي، الدوسري — originaux hébergés dans le dépôt, audio/ruqya/)
 
 ## Missing / unverified
 - `r-735-5403` (ruqya): release contains full recitations only; no per-text audio mapping
@@ -41,3 +41,4 @@
 - ok: 82
 - failed: 0
 - rechecked v89 (Range bytes=0-1023) : 82/82 URLs répondent 206 ; hisnmuslim.com et raw.githubusercontent.com envoient Access-Control-Allow-Origin: * ; les releases GitHub (continu + ruqya) sont opaques (pas de CORS) et ne sont plus mises en cache par le service worker
+- v92 ruqya locale : 3 fichiers originaux vérifiés par taille + sha256 contre la release source, servis même origine (audio/mpeg)

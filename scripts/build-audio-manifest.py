@@ -9,12 +9,17 @@ Sources (all public, no guessing):
     v91 : remplace la release samirkhalifaa77/mushaf, servie en application/octet-stream
     + attachment sans CORS, rejetée par iOS Safari/AVFoundation ; archive.org sert
     audio/mpeg + CORS * + Range, donc lisible iOS et cachable hors ligne)
-  - Abduallahali12/tilawat-audio release ruqyah-backup-20261217 (ruqya playlist)
+  - Abduallahali12/tilawat-audio release ruqyah-backup-20261217 (source des
+    3 enregistrements de ruqya retenus en v92 : سعد الغامدي, ناصر القطامي,
+    ياسر الدوسري ; originaux copiés tels quels dans audio/ruqya/ du dépôt,
+    servis même origine en audio/mpeg par GitHub Pages, lisibles iOS — les
+    releases GitHub en octet-stream/attachment étaient rejetées par Safari)
 
 Every URL included in the manifest is checked with an HTTP HEAD request.
 Missing or unreachable files are reported, never replaced by a guessed link.
 """
 import argparse
+import hashlib
 import concurrent.futures
 import json
 import re
@@ -47,16 +52,14 @@ CONTINUOUS_FILES = [
 ]
 RUQYA_RELEASE = 'https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217'
 RUQYA_API = 'https://api.github.com/repos/Abduallahali12/tilawat-audio/releases/tags/ruqyah-backup-20261217'
-# v89 : seuls les fichiers de shaykhs de ruqya sont exposés dans l'app (en filtre) ;
-# les fichiers thématiques sans shaykh (ايات فك السحر, العين و الحسد, العلم و الحكمه, canser)
-# sont exclus du manifeste.
-RUQYA_SHAYKHS = {
-    'صلاح الهاشم': 'صلاح الهاشم', 'فارس عباد': 'فارس عباد',
-    'الشيخ سعد الغامدي 1442': 'سعد الغامدي', 'أحمد بن عبدالعزيز النفيس': 'أحمد بن عبدالعزيز النفيس',
-    'رقية فارس عباد': 'فارس عباد', 'رقية ناصر القطامي': 'ناصر القطامي',
-    'رقية ياسر الدوسري': 'ياسر الدوسري', 'عبد العزيز الزهراني': 'عبد العزيز الزهراني',
-    'عبد البديع غيلان': 'عبد البديع غيلان', 'هشام المقدشي': 'هشام المقدشي',
-    'محمد البخيت': 'محمد البخيت',
+# v92 : seuls les 3 meilleurs shaykhs de ruqya sont gardés (choix YASS), en
+# enregistrements ORIGINAUX copiés dans le dépôt (audio/ruqya/), servis même
+# origine en audio/mpeg. Le script vérifie taille + sha256 du fichier local
+# contre les notes de la release source ; rien n'est deviné ni ré-encodé.
+RUQYA_LOCAL = {
+    'الشيخ سعد الغامدي 1442': {'shaykh': 'سعد الغامدي', 'path': 'audio/ruqya/ruqyah-ghamdi.mp3'},
+    'رقية ناصر القطامي': {'shaykh': 'ناصر القطامي', 'path': 'audio/ruqya/ruqyah-qatami.mp3'},
+    'رقية ياسر الدوسري': {'shaykh': 'ياسر الدوسري', 'path': 'audio/ruqya/ruqyah-dosari.mp3'},
 }
 
 UA = {'User-Agent': 'qurani-audio-manifest/1.0'}
@@ -211,15 +214,25 @@ def main():
 
     continuous = [dict(c) for c in CONTINUOUS_FILES]
 
-    ruqya = [dict(r, shaykh=RUQYA_SHAYKHS[r['title']])
-             for r in parse_ruqya_body(ruq_rel.get('body', ''), ruq_rel['assets'])
-             if r['title'] in RUQYA_SHAYKHS]
-    for r in ruqya:
-        r['source'] = RUQYA_RELEASE
+    parsed = {r['title']: r for r in parse_ruqya_body(ruq_rel.get('body', ''), ruq_rel['assets'])}
+    ruqya = []
+    for title, meta in RUQYA_LOCAL.items():
+        assert title in parsed, f'Ruqya title missing from release notes: {title}'
+        r = parsed[title]
+        local = ROOT / meta['path']
+        assert local.is_file(), f'Local ruqya file missing: {meta["path"]}'
+        data = local.read_bytes()
+        assert len(data) == r['size'], f'Ruqya size mismatch: {meta["path"]}'
+        assert hashlib.sha256(data).hexdigest() == r['sha256'], f'Ruqya sha256 mismatch: {meta["path"]}'
+        ruqya.append({'title': title, 'sha256': r['sha256'], 'size': r['size'],
+                      'url': meta['path'], 'file': Path(meta['path']).name,
+                      'source': RUQYA_RELEASE, 'shaykh': meta['shaykh'],
+                      'originalFile': r['file'], 'originalUrl': r['url']})
 
     if args.verify:
+        # Ruqya locale : déjà vérifiée par taille + sha256 ci-dessus, pas de HEAD.
         urls = sorted(set([v['url'] for v in items.values()] +
-                          [c['url'] for c in continuous] + [r['url'] for r in ruqya]))
+                          [c['url'] for c in continuous]))
         with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
             checks = dict(zip(urls, ex.map(check_url, urls)))
         bad = [(u, checks[u]) for u in urls if not checks[u]['ok']]
@@ -230,7 +243,6 @@ def main():
                                 'reason': 'link check failed: ' + str(chk.get('status') or chk.get('error'))})
                 del items[app_id]
         continuous = [c for c in continuous if checks.get(c['url'], {}).get('ok')]
-        ruqya = [r for r in ruqya if checks.get(r['url'], {}).get('ok')]
         print('VERIFIED', len(urls), 'URLs; failed:', len(bad))
         for u, c in bad:
             print('  FAILED', u, c)
@@ -256,8 +268,8 @@ def main():
 
     lines = ['# تقرير ملفات الصوت / Audio association report', '',
              '- أذكار الصباح والمساء + الأدعية: مطابقة نصية صارمة مع رقم الحصن في المصدر، دون أي تخمين.',
-             '- الاستماع المتواصل: ملفان من إصدار `audio-v1` (فارس عباد).',
-             '- الرقية: ملفات تلاوة كاملة بعناوينها الموثقة من ملاحظات إصدار `ruqyah-backup-20261217`، دون إسناد أي ملف إلى نص بعينه.',
+             '- الاستماع المتواصل: ملفان من archive.org (فارس عباد، audio/mpeg + CORS).',
+             '- الرقية: 3 ملفات أصلية فقط (الغامدي، القطامي، الدوسري) منقولة كما هي إلى `audio/ruqya/` في المستودع، بعناوينها الموثقة من ملاحظات إصدار `ruqyah-backup-20261217` وبالتحقق من sha256، دون إسناد أي ملف إلى نص بعينه.',
              '', '## Matched', f'- adhkar: {matched_count["adhkar"]}', f'- dua: {matched_count["dua"]}',
              f'- continuous: {len(continuous)}', f'- ruqya: {len(ruqya)}', '',
              '## Missing / unverified']
