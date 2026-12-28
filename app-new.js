@@ -245,15 +245,9 @@ function nxShowAudioMissing(view){
   if(!NX_AUDIO) return;
   const items = nxViewData(view) || [];
   const miss = items.filter(it=>!NX_AUDIO.items[it.id]);
-  const sheet = document.getElementById('nxSheet');
-  const title = document.getElementById('nxSheetTitle');
-  const body = document.getElementById('nxSheetBody');
-  if(!sheet || !body) return;
-  if(title) title.textContent = 'ملفات صوت غير متوفرة';
-  body.innerHTML = `<p class="nx-muted">لم يُعثر على ملف صوت مطابق للنص في المصادر الموثّقة، فلم يُنسب أي صوت تخميناً.</p>
+  nxShowSheet('ملفات صوت غير متوفرة', `<p class="nx-muted">لم يُعثر على ملف صوت مطابق للنص في المصادر الموثّقة، فلم يُنسب أي صوت تخميناً.</p>
     <ul class="nx-audio-miss-list">${miss.map(it=>`<li><b>${nxBidiRange(it.id)}</b> — ${(it.title || it.text || '').slice(0, 110)}</li>`).join('')}</ul>
-    <a class="nx-dua-source" href="content/data/audio-report-v1.md" target="_blank" rel="noopener noreferrer">تقرير الملفات</a>`;
-  sheet.classList.add('open');
+    <a class="nx-dua-source" href="content/data/audio-report-v1.md" target="_blank" rel="noopener noreferrer">تقرير الملفات</a>`);
 }
 function nxAudioContinuousHtml(cat){
   if(!NX_AUDIO || !NX_AUDIO.continuous || !NX_AUDIO.continuous.length) return '';
