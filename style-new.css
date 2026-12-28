@@ -2044,3 +2044,7 @@ body.nx.dark .nx-dua-card.done{border-color:#2F5A49}
 body.nx.dark .nx-adhkar-cats .nx-chip{background:var(--ncard);border-color:var(--nline);color:var(--nmuted)}
 body.nx.dark .nx-adhkar-cats .nx-chip.active{background:var(--ngreen);border-color:var(--ngreen);color:#fff}
 .nx-dua-actions .nx-adhkar-count span{direction:ltr;unicode-bidi:isolate}
+
+/* ---------- v87 : titre de chaque دعاء / ذكر (لماذا يُقال) au-dessus du texte ---------- */
+.nx-dua-title{margin:0 0 8px;padding-inline-start:10px;border-inline-start:3px solid #D9A14B;font-size:16px;line-height:1.75;font-weight:700;color:#1F4A38}
+body.nx.dark .nx-dua-title{color:#7BD3AD}

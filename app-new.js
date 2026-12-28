@@ -1766,9 +1766,10 @@ function nxTextCard(it, id, hideCat){
   const tz = it.tz && it.tz.length ? it.tz.join('؛ ') : '';
   const extraLabel = it.cat === 'أسباب النزول' ? 'سبب النزول' : 'شرح';
   const hasFold = !!(it.hukmSrc || tz || it.tzEd || it.tzNote);
-  const search = [it.text, it.extra, it.note, it.ref, it.cat, it.book, it.author, it.hukm].filter(Boolean).join(' ').replace(/"/g,'&quot;');
+  const search = [it.title, it.text, it.extra, it.note, it.ref, it.cat, it.book, it.author, it.hukm].filter(Boolean).join(' ').replace(/"/g,'&quot;');
   return `<div class="nx-dua-card${done ? ' done' : ''}" data-id="${id}" data-search="${search}">
     ${it.cat && !hideCat ? `<span class="nx-dua-cat">${it.cat}</span>` : ''}
+    ${it.title ? `<h3 class="nx-dua-title">${it.title}</h3>` : ''}
     <p class="nx-dua-text">${it.text}</p>
     ${it.note ? `<p class="nx-dua-note">${it.note}</p>` : ''}
     ${it.extra ? `<div class="nx-dua-extra"><span class="nx-dua-extra-label">${extraLabel}</span><p>${it.extra}</p></div>` : ''}
@@ -1802,9 +1803,10 @@ function nxContentView(view){
   saveState(); nxRenderContent(true);
 }
 function nxFilterContent(){
-  const q = (document.getElementById('nxContentSearch')?.value || '').trim();
+  const bare = s => s.replace(/[\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g,'');
+  const q = bare((document.getElementById('nxContentSearch')?.value || '').trim());
   document.querySelectorAll('#nxContentItems .nx-dua-card').forEach(c=>{
-    c.classList.toggle('nx-hidden', q && !c.dataset.search.includes(q));
+    c.classList.toggle('nx-hidden', q && !bare(c.dataset.search).includes(q));
   });
 }
 function nxToggleFav(id){
@@ -1816,7 +1818,7 @@ function nxToggleFav(id){
 function nxCopyText(id){
   const it = nxCurrentItem(id);
   if(!it) return;
-  const lines = [it.text];
+  const lines = it.title ? [it.title, it.text] : [it.text];
   if(it.extra) lines.push(it.extra);
   if(it.note) lines.push(it.note);
   if(it.hukm) lines.push('الحكم: ' + it.hukm);
