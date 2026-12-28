@@ -4,7 +4,11 @@
 Sources (all public, no guessing):
   - Seen-Arabic/Morning-And-Evening-Adhkar-DB  (ar.json "audio" field, morning/evening)
   - rn0x/Adhkar-json                          (adhkar.json per-item text + audio)
-  - samirkhalifaa77/mushaf release audio-v1   (continuous morning/evening adhkar)
+  - archive.org way2sona_20160320_2316       (continuous morning/evening adhkar, فارس عباد;
+    athkar_05 = أذكار الصباح للشيخ فارس عباد, athkar_06 = أذكار المساء للشيخ فارس عباد.
+    v91 : remplace la release samirkhalifaa77/mushaf, servie en application/octet-stream
+    + attachment sans CORS, rejetée par iOS Safari/AVFoundation ; archive.org sert
+    audio/mpeg + CORS * + Range, donc lisible iOS et cachable hors ligne)
   - Abduallahali12/tilawat-audio release ruqyah-backup-20261217 (ruqya playlist)
 
 Every URL included in the manifest is checked with an HTTP HEAD request.
@@ -32,8 +36,15 @@ SEEN_REPO = 'https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB'
 RN_URL = 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/adhkar.json'
 RN_REPO = 'https://github.com/rn0x/Adhkar-json'
 RN_RAW = 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/'
-CONTINUOUS_RELEASE = 'https://github.com/samirkhalifaa77/mushaf/releases/tag/audio-v1'
-CONTINUOUS_API = 'https://api.github.com/repos/samirkhalifaa77/mushaf/releases/tags/audio-v1'
+CONTINUOUS_SOURCE = 'https://archive.org/details/way2sona_20160320_2316'
+CONTINUOUS_FILES = [
+    {'id': 'adhkar-sabah', 'title': 'أذكار الصباح — فارس عباد',
+     'url': 'https://archive.org/download/way2sona_20160320_2316/athkar_05.mp3',
+     'size': 9873243, 'source': CONTINUOUS_SOURCE},
+    {'id': 'adhkar-masaa', 'title': 'أذكار المساء — فارس عباد',
+     'url': 'https://archive.org/download/way2sona_20160320_2316/athkar_06.mp3',
+     'size': 9830403, 'source': CONTINUOUS_SOURCE},
+]
 RUQYA_RELEASE = 'https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217'
 RUQYA_API = 'https://api.github.com/repos/Abduallahali12/tilawat-audio/releases/tags/ruqyah-backup-20261217'
 # v89 : seuls les fichiers de shaykhs de ruqya sont exposés dans l'app (en filtre) ;
@@ -170,7 +181,6 @@ def main():
     seen = fetch_json(SEEN_URL)
     rn = fetch_json(RN_URL)
     seen_c, rn_c = build_candidates(app, seen, rn)
-    cont_rel = fetch_json(CONTINUOUS_API)
     ruq_rel = fetch_json(RUQYA_API)
 
     items = {}
@@ -199,15 +209,7 @@ def main():
                              'sourceLabel': c['sourceLabel'], 'view': view, 'group': group}
             matched_count[view] += 1
 
-    continuous = []
-    for asset in cont_rel['assets']:
-        if asset['name'] in ('adhkar-sabah.mp3', 'adhkar-masaa.mp3'):
-            label = 'أذكار الصباح' if 'sabah' in asset['name'] else 'أذكار المساء'
-            continuous.append({'id': asset['name'].replace('.mp3', ''),
-                               'title': label + ' — فارس عباد',
-                               'url': asset['browser_download_url'],
-                               'size': int(asset['size']),
-                               'source': CONTINUOUS_RELEASE})
+    continuous = [dict(c) for c in CONTINUOUS_FILES]
 
     ruqya = [dict(r, shaykh=RUQYA_SHAYKHS[r['title']])
              for r in parse_ruqya_body(ruq_rel.get('body', ''), ruq_rel['assets'])
@@ -242,7 +244,7 @@ def main():
         'sources': {
             'seen': SEEN_REPO + '/blob/main/ar.json',
             'rn0x': RN_REPO + '/blob/main/adhkar.json',
-            'continuous': CONTINUOUS_RELEASE,
+            'continuous': CONTINUOUS_SOURCE,
             'ruqya': RUQYA_RELEASE
         },
         'items': items,

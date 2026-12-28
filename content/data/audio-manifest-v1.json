@@ -3,7 +3,7 @@
  "sources": {
   "seen": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB/blob/main/ar.json",
   "rn0x": "https://github.com/rn0x/Adhkar-json/blob/main/adhkar.json",
-  "continuous": "https://github.com/samirkhalifaa77/mushaf/releases/tag/audio-v1",
+  "continuous": "https://archive.org/details/way2sona_20160320_2316",
   "ruqya": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
  },
  "items": {
@@ -600,16 +600,16 @@
   {
    "id": "adhkar-masaa",
    "title": "أذكار المساء — فارس عباد",
-   "url": "https://github.com/samirkhalifaa77/mushaf/releases/download/audio-v1/adhkar-masaa.mp3",
-   "size": 12902008,
-   "source": "https://github.com/samirkhalifaa77/mushaf/releases/tag/audio-v1"
+   "url": "https://archive.org/download/way2sona_20160320_2316/athkar_06.mp3",
+   "size": 9830403,
+   "source": "https://archive.org/details/way2sona_20160320_2316"
   },
   {
    "id": "adhkar-sabah",
    "title": "أذكار الصباح — فارس عباد",
-   "url": "https://github.com/samirkhalifaa77/mushaf/releases/download/audio-v1/adhkar-sabah.mp3",
-   "size": 12927718,
-   "source": "https://github.com/samirkhalifaa77/mushaf/releases/tag/audio-v1"
+   "url": "https://archive.org/download/way2sona_20160320_2316/athkar_05.mp3",
+   "size": 9873243,
+   "source": "https://archive.org/details/way2sona_20160320_2316"
   }
  ],
  "ruqya": [

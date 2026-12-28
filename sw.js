@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quran-program-v90';
+﻿const CACHE_NAME = 'quran-program-v91';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2'; // v89 : purge le cache v1, qui pouvait contenir des plages partielles
@@ -454,7 +454,8 @@ self.addEventListener('fetch', (event) => {
   const isContentAudio = url.protocol.startsWith('http') && (
     url.hostname === 'www.hisnmuslim.com' ||
     url.hostname === 'server8.mp3quran.net' ||
-    url.hostname === 'raw.githubusercontent.com'
+    url.hostname === 'raw.githubusercontent.com' ||
+    url.hostname === 'archive.org' || url.hostname.endsWith('.archive.org')
   ) && /\.(mp3|m4a)$/i.test(url.pathname);
   if (url.origin !== self.location.origin && !isContentAudio) return;
 
