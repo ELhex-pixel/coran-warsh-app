@@ -2245,7 +2245,7 @@ const NX_MUSHAF_RECITERS = {
     {name:'محمد كريم سعيد راجح',riwaya:'ورش عن نافع من طريق الأصبهاني',slug:'muhammad-karim-saeed-rajeh',rid:-3,server:'https://media.way2quran.com/muhammad-karim-saeed-rajeh/warsh-an-nafi-min-tariq-al-asbahani/'},
     {name:'منصور بلحاج',riwaya:'ورش عن نافع من طريق الأصبهاني',slug:'mnswr-blhaj',rid:-5,server:'https://media.way2quran.com/mnswr-blhaj/warsh-an-nafi-min-tariq-al-asbahani/'}
   ],
-  tajwid: ['yassen-jazairi','laayoun-kouchi','abdelmoujib-benkirane','rachid-belalia','muhammad-saayed'].map(nxReciterBySlug),
+  tajwid: [],
   /* ---------- v82 : الشاطبية (tariq azraq) — 9 récitateurs de az_quran.db fusionnés avec محمد الأيراوي (sans doublons) ---------- */
   shatibiyya: [
     nxAzRec('yassen-jazairi', 'yacine'),
@@ -2260,6 +2260,8 @@ const NX_MUSHAF_RECITERS = {
     nxReciterBySlug('muhammad-iraoui')
   ]
 };
+/* ---------- v83 : التجويد الملون (mushaf-warsh-webp) — mêmes شيوخ tariq azraq que الشاطبية ---------- */
+NX_MUSHAF_RECITERS.tajwid = NX_MUSHAF_RECITERS.shatibiyya;
 const NX_QURAN_ALL_SURAHS = Array.from({length:114}, (_, i)=> i + 1);
 const NX_Q_SVG_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>';
 const NX_Q_SVG_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/></svg>';
@@ -4843,7 +4845,9 @@ const NX_JUZ_AYAT = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],
 function nxAsbFresh(){ return { rec: '', cur: null, playing: false, loading: false, audio: null, audioSura: 0, audioAya: 0, srcKey: '', seq: [0, 0], seqIx: 0, khPending: 0, khK: 1 }; }
 const nxAsbStore = {
   asbahani: { url: NX_ASB_MUSHAF_URL, data: null, prom: null, st: nxAsbFresh(), base: {}, azBase: {}, map: null },
-  shatibiyya: { url: NX_SHB_MUSHAF_URL, data: null, prom: null, st: nxAsbFresh(), base: {}, azBase: {}, map: null }
+  shatibiyya: { url: NX_SHB_MUSHAF_URL, data: null, prom: null, st: nxAsbFresh(), base: {}, azBase: {}, map: null },
+  /* ---------- v83 : التجويد الملون (mushaf-warsh-webp) — mêmes pages que الشاطبية (twin), mêmes شيوخ azraq, sans surlignage des آيات ---------- */
+  tajwid: { url: NX_SHB_MUSHAF_URL, twin: 'shatibiyya', data: null, prom: null, st: nxAsbFresh(), base: {}, azBase: {}, map: null, noGl: true }
 };
 
 function nxAsbKind(){ const k = (typeof currentMushafKey === 'function') ? currentMushafKey() : ''; return nxAsbStore[k] ? k : ''; }
@@ -4856,8 +4860,11 @@ function nxAsbLoadKind(kind){
   if(!p) return Promise.reject(new Error('asb kind'));
   if(p.data) return Promise.resolve(p.data);
   if(p.prom) return p.prom;
-  p.prom = fetch(p.url).then(res=>{ if(!res.ok) throw new Error('asb ' + res.status); return res.json(); }).then(d=>{
+  const src = p.twin ? nxAsbLoadKind(p.twin) : fetch(p.url).then(res=>{ if(!res.ok) throw new Error('asb ' + res.status); return res.json(); }).then(d=>{
     if(!d || !d.gl || !d.pg || !d.sr || !(d.mp || d.rc)) throw new Error('asb data');
+    return d;
+  });
+  p.prom = src.then(d=>{
     p.data = d;
     if(kind === nxAsbKind()){
       nxAsbLayout();
@@ -4899,8 +4906,8 @@ function nxAsbAzRec(key){
   for(let i = 0; i < d.rc.length; i++) if(d.rc[i].k === key) return d.rc[i];
   return null;
 }
-function nxAsbAzBase(key, no){
-  const p = nxAsbStore.shatibiyya;
+function nxAsbAzBase(key, no, kind){
+  const p = nxAsbStore[(kind === 'tajwid') ? 'tajwid' : 'shatibiyya'];
   const d = p.data;
   if(!d || !d.tm || !d.tm[key]) return [];
   const s = Number(no);
@@ -4918,19 +4925,19 @@ function nxAsbAzBase(key, no){
   p.azBase[ck] = list;
   return list;
 }
-function nxAsbDefaultAz(){ const d = nxAsbStore.shatibiyya.data; return (d && d.rc && d.rc[0]) ? d.rc[0].k : ''; }
+function nxAsbDefaultAz(){ const d = nxAsbD() || nxAsbStore.shatibiyya.data; return (d && d.rc && d.rc[0]) ? d.rc[0].k : ''; }
 function nxAsbBaseOf(kind, s){
-  if(kind === 'shatibiyya'){
-    const st = nxAsbStore.shatibiyya.st;
-    return (st.rec && st.rec !== 'khouzai' && st.rec !== 'haddad') ? nxAsbAzBase(st.rec, s) : [];
+  if(kind === 'shatibiyya' || kind === 'tajwid'){
+    const st = nxAsbStore[kind].st;
+    return (st.rec && st.rec !== 'khouzai' && st.rec !== 'haddad') ? nxAsbAzBase(st.rec, s, kind) : [];
   }
   return nxAsbKhouzaiBase(s);
 }
 function nxAsbBase(s){ return nxAsbBaseOf(nxAsbKind(), s); }
 function nxAsbSurahUrl(no){
   const k = nxAsbKind();
-  if(k === 'shatibiyya'){
-    const rc = nxAsbAzRec(nxAsbStore.shatibiyya.st.rec);
+  if(k === 'shatibiyya' || k === 'tajwid'){
+    const rc = nxAsbAzRec(nxAsbStore[k].st.rec);
     return rc ? rc.u + String(Number(no)).padStart(3, '0') + '.mp3' : '';
   }
   return nxAsbKhouzaiUrl(no);
@@ -5037,7 +5044,7 @@ function nxAsbLayout(){
 function nxAsbPaint(){
   const hl = document.getElementById('asbHl');
   if(!hl) return;
-  if(!nxAsbIsOn()){ hl.innerHTML = ''; hl.classList.remove('on'); hl.style.transform = ''; return; }
+  if(!nxAsbIsOn() || nxAsbStore[nxAsbKind()].noGl){ hl.innerHTML = ''; hl.classList.remove('on'); hl.style.transform = ''; return; }
   const d = nxAsbD();
   const st = nxAsbSt();
   if(!d || !st || !st.cur){ hl.innerHTML = ''; hl.classList.remove('on'); return; }
@@ -5052,7 +5059,7 @@ function nxAsbPaint(){
 function nxAsbTapAt(x, y){
   const d = nxAsbD();
   const st = nxAsbSt();
-  if(!d || !st || !nxAsbIsOn()) return;
+  if(!d || !st || !nxAsbIsOn() || nxAsbStore[nxAsbKind()].noGl) return;
   const img = document.getElementById('mushafImg');
   if(!img) return;
   const rect = img.getBoundingClientRect();
@@ -5334,11 +5341,11 @@ function nxAsbPause(){
 function nxAsbChoose(rec){
   const k = nxAsbKind();
   if(!k) return;
+  if(!nxAsbReady(k)){ nxAsbLoad().then(()=>nxAsbChoose(rec)).catch(()=>{}); return; }
   if(k === 'asbahani'){
     if(rec !== 'khouzai' && rec !== 'haddad') return;
   } else if(!nxAsbAzRec(rec)) return;
   if(typeof nxCloseSheet === 'function') nxCloseSheet();
-  if(!nxAsbReady(k)){ nxAsbLoad().then(()=>nxAsbChoose(rec)).catch(()=>{}); return; }
   const st = nxAsbStore[k].st;
   if(st.rec === rec && st.srcKey){
     nxAsbPaintPlayer();
@@ -5366,9 +5373,10 @@ function nxAsbOnMushafChange(v){
 }
 function nxAsbRecLabel(kind, rec){
   if(kind === 'asbahani') return rec === 'haddad' ? 'أحمد الحداد' : 'توفيق الخزاعي';
-  const list = NX_MUSHAF_RECITERS.shatibiyya || [];
+  const list = NX_MUSHAF_RECITERS[kind] || NX_MUSHAF_RECITERS.shatibiyya || [];
   for(let i = 0; i < list.length; i++) if(list[i].az === rec) return list[i].name;
-  const rc = nxAsbStore.shatibiyya.data && nxAsbStore.shatibiyya.data.rc;
+  const d = nxAsbStore[kind] && nxAsbStore[kind].data;
+  const rc = d && d.rc;
   if(rc) for(let i = 0; i < rc.length; i++) if(rc[i].k === rec) return rc[i].n;
   return rec;
 }
@@ -5408,7 +5416,7 @@ function nxAsbMedia(){
       navigator.mediaSession.metadata = new MediaMetadata({
         title: 'سورة ' + (sr ? sr[0] : st.cur[0]) + ' — آية ' + st.cur[1],
         artist: nxAsbRecLabel(k, st.rec),
-        album: k === 'asbahani' ? 'المصحف المرتل برواية ورش عن نافع من طريق الأصبهاني' : 'المصحف المرتل برواية ورش عن نافع من طريق الأزرق — الشاطبية'
+        album: k === 'asbahani' ? 'المصحف المرتل برواية ورش عن نافع من طريق الأصبهاني' : (k === 'tajwid' ? 'المصحف المرتل برواية ورش عن نافع من طريق الأزرق — التجويد الملون' : 'المصحف المرتل برواية ورش عن نافع من طريق الأزرق — الشاطبية')
       });
     }
     navigator.mediaSession.playbackState = st.playing ? 'playing' : 'paused';
