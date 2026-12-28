@@ -2165,6 +2165,7 @@ test('v88: verified on-demand audio for adhkar, douas and ruqya, with missing-fi
   assert.ok(app.includes('function nxAudioContinuousHtml(cat)'), 'continuous morning/evening listening');
   assert.ok(app.includes('function nxAudioRuqyaHtml()'), 'ruqya playlist');
   assert.ok(app.includes('function nxShowAudioMissing(view)'), 'missing files sheet');
+  assert.match(app, /function nxShowAudioMissing\(view\)\{[\s\S]*?nxShowSheet\(/, 'missing files sheet is visible (show class)');
   assert.ok(app.includes('${nxAudioButton(id, view)}'), 'audio button on every text card');
   assert.ok(app.includes('nxAudioStatus(view)'), 'matched/missing counter');
   assert.ok(css.includes('.nx-audio-btn') && css.includes('.nx-audio-row'), 'audio styles');
