@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quran-program-v89';
+﻿const CACHE_NAME = 'quran-program-v90';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2'; // v89 : purge le cache v1, qui pouvait contenir des plages partielles
@@ -444,12 +444,17 @@ async function networkFirst(request) {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+  // v90 : seuls les hôtes CORS sont interceptés (cache hors-ligne + Range servi
+  // depuis le cache). Les fichiers GitHub Releases (أذكار متواصلة، رقية) ne sont
+  // PLUS interceptés : github.com répond 302 vers release-assets (octet-stream,
+  // attachment, sans CORS), et renvoyer cette réponse opaque partielle (Range)
+  // via respondWith cassait la lecture sur Chrome Android / WebView. Sans
+  // interception, le navigateur gère redirection + Range nativement en streaming.
+  // Conséquence assumée : ces gros fichiers ne sont plus disponibles hors-ligne.
   const isContentAudio = url.protocol.startsWith('http') && (
     url.hostname === 'www.hisnmuslim.com' ||
     url.hostname === 'server8.mp3quran.net' ||
-    url.hostname === 'raw.githubusercontent.com' ||
-    (url.hostname === 'github.com' && /\/releases\/download\//.test(url.pathname)) ||
-    url.hostname === 'release-assets.githubusercontent.com'
+    url.hostname === 'raw.githubusercontent.com'
   ) && /\.(mp3|m4a)$/i.test(url.pathname);
   if (url.origin !== self.location.origin && !isContentAudio) return;
 

@@ -212,9 +212,10 @@ function nxPlayContentAudio(key){
       nxContentAudio.preload = 'none';
       nxContentAudio.addEventListener('ended', ()=>nxStopContentAudio());
       nxContentAudio.addEventListener('error', ()=>{
-        // Repli : si la demande CORS échoue (hôte sans en-têtes CORS), réessayer
-        // une fois en lecture simple, qui n'exige pas CORS pour un <audio>.
-        if(nxContentAudio.crossOrigin && !nxContentAudioRetried && nxContentAudioUrl){
+        // Repli : réessayer une seule fois. Si la demande CORS échoue (hôte sans
+        // en-têtes CORS), repasser en lecture simple ; pour les fichiers en
+        // streaming direct (releases GitHub, v90), relancer simplement la demande.
+        if(!nxContentAudioRetried && nxContentAudioUrl){
           nxContentAudioRetried = true;
           nxContentAudio.removeAttribute('crossorigin');
           nxContentAudio.src = nxContentAudioUrl;
@@ -227,12 +228,12 @@ function nxPlayContentAudio(key){
       });
     }
     // الملفات التي تسمح CORS تُطلب بوضع cors ليُحفظ نصّها كاملاً وتُخدم أجزاء Range دون اتصال؛
-    // ملفات إصدارات GitHub لا ترسل Access-Control-Allow-Origin فتُشغَّل وتُحفظ دون cors.
+    // ملفات إصدارات GitHub لا ترسل Access-Control-Allow-Origin فتُشغَّل دون cors، بثاً مباشراً دون اعتراض Service Worker (v90).
     if(/^https:\/\/(www\.hisnmuslim\.com|server8\.mp3quran\.net|raw\.githubusercontent\.com)\//.test(rec.url)) nxContentAudio.crossOrigin = 'anonymous';
     else nxContentAudio.removeAttribute('crossorigin');
     nxContentAudioUrl = rec.url;
     nxContentAudioRetried = false;
-    nxContentAudio.src = rec.url; // يُطلب عند الضغط فقط، ويُحفظ تلقائياً في Service Worker للعمل دون اتصال
+    nxContentAudio.src = rec.url; // يُطلب عند الضغط فقط؛ ملفات CORS تُحفظ في Service Worker للعمل دون اتصال، وملفات الإصدارات تُبثّ مباشرة (v90)
     nxContentAudioKey = key;
   }
   const p = nxContentAudio.play();
@@ -269,7 +270,7 @@ function nxAudioContinuousHtml(cat){
   const active = nxContentAudioKey === key;
   return `<div class="nx-audio-block">
     <div class="nx-audio-block-head"><h3>الاستماع المتواصل</h3><a class="nx-dua-source" href="${NX_AUDIO.sources.continuous}" target="_blank" rel="noopener noreferrer">المصدر</a></div>
-    <p class="nx-audio-hint">${cat === 'morning' ? 'أذكار الصباح' : 'أذكار المساء'} كاملة بصوت فارس عباد — يُحمّل الملف عند الطلب ويُحفظ للعمل دون اتصال.</p>
+    <p class="nx-audio-hint">${cat === 'morning' ? 'أذكار الصباح' : 'أذكار المساء'} كاملة بصوت فارس عباد — يُبثّ الملف مباشرة عند الطلب ويتطلب اتصالاً بالإنترنت.</p>
     <div class="nx-audio-playlist">
       <button type="button" class="nx-audio-row${active ? ' playing' : ''}" data-audio-key="${key}" aria-pressed="${active ? 'true' : 'false'}" onclick="nxPlayContentAudio('${key}')">
         <span class="nx-audio-ic">${active ? NX_AUDIO_STOP_ICON : NX_AUDIO_ICON}</span>
@@ -297,7 +298,7 @@ function nxAudioRuqyaHtml(){
   const chipLabel = r => r.title.replace(/^الشيخ\s+/, '').replace(/\s+1442$/, '');
   return `<div class="nx-audio-block">
     <div class="nx-audio-block-head"><h3>شيوخ الرقية (${n(list.length)})</h3><a class="nx-dua-source" href="${NX_AUDIO.sources.ruqya}" target="_blank" rel="noopener noreferrer">المصدر</a></div>
-    <p class="nx-audio-hint">اختر شيخاً للاستماع إلى رقيته كاملة. الملفات كبيرة وتُحمّل عند الطلب فقط.</p>
+    <p class="nx-audio-hint">اختر شيخاً للاستماع إلى رقيته كاملة. الملفات كبيرة وتُبثّ مباشرة عند الطلب، وتتطلب اتصالاً بالإنترنت.</p>
     <div class="nx-audio-filter" role="tablist" aria-label="شيوخ الرقية">${list.map(r=>`<button type="button" role="tab" aria-selected="${r.file === sel.file}" class="nx-chip ${r.file === sel.file ? 'active' : ''}" onclick="nxRuqyaShaykh('${r.file}')">${chipLabel(r)}</button>`).join('')}</div>
     <div class="nx-audio-playlist">
       <button type="button" class="nx-audio-row${active ? ' playing' : ''}" data-audio-key="${key}" aria-pressed="${active ? 'true' : 'false'}" onclick="nxPlayContentAudio('${key}')">
