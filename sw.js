@@ -1,10 +1,10 @@
-﻿const CACHE_NAME = 'quran-program-v80';
+﻿const CACHE_NAME = 'quran-program-v81';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const ICONS_CACHE = 'quran-islamicons-v1';
 const WARSH_CACHE = 'quran-warsh-v1';
 const HAFS_CACHE = 'quran-hafs-v1';
-const ASBAHANI_CACHE = 'quran-asbahani-v1';
+const ASBAHANI_CACHE = 'quran-asbahani-v2';
 const RECITERS_CACHE = 'quran-reciters-v1';
 const CORE_ICONS = [
   './icons/islamicons/adhan.svg',
@@ -405,6 +405,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((key) => key.startsWith('quran-program-') && key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then(() => caches.open(PAGES_CACHE).then((cache) => cache.keys().then((reqs) => Promise.all(reqs.filter((r) => /\/pages_asbahani\/\d{3}\.webp$/.test(new URL(r.url).pathname)).map((r) => cache.delete(r))))).catch(() => {}))
       .then(() => self.clients.claim())
   );
 });
@@ -455,7 +456,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Mushaf images, icons & Adhan audio: persistent caches surviving app updates.
-  const isMushafImage = /\/pages_(asbahani|tajwid|shatibiyya)\/\d{3}\.webp$/.test(url.pathname);
+  const isMushafImage = /\/pages_(asbahani|tajwid|shatibiyya)\/\d{3}\.(webp|jpg)$/.test(url.pathname);
   const isAdhanAudio = /\/Adhan(%20| )mp3\/azan\d{1,2}\.mp3$/.test(url.pathname);
   const isIconAsset = /\/icons\/islamicons\/[a-z0-9-]+\.svg$/.test(url.pathname);
   const isWarshAsset = /\/warsh\/(data|font)\/[A-Za-z0-9._-]+$/.test(url.pathname);
