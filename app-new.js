@@ -181,15 +181,136 @@ function nxAudioLookup(key){
   if(key.startsWith('ruqya:')) return (NX_AUDIO.ruqya || []).find(x=>x.file === key.slice(6)) || null;
   return null;
 }
+
+/* ---------- v93 : mini-lecteur audio de contenu (curseur + vitesse jusqu'à x2) ---------- */
+const NX_AUDIO_RATES = [1, 1.25, 1.5, 1.75, 2];
+let nxContentScrubbing = false;
+let nxContentTitle = '';
+let nxContentSub = '';
+function nxAudioRate(){
+  const r = (typeof state !== 'undefined' && state && state.nx) ? Number(state.nx.audioRate) : 1;
+  return NX_AUDIO_RATES.includes(r) ? r : 1;
+}
+function nxAudioRateLabel(r){
+  return (r === 1 ? '1' : String(r)) + '×';
+}
+function nxAudioApplyRate(el){
+  if(!el) return;
+  try{ el.preservesPitch = true; }catch(e){}
+  try{ el.webkitPreservesPitch = true; }catch(e){}
+  try{ el.playbackRate = nxAudioRate(); }catch(e){}
+}
+function nxAudioPaintRates(){
+  const label = nxAudioRateLabel(nxAudioRate());
+  for(const id of ['nxCpRate', 'nxQpRate', 'nxWarshApRate', 'nxHafsApRate']){
+    const b = document.getElementById(id);
+    if(b){ b.textContent = label; b.setAttribute('aria-label', 'سرعة التشغيل ' + label); }
+  }
+}
+function nxAudioRateCycle(){
+  const i = NX_AUDIO_RATES.indexOf(nxAudioRate());
+  const next = NX_AUDIO_RATES[(i + 1) % NX_AUDIO_RATES.length];
+  if(typeof state !== 'undefined' && state && state.nx){
+    state.nx.audioRate = next;
+    if(typeof saveState === 'function') saveState();
+  }
+  nxAudioApplyRate(nxContentAudio);
+  if(typeof nxQAudio !== 'undefined') nxAudioApplyRate(nxQAudio);
+  if(typeof nxWAudio !== 'undefined') nxAudioApplyRate(nxWAudio);
+  if(typeof nxHAudio !== 'undefined') nxAudioApplyRate(nxHAudio);
+  nxAudioPaintRates();
+  return next;
+}
+function nxContentPlayerTitle(key, rec){
+  if(key.startsWith('continuous:')) return {title: rec.title || 'الاستماع المتواصل', sub: 'أذكار الصباح والمساء'};
+  if(key.startsWith('ruqya:')) return {title: 'الرقية الشرعية', sub: rec.shaykh || rec.title || ''};
+  const id = key.slice(5);
+  let title = '';
+  try{
+    const it = (typeof NX_CONTENT_INDEX !== 'undefined' && NX_CONTENT_INDEX) ? NX_CONTENT_INDEX[id] : null;
+    if(it) title = it.title || '';
+  }catch(e){}
+  const voice = nxAudioVoiceName(rec);
+  return {title: title || 'صوت النص', sub: voice || (rec.group || '')};
+}
+function nxContentPaintPlayer(){
+  const box = document.getElementById('nxContentPlayer');
+  if(!box) return;
+  const on = !!nxContentAudioKey;
+  box.classList.toggle('hidden', !on);
+  document.body.classList.toggle('nx-cp-on', on);
+  if(!on) return;
+  const t = document.getElementById('nxCpTitle'); if(t) t.textContent = nxContentTitle || 'الصوت';
+  const s = document.getElementById('nxCpSub'); if(s) s.textContent = nxContentSub || '';
+  const playing = !!(nxContentAudio && !nxContentAudio.paused && !nxContentAudio.ended);
+  const play = document.getElementById('nxCpPlay');
+  if(play){
+    play.innerHTML = playing
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>';
+    play.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
+    play.setAttribute('aria-pressed', playing ? 'true' : 'false');
+  }
+  nxAudioPaintRates();
+  nxContentPaintProgress();
+}
+function nxContentPaintProgress(){
+  const a = nxContentAudio;
+  const d = a && isFinite(a.duration) && a.duration > 0 ? a.duration : 0;
+  const cur = document.getElementById('nxCpCur');
+  const dur = document.getElementById('nxCpDur');
+  const seek = document.getElementById('nxCpSeek');
+  if(dur) dur.textContent = d ? nxFmtTime(d) : '0:00';
+  if(nxContentScrubbing) return; // ne pas écraser le curseur pendant le glissement
+  const t = a ? a.currentTime : 0;
+  if(cur) cur.textContent = nxFmtTime(t);
+  if(seek) seek.value = d ? Math.round(t / d * 1000) : 0;
+}
+function nxContentSeekInput(value){
+  // Pendant le glissement : afficher le temps visé, sans seeker à chaque pixel (iOS).
+  const a = nxContentAudio;
+  if(!a) return;
+  const d = isFinite(a.duration) && a.duration > 0 ? a.duration : 0;
+  nxContentScrubbing = true;
+  const cur = document.getElementById('nxCpCur');
+  if(cur) cur.textContent = nxFmtTime(d ? (Number(value) / 1000) * d : 0);
+}
+function nxContentSeek(value){
+  const a = nxContentAudio;
+  nxContentScrubbing = false;
+  if(!a) return;
+  const d = a.duration;
+  if(!isFinite(d) || d <= 0){ nxContentPaintProgress(); return; }
+  const v = Number(value);
+  if(!isFinite(v)) return;
+  try{ a.currentTime = Math.max(0, Math.min(d, (v / 1000) * d)); }catch(e){}
+  nxContentPaintProgress();
+}
+function nxContentPlayPause(){
+  const a = nxContentAudio;
+  if(!a || !nxContentAudioKey) return;
+  if(a.paused || a.ended){
+    if(a.ended){ try{ a.currentTime = 0; }catch(e){} }
+    nxAudioApplyRate(a);
+    const p = a.play();
+    if(p && typeof p.catch === 'function') p.catch(err=>{ if(err && err.name === 'AbortError') return; showToast('تعذّر تشغيل الصوت'); });
+  } else {
+    a.pause();
+  }
+  nxContentPaintPlayer();
+  nxRefreshAudioButtons();
+}
 function nxStopContentAudio(){
   if(nxContentAudio){ try{ nxContentAudio.pause(); }catch(e){} }
   const prev = nxContentAudioKey;
   nxContentAudioKey = '';
+  nxContentScrubbing = false;
+  nxContentPaintPlayer();
   if(prev) nxRefreshAudioButtons();
 }
 function nxRefreshAudioButtons(){
   document.querySelectorAll('[data-audio-key]').forEach(btn=>{
-    const active = btn.getAttribute('data-audio-key') === nxContentAudioKey;
+    const active = btn.getAttribute('data-audio-key') === nxContentAudioKey && !!(nxContentAudio && !nxContentAudio.paused && !nxContentAudio.ended);
     btn.classList.toggle('playing', active);
     btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     const lbl = btn.querySelector('.nx-audio-lbl');
@@ -201,12 +322,17 @@ function nxRefreshAudioButtons(){
 function nxPlayContentAudio(key){
   const rec = nxAudioLookup(key);
   if(!rec || !rec.url){ showToast('الصوت غير متوفر لهذا النص'); return; }
-  if(nxContentAudioKey === key && nxContentAudio && !nxContentAudio.paused){
-    nxStopContentAudio();
+  if(nxContentAudioKey === key && nxContentAudio){
+    nxContentPlayPause();
     return;
   }
   if(nxContentAudioKey !== key){
     nxStopContentAudio();
+    if(typeof nxQCur !== 'undefined' && nxQCur && typeof nxQuranStop === 'function') nxQuranStop();
+    if(typeof nxWA !== 'undefined' && nxWA.loaded && typeof nxWarshAudioStop === 'function') nxWarshAudioStop();
+    if(typeof nxHA !== 'undefined' && nxHA.loaded && typeof nxHafsAudioStop === 'function') nxHafsAudioStop();
+    const meta = nxContentPlayerTitle(key, rec);
+    nxContentTitle = meta.title; nxContentSub = meta.sub;
     // v91 : élément Audio NEUF à chaque fichier (comme les autres lecteurs de
     // l'app). Réutiliser le même élément après une erreur laisse iOS Safari
     // dans un état d'erreur collant, et le retry asynchrone hors geste
@@ -216,6 +342,13 @@ function nxPlayContentAudio(key){
     nxContentAudio.preload = 'auto';
     const audioEl = nxContentAudio;
     audioEl.addEventListener('ended', ()=>{ if(nxContentAudio === audioEl) nxStopContentAudio(); });
+    audioEl.addEventListener('timeupdate', ()=>{ if(nxContentAudio === audioEl) nxContentPaintProgress(); });
+    audioEl.addEventListener('loadedmetadata', ()=>{ if(nxContentAudio === audioEl){ nxAudioApplyRate(audioEl); nxContentPaintProgress(); } });
+    audioEl.addEventListener('durationchange', ()=>{ if(nxContentAudio === audioEl) nxContentPaintProgress(); });
+    audioEl.addEventListener('play', ()=>{ if(nxContentAudio === audioEl){ nxAudioApplyRate(audioEl); nxContentPaintPlayer(); nxRefreshAudioButtons(); } });
+    audioEl.addEventListener('pause', ()=>{ if(nxContentAudio === audioEl){ nxContentPaintPlayer(); nxRefreshAudioButtons(); } });
+    audioEl.addEventListener('waiting', ()=>{ if(nxContentAudio === audioEl){ const b = document.getElementById('nxContentPlayer'); if(b) b.classList.add('loading'); } });
+    audioEl.addEventListener('playing', ()=>{ if(nxContentAudio === audioEl){ const b = document.getElementById('nxContentPlayer'); if(b) b.classList.remove('loading'); nxContentPaintPlayer(); } });
     audioEl.addEventListener('error', ()=>{
       if(nxContentAudio !== audioEl) return;
       // Repli : réessayer une seule fois. Si la demande CORS échoue (hôte sans
@@ -240,11 +373,13 @@ function nxPlayContentAudio(key){
     nxContentAudioUrl = rec.url;
     nxContentAudioRetried = false;
     nxContentAudio.src = rec.url; // يُطلب عند الضغط فقط؛ ملفات CORS والرقية المحلية تُحفظ في Service Worker للعمل دون اتصال (v92)
+    nxAudioApplyRate(nxContentAudio);
     nxContentAudio.load();
     nxContentAudioKey = key;
   }
   const p = nxContentAudio.play();
   if(p && typeof p.catch === 'function') p.catch(err=>{ if(err && err.name === 'AbortError') return; showToast('تعذّر تشغيل الصوت'); });
+  nxContentPaintPlayer();
   nxRefreshAudioButtons();
 }
 function nxAudioButton(id, view){
@@ -473,7 +608,7 @@ function nxDefault(){
     iqama:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}, mosque:null,
     alerts:{fajr:true,sunrise:false,dhuhr:true,asr:true,maghrib:true,isha:true},
     modes:prayerPreferences.modes, adhans:prayerPreferences.adhans,
-    adhan:1, fired:{}, favs:[], avatar:'', tasbihCount:0, tasbihPhrase:0, contentView:'adhkar', adhkarCat:'morning', adhkarCounts:{}, menuFilter:'all', heading:null, ruqyaShaykh:'', duaVoice:'all',
+    adhan:1, fired:{}, favs:[], avatar:'', tasbihCount:0, tasbihPhrase:0, contentView:'adhkar', adhkarCat:'morning', adhkarCounts:{}, menuFilter:'all', heading:null, ruqyaShaykh:'', duaVoice:'all', audioRate:1,
     qiblaVibrate:false
   };
 }
@@ -547,6 +682,7 @@ function nxNormalizeState(st){
   out.menuFilter = ['all','quran','worship','media'].includes(nx.menuFilter) ? nx.menuFilter : 'all';
   out.ruqyaShaykh = typeof nx.ruqyaShaykh === 'string' ? nx.ruqyaShaykh.slice(0,80) : '';
   out.duaVoice = typeof nx.duaVoice === 'string' && nx.duaVoice.trim() ? nx.duaVoice.slice(0,80) : 'all';
+  out.audioRate = [1, 1.25, 1.5, 1.75, 2].includes(Number(nx.audioRate)) ? Number(nx.audioRate) : 1;
   out.heading = (nx.heading === null || !Number.isFinite(Number(nx.heading))) ? null : nxNum(nx.heading,0,0,360);
   out.cityName = typeof nx.cityName === 'string' && nx.cityName.trim() ? nx.cityName.slice(0,60) : d.cityName;
   out.cityKey = typeof nx.cityKey === 'string' ? nx.cityKey.slice(0,40) : d.cityKey;
@@ -2002,7 +2138,7 @@ function nxCurrentItem(id){
 }
 function nxContentView(view){
   if(!NX_CONTENT_VIEWS.some(v=>v.key===view)) return;
-  nxStopContentAudio();
+  // v93 : le mini-lecteur reste visible et la lecture continue quand on change de vue
   state.nx.contentView = view;
   saveState(); nxRenderContent(true);
 }
@@ -2551,8 +2687,9 @@ function nxSurahName(n){
 function nxReciterUrl(r, surah){ return r.server + String(surah).padStart(3, '0') + '.mp3'; }
 function nxFmtTime(sec){
   if(!isFinite(sec) || sec < 0) sec = 0;
-  const s = Math.floor(sec % 60), m = Math.floor(sec / 60);
-  return m + ':' + (s < 10 ? '0' : '') + s;
+  const s = Math.floor(sec % 60), m = Math.floor(sec / 60) % 60, h = Math.floor(sec / 3600);
+  const mm = h ? (m < 10 ? '0' : '') + m : String(m);
+  return (h ? h + ':' : '') + mm + ':' + (s < 10 ? '0' : '') + s;
 }
 function nxReciterSlug(r){
   if(r && r.slug) return r.slug;
@@ -2661,6 +2798,8 @@ function nxQEnsureAudio(){
   a.addEventListener('waiting', ()=>{ nxQSetLoading(true); });
   a.addEventListener('canplay', ()=>{ nxQSetLoading(false); });
   a.addEventListener('ended', nxQOnEnded);
+  a.addEventListener('loadedmetadata', ()=>nxAudioApplyRate(a));
+  a.addEventListener('play', ()=>nxAudioApplyRate(a));
   a.addEventListener('error', ()=>{
     nxQSetLoading(false);
     nxQPaintState();
@@ -2683,6 +2822,7 @@ function nxQPaintProgress(){
   if(seek) seek.value = d ? Math.round(t / d * 1000) : 0;
 }
 function nxQPaintState(){
+  nxAudioPaintRates();
   const playing = !!(nxQAudio && nxQAudio.src && !nxQAudio.paused);
   const play = document.getElementById('nxQpPlay');
   if(play){
@@ -2715,11 +2855,13 @@ function nxPlaySurah(idx, surah, listKey){
   if(!r) return;
   if(navigator.onLine === false){ showToast('التلاوة تحتاج اتصالاً بالإنترنت'); return; }
   const a = nxQEnsureAudio();
+  nxStopContentAudio();
   if(typeof nxAsbPause === 'function') nxAsbPause();
   nxQCur = {idx: idx, surah: surah, list: list, listKey: listKey || ''};
   nxQSetLoading(true);
   try{ a.pause(); }catch(e){}
   a.src = nxReciterUrl(r, surah);
+  nxAudioApplyRate(a);
   nxQPut();
   nxMediaSession();
   const p = a.play();
@@ -3358,6 +3500,8 @@ function nxWarshAudioEl(){
   a.addEventListener('waiting', ()=>{ if(nxWA.loaded){ nxWA.loading = true; nxWarshAudioPaintState(); } });
   a.addEventListener('canplay', ()=>{ nxWA.loading = false; nxWarshAudioPaintState(); });
   a.addEventListener('ended', nxWarshAudioEnded);
+  a.addEventListener('loadedmetadata', ()=>nxAudioApplyRate(a));
+  a.addEventListener('play', ()=>nxAudioApplyRate(a));
   a.addEventListener('error', ()=>{
     if(!nxWA.loaded) return;
     nxWarshAudioStop();
@@ -3419,6 +3563,7 @@ function nxWarshAudioPaintTime(){
   if(pr) pr.setAttribute('aria-valuenow', String(Math.round(pct)));
 }
 function nxWarshAudioPaintState(){
+  nxAudioPaintRates();
   const a = nxWAudio;
   const playing = !!(a && nxWA.loaded && a.src && !a.paused && !a.ended);
   const bar = document.getElementById('nxWarshAp');
@@ -3468,6 +3613,7 @@ function nxWarshAudioLoad(readId, surah, autoplay, startAya){
   }
   if(nxQCur) nxQuranStop();
   if(nxHA.loaded) nxHafsAudioStop();
+  nxStopContentAudio();
   const a = nxWarshAudioEl();
   nxWA.read = r.id; nxWA.surah = no; nxWA.loaded = true; nxWA.loading = true; nxWA.timing = null; nxWA.pendingSeek = null;
   nxWA.startAya = Number(startAya) > 0 ? Number(startAya) : 0;
@@ -3482,6 +3628,7 @@ function nxWarshAudioLoad(readId, surah, autoplay, startAya){
   nxWarshHifzPaint();
   try{ a.pause(); }catch(e){}
   a.src = nxWarshReadUrl(r, no);
+  nxAudioApplyRate(a);
   nxWarshMediaSet(r, no);
   nxWarshAudioPaintState();
   nxWarshAudioPaintTime();
@@ -4467,6 +4614,8 @@ function nxHafsAudioEl(){
   a.addEventListener('waiting', ()=>{ if(nxHA.loaded){ nxHA.loading = true; nxHafsAudioPaintState(); } });
   a.addEventListener('canplay', ()=>{ nxHA.loading = false; nxHafsAudioPaintState(); });
   a.addEventListener('ended', nxHafsAudioEnded);
+  a.addEventListener('loadedmetadata', ()=>nxAudioApplyRate(a));
+  a.addEventListener('play', ()=>nxAudioApplyRate(a));
   a.addEventListener('error', ()=>{
     if(!nxHA.loaded) return;
     nxHafsAudioStop();
@@ -4503,6 +4652,7 @@ function nxHafsAudioPaintTime(){
   if(pr) pr.setAttribute('aria-valuenow', String(Math.round(pct)));
 }
 function nxHafsAudioPaintState(){
+  nxAudioPaintRates();
   const a = nxHAudio;
   const playing = !!(a && nxHA.loaded && a.src && !a.paused && !a.ended);
   const bar = document.getElementById('nxHafsAp');
@@ -4548,6 +4698,7 @@ function nxHafsAudioLoad(readId, surah, autoplay, startAya){
   if(navigator.onLine === false){ showToast('التلاوة تحتاج اتصالاً بالإنترنت'); return false; }
   if(nxQCur) nxQuranStop();
   if(nxWA.loaded) nxWarshAudioStop();
+  nxStopContentAudio();
   const a = nxHafsAudioEl();
   nxHA.read = r.id; nxHA.surah = no; nxHA.loaded = true; nxHA.loading = true; nxHA.timing = null; nxHA.pendingSeek = null;
   nxHA.startAya = Number(startAya) > 0 ? Number(startAya) : 0;
