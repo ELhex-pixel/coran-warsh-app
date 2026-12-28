@@ -1,6 +1,7 @@
-﻿const CACHE_NAME = 'quran-program-v87';
+﻿const CACHE_NAME = 'quran-program-v88';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
+const CONTENT_AUDIO_CACHE = 'quran-content-audio-v1';
 const ICONS_CACHE = 'quran-islamicons-v1';
 const WARSH_CACHE = 'quran-warsh-v1';
 const HAFS_CACHE = 'quran-hafs-v1';
@@ -372,6 +373,8 @@ const ASSETS = [
   './vendor/country-coder.iife.min.js',
   './manifest.json',
   './content/data/content_v84.json',
+  './content/data/audio-manifest-v1.json',
+  './content/data/audio-report-v1.md',
   './icons/qurani-mushaf-180-v40.png',
   './icons/qurani-mushaf-192-v40.png',
   './icons/qurani-mushaf-512-v40.png'
@@ -441,7 +444,81 @@ async function networkFirst(request) {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
+  const isContentAudio = url.protocol.startsWith('http') && (
+    url.hostname === 'www.hisnmuslim.com' ||
+    url.hostname === 'server8.mp3quran.net' ||
+    url.hostname === 'raw.githubusercontent.com' ||
+    (url.hostname === 'github.com' && /\/releases\/download\//.test(url.pathname)) ||
+    url.hostname === 'release-assets.githubusercontent.com'
+  ) && /\.(mp3|m4a)$/i.test(url.pathname);
+  if (url.origin !== self.location.origin && !isContentAudio) return;
+
+  if (isContentAudio) {
+    // waitUntil enregistré de façon synchrone : le SW reste vivant jusqu'à la fin
+    // de la mise en cache, même quand la lecture du média démarre immédiatement.
+    let finishCache;
+    const cacheGate = new Promise((resolve) => { finishCache = resolve; });
+    event.waitUntil(cacheGate);
+    event.respondWith((async () => {
+      const audioCache = await caches.open(CONTENT_AUDIO_CACHE);
+      const saved = await audioCache.match(url.href, { ignoreVary: true });
+      const range = event.request.headers.get('range');
+      if (saved && range && saved.type !== 'opaque') {
+        const m = /bytes=(\d*)-(\d*)/.exec(range);
+        if (m) {
+          const buf = await saved.arrayBuffer();
+          const total = buf.byteLength;
+          const start = m[1] ? parseInt(m[1], 10) : Math.max(0, total - parseInt(m[2] || '0', 10));
+          const end = m[2] ? Math.min(total - 1, parseInt(m[2], 10)) : total - 1;
+          if (start <= end && start < total) {
+            return new Response(buf.slice(start, end + 1), {
+              status: 206,
+              statusText: 'Partial Content',
+              headers: {
+                'Content-Range': `bytes ${start}-${end}/${total}`,
+                'Accept-Ranges': 'bytes',
+                'Content-Length': String(end - start + 1),
+                'Content-Type': saved.headers.get('Content-Type') || 'audio/mpeg'
+              }
+            });
+          }
+        }
+      }
+      if (saved) { finishCache(); return saved; }
+      try {
+        const response = await fetch(event.request);
+        // Ne mettre en cache que la requête initiale sans plage ou « bytes=0- » :
+        // une plage partielle (seek-test, reprise) ne doit jamais devenir le fichier complet.
+        const isFullRequest = !range || /^bytes=0-$/.test(range.trim());
+        if (isFullRequest && response && (response.ok || response.type === 'opaque')) {
+          const clone = response.clone();
+          let toCache = clone;
+          const cr = clone.headers.get('content-range') || '';
+          // Le Cache API refuse les réponses 206 : quand la plage couvre tout le fichier,
+          // on reconstruit une réponse 200 partageant le même flux, afin de mettre en cache
+          // en une seule fois sans retarder la lecture ni doubler le téléchargement.
+          if ((!clone.type || clone.type === 'cors') && clone.status === 206 && (!cr || /^bytes 0-\d+\/\d+$/.test(cr))) {
+            toCache = new Response(clone.body, {
+              status: 200,
+              headers: {
+                'Content-Type': clone.headers.get('Content-Type') || 'audio/mpeg',
+                'Accept-Ranges': 'bytes'
+              }
+            });
+          }
+          if (toCache.type === 'opaque' || toCache.status === 200) {
+            const mode = toCache.type === 'opaque' ? 'no-cors' : 'cors';
+            finishCache(audioCache.put(new Request(url.href, { mode }), toCache).catch(() => {}));
+          } else finishCache();
+        } else finishCache();
+        return response;
+      } catch (error) {
+        finishCache();
+        return saved || new Response('', { status: 504 });
+      }
+    })());
+    return;
+  }
 
   // Le numéro de version doit toujours venir du réseau, jamais du cache
   if (url.pathname.endsWith('/version.json')) {
