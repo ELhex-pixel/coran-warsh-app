@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quran-program-v85';
+﻿const CACHE_NAME = 'quran-program-v86';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const ICONS_CACHE = 'quran-islamicons-v1';
@@ -356,6 +356,7 @@ const RECITER_PHOTOS = [
   './reciters/salah-budair.jpg',
   './reciters/salah-bukhatir.jpg',
   './reciters/saud-shuraim.jpg',
+  './reciters/toufik-khouzai.jpg',
   './reciters/yassen-jazairi.jpg',
   './reciters/yasser-dosari.jpg',
   './reciters/younes-souilass.jpg'
