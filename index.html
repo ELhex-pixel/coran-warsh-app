@@ -1308,7 +1308,15 @@
         <p class="muted" id="mushafMeta" style="margin:10px 0 12px 0">—</p>
         <div class="mushaf-viewer" id="mushafViewer">
           <div class="mushaf-wrap">
-            <img id="mushafImg" class="mushaf-img" src="pages_asbahani/001.webp" alt="صفحة المصحف" loading="lazy" />
+            <img id="mushafImg" class="mushaf-img" src="pages_asbahani/001.jpg" alt="صفحة المصحف" loading="lazy" />
+            <div class="asb-hl" id="asbHl" aria-hidden="true"></div>
+          </div>
+          <div class="asb-player hidden" id="asbPlayer">
+            <button type="button" class="asb-pbtn" onclick="nxAsbStep(-1)" aria-label="الآية السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5.5v13L15 12z"/></svg></button>
+            <button type="button" class="asb-main" id="asbPlayBtn" onclick="nxAsbToggle()" aria-label="تشغيل التلاوة"></button>
+            <button type="button" class="asb-pbtn" onclick="nxAsbStep(1)" aria-label="الآية التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5.5v13L9 12z"/></svg></button>
+            <span class="asb-pmeta"><span class="asb-pname" id="asbRecName"></span><span class="asb-pref" id="asbRef"></span></span>
+            <button type="button" class="asb-x" onclick="nxAsbStop()" aria-label="إغلاق المشغّل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           </div>
           <div class="nav-pages">
             <button class="btn light" onclick="prevPage()">السابق</button>
@@ -1332,7 +1340,7 @@
             <h2 style="margin:0">شيوخ هذا المصحف</h2>
             <div class="muted" id="mushafRecitersSub" style="margin-top:4px;font-size:14px">—</div>
           </div>
-          <span class="score-pill">5 قرّاء</span>
+          <span class="score-pill" id="mushafRecitersCount">5 قرّاء</span>
         </div>
         <div class="nx-rec-grid" id="mushafReciters"></div>
       </div>
@@ -1898,7 +1906,7 @@ const PAGES_CACHE='quran-mushaf-pages';
 let state = loadState();
 let currentPage = 1;
 const MUSHAFS = {
-  asbahani: { name: 'ورش عن نافع من طريق الأصبهاني', dir: 'pages_asbahani' },
+  asbahani: { name: 'ورش عن نافع من طريق الأصبهاني', dir: 'pages_asbahani', ext: 'jpg' },
   tajwid:   { name: 'مصحف التجويد الملون برواية ورش عن نافع', dir: 'pages_tajwid' },
   shatibiyya: { name: 'ورش عن نافع من طريق الشاطبية', dir: 'pages_shatibiyya' }
 };
@@ -2502,7 +2510,7 @@ function currentMushafKey(){
   if(k==='noor') { state.settings.mushaf='shatibiyya'; saveState(); return 'shatibiyya'; }
   return (k && Object.prototype.hasOwnProperty.call(MUSHAFS,k)) ? k : 'asbahani';
 }
-function pageFile(p){ const m=MUSHAFS[currentMushafKey()]; return m.dir + '/' + String(p).padStart(3,'0') + '.webp'; }
+function pageFile(p){ const m=MUSHAFS[currentMushafKey()]; return m.dir + '/' + String(p).padStart(3,'0') + '.' + (m.ext || 'webp'); }
 function syncMushafUI(){
   const k=currentMushafKey();
   document.querySelectorAll('[data-mushaf]').forEach(el=>{
@@ -2515,9 +2523,9 @@ function syncMushafUI(){
   if(typeof nxMushafRecitersRender==='function') nxMushafRecitersRender();
   const trT=document.getElementById('mushafTextReaderTitle'), trS=document.getElementById('mushafTextReaderSub');
   if(trT) trT.textContent='اقرأ المصحف نصاً — '+(k==='tajwid'?'التجويد الملون':(k==='shatibiyya'?'الشاطبية':'الأصبهاني'));
-  if(trS) trS.textContent='النص الكامل مع التلاوة وتوقيت الآيات'+(k==='asbahani'?' لـ محمد عبدالكريم':'')+' • 114 سورة';
+  if(trS) trS.textContent='النص الكامل مع التلاوة وتوقيت الآيات'+(k==='asbahani'?' لـ توفيق الخزاعي':'')+' • 114 سورة';
 }
-function changeMushaf(v){ if(!MUSHAFS[v]) return; state.settings.mushaf=v; saveState(); renderMushaf(); syncMushafUI(); showToast('تم تغيير المصحف'); }
+function changeMushaf(v){ if(!MUSHAFS[v]) return; state.settings.mushaf=v; saveState(); if(typeof nxAsbOnMushafChange==='function') nxAsbOnMushafChange(v); renderMushaf(); syncMushafUI(); showToast('تم تغيير المصحف'); }
 function setCurrentPage(p, openTab){
   currentPage = Math.max(1, Math.min(604, parseInt(p,10)||1));
   state.currentPage = currentPage;
@@ -2553,6 +2561,7 @@ function renderMushaf(){
   renderMushafChecks();
   renderBookmarks();
   preloadAdjacentPages(p);
+  if(typeof nxAsbOnRender==='function') nxAsbOnRender(p);
 }
 function renderBookmarks(){
   const saved=state.bookmarks||[];
@@ -2659,6 +2668,8 @@ function resetMushafZoom(){
   if(mushafTransformRaf){ cancelAnimationFrame(mushafTransformRaf); mushafTransformRaf=0; }
   const img=document.getElementById('mushafImg');
   if(img) img.style.transform='';
+  const hl=document.getElementById('asbHl');
+  if(hl) hl.style.transform='';
 }
 function applyMushafTransformNow(){
   const img=document.getElementById('mushafImg');
@@ -2673,6 +2684,8 @@ function applyMushafTransformNow(){
   mushafPanX=Math.max(-maxX,Math.min(maxX,mushafPanX));
   mushafPanY=Math.max(-maxY,Math.min(maxY,mushafPanY));
   img.style.transform=`translate3d(${mushafPanX.toFixed(1)}px,${mushafPanY.toFixed(1)}px,0) scale(${mushafScale.toFixed(3)})`;
+  const hl=document.getElementById('asbHl');
+  if(hl) hl.style.transform=img.style.transform;
 }
 function updateMushafTransform(){
   if(mushafTransformRaf) return;
@@ -2688,7 +2701,9 @@ function initMushafGestures(){
   if(!wrap) return;
   const isControl=target=>target.closest && target.closest('.mushaf-topbar,.mushaf-fullscreen-checks,.mushaf-checks,.nav-pages,.page-jump');
   wrap.addEventListener('click',event=>{
-    if(document.body.classList.contains('mushaf-fullscreen') && !isControl(event.target)) showMushafControls();
+    if(isControl(event.target)) return;
+    if(document.body.classList.contains('mushaf-fullscreen')) showMushafControls();
+    if(typeof nxAsbTapAt==='function') nxAsbTapAt(event.clientX,event.clientY);
   });
   wrap.addEventListener('touchstart',event=>{
     if(!document.body.classList.contains('mushaf-fullscreen') || isControl(event.target)) return;
@@ -2746,7 +2761,10 @@ function initMushafGestures(){
           if(mushafScale===1){mushafPanX=0;mushafPanY=0;}
           mushafLastTap=null;
           updateMushafTransform();
-        }else mushafLastTap={time:now,x:t.clientX,y:t.clientY};
+        }else{
+          mushafLastTap={time:now,x:t.clientX,y:t.clientY};
+          if(typeof nxAsbTapAt==='function') nxAsbTapAt(t.clientX,t.clientY);
+        }
       }
     }
     mushafGesture=null; showMushafControls();
@@ -2903,7 +2921,7 @@ async function cacheAllPages(){
     const cache = await caches.open(PAGES_CACHE);
     let done=0;
     for(let i=1;i<=604;i++){
-      const url = new URL(m.dir + '/' + String(i).padStart(3,'0') + '.webp', location.href).href;
+      const url = new URL(m.dir + '/' + String(i).padStart(3,'0') + '.' + (m.ext || 'webp'), location.href).href;
       const exists = await cache.match(url);
       if(!exists){
         const resp = await fetch(url, {cache:'no-cache'});
@@ -2922,7 +2940,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v80';
+const APP_BUILD='quran-program-v81';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
