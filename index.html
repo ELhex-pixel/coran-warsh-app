@@ -1970,7 +1970,7 @@ let state = loadState();
 let currentPage = 1;
 const MUSHAFS = {
   asbahani: { name: 'ورش عن نافع من طريق الأصبهاني', dir: 'pages_asbahani', ext: 'jpg' },
-  tajwid:   { name: 'مصحف التجويد الملون برواية ورش عن نافع', dir: 'pages_tajwid' },
+  tajwid:   { name: 'مصحف التجويد الملون برواية ورش عن نافع', dir: 'pages_tajwid_v2' },
   shatibiyya: { name: 'ورش عن نافع من طريق الشاطبية', dir: 'pages_shatibiyya', ext: 'jpg' }
 };
 function defaultState(){ return { pages:{}, bookmarks:[], settings:{dailyHifdh:1,dailyNear:2,dailyFar:2,startPage:1,showTilawa:true,showHifdh:true,showNear:true,showFar:true,reminderOn:false,reminderTime:'20:00',lastReminderDay:'',mushaf:'asbahani',theme:'light'}, lastPage:1, currentPage:1, activityDays:{}, reviewMeta:{}, planDay:{date:todayStr(),items:[]}, reviewPlanDay:{date:todayStr(),items:[]} }; }
@@ -3004,7 +3004,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v82';
+const APP_BUILD='quran-program-v83';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
