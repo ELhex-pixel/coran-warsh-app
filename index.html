@@ -441,33 +441,31 @@
     .check-chip input{width:18px; height:18px; margin:0; accent-color:var(--green); cursor:pointer}
     .check-chip.done{background:#eaf5ef; border-color:#9fcbb5; color:#14513f}
 
-    body.mushaf-fullscreen{overflow:hidden; background:#0b100d}
+    body.mushaf-fullscreen{overflow:hidden; background:#141820}
     body.mushaf-fullscreen header,body.mushaf-fullscreen nav.tabs{display:none}
     body.mushaf-fullscreen main{max-width:none; height:100dvh; padding:0; margin:0}
-    body.mushaf-fullscreen #mushaf.section.active{position:fixed; inset:0; z-index:100; display:block; overflow:auto; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background:#0b100d; animation:none}
-    body.mushaf-fullscreen #mushaf>.card:first-child{display:flex; flex-direction:column; width:100%; height:100%; min-height:0; margin:0; padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left)); border:0; border-radius:0; background:#0b100d; box-shadow:none; position:relative}
+    /* v85 : المصحف يملأ عرض الشاشة كلها (بلا هوامش) — الصفحة بعرض الهاتف وارتفاعها الطبيعي، وسط الشاشة */
+    body.mushaf-fullscreen #mushaf.section.active{position:fixed; inset:0; z-index:100; display:block; overflow:hidden; padding:0; background:#141820; animation:none}
+    body.mushaf-fullscreen #mushaf>.card:first-child{display:flex; flex-direction:column; width:100%; height:100%; min-height:0; margin:0; padding:0; border:0; border-radius:0; background:#141820; box-shadow:none; position:relative}
     body.mushaf-fullscreen #mushaf>.card:not(:first-child),body.mushaf-fullscreen #mushafOptionsField,body.mushaf-fullscreen #mushafTextReaderBtn,body.mushaf-fullscreen #mushafMeta,body.mushaf-fullscreen #mushafViewer .page-jump{display:none !important}
-    body.mushaf-fullscreen #mushaf .mushaf-topbar{position:absolute; z-index:5; inset:calc(env(safe-area-inset-top) + 8px) max(10px,env(safe-area-inset-right)) auto max(10px,env(safe-area-inset-left)); margin:0; padding:10px; border:1px solid rgba(255,255,255,.12); border-radius:16px; background:rgba(11,16,13,.92); opacity:0; pointer-events:none; transform:translateY(-8px); transition:opacity .18s ease,transform .18s ease}
+    body.mushaf-fullscreen #mushaf .mushaf-topbar{position:absolute; z-index:5; inset:calc(env(safe-area-inset-top) + 8px) max(10px,env(safe-area-inset-right)) auto max(10px,env(safe-area-inset-left)); margin:0; padding:6px 8px; border:1px solid rgba(223,184,126,.36); border-radius:16px; background:rgba(38,52,77,.94); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); opacity:0; pointer-events:none; transform:translateY(-8px); transition:opacity .18s ease,transform .18s ease}
     body.mushaf-fullscreen.mushaf-controls-visible #mushaf .mushaf-topbar{opacity:1; pointer-events:auto; transform:translateY(0)}
     body.mushaf-fullscreen #mushaf h2{color:#f3f7f3; font-size:18px}
-    body.mushaf-fullscreen #mushafPageBadge{background:#173f34; color:#eaf4ef; border-color:#295f4c}
+    body.mushaf-fullscreen #mushaf .mushaf-actions{flex:1; min-width:0; justify-content:space-between; gap:6px}
+    body.mushaf-fullscreen #mushafPageBadge{white-space:nowrap; min-height:34px; display:inline-flex; align-items:center; padding:0 12px; background:#3B4659; color:#F4E6D1; border-color:#8A704D; font-size:12.5px}
+    body.mushaf-fullscreen #bookmarkPageBtn,body.mushaf-fullscreen #mushafFullscreenBtn{width:36px; height:36px; min-height:36px; padding:0; justify-content:center; border-radius:11px}
+    body.mushaf-fullscreen #mushafFullscreenBtn .mushaf-fullscreen-label{display:none}
+    body.mushaf-fullscreen #mushafFullscreenBtn{background:linear-gradient(135deg,#986126,#BA8240); color:#fff; border:1px solid rgba(255,255,255,.22); box-shadow:none}
     body.mushaf-fullscreen #mushafViewer{display:flex; flex:1; flex-direction:column; min-height:0; position:relative}
-    body.mushaf-fullscreen #mushafViewer .mushaf-wrap{display:flex; flex:1; align-items:center; justify-content:center; min-height:0; margin:0; padding:0; border:0; border-radius:10px; background:#111814; overflow:hidden; touch-action:none}
+    body.mushaf-fullscreen #mushafViewer .mushaf-wrap{display:flex; flex:1; align-items:center; justify-content:center; min-height:0; margin:0; padding:0; border:0; border-radius:0; background:#141820; overflow:hidden; touch-action:none}
     body.mushaf-fullscreen #mushafImg{width:auto; height:auto; max-width:100%; max-height:100%; object-fit:contain; transform-origin:center; will-change:transform; user-select:none; -webkit-user-drag:none}
-    body.mushaf-fullscreen #mushafImg{border-radius:3px; box-shadow:0 18px 56px rgba(0,0,0,.32)}
+    body.mushaf-fullscreen #mushafImg{border-radius:0; box-shadow:none}
     body.mushaf-fullscreen #mushafViewer .nav-pages,body.mushaf-fullscreen #mushafChecks{display:none}
-    body.mushaf-fullscreen #mushaf .mushaf-fullscreen-checks{display:none; position:absolute; z-index:5; inset:auto max(10px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 8px) max(10px,env(safe-area-inset-left)); margin:0; justify-content:center; opacity:0; pointer-events:none; transition:opacity .18s ease}
-    body.mushaf-fullscreen.mushaf-controls-visible #mushaf .mushaf-fullscreen-checks{display:flex; opacity:1; pointer-events:auto}
-    body.mushaf-fullscreen #mushaf .mushaf-fullscreen-select{display:block}
-    body.mushaf-fullscreen #mushafFullscreenBtn{background:#183f34; color:#fff; border:1px solid rgba(255,255,255,.18); box-shadow:none}
-    .mushaf-fullscreen-select{display:none; min-height:38px; max-width:190px; border:1px solid rgba(255,255,255,.22); border-radius:10px; padding:6px 8px; background:#183f34; color:#fff; font:700 12px var(--font)}
-    .mushaf-fullscreen-checks .check-chip{background:rgba(20,43,33,.94); border-color:rgba(255,255,255,.22); color:#f3f7f3}
-    .mushaf-fullscreen-checks .check-chip.done{background:#14513f; border-color:#6cb18d}
+    .mushaf-end{display:inline-flex; align-items:center; gap:8px}
+    .mushaf-fullscreen-select{display:none}
+    .mushaf-seg{display:none}
     @media(max-width:520px){
-      body.mushaf-fullscreen #mushaf .mushaf-topbar{gap:6px}
       body.mushaf-fullscreen #mushaf .mushaf-topbar h2{display:none}
-      body.mushaf-fullscreen .mushaf-actions{gap:5px}
-      .mushaf-fullscreen-select{max-width:130px}
     }
 
     .mushaf-switch{display:grid; grid-template-columns:1fr; gap:10px}
@@ -1270,6 +1268,7 @@
               <option value="tajwid">التجويد الملون</option>
               <option value="shatibiyya">الشاطبية</option>
             </select>
+            <span class="mushaf-end">
             <button type="button" class="btn light small bookmark-btn" id="bookmarkPageBtn" aria-label="حفظ الصفحة في الصفحات المحفوظة" aria-pressed="false" title="حفظ الصفحة" onclick="toggleBookmark()">
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg>
             </button>
@@ -1277,6 +1276,7 @@
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/></svg>
               <span class="mushaf-fullscreen-label">ملء الشاشة</span>
             </button>
+            </span>
           </div>
         </div>
         <div class="field" id="mushafOptionsField" style="margin-top:14px">
@@ -1314,12 +1314,14 @@
             <img id="mushafImg" class="mushaf-img" src="pages_asbahani/001.jpg" alt="صفحة المصحف" loading="lazy" />
             <div class="asb-hl" id="asbHl" aria-hidden="true"></div>
           </div>
+          <!-- v85 : مشغّل منظم — اسم القارئ يفتح قائمة القرّاء، شريط تقدم للتنقل داخل التلاوة -->
           <div class="asb-player hidden" id="asbPlayer">
-            <button type="button" class="asb-pbtn" onclick="nxAsbStep(-1)" aria-label="الآية السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5.5v13L15 12z"/></svg></button>
+            <button type="button" class="asb-pbtn asb-prev" onclick="nxAsbStep(-1)" aria-label="الآية السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5.5v13L15 12z"/></svg></button>
             <button type="button" class="asb-main" id="asbPlayBtn" onclick="nxAsbToggle()" aria-label="تشغيل التلاوة"></button>
-            <button type="button" class="asb-pbtn" onclick="nxAsbStep(1)" aria-label="الآية التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5.5v13L9 12z"/></svg></button>
-            <span class="asb-pmeta"><span class="asb-pname" id="asbRecName"></span><span class="asb-pref" id="asbRef"></span></span>
-            <button type="button" class="asb-x" onclick="nxAsbStop()" aria-label="إغلاق المشغّل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <button type="button" class="asb-pbtn asb-next" onclick="nxAsbStep(1)" aria-label="الآية التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5.5v13L9 12z"/></svg></button>
+            <span class="asb-pmeta"><button type="button" class="asb-pname" id="asbRecName" onclick="nxOpenMushafRecitersSheet()" aria-label="تغيير القارئ"></button><span class="asb-pref" id="asbRef"></span></span>
+            <button type="button" class="asb-x" id="asbStopBtn" onclick="nxAsbStop()" aria-label="إغلاق المشغّل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <span class="asb-prog"><span class="asb-ptime" id="asbCur">0:00</span><input type="range" id="asbRange" class="asb-range" min="0" max="1000" step="1" value="0" aria-label="شريط تقدم التلاوة" oninput="nxAsbSeek(this.value)" /><span class="asb-ptime" id="asbDur">0:00</span></span>
           </div>
           <div class="nav-pages">
             <button class="btn light" onclick="prevPage()">السابق</button>
@@ -1332,19 +1334,26 @@
             </div>
             <button class="btn" onclick="jumpToPage()">فتح</button>
           </div>
-          <!-- v82 : accès par سورة et جزء (pagination du mushaf affiché : ورش / الأصبهاني / التجويد) -->
-          <div class="mushaf-goto" id="mushafGoto">
-            <div class="field">
-              <label for="mushafSurahSelect">اذهب إلى سورة</label>
-              <select id="mushafSurahSelect" onfocus="showMushafControls(9000)" onchange="jumpToMushafSurah(this.value)"></select>
+          <!-- v85 : dock des contrôles plein écran — choix du مصحف + accès par سورة / جزء + chips -->
+          <div class="mushaf-dock" id="mushafDock">
+            <div class="mushaf-seg" id="mushafSeg" role="group" aria-label="اختر المصحف">
+              <button type="button" class="mushaf-seg-btn" data-mushaf="asbahani" onclick="changeMushaf('asbahani')">الأصبهاني</button>
+              <button type="button" class="mushaf-seg-btn" data-mushaf="tajwid" onclick="changeMushaf('tajwid')">التجويد الملون</button>
+              <button type="button" class="mushaf-seg-btn" data-mushaf="shatibiyya" onclick="changeMushaf('shatibiyya')">الشاطبية</button>
             </div>
-            <div class="field">
-              <label for="mushafJuzSelect">اذهب إلى جزء</label>
-              <select id="mushafJuzSelect" onfocus="showMushafControls(9000)" onchange="jumpToMushafJuz(this.value)"></select>
+            <div class="mushaf-goto" id="mushafGoto">
+              <div class="field">
+                <label for="mushafSurahSelect">اذهب إلى سورة</label>
+                <select id="mushafSurahSelect" onfocus="showMushafControls(9000)" onchange="jumpToMushafSurah(this.value)"></select>
+              </div>
+              <div class="field">
+                <label for="mushafJuzSelect">اذهب إلى جزء</label>
+                <select id="mushafJuzSelect" onfocus="showMushafControls(9000)" onchange="jumpToMushafJuz(this.value)"></select>
+              </div>
             </div>
+            <div class="mushaf-checks mushaf-fullscreen-checks" id="mushafFullscreenChecks"></div>
           </div>
           <div class="mushaf-checks" id="mushafChecks"></div>
-          <div class="mushaf-checks mushaf-fullscreen-checks" id="mushafFullscreenChecks"></div>
         </div>
       </div>
 
@@ -2588,7 +2597,7 @@ function syncMushafUI(){
   if(trT) trT.textContent='اقرأ المصحف نصاً — '+(k==='tajwid'?'التجويد الملون':(k==='shatibiyya'?'الشاطبية':'الأصبهاني'));
   if(trS) trS.textContent='النص الكامل مع التلاوة وتوقيت الآيات'+(k==='asbahani'?' لـ توفيق الخزاعي':'')+' • 114 سورة';
 }
-function changeMushaf(v){ if(!MUSHAFS[v]) return; state.settings.mushaf=v; saveState(); if(typeof nxAsbOnMushafChange==='function') nxAsbOnMushafChange(v); renderMushaf(); syncMushafUI(); showToast('تم تغيير المصحف'); }
+function changeMushaf(v){ if(!MUSHAFS[v]) return; state.settings.mushaf=v; saveState(); const was=Object.keys(nxAsbStore).some(k=>k!==v && nxAsbStore[k].st.srcKey); if(typeof nxAsbOnMushafChange==='function') nxAsbOnMushafChange(v); const stopped=was && !nxAsbStore[v].st.srcKey; renderMushaf(); syncMushafUI(); if(document.body.classList.contains('mushaf-fullscreen')) showMushafControls(4500); showToast(stopped ? 'تم تغيير المصحف — توقف الاستماع' : 'تم تغيير المصحف'); }
 function setCurrentPage(p, openTab){
   currentPage = Math.max(1, Math.min(604, parseInt(p,10)||1));
   state.currentPage = currentPage;
@@ -3004,7 +3013,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v84';
+const APP_BUILD='quran-program-v85';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

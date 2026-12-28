@@ -5146,15 +5146,15 @@ function nxAsbAudio(){
   if(st.audio) return st.audio;
   const a = new Audio();
   a.preload = 'auto';
-  a.addEventListener('loadedmetadata', ()=>nxAsbMeta(k));
-  a.addEventListener('durationchange', ()=>nxAsbMeta(k));
-  a.addEventListener('timeupdate', ()=>nxAsbTick(k));
+  a.addEventListener('loadedmetadata', ()=>nxAsbMeta(nxAsbOwner(a)));
+  a.addEventListener('durationchange', ()=>nxAsbMeta(nxAsbOwner(a)));
+  a.addEventListener('timeupdate', ()=>{ nxAsbTick(nxAsbOwner(a)); nxAsbPaintProgress(); });
   a.addEventListener('play', ()=>{ st.playing = true; nxAsbPaint(); nxAsbPaintPlayer(); });
   a.addEventListener('pause', ()=>{ st.playing = false; nxAsbPaint(); nxAsbPaintPlayer(); });
   a.addEventListener('waiting', ()=>{ st.loading = true; nxAsbPaintPlayer(); });
   a.addEventListener('playing', ()=>{ st.loading = false; nxAsbPaintPlayer(); });
   a.addEventListener('canplay', ()=>{ st.loading = false; nxAsbPaintPlayer(); });
-  a.addEventListener('ended', ()=>nxAsbEnded(k));
+  a.addEventListener('ended', ()=>nxAsbEnded(nxAsbOwner(a)));
   a.addEventListener('error', ()=>{
     if(!st.srcKey) return;
     st.loading = false; st.playing = false;
@@ -5418,10 +5418,30 @@ function nxAsbOnRender(){
   nxAsbPaint();
   nxAsbPaintPlayer();
 }
+/* ---------- v85 : التلاوة تنتقل بين الشاطبية والتجويد الملون (نفس الصفحات والقرّاء) بدل إيقافها، وإيقاف واضح عند مغادرة المجموعة ---------- */
+function nxAsbTwin(k){ return k === 'shatibiyya' ? 'tajwid' : (k === 'tajwid' ? 'shatibiyya' : ''); }
+function nxAsbOwner(a){
+  if(a){
+    const keys = Object.keys(nxAsbStore);
+    for(let i = 0; i < keys.length; i++){ const p = nxAsbStore[keys[i]]; if(p && p.st && p.st.audio === a) return keys[i]; }
+  }
+  return nxAsbKind();
+}
 function nxAsbOnMushafChange(v){
-  Object.keys(nxAsbStore).forEach(k=>{ if(v !== k && nxAsbStore[k].st.srcKey) nxAsbStopOf(k); });
+  let stopped = false;
+  Object.keys(nxAsbStore).forEach(k=>{
+    if(v === k || !nxAsbStore[k].st.srcKey) return;
+    if(nxAsbTwin(k) === v){
+      nxAsbStore[v].st = nxAsbStore[k].st;
+      nxAsbStore[k].st = nxAsbFresh();
+      return;
+    }
+    nxAsbStopOf(k);
+    stopped = true;
+  });
   nxAsbPaint();
   nxAsbPaintPlayer();
+  return stopped;
 }
 function nxAsbRecLabel(kind, rec){
   if(kind === 'asbahani') return rec === 'haddad' ? 'أحمد الحداد' : 'توفيق الخزاعي';
@@ -5455,7 +5475,34 @@ function nxAsbPaintPlayer(){
     const sr = d.sr[st.cur[0] - 1];
     rf.textContent = 'سورة ' + (sr ? sr[0] : st.cur[0]) + ' • آية ' + st.cur[1];
   }
+  nxAsbPaintProgress();
   nxAsbMedia();
+}
+/* ---------- v85 : شريط تقدم التلاوة (سحب للتنقل داخل السورة / الآية) ---------- */
+let nxAsbSeekUntil = 0;
+function nxAsbSeek(v){
+  const st = nxAsbSt();
+  const aEl = st && st.audio;
+  if(!aEl) return;
+  const d = isFinite(aEl.duration) && aEl.duration > 0 ? aEl.duration : 0;
+  if(!d) return;
+  const t = Math.max(0, Math.min(1, (Number(v) || 0) / 1000)) * d;
+  nxAsbSeekUntil = Date.now() + 1500;
+  try{ aEl.currentTime = t; }catch(e){}
+  const cur = document.getElementById('asbCur');
+  if(cur) cur.textContent = nxFmtTime(t);
+}
+function nxAsbPaintProgress(){
+  const st = nxAsbSt();
+  const aEl = st && st.audio;
+  if(!aEl || !st.srcKey) return;
+  if(Date.now() <= nxAsbSeekUntil) return;
+  const d = isFinite(aEl.duration) && aEl.duration > 0 ? aEl.duration : 0;
+  const t = aEl.currentTime || 0;
+  const cur = document.getElementById('asbCur'), dur = document.getElementById('asbDur'), rng = document.getElementById('asbRange');
+  if(cur) cur.textContent = nxFmtTime(t);
+  if(dur) dur.textContent = nxFmtTime(d);
+  if(rng) rng.value = String(d ? Math.round(Math.max(0, Math.min(1, t / d)) * 1000) : 0);
 }
 function nxAsbMedia(){
   const k = nxAsbKind();
