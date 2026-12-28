@@ -1931,7 +1931,7 @@ body.nx.mushaf-fullscreen .mushaf-fullscreen-checks .check-chip.mushaf-read-chip
 .asb-hl.on{display:block}
 .asb-box{position:absolute;box-sizing:border-box;border:1.5px solid rgba(186,130,64,.5);background:rgba(212,143,42,.13);border-radius:7px}
 .asb-box.is-on{border-color:rgba(186,130,64,.95);background:rgba(212,143,42,.26);box-shadow:0 0 0 2px rgba(212,143,42,.16)}
-.asb-player{display:flex;align-items:center;gap:8px;margin:10px 0 2px;padding:8px 10px;border:1.5px solid #E2D3BB;border-radius:18px;background:linear-gradient(135deg,#FBF4E9,#FFFCF7);box-shadow:0 6px 18px rgba(48,40,29,.08);font-family:var(--nfont);color:#383A40;flex:none}
+.asb-player{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto;grid-template-areas:"prev play next info x" "prog prog prog prog prog";align-items:center;gap:6px 8px;margin:10px 0 2px;padding:8px 10px;border:1.5px solid #E2D3BB;border-radius:18px;background:linear-gradient(135deg,#FBF4E9,#FFFCF7);box-shadow:0 6px 18px rgba(48,40,29,.08);font-family:var(--nfont);color:#383A40;flex:none}
 .asb-player.hidden{display:none}
 .asb-pbtn,.asb-x{flex:none;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #E7E1D6;border-radius:12px;background:#fff;color:#8A5A1C;cursor:pointer;padding:0}
 .asb-pbtn svg,.asb-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1939,23 +1939,54 @@ body.nx.mushaf-fullscreen .mushaf-fullscreen-checks .check-chip.mushaf-read-chip
 .asb-main svg{width:20px;height:20px;fill:currentColor;stroke:none}
 .asb-main.is-loading svg{opacity:.5}
 .asb-pmeta{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:right}
-.asb-pname{font-size:13px;font-weight:800;color:#5B3D18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asb-pname{font-size:13px;font-weight:800;color:#5B3D18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;max-width:100%;border:0;background:none;padding:0;margin:0;font-family:inherit;cursor:pointer;text-align:right;line-height:1.5}
+.asb-pname::after{content:"";display:inline-block;vertical-align:middle;width:0;height:0;margin-inline-start:4px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;opacity:.55}
 .asb-pref{font-size:12px;font-weight:700;color:#7A7468;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.nx.dark .asb-player{background:#2A2620;border-color:#5A4730;color:#F0EEE9}
 body.nx.dark .asb-pbtn,body.nx.dark .asb-x{background:#33291C;border-color:#5A4730;color:#E8D1AE}
 body.nx.dark .asb-pname{color:#F1D7AC}
 body.nx.dark .asb-pref{color:#B4B0A7}
-body.mushaf-fullscreen #mushafViewer .asb-player{position:absolute;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom, 0px) + 10px);transform:translateX(-50%);margin:0;width:min(92%,430px);box-sizing:border-box;background:rgba(38,52,77,.96);border-color:rgba(223,184,126,.45);color:#F4E6D1;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+body.mushaf-fullscreen #mushafViewer .asb-player{position:absolute;z-index:6;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);margin:0;padding:8px 10px;box-sizing:border-box;border-radius:20px;background:rgba(38,52,77,.96);border-color:rgba(223,184,126,.45);color:#F4E6D1;box-shadow:0 10px 28px rgba(0,0,0,.35)}
 body.mushaf-fullscreen #mushafViewer .asb-player .asb-pbtn,body.mushaf-fullscreen #mushafViewer .asb-player .asb-x{background:rgba(255,255,255,.08);border-color:rgba(223,184,126,.35);color:#F4E6D1}
 body.mushaf-fullscreen #mushafViewer .asb-player .asb-pname{color:#F4E6D1}
 body.mushaf-fullscreen #mushafViewer .asb-player .asb-pref{color:#D9C6A6}
-body.mushaf-fullscreen.asb-on.mushaf-controls-visible #mushaf .mushaf-fullscreen-checks{bottom:calc(env(safe-area-inset-bottom, 0px) + 84px)}
-/* v82 : accès par سورة et جزء en plein écran (barre au-dessus des chips, visible avec les contrôles) */
-body.mushaf-fullscreen #mushafViewer .mushaf-goto{display:flex; position:absolute; z-index:7; left:max(10px,env(safe-area-inset-left)); right:max(10px,env(safe-area-inset-right)); top:calc(env(safe-area-inset-top, 0px) + 84px); margin:0; padding:8px 10px; border:1px solid rgba(255,255,255,.12); border-radius:16px; background:rgba(11,16,13,.94); opacity:0; pointer-events:none; transform:translateY(-8px); transition:opacity .18s ease,transform .18s ease}
-body.mushaf-fullscreen.mushaf-controls-visible #mushafViewer .mushaf-goto{opacity:1; pointer-events:auto; transform:translateY(0)}
-body.mushaf-fullscreen #mushafViewer .mushaf-goto .field{gap:4px}
+/* ---------- v85 : dock du plein écran (choix du مصحف + سورة / جزء + chips) + مشغّل منظم ---------- */
+body.mushaf-fullscreen #mushafViewer .mushaf-dock{display:flex; position:absolute; z-index:8; left:max(8px,env(safe-area-inset-left)); right:max(8px,env(safe-area-inset-right)); bottom:calc(env(safe-area-inset-bottom, 0px) + 8px); flex-direction:column; gap:8px; margin:0; padding:10px; border:1px solid rgba(223,184,126,.38); border-radius:20px; background:rgba(38,52,77,.96); box-shadow:0 14px 34px rgba(0,0,0,.4); opacity:0; pointer-events:none; transform:translateY(10px); transition:opacity .18s ease,transform .18s ease,bottom .18s ease}
+body.mushaf-fullscreen.mushaf-controls-visible #mushafViewer .mushaf-dock{opacity:1; pointer-events:auto; transform:translateY(0)}
+body.mushaf-fullscreen.asb-on #mushafViewer .mushaf-dock{bottom:calc(env(safe-area-inset-bottom, 0px) + 108px)}
+body.mushaf-fullscreen #mushafViewer .mushaf-seg{display:flex; gap:4px; padding:4px; border-radius:14px; background:rgba(255,255,255,.08)}
+body.mushaf-fullscreen #mushafViewer .mushaf-seg-btn{flex:1; min-width:0; min-height:36px; border:0; border-radius:10px; background:transparent; color:#dfe8e3; font:700 12px var(--font); padding:0 4px; cursor:pointer; white-space:nowrap; transition:background .15s ease,color .15s ease}
+body.mushaf-fullscreen #mushafViewer .mushaf-seg-btn.active{background:linear-gradient(150deg,#F4BA55 0%,#D48F2A 100%); color:#231a0b; box-shadow:0 3px 10px rgba(0,0,0,.28)}
+body.mushaf-fullscreen #mushafViewer .mushaf-goto{display:flex; gap:8px; align-items:end; margin:0}
+body.mushaf-fullscreen #mushafViewer .mushaf-goto .field{flex:1; min-width:0; gap:3px}
 body.mushaf-fullscreen #mushafViewer .mushaf-goto label{color:#dfeee7; font-size:11px}
-body.mushaf-fullscreen #mushafViewer .mushaf-goto select{background:#183f34; color:#fff; border-color:rgba(255,255,255,.22); border-radius:10px; min-height:38px; padding:6px 8px; font:700 12px var(--font)}
+body.mushaf-fullscreen #mushafViewer .mushaf-goto select{background:#35435A; color:#fff; border-color:rgba(223,184,126,.4); border-radius:10px; min-height:36px; padding:4px 8px; font:700 12px var(--font)}
+body.mushaf-fullscreen #mushafViewer .mushaf-fullscreen-checks{display:flex; position:static; inset:auto; margin:0; padding:0; gap:4px; justify-content:center; flex-wrap:nowrap; opacity:1; pointer-events:auto; transition:none}
+body.mushaf-fullscreen #mushafViewer .mushaf-fullscreen-checks .check-chip{min-height:36px; height:36px; padding:0 6px; gap:4px; font-size:12px; flex:none; background:rgba(255,255,255,.08); border-color:rgba(223,184,126,.4); color:#F4E6D1}
+body.mushaf-fullscreen #mushafViewer .mushaf-fullscreen-checks .check-chip.done{background:#51402B; border-color:#D0A269; color:#FFF3DF}
+body.mushaf-fullscreen #mushafViewer .mushaf-fullscreen-checks .check-chip.mushaf-read-chip,
+body.mushaf-fullscreen #mushafViewer .mushaf-fullscreen-checks .check-chip.mushaf-listen-chip{background:linear-gradient(150deg,#F4BA55 0%,#D48F2A 100%); border-color:transparent; color:#231a0b; justify-content:center}
+body.mushaf-fullscreen #mushafViewer .mushaf-fullscreen-checks .check-chip input{width:15px; height:15px; accent-color:#D48F2A}
+body.mushaf-fullscreen #mushafViewer .mushaf-fullscreen-checks .check-chip svg{width:15px; height:15px}
+/* v85 : مشغّل التلاوة — grille (boutons + infos) et ligne de progression */
+.asb-prev{grid-area:prev}
+.asb-main{grid-area:play}
+.asb-next{grid-area:next}
+.asb-pmeta{grid-area:info}
+.asb-x{grid-area:x}
+.asb-prog{grid-area:prog; display:flex; align-items:center; gap:8px; min-width:0}
+.asb-ptime{flex:none; min-width:30px; text-align:center; font-size:10.5px; font-weight:700; color:#7A7468; font-variant-numeric:tabular-nums; direction:ltr}
+.asb-range{flex:1; min-width:0; height:22px; margin:0; background:transparent; -webkit-appearance:none; appearance:none; accent-color:#D48F2A; cursor:pointer}
+.asb-range::-webkit-slider-runnable-track{height:4px; border-radius:99px; background:rgba(160,120,60,.35)}
+.asb-range::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:14px; height:14px; margin-top:-5px; border-radius:50%; background:#D48F2A; border:2px solid #FFF3DF; box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.asb-range::-moz-range-track{height:4px; border-radius:99px; background:rgba(160,120,60,.35)}
+.asb-range::-moz-range-thumb{width:14px; height:14px; border-radius:50%; background:#D48F2A; border:2px solid #FFF3DF}
+body.mushaf-fullscreen #mushafViewer .asb-player .asb-ptime{color:#D9C6A6}
+body.mushaf-fullscreen #mushafViewer .asb-player .asb-range{accent-color:#F4BA55}
+body.mushaf-fullscreen #mushafViewer .asb-player .asb-range::-webkit-slider-runnable-track{background:rgba(223,184,126,.35)}
+body.mushaf-fullscreen #mushafViewer .asb-player .asb-range::-webkit-slider-thumb{background:#F4BA55}
+body.mushaf-fullscreen #mushafViewer .asb-player .asb-range::-moz-range-track{background:rgba(223,184,126,.35)}
+body.mushaf-fullscreen #mushafViewer .asb-player .asb-range::-moz-range-thumb{background:#F4BA55}
 
 /* ---------- v84 : contenu Dalail hors ligne (JSON) — catégories الأذكار، عدّاد التكرار، الحكم والتوثيق ---------- */
 .nx-adhkar-cats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
