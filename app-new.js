@@ -87,42 +87,42 @@ function nxDistanceMeters(lat1, lon1, lat2, lon2){
 
 /* مدن أساسية (إحداثيات معتمدة) + إمكانية تحديد الموقع تلقائياً */
 const NX_CITIES = [
-  { key:'alger',      name:'الجزائر',        lat:36.7538, lon:3.0588,  tz:1 },
-  { key:'oran',       name:'وهران',          lat:35.6971, lon:-0.6308, tz:1 },
-  { key:'constantine',name:'قسنطينة',        lat:36.3650, lon:6.6147,  tz:1 },
-  { key:'setif',      name:'سطيف',           lat:36.1911, lon:5.4139,  tz:1 },
-  { key:'blida',      name:'البليدة',        lat:36.4712, lon:2.8260,  tz:1 },
-  { key:'annaba',     name:'عنابة',          lat:36.9000, lon:7.7667,  tz:1 },
-  { key:'batna',      name:'باتنة',          lat:35.5550, lon:6.1741,  tz:1 },
-  { key:'tlemcen',    name:'تلمسان',         lat:34.8811, lon:-1.3181, tz:1 },
-  { key:'bejaia',     name:'بجاية',          lat:36.7511, lon:5.0654,  tz:1 },
-  { key:'biskra',     name:'بسكرة',          lat:34.7948, lon:5.7281,  tz:1 },
-  { key:'tizi',       name:'تيزي وزو',       lat:36.7150, lon:4.0456,  tz:1 },
-  { key:'mostaganem', name:'مستغانم',        lat:35.9333, lon:0.0917,  tz:1 },
-  { key:'skikda',     name:'سكيكدة',         lat:36.8769, lon:6.9067,  tz:1 },
-  { key:'mascara',    name:'معسكر',          lat:35.3917, lon:0.1453,  tz:1 },
-  { key:'ouargla',    name:'ورقلة',          lat:31.9500, lon:5.3333,  tz:1 },
-  { key:'ghardaia',   name:'غرداية',         lat:32.4946, lon:3.6744,  tz:1 },
-  { key:'eloued',     name:'الوادي',         lat:33.3719, lon:6.8519,  tz:1 },
-  { key:'chlef',      name:'الشلف',          lat:36.1619, lon:1.3319,  tz:1 },
-  { key:'djelfa',     name:'الجلفة',         lat:34.6694, lon:3.2592,  tz:1 },
-  { key:'sidi',       name:'سيدي بلعباس',    lat:35.2667, lon:-0.6333, tz:1 },
-  { key:'laghouat',   name:'الأغواط',        lat:33.7361, lon:2.9969,  tz:1 },
-  { key:'tamanrasset',name:'تمنراست',        lat:22.7850, lon:5.5228,  tz:1 },
-  { key:'casablanca', name:'الدار البيضاء',  lat:33.5731, lon:-7.5898, tz:1 },
-  { key:'rabat',      name:'الرباط',         lat:34.0209, lon:-6.8416, tz:1 },
-  { key:'marrakech',  name:'مراكش',          lat:31.6295, lon:-7.9811, tz:1 },
-  { key:'fez',        name:'فاس',            lat:34.0181, lon:-5.0078, tz:1 },
-  { key:'tangier',    name:'طنجة',           lat:35.7595, lon:-5.8340, tz:1 },
-  { key:'makkah',     name:'مكة المكرمة',    lat:21.4225, lon:39.8262, tz:3 },
-  { key:'medina',     name:'المدينة المنورة',lat:24.4672, lon:39.6111, tz:3 },
-  { key:'riyadh',     name:'الرياض',         lat:24.7136, lon:46.6753, tz:3 },
-  { key:'cairo',      name:'القاهرة',        lat:30.0444, lon:31.2357, tz:2 },
-  { key:'paris',      name:'باريس',          lat:48.8566, lon:2.3522,  tz:1 },
-  { key:'marseille',  name:'مرسيليا',        lat:43.2965, lon:5.3698,  tz:1 },
-  { key:'lyon',       name:'ليون',           lat:45.7640, lon:4.8357,  tz:1 },
-  { key:'london',     name:'لندن',           lat:51.5074, lon:-0.1278, tz:0 },
-  { key:'montreal',   name:'مونتريال',       lat:45.5017, lon:-73.5673,tz:-5 }
+  { key:'alger',      name:'الجزائر',        lat:36.7538, lon:3.0588,  tz:1, tzName:'Africa/Algiers' },
+  { key:'oran',       name:'وهران',          lat:35.6971, lon:-0.6308, tz:1, tzName:'Africa/Algiers' },
+  { key:'constantine',name:'قسنطينة',        lat:36.3650, lon:6.6147,  tz:1, tzName:'Africa/Algiers' },
+  { key:'setif',      name:'سطيف',           lat:36.1911, lon:5.4139,  tz:1, tzName:'Africa/Algiers' },
+  { key:'blida',      name:'البليدة',        lat:36.4712, lon:2.8260,  tz:1, tzName:'Africa/Algiers' },
+  { key:'annaba',     name:'عنابة',          lat:36.9000, lon:7.7667,  tz:1, tzName:'Africa/Algiers' },
+  { key:'batna',      name:'باتنة',          lat:35.5550, lon:6.1741,  tz:1, tzName:'Africa/Algiers' },
+  { key:'tlemcen',    name:'تلمسان',         lat:34.8811, lon:-1.3181, tz:1, tzName:'Africa/Algiers' },
+  { key:'bejaia',     name:'بجاية',          lat:36.7511, lon:5.0654,  tz:1, tzName:'Africa/Algiers' },
+  { key:'biskra',     name:'بسكرة',          lat:34.7948, lon:5.7281,  tz:1, tzName:'Africa/Algiers' },
+  { key:'tizi',       name:'تيزي وزو',       lat:36.7150, lon:4.0456,  tz:1, tzName:'Africa/Algiers' },
+  { key:'mostaganem', name:'مستغانم',        lat:35.9333, lon:0.0917,  tz:1, tzName:'Africa/Algiers' },
+  { key:'skikda',     name:'سكيكدة',         lat:36.8769, lon:6.9067,  tz:1, tzName:'Africa/Algiers' },
+  { key:'mascara',    name:'معسكر',          lat:35.3917, lon:0.1453,  tz:1, tzName:'Africa/Algiers' },
+  { key:'ouargla',    name:'ورقلة',          lat:31.9500, lon:5.3333,  tz:1, tzName:'Africa/Algiers' },
+  { key:'ghardaia',   name:'غرداية',         lat:32.4946, lon:3.6744,  tz:1, tzName:'Africa/Algiers' },
+  { key:'eloued',     name:'الوادي',         lat:33.3719, lon:6.8519,  tz:1, tzName:'Africa/Algiers' },
+  { key:'chlef',      name:'الشلف',          lat:36.1619, lon:1.3319,  tz:1, tzName:'Africa/Algiers' },
+  { key:'djelfa',     name:'الجلفة',         lat:34.6694, lon:3.2592,  tz:1, tzName:'Africa/Algiers' },
+  { key:'sidi',       name:'سيدي بلعباس',    lat:35.2667, lon:-0.6333, tz:1, tzName:'Africa/Algiers' },
+  { key:'laghouat',   name:'الأغواط',        lat:33.7361, lon:2.9969,  tz:1, tzName:'Africa/Algiers' },
+  { key:'tamanrasset',name:'تمنراست',        lat:22.7850, lon:5.5228,  tz:1, tzName:'Africa/Algiers' },
+  { key:'casablanca', name:'الدار البيضاء',  lat:33.5731, lon:-7.5898, tz:1, tzName:'Africa/Casablanca' },
+  { key:'rabat',      name:'الرباط',         lat:34.0209, lon:-6.8416, tz:1, tzName:'Africa/Casablanca' },
+  { key:'marrakech',  name:'مراكش',          lat:31.6295, lon:-7.9811, tz:1, tzName:'Africa/Casablanca' },
+  { key:'fez',        name:'فاس',            lat:34.0181, lon:-5.0078, tz:1, tzName:'Africa/Casablanca' },
+  { key:'tangier',    name:'طنجة',           lat:35.7595, lon:-5.8340, tz:1, tzName:'Africa/Casablanca' },
+  { key:'makkah',     name:'مكة المكرمة',    lat:21.4225, lon:39.8262, tz:3, tzName:'Asia/Riyadh' },
+  { key:'medina',     name:'المدينة المنورة',lat:24.4672, lon:39.6111, tz:3, tzName:'Asia/Riyadh' },
+  { key:'riyadh',     name:'الرياض',         lat:24.7136, lon:46.6753, tz:3, tzName:'Asia/Riyadh' },
+  { key:'cairo',      name:'القاهرة',        lat:30.0444, lon:31.2357, tz:2, tzName:'Africa/Cairo' },
+  { key:'paris',      name:'باريس',          lat:48.8566, lon:2.3522,  tz:1, tzName:'Europe/Paris' },
+  { key:'marseille',  name:'مرسيليا',        lat:43.2965, lon:5.3698,  tz:1, tzName:'Europe/Paris' },
+  { key:'lyon',       name:'ليون',           lat:45.7640, lon:4.8357,  tz:1, tzName:'Europe/Paris' },
+  { key:'london',     name:'لندن',           lat:51.5074, lon:-0.1278, tz:0, tzName:'Europe/London' },
+  { key:'montreal',   name:'مونتريال',       lat:45.5017, lon:-73.5673,tz:-5, tzName:'America/Toronto' }
 ];
 
 /* ---------- v84 : contenu Dalail en JSON hors ligne (content/data/content_v84.json) ---------- */
@@ -602,7 +602,7 @@ function nxOwnChannelsHtml(){
 function nxDefault(){
   const prayerPreferences = QuranInteraction.normalizePrayerPreferences({}, true);
   return {
-    cityKey:'alger', cityName:'الجزائر', lat:36.7538, lon:3.0588, tz:1, elevation:null, gps:false,
+    cityKey:'alger', cityName:'الجزائر', lat:36.7538, lon:3.0588, tz:1, tzName:'Africa/Algiers', elevation:null, gps:false,
     autoMethod:true, countryCode:null, countryName:'', lastPosition:null,
     method:'UOIF', asr:'standard', adjust:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},
     iqama:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}, mosque:null,
@@ -625,6 +625,7 @@ function nxNormalizeState(st){
   out.lat = nxNum(nx.lat, d.lat, -90, 90);
   out.lon = nxNum(nx.lon, d.lon, -180, 180);
   out.tz  = nxNum(nx.tz, d.tz, -12, 14);
+  out.tzName = (typeof nx.tzName === 'string' && /^[A-Za-z_+-]+\/[A-Za-z_+-]+(\/[A-Za-z_+-]+)?$/.test(nx.tzName)) ? nx.tzName : (nx.gps ? '' : d.tzName);
   out.elevation = (nx.elevation === null || nx.elevation === undefined || !Number.isFinite(Number(nx.elevation))) ? null : nxNum(nx.elevation,0,-500,9000);
   out.method = PRAYER_CONFIG.resolveMethod(nx.method);
   out.autoMethod = nx.autoMethod !== false;
@@ -737,47 +738,84 @@ function nxMinutesToHM(min){
 /* Calcul avec la bibliothèque `adhan` : fuseau et heure d'été du téléphone
    (les Date retournées sont lues en heure locale), hautes latitudes et cercle
    polaire gérés par la bibliothèque, corrections minutes par prière incluses. */
-function nxCalcPrayers(date, nx){
+/* Fuseau d'affichage : ville manuelle dans un autre fuseau -> horaires dans le
+   fuseau de cette ville (tzName IANA, DST géré par Intl). Position GPS de
+   l'appareil et mosquée proche -> fuseau de l'appareil. */
+function nxTargetTimeZone(nx){
+  if(!nx || nx.mosque) return null;
+  if(!nx.gps && typeof nx.tzName === 'string' && nx.tzName) return nx.tzName;
+  return null;
+}
+function nxDatePartsInTz(date, tz){
+  try{
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(date);
+    const get = t => Number((parts.find(x=>x.type===t) || {}).value);
+    return { y:get('year'), m:get('month'), d:get('day'), h:get('hour') % 24, min:get('minute') };
+  }catch(e){ return null; }
+}
+function nxCalcPrayers(date, nx, opts){
   const method = nxEffectiveMethod(nx);
   const origin = nxCalcCoords(nx);
   const params = PRAYER_CONFIG.createParams(method, {
     lat: origin.lat, lon: origin.lon, asr: nx.asr, adjust: nx.adjust
   });
+  const tz = nxTargetTimeZone(nx);
+  // Date calendaire du calcul : dans le fuseau cible (sauf opts.calendarDate,
+  // utilisé par le planning natif qui passe déjà des jours calendaires).
+  let y = date.getFullYear(), m = date.getMonth() + 1, dd = date.getDate();
+  if(tz && !(opts && opts.calendarDate)){
+    const parts = nxDatePartsInTz(date, tz);
+    if(parts){ y = parts.y; m = parts.m; dd = parts.d; }
+  }
   // Midi local fixe : évite toute dérive des horaires au fil de la journée
-  const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0);
+  const noon = new Date(y, m - 1, dd, 12, 0, 0);
   const times = new adhan.PrayerTimes(new adhan.Coordinates(origin.lat, origin.lon), noon, params);
   const out = {};
   for(const p of NX_PRAYERS){
     const d = times[p.key];
     if(!(d instanceof Date) || isNaN(d.getTime())){
-      out[p.key] = { h:12, m:0, day:0, str:'12:00' };
+      out[p.key] = { h:12, m:0, day:0, str:'12:00', ts:null };
       continue;
     }
-    const h = d.getHours(), m = d.getMinutes();
-    const day = d.getDate() !== noon.getDate() ? (d.getTime() > noon.getTime() ? 1 : -1) : 0;
-    out[p.key] = { h, m, day, str: String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') };
+    let h = d.getHours(), min = d.getMinutes(), day;
+    if(tz){
+      const parts = nxDatePartsInTz(d, tz);
+      if(parts){
+        h = parts.h; min = parts.min;
+        day = Math.round((Date.UTC(parts.y, parts.m - 1, parts.d) - Date.UTC(y, m - 1, dd)) / 86400000);
+      } else {
+        day = d.getDate() !== noon.getDate() ? (d.getTime() > noon.getTime() ? 1 : -1) : 0;
+      }
+    } else {
+      day = d.getDate() !== noon.getDate() ? (d.getTime() > noon.getTime() ? 1 : -1) : 0;
+    }
+    out[p.key] = { h, m:min, day, str: String(h).padStart(2,'0') + ':' + String(min).padStart(2,'0'), ts:d.getTime() };
   }
   return out;
 }
 function nxNextPrayer(prayers, now){
-  const nowMin = now.getHours() * 60 + now.getMinutes();
-  for(const p of NX_PRAYERS){
-    const t = prayers[p.key];
-    const tMin = t.h * 60 + t.m + t.day * 1440;
-    if(tMin > nowMin) return { key:p.key, name:p.name, time:t, diff:tMin - nowMin };
-  }
-  const first = prayers.fajr;
-  return { key:'fajr', name:'الفجر', time:first, diff:(24 * 60 - nowMin) + first.h * 60 + first.m, tomorrow:true };
+  const sec = nxNextPrayerSec(prayers, now);
+  return { key:sec.key, name:sec.name, time:sec.time, diff:Math.ceil(sec.diffSec / 60), tomorrow:sec.tomorrow };
 }
 function nxNextPrayerSec(prayers, now){
-  const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+  const nowMs = now.getTime();
   for(const p of NX_PRAYERS){
     const t = prayers[p.key];
+    if(Number.isFinite(t.ts)){
+      if(t.ts > nowMs) return { key:p.key, name:p.name, time:t, diffSec:Math.floor((t.ts - nowMs) / 1000), tomorrow:false };
+      continue;
+    }
+    const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
     const tSec = t.h * 3600 + t.m * 60 + (t.day || 0) * 86400;
     if(tSec > nowSec) return { key:p.key, name:p.name, time:t, diffSec:tSec - nowSec, tomorrow:false };
   }
   const first = prayers.fajr;
-  return { key:'fajr', name:'الفجر', time:first, diffSec:(86400 - nowSec) + first.h * 3600 + first.m * 60, tomorrow:true };
+  if(Number.isFinite(first.ts)){
+    return { key:'fajr', name:'الفجر', time:first, diffSec:Math.max(0, Math.floor((first.ts + 86400000 - nowMs) / 1000)), tomorrow:true };
+  }
+  const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+  const tSec = first.h * 3600 + first.m * 60;
+  return { key:'fajr', name:'الفجر', time:first, diffSec:(86400 - nowSec) + tSec, tomorrow:true };
 }
 function nxRemainText(next){
   const total = Math.max(0, Math.floor(next.diffSec));
@@ -913,7 +951,16 @@ function nxMixHex(a, b, t){
 /* Période courante (dernière prière commencée) et fraction écoulée jusqu'à la suivante */
 function nxHeroPeriod(prayers, now){
   const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-  const mins = NX_PRAYERS.map(p=>prayers[p.key].h * 60 + prayers[p.key].m + prayers[p.key].day * 1440);
+  const mins = NX_PRAYERS.map(p=>{
+    const t = prayers[p.key];
+    // Instant absolu converti en minutes du jour local : juste même si les
+    // horaires sont affichés dans le fuseau d'une ville manuelle éloignée.
+    if(Number.isFinite(t.ts)){
+      const d = new Date(t.ts);
+      return d.getHours() * 60 + d.getMinutes() + (d.getDate() !== now.getDate() ? (t.ts > now.getTime() ? 1440 : -1440) : 0);
+    }
+    return t.h * 60 + t.m + t.day * 1440;
+  });
   const keys = ['isha', ...NX_PRAYERS.map(p=>p.key), 'fajr'];
   const timeline = [mins[5] - 1440, ...mins, mins[0] + 1440];
   for(let i=0;i<timeline.length-1;i++){
@@ -1361,6 +1408,23 @@ function nxTime12(str){
   const h = Number(m[1]);
   return `${h % 12 === 0 ? 12 : h % 12}:${m[2]} ${h < 12 ? 'ص' : 'م'}`;
 }
+/* Ligne de transparence GPS sous le nom de la ville (écran الصلاة) */
+function nxGpsStatusText(nx, now){
+  const lp = nx.lastPosition;
+  if(nx.mosque) return 'المواقيت حسب المسجد المختار، والقبلة من موقعك';
+  if(nx.gps && lp && lp.at){
+    const acc = Number.isFinite(lp.accuracy) ? 'دقة GPS: ±' + n(Math.round(lp.accuracy)) + ' م' : 'موقع GPS';
+    const when = new Date(lp.at);
+    const hh = String(when.getHours()).padStart(2,'0'), mm = String(when.getMinutes()).padStart(2,'0');
+    const ageH = ((now || new Date()).getTime() - lp.at) / 3600000;
+    let txt = acc + ' • حُدّد في ' + n(hh + ':' + mm);
+    if(Number.isFinite(lp.accuracy) && lp.accuracy > 100) txt += ' • دقة ضعيفة، حدّث الموقع في مكان مفتوح';
+    else if(ageH > 24) txt += ' • موقع قديم، يُفضّل تحديثه';
+    return txt;
+  }
+  if(!nx.gps && nx.tzName) return 'اختيار يدوي • الأوقات بتوقيت ' + nx.tzName;
+  return 'اختيار يدوي';
+}
 function nxRenderPrayers(prayers, now, bearing){
   const nx = state.nx;
   const next = nxNextPrayer(prayers, now);
@@ -1370,6 +1434,8 @@ function nxRenderPrayers(prayers, now, bearing){
   if(cityEl) cityEl.textContent = place.main;
   const sub = document.getElementById('nxCitySub');
   if(sub) sub.textContent = nx.mosque ? ('حسب المسجد • ' + m.label) : (m.source || m.label);
+  const gpsLine = document.getElementById('nxGpsLine');
+  if(gpsLine) gpsLine.textContent = nxGpsStatusText(nx, now);
   nxUpdateCompassUI(bearing);
   const dateGregEl = document.getElementById('nxPrayerDateGreg');
   if(dateGregEl) dateGregEl.textContent = nxGregString(now);
@@ -1415,38 +1481,136 @@ function nxToggleAlert(key){
   showToast(state.nx.alerts[key] ? `تم تفعيل تنبيه ${NX_PRAYERS.find(p=>p.key===key).name}` : 'تم إيقاف التنبيه');
 }
 /* ---------- الموقع التلقائي، الدولة، الطريقة، تصحيح الدقائق ---------- */
-const NX_LOCATION_MOVE_METERS = 10000; // إعادة الحساب عند تحرّك واضح ≥ 10 كم أو تغيّر الدولة
+const NX_LOCATION_MOVE_METERS = 1000; // إعادة الحساب عند تحرّك واضح ≥ 1 كم أو تغيّر الدولة
 let nxLocationWatchId = null;
 
-function nxApplyPosition(lat, lon, altitude, accuracy, fromGps){
+function nxDeviceTimeZone(){
+  try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){ return ''; }
+}
+function nxApplyPosition(lat, lon, altitude, accuracy, fromGps, opts){
   const nx = state.nx;
+  const o = opts || {};
   const code = nxCountryCode(lat, lon);
   const country = nxCountryName(code);
   const near = nxNearestKnownCity(lat, lon, 30);
   const oldMethod = nxEffectiveMethod(nx);
   const alt = Number.isFinite(altitude) ? altitude : null;
+  const cityName = fromGps
+    ? (o.cityName || (near ? near.name : 'موقعي الحالي'))
+    : (nx.cityName || country || 'موقعي الحالي');
   Object.assign(nx, {
-    lat, lon, tz: -new Date().getTimezoneOffset() / 60, elevation: alt,
+    lat, lon, elevation: alt,
     countryCode: code, countryName: country,
     cityKey: fromGps ? 'gps' : (near ? near.key : nx.cityKey),
-    cityName: fromGps ? (near ? near.name : 'موقعي الحالي') : (nx.cityName || country || 'موقعي الحالي'),
-    gps: !!fromGps,
-    lastPosition: {
+    cityName,
+    gps: !!fromGps
+  });
+  if(fromGps){
+    // Position de l'appareil : fuseau de l'appareil (DST automatique).
+    nx.tz = -new Date().getTimezoneOffset() / 60;
+    nx.tzName = nxDeviceTimeZone();
+    nx.lastPosition = {
       lat, lon, altitude: alt,
       accuracy: Number.isFinite(accuracy) ? Math.max(0, accuracy) : null,
       countryCode: code, countryName: country,
-      cityName: fromGps ? (near ? near.name : 'موقعي الحالي') : (nx.cityName || ''),
-      at: Date.now()
-    }
-  });
+      cityName,
+      at: o.at || Date.now()
+    };
+  }
+  // Ville manuelle : on garde son fuseau (tz/tzName posés par nxChooseCity)
+  // et on ne détruit pas la dernière position GPS connue.
   saveState(); nxRefresh();
   return { methodChanged: nxEffectiveMethod(nx) !== oldMethod, code, country };
+}
+/* ---------- v94 : détection GPS haute précision, multi-lectures ----------
+   watchPosition enableHighAccuracy, maximumAge:0 (jamais de cache navigateur),
+   on garde la lecture la plus précise, arrêt dès ±25 m (ou ±50 m après 6 s),
+   sinon meilleure lecture après 15 s. Le watch est toujours arrêté ensuite. */
+const NX_GPS_TARGET_ACCURACY = 25;
+const NX_GPS_EARLY_ACCURACY = 50;
+const NX_GPS_EARLY_MS = 6000;
+const NX_GPS_MAX_MS = 15000;
+let nxPreciseLocatePromise = null;
+function nxPreciseLocate(opts){
+  const o = opts || {};
+  if(nxPreciseLocatePromise) return nxPreciseLocatePromise;
+  const maxMs = Number.isFinite(o.maxMs) ? o.maxMs : NX_GPS_MAX_MS;
+  nxPreciseLocatePromise = new Promise(resolve=>{
+    if(!('geolocation' in navigator)){
+      nxPreciseLocatePromise = null;
+      resolve({ ok:false, error:{ code:0 } });
+      return;
+    }
+    let best = null, lastError = null, done = false, watchId = null;
+    const started = Date.now();
+    const finish = result=>{
+      if(done) return;
+      done = true;
+      clearTimeout(timer);
+      if(watchId !== null){ try{ navigator.geolocation.clearWatch(watchId); }catch(e){} }
+      nxPreciseLocatePromise = null;
+      resolve(result);
+    };
+    const timer = setTimeout(()=>{
+      if(best) finish({ ok:true, reading:best, timedOut:true });
+      else finish({ ok:false, error:lastError || { code:3 } });
+    }, maxMs);
+    try{
+      watchId = navigator.geolocation.watchPosition(pos=>{
+        const c = pos.coords || {};
+        const reading = {
+          lat:c.latitude, lon:c.longitude,
+          altitude:Number.isFinite(c.altitude) ? c.altitude : null,
+          accuracy:Number.isFinite(c.accuracy) ? c.accuracy : Infinity,
+          at:pos.timestamp || Date.now()
+        };
+        if(!Number.isFinite(reading.lat) || !Number.isFinite(reading.lon)) return;
+        if(!best || reading.accuracy < best.accuracy) best = reading;
+        if(typeof o.onProgress === 'function'){ try{ o.onProgress(best, reading); }catch(e){} }
+        const elapsed = Date.now() - started;
+        if(best.accuracy <= NX_GPS_TARGET_ACCURACY || (elapsed >= NX_GPS_EARLY_MS && best.accuracy <= NX_GPS_EARLY_ACCURACY)){
+          finish({ ok:true, reading:best });
+        }
+      }, err=>{
+        lastError = err;
+        if(err && err.code === 1) finish(best ? { ok:true, reading:best } : { ok:false, error:err });
+      }, { enableHighAccuracy:true, maximumAge:0, timeout:maxMs });
+    }catch(e){
+      finish({ ok:false, error:{ code:2 } });
+    }
+  });
+  return nxPreciseLocatePromise;
+}
+/* Reverse geocoding ponctuel (détection explicite uniquement) : Nominatim /
+   OpenStreetMap, sans clé, résultat mis en cache avec la position. La position
+   n'est envoyée nulle part d'autre, et jamais sans demande de l'utilisateur. */
+function nxParseReverseGeocode(data){
+  const a = (data && data.address) || {};
+  const city = a.city || a.town || a.village || a.municipality || a.county || '';
+  const area = a.suburb || a.neighbourhood || a.city_district || '';
+  const clean = v => (typeof v === 'string' ? v.trim().slice(0,60) : '');
+  const c = clean(city), ar = clean(area);
+  if(ar && c && ar !== c) return ar + '، ' + c;
+  return c || ar || '';
+}
+async function nxReverseGeocode(lat, lon){
+  try{
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(()=>{ try{ ctrl.abort(); }catch(e){} }, 6000) : null;
+    const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=ar&lat='
+      + encodeURIComponent(Number(lat).toFixed(5)) + '&lon=' + encodeURIComponent(Number(lon).toFixed(5));
+    const res = await fetch(url, ctrl ? { signal:ctrl.signal } : {});
+    if(timer) clearTimeout(timer);
+    if(!res.ok) return '';
+    return nxParseReverseGeocode(await res.json());
+  }catch(e){ return ''; }
 }
 function nxStartLocationWatch(){
   if(!('geolocation' in navigator) || nxLocationWatchId !== null) return;
   nxLocationWatchId = navigator.geolocation.watchPosition(pos=>{
     const { latitude, longitude, altitude, accuracy } = pos.coords;
     const nx = state.nx;
+    if(Number.isFinite(accuracy) && accuracy > 1000) return; // lecture trop floue : on garde la position précise
     const moved = nxDistanceMeters(nx.lat, nx.lon, latitude, longitude) >= NX_LOCATION_MOVE_METERS;
     const countryChanged = nxCountryCode(latitude, longitude) !== nx.countryCode;
     if(moved || countryChanged || !nx.lastPosition){
@@ -1454,7 +1618,7 @@ function nxStartLocationWatch(){
       if(res.methodChanged) showToast('الطريقة: ' + nxMethodDef(nx).label);
     }
   }, ()=>{ /* يُحتفظ بالموقع الأخير للعمل بدون إنترنت */ },
-  { enableHighAccuracy:false, maximumAge:300000, timeout:20000 });
+  { enableHighAccuracy:false, maximumAge:60000, timeout:20000 });
 }
 function nxMaybeStartLocationWatch(){
   if(state.nx.autoMethod === false) return;
@@ -1465,27 +1629,39 @@ function nxMaybeStartLocationWatch(){
     }).catch(()=>{});
   }
 }
-/* v49 : détection GPS automatique à l'entrée sur l'écran الصلاة */
+/* Détection automatique prudente : jamais de demande de permission à
+   l'ouverture (bouton « تحديث الموقع » pour ça). Si la permission est déjà
+   accordée et la position stockée vieille (> 6 h) ou floue (> 100 m),
+   redétection précise silencieuse ; sinon on garde la position connue. */
 let nxGeoAutoAsked = false;
 function nxAutoLocate(){
   if(!('geolocation' in navigator) || state.nx.autoMethod === false) return;
-  const ask = ()=>{ if(nxGeoAutoAsked) return; nxGeoAutoAsked = true; nxLocateSilent(); };
+  if(nxGeoAutoAsked) return;
+  nxGeoAutoAsked = true;
+  const silent = ()=>{ nxLocateSilent(); };
   if(navigator.permissions && typeof navigator.permissions.query === 'function'){
     navigator.permissions.query({name:'geolocation'}).then(res=>{
-      if(res.state === 'granted'){
-        if(state.nx.gps || !nxGeoAutoAsked){ nxGeoAutoAsked = true; nxLocateSilent(); }
-      } else if(res.state === 'prompt') ask();
-    }).catch(ask);
-  } else ask();
+      if(res.state === 'granted') silent();
+      // 'prompt' / 'denied' : on ne force rien, le bouton تحديث الموقع est là
+    }).catch(()=>{ if(state.nx.gps) silent(); });
+  } else if(state.nx.gps) silent();
 }
 function nxLocateSilent(){
   if(state.nx.autoMethod === false) return;
-  navigator.geolocation.getCurrentPosition(pos=>{
-    const { latitude, longitude, altitude, accuracy } = pos.coords;
-    nxApplyPosition(latitude, longitude, altitude, accuracy, true);
+  const lp = state.nx.lastPosition;
+  if(state.nx.gps && lp && lp.at && (Date.now() - lp.at) < 6 * 3600 * 1000
+     && (!Number.isFinite(lp.accuracy) || lp.accuracy <= 100)){
     nxStartLocationWatch();
-  }, ()=>{ /* refus ou indisponible : on garde la ville sélectionnée */ },
-  { enableHighAccuracy:true, timeout:15000, maximumAge:120000 });
+    return;
+  }
+  nxPreciseLocate({ maxMs:10000 }).then(res=>{
+    if(res.ok){
+      const r = res.reading;
+      nxApplyPosition(r.lat, r.lon, r.altitude, r.accuracy, true, { at:r.at });
+      nxStartLocationWatch();
+    }
+    // refus ou indisponible : on garde la dernière position / ville, affichée comme telle
+  });
 }
 function nxEnterPrayers(){
   if(!state.nx) return;
@@ -1499,7 +1675,7 @@ function nxOpenCity(){
   nxShowSheet('اختيار المدينة', `
     <button type="button" class="nx-btn-green" style="width:100%;margin-bottom:14px" onclick="nxDetectLocation()">
       <span class="ic ic-map-pin-kaaba ic-sm" aria-hidden="true"></span>
-      تحديد موقعي تلقائياً (GPS)
+      تحديث الموقع بدقة (GPS)
     </button>
     <div class="nx-field"><label>أو ابحث عن مدينة</label><input type="text" id="nxCitySearch" placeholder="اكتب اسم المدينة..." oninput="nxFilterCities()" /></div>
     <div id="nxCityList">${cities}</div>
@@ -1515,27 +1691,87 @@ function nxFilterCities(){
 function nxChooseCity(key){
   const c = NX_CITIES.find(x=>x.key===key);
   if(!c) return;
-  Object.assign(state.nx, { cityKey:c.key, cityName:c.name, gps:false, tz:c.tz });
+  Object.assign(state.nx, { cityKey:c.key, cityName:c.name, gps:false, tz:c.tz, tzName:c.tzName || '' });
   const res = nxApplyPosition(c.lat, c.lon, null, null, false);
   nxCloseSheet();
   showToast('تم ضبط المدينة: ' + c.name + ' • ' + (res.country || nxMethodDef(state.nx).label));
 }
-function nxDetectLocation(){
-  if(!('geolocation' in navigator)){ showToast('الموقع غير مدعوم في هذا المتصفح، اختر مدينة'); nxOpenCity(); return; }
-  showToast('جاري تحديد الموقع...');
-  navigator.geolocation.getCurrentPosition(pos=>{
-    const { latitude, longitude, altitude, accuracy } = pos.coords;
-    const res = nxApplyPosition(latitude, longitude, altitude, accuracy, true);
-    nxStartLocationWatch();
-    nxCloseSheet();
-    showToast('تم تحديد الموقع ✓ ' + (res.country || '') + ' • ' + nxMethodDef(state.nx).label);
-  }, err=>{
-    const msg = (err && err.code === 1)
-      ? 'تم رفض الموقع؛ يمكنك اختيار مدينة يدوياً'
-      : 'تعذر تحديد الموقع، اختر مدينة يدوياً';
-    showToast(msg);
-    nxOpenCity();
-  }, { enableHighAccuracy:true, timeout:12000, maximumAge:120000 });
+function nxGpsErrorHtml(err){
+  const code = err && err.code;
+  const lp = state.nx.lastPosition;
+  let head, help;
+  if(code === 1){
+    head = 'تم رفض إذن الموقع';
+    help = 'للسماح: إعدادات iPhone ← الخصوصية والأمن ← خدمات الموقع ← Safari (أو التطبيق) ← «أثناء الاستخدام»، وفعّل «الموقع الدقيق». ثم عد واضغط «تحديث الموقع».';
+  } else if(code === 3){
+    head = 'انتهت مهلة تحديد الموقع';
+    help = 'جرّب في مكان مفتوح بعيداً عن المباني العالية، وتأكد من تفعيل خدمات الموقع، ثم أعد المحاولة.';
+  } else {
+    head = 'تعذّر تحديد الموقع حالياً';
+    help = 'تأكد من تفعيل خدمات الموقع ومن وجود إشارة، وجرّب في مكان مفتوح ثم أعد المحاولة.';
+  }
+  let fallback = '';
+  if(lp && lp.at){
+    const when = new Date(lp.at);
+    fallback = '<br><br>آخر موقع معروف: ' + nxEsc(lp.cityName || 'موقعي الحالي')
+      + ' — حُدّد في ' + n(nxGregString(when)) + ' ' + n(String(when.getHours()).padStart(2,'0') + ':' + String(when.getMinutes()).padStart(2,'0'))
+      + (Number.isFinite(lp.accuracy) ? ' (دقة ±' + n(Math.round(lp.accuracy)) + ' م)' : '')
+      + '. المواقيت الحالية محسوبة على هذا الموقع.';
+  } else {
+    fallback = '<br><br>المواقيت الحالية محسوبة على المدينة المختارة يدوياً: ' + nxEsc(state.nx.cityName || '') + '.';
+  }
+  return '<div class="nx-source-box" role="alert"><strong>' + head + '</strong><br>' + help + fallback + '</div>'
+    + '<button type="button" class="nx-btn-green" style="width:100%;margin-top:12px" onclick="nxDetectLocation()">إعادة المحاولة</button>'
+    + '<button type="button" class="nx-btn-ghost" style="width:100%;margin-top:8px" onclick="nxOpenCity()">اختيار مدينة يدوياً</button>';
+}
+async function nxDetectLocation(){
+  if(!('geolocation' in navigator)){
+    nxShowSheet('تحديد الموقع بدقة', nxGpsErrorHtml({ code:0 }), nxOpenSettings);
+    return;
+  }
+  nxShowSheet('تحديد الموقع بدقة', `
+    <div class="nx-source-box" id="nxGpsStatus" role="status" aria-live="polite">جارٍ تحديد الموقع بدقة…</div>
+    <p class="nx-muted" style="margin-top:10px;line-height:1.9">نأخذ عدة قراءات GPS ونحتفظ بالأدقّ. ابقَ في مكان مفتوح إن أمكن، فقد يستغرق ذلك بضع ثوانٍ.</p>
+  `, nxOpenSettings);
+  const res = await nxPreciseLocate({ onProgress:(best)=>{
+    const el = document.getElementById('nxGpsStatus');
+    if(el && best) el.textContent = 'جارٍ تحديد الموقع بدقة… الدقة الحالية: ±' + n(Math.round(best.accuracy)) + ' م';
+  }});
+  if(!res.ok){
+    nxShowSheet('تحديد الموقع بدقة', nxGpsErrorHtml(res.error), nxOpenSettings);
+    return;
+  }
+  const r = res.reading;
+  const applied = nxApplyPosition(r.lat, r.lon, r.altitude, r.accuracy, true, { at:r.at });
+  nxStartLocationWatch();
+  const statusEl = document.getElementById('nxGpsStatus');
+  if(statusEl) statusEl.textContent = 'تم تحديد الموقع بدقة ±' + n(Math.round(r.accuracy)) + ' م، جارٍ التعرف على المدينة…';
+  const place = await nxReverseGeocode(r.lat, r.lon);
+  if(place){
+    state.nx.cityName = place;
+    if(state.nx.lastPosition) state.nx.lastPosition.cityName = place;
+    saveState(); nxRefresh();
+  }
+  const nx = state.nx;
+  const when = new Date(r.at);
+  const weak = r.accuracy > 100;
+  nxShowSheet('تم تحديد الموقع', `
+    <div class="nx-source-box" role="status">
+      <strong>${nxEsc(nx.cityName)}</strong>${applied.country ? ' — ' + nxEsc(applied.country) : ''}<br>
+      دقة GPS: ±${n(Math.round(r.accuracy))} م • حُدّد في ${n(String(when.getHours()).padStart(2,'0') + ':' + String(when.getMinutes()).padStart(2,'0'))}<br>
+      <span class="nx-muted" dir="ltr" style="unicode-bidi:isolate">${n(r.lat.toFixed(4))}, ${n(r.lon.toFixed(4))}</span>
+      • الطريقة: ${nxEsc(nxMethodDef(nx).label)}
+      ${weak ? '<br><strong>الدقة ضعيفة</strong> — المواقيت تقريبية. اخرج إلى مكان مفتوح واضغط «تحديث الموقع» من جديد لدقة أفضل.' : ''}
+    </div>
+    <button type="button" class="nx-btn-green" style="width:100%;margin-top:12px" onclick="nxCloseSheet()">تم</button>
+    <p class="nx-source-box">يُحفظ موقعك على جهازك فقط. عند الضغط على «تحديث الموقع» فقط تُرسل الإحداثيات مرة واحدة إلى OpenStreetMap (Nominatim) لمعرفة اسم المدينة، ولا تُرسل إلى أي جهة أخرى.</p>
+  `, nxOpenSettings);
+  showToast('تم تحديد الموقع ✓ ±' + n(Math.round(r.accuracy)) + ' م • ' + nxMethodDef(nx).label);
+}
+function nxSetAsr(mode){
+  state.nx.asr = mode === 'hanafi' ? 'hanafi' : 'standard';
+  saveState(); nxRefresh(); nxOpenSettings();
+  showToast(state.nx.asr === 'hanafi' ? 'العصر: المذهب الحنفي' : 'العصر: الجمهور (الشافعي)');
 }
 function nxSetAutoMethod(enabled){
   state.nx.autoMethod = !!enabled;
@@ -1622,19 +1858,8 @@ async function nxFetchOverpass(lat, lon, radius){
 }
 const nxMosqueState = { status:'idle', items:[], center:null, at:0 };
 function nxCurrentPositionQuick(timeout){
-  return new Promise(resolve=>{
-    if(!('geolocation' in navigator)) return resolve(null);
-    let done = false;
-    const finish = v => { if(!done){ done = true; resolve(v); } };
-    const timer = setTimeout(()=>finish(null), timeout + 800);
-    try{
-      navigator.geolocation.getCurrentPosition(pos=>{
-        clearTimeout(timer);
-        finish({ lat: pos.coords.latitude, lon: pos.coords.longitude });
-      }, ()=>{ clearTimeout(timer); finish(null); },
-      { enableHighAccuracy:false, timeout: timeout, maximumAge: 60000 });
-    }catch(error){ clearTimeout(timer); finish(null); }
-  });
+  return nxPreciseLocate({ maxMs: timeout || 8000 }).then(res=>
+    res.ok ? { lat:res.reading.lat, lon:res.reading.lon } : null);
 }
 function nxMosqueFallbackCenter(){
   const nx = state.nx;
@@ -1777,6 +2002,7 @@ function nxOpenSettings(){
   nxShowSheet('إعدادات المواقيت', `
     <div class="nx-source-box" style="margin-bottom:12px">
       <strong>الموقع:</strong> ${place.main}${place.country && place.main !== place.country ? ' — ' + place.country : ''}${place.code ? ' (' + place.code + ')' : ''}<br>
+      <span class="nx-muted">${nxGpsStatusText(nx, new Date())}</span><br>
       <strong>الطريقة المستخدمة:</strong> ${m.label}<br>
       <span class="nx-muted">${m.source}</span>
     </div>
@@ -1786,18 +2012,24 @@ function nxOpenSettings(){
     </div>
     <button type="button" class="nx-btn-green" style="width:100%;margin-bottom:8px" onclick="nxDetectLocation()">
       <span class="ic ic-map-pin-kaaba ic-sm" aria-hidden="true"></span>
-      تحديد موقعي تلقائياً (GPS)
+      تحديث الموقع بدقة (GPS)
     </button>
     <button type="button" class="nx-btn-ghost" style="width:100%;margin-bottom:8px" onclick="nxOpenMosques()">اختيار المسجد (المساجد القريبة منك)</button>
     <button type="button" class="nx-btn-ghost" style="width:100%;margin-bottom:14px" onclick="nxOpenCity()">اختيار مدينة (عند رفض الموقع)</button>
     ${auto ? '' : `<div class="nx-field" style="margin-bottom:14px"><label>طريقة الحساب</label>${methods}</div>`}
+    <div class="nx-field" style="margin-bottom:14px"><label>وقت العصر (المذهب)</label>
+      <div class="nx-mode-row two">
+        <button type="button" class="nx-list-btn ${nx.asr!=='hanafi'?'active':''}" onclick="nxSetAsr('standard')" aria-pressed="${nx.asr!=='hanafi'}">الجمهور (الشافعي)</button>
+        <button type="button" class="nx-list-btn ${nx.asr==='hanafi'?'active':''}" onclick="nxSetAsr('hanafi')" aria-pressed="${nx.asr==='hanafi'}">الحنفي</button>
+      </div>
+    </div>
     <div class="nx-field" style="margin-bottom:10px"><label>الإقامة: دقائق بعد الأذان لكل صلاة</label>${iqamaRows}
       <button type="button" class="nx-btn-ghost" style="width:100%;margin-top:8px" onclick="nxResetIqama()">إعادة الإقامة إلى الصفر</button>
     </div>
     <div class="nx-field" style="margin-bottom:10px"><label>تصحيح الدقائق لكل صلاة</label>${adjustRows}
       <button type="button" class="nx-btn-ghost" style="width:100%;margin-top:8px" onclick="nxResetAdjustments()">إعادة التصحيح إلى الصفر</button>
     </div>
-    <p class="nx-source-box">تُحسب المواقيت محلياً بدون إنترنت بمكتبة adhan، والدولة من الإحداثيات بمكتبة @rapideditor/country-coder. تُعرض الأوقات حسب توقيت الجهاز بما فيه التوقيت الصيفي، وتُحفظ آخر إحداثيات للعمل بدون إنترنت.</p>
+    <p class="nx-source-box">تُحسب المواقيت محلياً بدون إنترنت بمكتبة adhan، والدولة من الإحداثيات بمكتبة @rapideditor/country-coder. موقع GPS يُقاس بعدة قراءات عالية الدقة وتُعرض دقته بالمتر؛ الأوقات حسب توقيت الجهاز (ومدينة يدوية في بلد آخر تُعرض بتوقيتها). يُحفظ الموقع على جهازك فقط، ولا يُرسل إلا مرة واحدة إلى OpenStreetMap عند ضغط «تحديث الموقع» لمعرفة اسم المدينة.</p>
   `);
 }
 let nxCompassRaf = 0;
@@ -1963,7 +2195,7 @@ const NX_INFO = {
   lang: { title:'اللغة', body:'واجهة التطبيق باللغة العربية (RTL). نصوص القرآن والأذكار والأدعية محفوظة بلغتها الأصلية مع ذكر المصدر.' },
   help: { title:'المساعدة', body:'من الرئيسية يمكنك الوصول إلى المواقيت والقبلة والمصحف والأذكار. من تبويب «وردي» تتابع خطة الحفظ والمراجعة. من «القائمة» تجد الإعدادات والنسخ الاحتياطي والمساعدة.\n\nلضبط المواقيت: اضغط على اسم المدينة في شاشة الصلاة لاختيار مدينة أو تفعيل GPS، واضغط على اسم الطريقة لتغيير مرجع الحساب.' },
   terms: { title:'الشروط', body:'التطبيق للاستخدام الشخصي في متابعة تلاوة القرآن الكريم وحفظه والعبادات. المراجع القرآنية والحديثية مذكورة بجانب كل نص. لا يقدّم التطبيق فتوى أو حكماً شرعياً.' },
-  privacy: { title:'سياسة الخصوصية', body:'بيانات التقدم والمدينة والإعدادات والصورة الشخصية تُخزّن محلياً على جهازك (localStorage) فقط. لا يُرسل أي بيانات شخصية إلى خوادم خارجية. يُستخدم الموقع الجغرافي فقط عند موافقتك لحساب المواقيت والقبلة.' }
+  privacy: { title:'سياسة الخصوصية', body:'بيانات التقدم والمدينة والإعدادات والصورة الشخصية تُخزّن محلياً على جهازك (localStorage) فقط. لا يُرسل أي بيانات شخصية إلى خوادم خارجية. يُستخدم الموقع الجغرافي فقط عند موافقتك لحساب المواقيت والقبلة، ويُحفظ على جهازك فقط؛ وعند ضغط «تحديث الموقع» فقط تُرسل الإحداثيات مرة واحدة إلى OpenStreetMap (Nominatim) لمعرفة اسم المدينة.' }
 };
 function nxOpenInfo(key){
   const info = NX_INFO[key];
@@ -1978,7 +2210,7 @@ function nxLogout(){
 }
 function nxClearProfile(){
   state.nx.avatar=''; state.nx.gps=false; state.nx.cityKey='alger'; state.nx.cityName='الجزائر';
-  state.nx.lat=36.7538; state.nx.lon=3.0588; state.nx.tz=1; state.nx.elevation=null;
+  state.nx.lat=36.7538; state.nx.lon=3.0588; state.nx.tz=1; state.nx.tzName='Africa/Algiers'; state.nx.elevation=null; state.nx.lastPosition=null;
   saveState(); nxCloseSheet(); nxRefresh(); showToast('تم مسح بيانات الملف الشخصي');
 }
 
@@ -2350,7 +2582,7 @@ function nxBuildNativeSchedule(now, days){
     now: now || new Date(),
     days: days || 8,
     prayers: NX_PRAYERS,
-    calcDay: (day)=> nxCalcPrayers(day, nx),
+    calcDay: (day)=> nxCalcPrayers(day, nx, { calendarDate:true }),
     enabled: (key)=> !!nx.alerts[key],
     mode: (key)=> nx.modes[key] || 'silent',
     track: (key)=> nxPrayerAdhan(key)
@@ -2519,9 +2751,11 @@ function nxCheckPrayerAlerts(){
   for(const p of NX_PRAYERS){
     if(!nx.alerts[p.key]) continue;
     const t = prayers[p.key];
-    const tMin = t.h * 60 + t.m + (t.day || 0) * 1440;
+    const due = Number.isFinite(t.ts)
+      ? (now.getTime() >= t.ts && now.getTime() <= t.ts + 2 * 60000)
+      : (nowMin >= t.h * 60 + t.m + (t.day || 0) * 1440 && nowMin <= t.h * 60 + t.m + (t.day || 0) * 1440 + 2);
     const key = today + ':' + p.key;
-    if(nx.fired[key] || nowMin < tMin || nowMin > tMin + 2) continue;
+    if(nx.fired[key] || !due) continue;
     nx.fired[key] = true;
     if(Object.keys(nx.fired).length > 40) nx.fired = { [key]: true };
     saveState();

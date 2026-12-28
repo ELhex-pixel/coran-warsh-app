@@ -194,8 +194,10 @@
         if(!p || !p.key || !enabled(p.key)) continue;
         const t = times[p.key];
         if(!t || !Number.isFinite(t.h) || !Number.isFinite(t.m)) continue;
-        const when = new Date(day.getFullYear(), day.getMonth(), day.getDate() + (t.day || 0), t.h, t.m, 0, 0);
-        const at = when.getTime();
+        // Instant absolu si fourni (fuseau d'une ville manuelle éloignée)
+        const at = Number.isFinite(t.ts)
+          ? t.ts
+          : new Date(day.getFullYear(), day.getMonth(), day.getDate() + (t.day || 0), t.h, t.m, 0, 0).getTime();
         if(at <= now) continue;
         const rawTrack = Math.floor(Number(track(p.key)) || 0);
         items.push({

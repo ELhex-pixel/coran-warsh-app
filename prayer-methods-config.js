@@ -79,9 +79,11 @@ window.PRAYER_METHODS_CONFIG = (function (adhan) {
       ? adhan.CalculationMethod[def.factory]()
       : new adhan.CalculationParameters(k, def.angles[0], def.angles[1]);
     if (!p.maghribAngle) p.maghribAngle = MAGHRIB_ANGLE;
-    const coords = new adhan.Coordinates(o.lat || 0, o.lon || 0);
-    // Hautes latitudes : règle recommandée par adhan + résolution du cercle polaire
-    p.highLatitudeRule = adhan.HighLatitudeRule.recommended(coords);
+    // Hautes latitudes : règle de l'angle crépusculaire (portion de nuit = angle/60),
+    // alignée sur AlAdhan/UOIF. La règle « recommandée » d'adhan (septième de la nuit
+    // au-delà de 48°) décalait Fajr/Isha d'été à Paris de ~27 min (vérifié v94 :
+    // Paris 21/06/2026 UOIF 04:13/23:32 en TwilightAngle, comme AlAdhan méthode 12).
+    p.highLatitudeRule = adhan.HighLatitudeRule.TwilightAngle;
     p.polarCircleResolution = adhan.PolarCircleResolution.AqrabBalad;
     p.rounding = adhan.Rounding.Nearest;
     p.madhab = o.asr === 'hanafi' ? adhan.Madhab.Hanafi : adhan.Madhab.Shafi;
