@@ -1,0 +1,883 @@
+{
+ "version": 1,
+ "sources": {
+  "seen": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB/blob/main/ar.json",
+  "rn0x": "https://github.com/rn0x/Adhkar-json/blob/main/adhkar.json",
+  "continuous": "https://github.com/samirkhalifaa77/mushaf/releases/tag/audio-v1",
+  "ruqya": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+ },
+ "items": {
+  "m-75": {
+   "url": "https://www.hisnmuslim.com/audio/ar/75.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-76": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/76.mp3",
+   "score": 0.9985,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/morning"
+  },
+  "m-77": {
+   "url": "https://www.hisnmuslim.com/audio/ar/77.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-78": {
+   "url": "https://www.hisnmuslim.com/audio/ar/78.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-79": {
+   "url": "https://www.hisnmuslim.com/audio/ar/79.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-80": {
+   "url": "https://www.hisnmuslim.com/audio/ar/80.mp3",
+   "score": 0.9609,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-81": {
+   "url": "https://www.hisnmuslim.com/audio/ar/81.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-82": {
+   "url": "https://www.hisnmuslim.com/audio/ar/82.mp3",
+   "score": 0.9669,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-83": {
+   "url": "https://www.hisnmuslim.com/audio/ar/83.mp3",
+   "score": 0.9231,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-84": {
+   "url": "https://www.hisnmuslim.com/audio/ar/84.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-85": {
+   "url": "https://www.hisnmuslim.com/audio/ar/85.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-86": {
+   "url": "https://www.hisnmuslim.com/audio/ar/86.mp3",
+   "score": 0.9359,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-87": {
+   "url": "https://www.hisnmuslim.com/audio/ar/87.mp3",
+   "score": 0.8955,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-88": {
+   "url": "https://www.hisnmuslim.com/audio/ar/88.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-89": {
+   "url": "https://www.hisnmuslim.com/audio/ar/89.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-90": {
+   "url": "https://www.hisnmuslim.com/audio/ar/90.mp3",
+   "score": 0.9854,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-91": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/91.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/morning"
+  },
+  "m-92": {
+   "url": "https://www.hisnmuslim.com/audio/ar/92.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-93": {
+   "url": "https://www.hisnmuslim.com/audio/ar/93.mp3",
+   "score": 0.8861,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-94": {
+   "url": "https://www.hisnmuslim.com/audio/ar/94.mp3",
+   "score": 0.8613,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-95": {
+   "url": "https://www.hisnmuslim.com/audio/ar/95.mp3",
+   "score": 0.9174,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "m-98": {
+   "url": "https://www.hisnmuslim.com/audio/ar/98.mp3",
+   "score": 0.8615,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/morning"
+  },
+  "e-75": {
+   "url": "https://www.hisnmuslim.com/audio/ar/75.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-76": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/76.mp3",
+   "score": 0.9985,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/evening"
+  },
+  "e-77": {
+   "url": "https://www.hisnmuslim.com/audio/ar/77.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-78": {
+   "url": "https://www.hisnmuslim.com/audio/ar/78.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-79": {
+   "url": "https://www.hisnmuslim.com/audio/ar/79.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-80": {
+   "url": "https://www.hisnmuslim.com/audio/ar/80.mp3",
+   "score": 0.9609,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-81": {
+   "url": "https://www.hisnmuslim.com/audio/ar/81.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-82": {
+   "url": "https://www.hisnmuslim.com/audio/ar/82.mp3",
+   "score": 0.9669,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-83": {
+   "url": "https://www.hisnmuslim.com/audio/ar/83.mp3",
+   "score": 0.9231,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-84": {
+   "url": "https://www.hisnmuslim.com/audio/ar/84.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-85": {
+   "url": "https://www.hisnmuslim.com/audio/ar/85.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-86": {
+   "url": "https://www.hisnmuslim.com/audio/ar/86.mp3",
+   "score": 0.9359,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-87": {
+   "url": "https://www.hisnmuslim.com/audio/ar/87.mp3",
+   "score": 0.8955,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-88": {
+   "url": "https://www.hisnmuslim.com/audio/ar/88.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-89": {
+   "url": "https://www.hisnmuslim.com/audio/ar/89.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-90": {
+   "url": "https://www.hisnmuslim.com/audio/ar/90.mp3",
+   "score": 0.9854,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-91": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/91.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/evening"
+  },
+  "e-92": {
+   "url": "https://www.hisnmuslim.com/audio/ar/92.mp3",
+   "score": 1.0,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "e-97": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/97.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/evening"
+  },
+  "e-98": {
+   "url": "https://www.hisnmuslim.com/audio/ar/98.mp3",
+   "score": 0.8615,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/evening"
+  },
+  "g-5": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/5.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-6": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/6.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-7": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/7.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-9": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/9.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-10": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/10.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-11": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/11.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-12": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/12.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-13": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/13.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-14": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/14.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-15": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/15.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-16": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/16.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-17": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/17.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-18": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/18.mp3",
+   "score": 0.8525,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-19": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/19.mp3",
+   "score": 0.8697,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-20": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/20.mp3",
+   "score": 0.9149,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-21": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/21.mp3",
+   "score": 0.8857,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-65": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/65.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-66": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/66.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-67": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/67.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-68": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/68.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-96": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/96.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-99": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/99.mp3",
+   "score": 0.9989,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-100": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/100.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-101": {
+   "url": "https://www.hisnmuslim.com/audio/ar/101.mp3",
+   "score": 0.9534,
+   "source": "https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB",
+   "sourceLabel": "Morning-And-Evening-Adhkar-DB",
+   "group": "adhkar/general"
+  },
+  "g-102": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/102.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-103": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/103.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-104": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/104.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-105": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/105.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-106": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/106.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-107": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/107.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-108": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/108.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-109": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/109.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-110": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/110.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-111": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/111.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-112": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/112.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "g-196": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/196.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "adhkar/general"
+  },
+  "d-120": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/120.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "dua"
+  },
+  "d-121": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/121.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "dua"
+  },
+  "d-122": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/122.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "dua"
+  },
+  "d-136": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/136.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "dua"
+  },
+  "d-138": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/138.mp3",
+   "score": 0.9804,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "dua"
+  },
+  "d-207": {
+   "url": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/207.mp3",
+   "score": 1.0,
+   "source": "https://github.com/rn0x/Adhkar-json",
+   "sourceLabel": "Adhkar-json (حمد الدريهم)",
+   "group": "dua"
+  }
+ },
+ "continuous": [
+  {
+   "id": "adhkar-masaa",
+   "title": "أذكار المساء — فارس عباد",
+   "url": "https://github.com/samirkhalifaa77/mushaf/releases/download/audio-v1/adhkar-masaa.mp3",
+   "size": 12902008,
+   "source": "https://github.com/samirkhalifaa77/mushaf/releases/tag/audio-v1"
+  },
+  {
+   "id": "adhkar-sabah",
+   "title": "أذكار الصباح — فارس عباد",
+   "url": "https://github.com/samirkhalifaa77/mushaf/releases/download/audio-v1/adhkar-sabah.mp3",
+   "size": 12927718,
+   "source": "https://github.com/samirkhalifaa77/mushaf/releases/tag/audio-v1"
+  }
+ ],
+ "ruqya": [
+  {
+   "title": "ايات فك السحر",
+   "sha256": "2612d1d1eda7db6aff50c4957dfd6b4807977e7d14ab37d789d78e93bebbd3c1",
+   "size": 29157674,
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1740001.mp3",
+   "file": "ruqyah-1740001.mp3",
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+  },
+  {
+   "title": "ايات العين و الحسد",
+   "sha256": "f7760dee361bf4449a0d0bd96ba381127c9431cebcf3424acb06df1070dedb0d",
+   "size": 28511418,
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1740002.mp3",
+   "file": "ruqyah-1740002.mp3",
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+  },
+  {
+   "title": "ايات العلم و الحكمه",
+   "sha256": "7e9cb8d317b7b0544796e0ef89bf45a13ae6e83dfd261ea4dc846ee7b3c45130",
+   "size": 28537678,
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1830001.mp3",
+   "file": "ruqyah-1830001.mp3",
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+  },
+  {
+   "title": "canser (12)",
+   "sha256": "bfd396cc1d915e9664dd672f4006a21448ee4a5421ceb983ca94cdf917788a0b",
+   "size": 30040229,
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1860001.mp3",
+   "file": "ruqyah-1860001.mp3",
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+  },
+  {
+   "title": "صلاح الهاشم",
+   "sha256": "86568c02aaf43d7659e0450e5e818ae114a3fc3db4c5c8f3766ca39c3a6a6613",
+   "size": 96858697,
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1890001.mp3",
+   "file": "ruqyah-1890001.mp3",
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+  },
+  {
+   "title": "فارس عباد",
+   "sha256": "6982a1571bfe5ae94003a48f89d0724317eaa1ef592ae200b34e82474aa713bd",
+   "size": 61264457,
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1920001.mp3",
+   "file": "ruqyah-1920001.mp3",
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+  },
+  {
+   "title": "الشيخ سعد الغامدي 1442",
+   "sha256": "71248ae84657c43dc023229201f8fbf8579ecbbca7dd867ce22ea62162d1b256",
+   "size": 42848758,
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1950001.mp3",
+   "file": "ruqyah-1950001.mp3",
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+  },
+  {
+   "title": "أحمد بن عبدالعزيز النفيس",
+   "sha256": "94d3d37ced1408092f009bf466e113f29042d2e41a648edba54ac6b6b7cf24db",
+   "size": 57767393,
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-1980001.mp3",
+   "file": "ruqyah-1980001.mp3",
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+  },
+  {
+   "title": "رقية فارس عباد",
+   "sha256": "b7dc74cb3e801e768dbdf4ffad042dedd630fd71715870272e50a00461a2071e",
+   "size": 29720178,
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-2010004.mp3",
+   "file": "ruqyah-2010004.mp3",
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+  },
+  {
+   "title": "رقية ناصر القطامي",
+   "sha256": "55cfb62d726455e6d577e51d5623445f2d2d7deddfb63ae054fe379429b75875",
+   "size": 36920807,
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-2040001.mp3",
+   "file": "ruqyah-2040001.mp3",
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+  },
+  {
+   "title": "رقية ياسر الدوسري",
+   "sha256": "419906470bd0cbbf0925a892797f81ed8ee76d7faafd29cd2bcd7307fee16969",
+   "size": 29119487,
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-2040003.mp3",
+   "file": "ruqyah-2040003.mp3",
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+  },
+  {
+   "title": "عبد العزيز الزهراني",
+   "sha256": "05e44664952d779eb7b55680a1b4d030a88b0f7fa375084e1d656e3a5480b9ca",
+   "size": 38004359,
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-2070001.m4a",
+   "file": "ruqyah-2070001.m4a",
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+  },
+  {
+   "title": "عبد البديع غيلان",
+   "sha256": "ee8598bf9e5bfd433e7d7c71fe7eb46573e499ffeb0ed343b591ecc3fabdf232",
+   "size": 30496082,
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-2100001.m4a",
+   "file": "ruqyah-2100001.m4a",
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+  },
+  {
+   "title": "هشام المقدشي",
+   "sha256": "e6d40c9bf4e639b2e0eeb5530622cf8ed07f1830951fffa3e9e1975300e5e6e2",
+   "size": 32138609,
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-2100002.m4a",
+   "file": "ruqyah-2100002.m4a",
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+  },
+  {
+   "title": "محمد البخيت",
+   "sha256": "48d90ba908c77593c52bb03425c39a57712f3ddb2be2f6003dad9d57654a9ec7",
+   "size": 40864139,
+   "url": "https://github.com/Abduallahali12/tilawat-audio/releases/download/ruqyah-backup-20261217/ruqyah-2130001.m4a",
+   "file": "ruqyah-2130001.m4a",
+   "source": "https://github.com/Abduallahali12/tilawat-audio/releases/tag/ruqyah-backup-20261217"
+  }
+ ],
+ "missing": [
+  {
+   "id": "r-735-5403",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "r-735-5404",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "r-735-5405",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "r-735-5406",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "r-735-5407",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "r-735-5408",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "r-735-5409",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "r-735-5410",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "r-735-5411",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "r-1727-2185",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "r-1727-2186",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "r-1727-2191-47",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "r-1727-2191-49",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "r-1727-2194",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "r-1727-2203-67",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "r-1727-2203-68",
+   "view": "ruqya",
+   "group": "ruqya",
+   "reason": "release contains full recitations only; no per-text audio mapping"
+  },
+  {
+   "id": "g-195",
+   "view": "adhkar",
+   "group": "adhkar/general",
+   "reason": "no verified text+number match in upstream sources"
+  },
+  {
+   "id": "d-74",
+   "view": "dua",
+   "group": "dua",
+   "reason": "no verified text+number match in upstream sources"
+  },
+  {
+   "id": "d-2-201",
+   "view": "dua",
+   "group": "dua",
+   "reason": "no verified text+number match in upstream sources"
+  },
+  {
+   "id": "d-20-114",
+   "view": "dua",
+   "group": "dua",
+   "reason": "no verified text+number match in upstream sources"
+  },
+  {
+   "id": "d-20-25-28",
+   "view": "dua",
+   "group": "dua",
+   "reason": "no verified text+number match in upstream sources"
+  },
+  {
+   "id": "d-14-40",
+   "view": "dua",
+   "group": "dua",
+   "reason": "no verified text+number match in upstream sources"
+  },
+  {
+   "id": "d-3-147",
+   "view": "dua",
+   "group": "dua",
+   "reason": "no verified text+number match in upstream sources"
+  },
+  {
+   "id": "d-3-8",
+   "view": "dua",
+   "group": "dua",
+   "reason": "no verified text+number match in upstream sources"
+  }
+ ]
+}

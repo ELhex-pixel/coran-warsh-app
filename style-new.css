@@ -707,6 +707,42 @@ body.nx #prayers .nx-card{background:rgba(255,255,255,.92)}
 }
 .nx-dua-actions button.fav{color:var(--ngold);border-color:#EAD9B8;background:var(--ngold-soft)}
 .nx-dua-actions button svg{width:15px;height:15px}
+.nx-dua-actions .nx-audio-btn{border-color:var(--ngreen);color:var(--ngreen);background:var(--ngreen-soft)}
+.nx-dua-actions .nx-audio-btn.playing{background:var(--ngreen);color:#fff;border-color:var(--ngreen)}
+.nx-dua-actions .nx-audio-missing{display:inline-flex;align-items:center;gap:5px;color:var(--nmuted);font-size:11.5px;padding:7px 4px}
+.nx-dua-actions .nx-audio-missing .ic{width:14px;height:14px}
+.nx-audio-status{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  background:var(--ngreen-soft);border:1px solid var(--nline);border-radius:12px;
+  padding:8px 12px;margin-bottom:12px;font-size:12px;color:var(--ngreen-deep);
+}
+.nx-audio-status span{display:inline-flex;align-items:center;gap:6px}
+.nx-audio-status .ic{width:15px;height:15px}
+.nx-audio-status button{
+  border:1px solid var(--ngreen);background:#fff;color:var(--ngreen);
+  border-radius:999px;padding:5px 10px;font-family:var(--nfont);font-size:11.5px;cursor:pointer;
+}
+.nx-audio-block{
+  background:var(--ncard);border:1px solid var(--nline);border-radius:18px;
+  padding:14px 16px;margin-bottom:14px;
+}
+.nx-audio-block-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.nx-audio-block-head h3{margin:0;font-size:15px;color:var(--ngreen-deep)}
+.nx-audio-hint{font-size:11.5px;line-height:1.75;color:var(--nmuted);margin:6px 0 12px}
+.nx-audio-playlist{display:flex;flex-direction:column;gap:8px}
+.nx-audio-row{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:start;
+  border:1px solid var(--nline);background:#FAFBFB;border-radius:12px;
+  padding:10px 12px;min-height:48px;cursor:pointer;font-family:var(--nfont);color:var(--nink);
+}
+.nx-audio-row.playing{background:var(--ngreen-soft);border-color:var(--ngreen)}
+.nx-audio-row .nx-audio-ic{display:inline-flex;width:20px;height:20px;flex:0 0 20px;color:var(--ngreen)}
+.nx-audio-row .nx-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nx-audio-row-copy{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.nx-audio-row-copy strong{font-size:13.5px;font-weight:600;color:var(--nink);line-height:1.5}
+.nx-audio-row-copy small{font-size:11px;color:var(--nmuted)}
+.nx-audio-row .nx-audio-lbl{font-size:12px;color:var(--ngreen);font-weight:600;flex:0 0 auto}
+.nx-audio-miss-list{margin:8px 0 12px;padding-start:20px;font-size:12.5px;line-height:1.9;color:var(--nink)}
 .nx-tasbih-counter{
   text-align:center;padding:26px 16px;
   background:linear-gradient(155deg,#0F5132,#1A7658);
@@ -755,6 +791,12 @@ body.nx.dark .nx-live-icon{background:#3C3023;color:#E3BF76}
 body.nx.dark .nx-live-status{background:#2C2E2E;color:#C8C2B8}
 body.nx.dark .nx-dua-extra{background:#24302C}
 body.nx.dark .nx-dua-extra p{color:#DFDDD5}
+body.nx.dark .nx-audio-status,body.nx.dark .nx-audio-block,body.nx.dark .nx-audio-row{background:#24302C;border-color:#3B4A44}
+body.nx.dark .nx-audio-status,body.nx.dark .nx-audio-block-head h3,body.nx.dark .nx-audio-row .nx-audio-lbl{color:#E3BF76}
+body.nx.dark .nx-audio-status button{background:#1C2522;color:#E3BF76;border-color:#C3924D}
+body.nx.dark .nx-audio-row.playing{background:#1D3A30;border-color:#42A878}
+body.nx.dark .nx-dua-actions .nx-audio-btn{border-color:#C3924D;color:#E3BF76;background:#3C3023}
+body.nx.dark .nx-dua-actions .nx-audio-btn.playing{background:#C3924D;color:#1C1710}
 body.nx.dark .nx-dua-cat,body.nx.dark .nx-dua-extra-label{color:#7BD3AD}
 body.nx.dark .nx-rose-cardinal{fill:#C4B39A}
 body.nx.dark .nx-rose-cardinal.major{fill:#E3BF76}
