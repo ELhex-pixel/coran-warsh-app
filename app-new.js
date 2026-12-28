@@ -125,96 +125,81 @@ const NX_CITIES = [
   { key:'montreal',   name:'مونتريال',       lat:45.5017, lon:-73.5673,tz:-5 }
 ];
 
-/* ---------- Sources vérifiées via Dalail : Coran et hadiths, avec lien « المصدر » ---------- */
-/* الأذكار : الصباح والمساء (مدمجة مع بقية الأذكار في تبويب واحد) */
-const NX_ADHKAR_CORE = [
-  { cat:'صباح', text:'اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا وَبِكَ نَمُوتُ، وَإِلَيْكَ المَصِيرُ', ref:'رواه الترمذي (3391)، حسن', sourceUrl:'https://shamela.ws/book/1435/5594' },
-  { cat:'مساء', text:'اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ', ref:'رواه الترمذي (3391)، حسن', sourceUrl:'https://shamela.ws/book/1435/5594' }
-];
-/* أذكار عامة مؤكدة بالسند، مدمجة في تبويب الأذكار */
-const NX_ADHKAR_GENERAL = [
-  { cat:'تسبيح', text:'سُبْحَانَ اللهِ وَبِحَمْدِهِ، سُبْحَانَ اللهِ العَظِيمِ', ref:'رواه البخاري (6406) ومسلم (2694)', sourceUrl:'https://shamela.ws/book/1727/6780' },
-  { cat:'ذكر', text:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ', ref:'رواه البخاري (4205) ومسلم (2704)', sourceUrl:'https://shamela.ws/book/1681/6227' },
-  { cat:'حمد', text:'الحَمْدُ لِلَّهِ حَمْداً كَثِيراً طَيِّباً مُبَارَكاً فِيهِ', ref:'رواه البخاري (799)', sourceUrl:'https://shamela.ws/book/1681/1313' },
-  { cat:'استغفار', text:'أَسْتَغْفِرُ اللهَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الحَيُّ القَيُّومُ وَأَتُوبُ إِلَيْهِ', ref:'رواه أبو داود (1517) والترمذي (3577)', sourceUrl:'https://shamela.ws/book/1726/2035' },
-  { cat:'الصلاة على النبي', text:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ', ref:'رواه البخاري (3370) ومسلم (406)', sourceUrl:'https://shamela.ws/book/1681/5232' },
-  { cat:'توحيد', text:'لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', ref:'رواه البخاري (6403) ومسلم (593)', sourceUrl:'https://shamela.ws/book/1681/9610' }
-];
-const NX_DUAS = [
-  { cat:'قرآن', text:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', ref:'سورة البقرة، الآية 201', sourceUrl:'https://chat.dalail.ai/mushaf/page/31' },
-  { cat:'قرآن', text:'وَقُل رَّبِّ زِدْنِي عِلْمًا', ref:'سورة طه، الآية 114', sourceUrl:'https://chat.dalail.ai/mushaf/page/320' },
-  { cat:'قرآن', text:'رَبِّ اشْرَحْ لِي صَدْرِي، وَيَسِّرْ لِي أَمْرِي، وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي، يَفْقَهُوا قَوْلِي', ref:'سورة طه، الآيتان 25–28', sourceUrl:'https://chat.dalail.ai/mushaf/page/313' },
-  { cat:'قرآن', text:'رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِن ذُرِّيَّتِي، رَبَّنَا وَتَقَبَّلْ دُعَاءِ', ref:'سورة إبراهيم، الآية 40', sourceUrl:'https://chat.dalail.ai/mushaf/page/260' },
-  { cat:'قرآن', text:'رَبَّنَا اغْفِرْ لَنَا ذُنُوبَنَا وَإِسْرَافَنَا فِي أَمْرِنَا، وَثَبِّتْ أَقْدَامَنَا وَانصُرْنَا عَلَى القَوْمِ الكَافِرِينَ', ref:'سورة آل عمران، الآية 147', sourceUrl:'https://chat.dalail.ai/mushaf/page/68' },
-  { cat:'قرآن', text:'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً، إِنَّكَ أَنتَ الوهَّابُ', ref:'سورة آل عمران، الآية 8', sourceUrl:'https://chat.dalail.ai/mushaf/page/50' },
-  { cat:'سنة', text:'اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْماً كَثِيراً، وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِندِكَ وَارْحَمْنِي، إِنَّكَ أَنتَ الغَفُورُ الرَّحِيمُ', ref:'رواه البخاري (834) ومسلم (2705)', sourceUrl:'https://shamela.ws/book/1681/1370' },
-  { cat:'سنة', text:'اللَّهُمَّ اهْدِنِي وَسَدِّدْنِي', ref:'رواه مسلم (2725)', sourceUrl:'https://shamela.ws/book/1727/6845' },
-  { cat:'سنة', text:'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الهَمِّ وَالحَزَنِ، وَالعَجْزِ وَالكَسَلِ، وَالجُبْنِ وَالبُخْلِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ', ref:'رواه البخاري (6369)', sourceUrl:'https://shamela.ws/book/1681/9554' }
-];
-const NX_RUQYA = [
-  { text:'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ العَلِيمُ', ref:'رواه أبو داود (5088) والترمذي (3388)، صحيح', sourceUrl:'https://shamela.ws/book/1435/5591' },
-  { text:'بِاسْمِ اللَّهِ أَرْقِيكَ، مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ، مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنٍ حَاسِدٍ، اللَّهُ يَشْفِيكَ، بِاسْمِ اللَّهِ أَرْقِيكَ', ref:'رواه مسلم (2186)، حديث جبريل عليه السلام في الرقية', sourceUrl:'https://shamela.ws/book/1727/5631' },
-  { text:'سورة الفاتحة، وآية الكرسي (البقرة 255)، وسور الإخلاص والفلق والناس', ref:'القرآن الكريم • رقى النبي ﷺ بالفاتحة (رواه البخاري 5749)', sourceUrl:'https://shamela.ws/book/1681/8601' }
-];
-const NX_FRIDAY = [
-  { text:'خَيْرُ يَوْمٍ طَلَعَتْ عَلَيْهِ الشَّمْسُ يَوْمُ الجُمُعَةِ، فِيهِ خُلِقَ آدَمُ، وَفِيهِ أُدْخِلَ الجَنَّةَ، وَفِيهِ أُخْرِجَ مِنْهَا، وَلَا تَقُومُ السَّاعَةُ إِلَّا فِي يَوْمِ الجُمُعَةِ', ref:'رواه مسلم (854)', sourceUrl:'https://shamela.ws/book/1727/1905' },
-  { text:'فَإِذَا قُضِيَتِ الصَّلَاةُ فَانتَشِرُوا فِي الأَرْضِ وَابْتَغُوا مِن فَضْلِ اللَّهِ وَاذْكُرُوا اللَّهَ كَثِيرًا لَّعَلَّكُمْ تُفْلِحُونَ', ref:'سورة الجمعة، الآية 10', sourceUrl:'https://chat.dalail.ai/mushaf/page/554' },
-  { text:'إِنَّ مِنْ أَفْضَلِ أَيَّامِكُمْ يَوْمَ الجُمُعَةِ، فِيهِ خُلِقَ آدَمُ، وَفِيهِ النَّفْخَةُ، وَفِيهِ الصَّعْقَةُ، فَأَكْثِرُوا عَلَيَّ مِنَ الصَّلَاةِ فِيهِ، فَإِنَّ صَلَاتَكُمْ مَعْرُوضَةٌ عَلَيَّ', ref:'رواه ابن ماجه (1085) والنسائي (1374)', sourceUrl:'https://shamela.ws/book/1198/1396' }
-];
-/* أذكار المساء والنوم — نصوص الحديث مضبوطة حرفياً عبر دلائل، مدمجة في تبويب الأذكار */
-const NX_EVENING = [
-  { cat:'مساء', text:'أمسينا وأمسى الملك لله. والحمد لله. لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ. لَا شَرِيكَ له. اللهم! إني أسألك من خير هذه الليلة وخير ما فيها. وَأَعُوذُ بِكَ مِنْ شَرِّهَا وَشَرِّ مَا فِيهَا. اللهم! إني أعوذ بك من الكسل والهرم وسوء الكبر. وفتنة الدنيا وعذاب القبر', ref:'رواه مسلم (2723)', sourceUrl:'https://shamela.ws/book/1727/6843' },
-  { cat:'مساء', text:'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ', ref:'رواه أبو داود (5090)، حسن الإسناد • يُعاد ثلاثاً صباحاً ومساءً', sourceUrl:'https://shamela.ws/book/1726/6951' },
-  { cat:'مساء', text:'أعوذ بكلمات الله التامات من شر ما خلق', ref:'رواه مسلم (2709) • يُقال ثلاثاً عند المساء', sourceUrl:'https://shamela.ws/book/1727/6814' },
-  { cat:'نوم', text:'بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، إِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ', ref:'رواه أبو داود (5050)، صحيح؛ والترمذي (3401)، حسن', sourceUrl:'https://shamela.ws/book/1726/6908' },
-  { cat:'نوم', text:'اللهم! إني أسلمت وجهي إليك. وفوضت أمري إليك. وألجأت ظهري إليك رغبة ورهبة إليك. لا ملجأ ولا منجا منك إلا إليك. آمنت بكتابك الذي أنزلت. وبنبيك الذي أرسلت.', ref:'رواه مسلم (2710)', sourceUrl:'https://shamela.ws/book/1727/6816' },
-  { cat:'نوم', text:'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ، عِبَادَكَ', ref:'رواه أبو داود (5045)، صحيح دون قوله «ثلاث مرار»؛ والترمذي (3398)، حسن صحيح', sourceUrl:'https://shamela.ws/book/1726/6903' }
-];
-/* تبويب الأذكار الوحيد : يجمع الصباح والمساء، وأذكار المساء والنوم، والأذكار العامة */
-const NX_ADHKAR = [...NX_ADHKAR_CORE, ...NX_EVENING, ...NX_ADHKAR_GENERAL];
-/* أسباب النزول — الآية من المصحف، وسبب النزول مقتبس حرفياً من التفسير أو الحديث */
-const NX_REVELATION = [
-  {
-    text:'يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ إِن جَآءَكُمْ فَاسِقٌۢ بِنَبَإٍ فَتَبَيَّنُوٓا۟ أَن تُصِيبُوا۟ قَوْمًۢا بِجَهَـٰلَةٍ فَتُصْبِحُوا۟ عَلَىٰ مَا فَعَلْتُمْ نَـٰدِمِينَ',
-    extra:'قِيلَ: إِنَّ هَذِهِ الْآيَةَ نَزَلَتْ فِي الْوَلِيدِ بْنِ عُقْبَةَ بْنِ أَبِي مُعَيْطٍ.',
-    ref:'الحجرات 49:6 • تفسير القرطبي، ج16 ص311',
-    sourceUrl:'https://shamela.ws/book/20855/6228', quranUrl:'https://chat.dalail.ai/mushaf/page/516'
-  },
-  {
-    text:'قُلْ هُوَ ٱللَّهُ أَحَدٌ',
-    extra:'وَهِيَ أَنَّهَا نَزَلَتْ عَلَى سَبَبِ قَوْلِ الْمُشْرِكِينَ: انْسُبْ لَنَا رَبَّكَ، فَكَانَتْ جَوَابًا عَنْ سُؤَالِهِمْ',
-    ref:'الإخلاص 112:1 • تفسير ابن عاشور، ج30 ص612',
-    sourceUrl:'https://shamela.ws/book/9776/11020', quranUrl:'https://chat.dalail.ai/mushaf/page/604'
-  },
-  {
-    text:'ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ',
-    extra:'هَذِهِ السُّورَةُ أَوَّلُ مَا نَزَلَ مِنَ الْقُرْآنِ، فِي قَوْلِ مُعْظَمِ الْمُفَسِّرِينَ. نَزَلَ بِهَا جِبْرِيلَ عَلَى النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ وَهُوَ قَائِمٌ عَلَى حِرَاءَ، فَعَلَّمَهُ خَمْسَ آيَاتٍ مِنْ هَذِهِ السُّورَةِ.',
-    ref:'العلق 96:1 • تفسير القرطبي، ج20 ص117',
-    sourceUrl:'https://shamela.ws/book/20855/7306', quranUrl:'https://chat.dalail.ai/mushaf/page/597'
-  },
-  {
-    text:'قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ',
-    extra:'كَانَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ يَتَعَوَّذُ مِنَ الجَانِّ وَعَيْنِ الإِنْسَانِ حَتَّى نَزَلَتِ المُعَوِّذَتَانِ فَلَمَّا نَزَلَتَا أَخَذَ بِهِمَا وَتَرَكَ مَا سِوَاهُمَا',
-    ref:'الفلق 113:1 والمعوذتان • رواه الترمذي (2058)، حسن غريب',
-    sourceUrl:'https://shamela.ws/book/1435/3559', quranUrl:'https://chat.dalail.ai/mushaf/page/604'
-  },
-  {
-    text:'وَمَا كَانَ لِمُؤْمِنٍ وَلَا مُؤْمِنَةٍ إِذَا قَضَى ٱللَّهُ وَرَسُولُهُۥٓ أَمْرًا أَن يَكُونَ لَهُمُ ٱلْخِيَرَةُ مِنْ أَمْرِهِمْ ۗ وَمَن يَعْصِ ٱللَّهَ وَرَسُولَهُۥ فَقَدْ ضَلَّ ضَلَـٰلًا مُّبِينًا',
-    extra:'وذكر الحافظ أبو عمر بن عبد البر في الاستيعاب أن الجارية لما قالت في خدرها: أتردون على رسول الله ﷺ أمره؟ نزلت هذه الآية',
-    ref:'الأحزاب 33:36 • تفسير ابن كثير، ج6 ص377',
-    sourceUrl:'https://shamela.ws/book/23604/2825', quranUrl:'https://chat.dalail.ai/mushaf/page/423'
+/* ---------- v84 : contenu Dalail en JSON hors ligne (content/data/content_v84.json) ---------- */
+const NX_CONTENT_URL = 'content/data/content_v84.json';
+let NX_CONTENT = null;
+let NX_CONTENT_PROMISE = null;
+let NX_CONTENT_ERROR = false;
+let NX_CONTENT_INDEX = {};
+const NX_ADHKAR_CATS = ['morning','evening','general'];
+function nxBuildContentIndex(){
+  const idx = {};
+  if(!NX_CONTENT || !NX_CONTENT.sections) return idx;
+  for(const [view, sec] of Object.entries(NX_CONTENT.sections)){
+    const list = view === 'adhkar' && sec.categories ? sec.categories.flatMap(c=>c.items) : (Array.isArray(sec) ? sec : []);
+    for(const it of list){ if(it && it.id) idx[it.id] = it; }
   }
-];
-/* فوائد قرآنية — فضائل وأحكام من القرآن والحديث الصحيح، كل نص بسنده ورابطه */
-const NX_BENEFITS = [
-  { text:'قُلْ هُوَ اللَّهُ أَحَدٌ تَعْدِلُ ثُلُثَ القُرْآنِ', ref:'رواه الترمذي (2899)، حسن صحيح', sourceUrl:'https://shamela.ws/book/1435/4949' },
-  { text:'إِذَا أَوَيْتَ إِلَى فِرَاشِكَ فَاقْرَأْ آيَةَ الْكُرْسِيِّ ﴿اللهُ لا إِلَهَ إِلا هُوَ الْحَيُّ الْقَيُّومُ﴾ حَتَّى تَخْتِمَ الْآيَةَ فَإِنَّكَ لَنْ يَزَالَ عَلَيْكَ مِنَ اللهِ حَافِظٌ وَلَا يَقْرَبَنَّكَ شَيْطَانٌ حَتَّى تُصْبِحَ', ref:'رواه البخاري (2311)', sourceUrl:'https://shamela.ws/book/1681/3669' },
-  { text:'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ', ref:'رواه البخاري (5027)', sourceUrl:'https://shamela.ws/book/1681/7490' },
-  { text:'كَانَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ يَتَعَوَّذُ مِنَ الجَانِّ وَعَيْنِ الإِنْسَانِ حَتَّى نَزَلَتِ المُعَوِّذَتَانِ فَلَمَّا نَزَلَتَا أَخَذَ بِهِمَا وَتَرَكَ مَا سِوَاهُمَا', ref:'رواه الترمذي (2058)، حسن غريب', sourceUrl:'https://shamela.ws/book/1435/3559' },
-  { text:'يَـٰٓأَيُّهَا ٱلنَّاسُ قَدْ جَآءَتْكُم مَّوْعِظَةٌ مِّن رَّبِّكُمْ وَشِفَآءٌ لِّمَا فِى ٱلصُّدُورِ وَهُدًى وَرَحْمَةٌ لِّلْمُؤْمِنِينَ', ref:'سورة يونس، الآية 57', sourceUrl:'https://chat.dalail.ai/mushaf/page/215' },
-  { text:'وَلَقَدْ يَسَّرْنَا ٱلْقُرْءَانَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ', ref:'سورة القمر، الآية 17', sourceUrl:'https://chat.dalail.ai/mushaf/page/529' },
-  { text:'وَنُنَزِّلُ مِنَ ٱلْقُرْءَانِ مَا هُوَ شِفَآءٌ وَرَحْمَةٌ لِّلْمُؤْمِنِينَ ۙ وَلَا يَزِيدُ ٱلظَّـٰلِمِينَ إِلَّا خَسَارًا', ref:'سورة الإسراء، الآية 82', sourceUrl:'https://chat.dalail.ai/mushaf/page/290' }
-];
+  return idx;
+}
+function nxLoadContent(){
+  if(NX_CONTENT) return Promise.resolve(NX_CONTENT);
+  if(NX_CONTENT_PROMISE) return NX_CONTENT_PROMISE;
+  NX_CONTENT_ERROR = false;
+  NX_CONTENT_PROMISE = fetch(NX_CONTENT_URL)
+    .then(r=>{ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(data=>{ NX_CONTENT = data; NX_CONTENT_INDEX = nxBuildContentIndex(); NX_CONTENT_PROMISE = null; nxRenderContent(true); return data; })
+    .catch(()=>{ NX_CONTENT_ERROR = true; NX_CONTENT_PROMISE = null; nxRenderContent(true); });
+  return NX_CONTENT_PROMISE;
+}
+function nxContentRetry(){ nxRenderContent(true); nxLoadContent(); }
+function nxAdhkarCat(key){
+  if(!NX_ADHKAR_CATS.includes(key)) return;
+  state.nx.adhkarCat = key; saveState();
+  nxRenderContent(true);
+}
+function nxViewData(view){
+  if(!NX_CONTENT || !NX_CONTENT.sections) return null;
+  if(view === 'adhkar'){
+    const sec = NX_CONTENT.sections.adhkar;
+    const cat = sec && sec.categories ? sec.categories.find(c=>c.key === state.nx.adhkarCat) : null;
+    return cat ? cat.items : [];
+  }
+  const sec = NX_CONTENT.sections[view];
+  return Array.isArray(sec) ? sec : null;
+}
+function nxBidiRange(s){
+  return String(s).replace(/([0-9٠-٩]+(?:[-–—][0-9٠-٩]+)+)/g, '\u202D$1\u202C');
+}
+function nxContentSrc(it){
+  if(!it.book) return '';
+  const arDig = s => String(s).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const parts = [it.book];
+  if(it.author) parts.push(it.author + (it.death ? ' (' + it.death + ')' : ''));
+  if(it.volume) parts.push('ج ' + arDig(it.volume));
+  if(it.page) parts.push('ص ' + arDig(it.page));
+  return nxBidiRange(parts.join(' — '));
+}
+function nxContentNotesBox(view){
+  const boxes = [
+    { key:'unknownJudgment', title:'نصوص لم يُذكر حكمها في الصفحة', hint:'لم يُنص على حكم الحديث في الصفحة المصدر، فهي مذكورة للتنبيه دون الجزم بصحتها.' },
+    { key:'excludedWeak', title:'نصوص ضعيفة مستبعدة', hint:'نصوص نصّ المصدر على ضعفها، فلم تُدرج في القائمة أعلاه.' }
+  ];
+  let html = '';
+  for(const b of boxes){
+    const rows = (NX_CONTENT[b.key] || []).filter(x=>x.section === view);
+    if(!rows.length) continue;
+    html += `<div class="nx-unknown-box"><div class="nx-unknown-head"><span class="nx-unknown-icon"><span class="ic ic-hadith-book" aria-hidden="true"></span></span><div><h3>${b.title} (${n(rows.length)})</h3><p>${b.hint}</p></div></div>` +
+      rows.map(x=>`<div class="nx-unknown-item">
+        <p class="nx-unknown-text">${x.text}</p>
+        ${x.extra ? `<p class="nx-unknown-extra">${x.extra}</p>` : ''}
+        ${x.note ? `<p class="nx-unknown-note">${x.note}</p>` : ''}
+        <p class="nx-unknown-ref">${nxBidiRange(x.ref)}</p>
+        <div class="nx-dua-meta">${x.sourceUrl ? `<a class="nx-dua-source" href="${x.sourceUrl}" target="_blank" rel="noopener noreferrer"><span class="ic ic-hadith-book" aria-hidden="true"></span>المصدر</a>` : ''}${x.quranUrl ? `<a class="nx-dua-source" href="${x.quranUrl}" target="_blank" rel="noopener noreferrer"><span class="ic ic-quran-ornate" aria-hidden="true"></span>المصحف</a>` : ''}</div>
+        <p class="nx-unknown-why">${x.reason || ''}</p>
+      </div>`).join('') + `</div>`;
+  }
+  return html;
+}
 const NX_TASBIH_PHRASES = [
   'سُبْحَانَ اللَّهِ',
   'الحَمْدُ لِلَّهِ',
@@ -297,7 +282,7 @@ function nxDefault(){
     iqama:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}, mosque:null,
     alerts:{fajr:true,sunrise:false,dhuhr:true,asr:true,maghrib:true,isha:true},
     modes:prayerPreferences.modes, adhans:prayerPreferences.adhans,
-    adhan:1, fired:{}, favs:[], avatar:'', tasbihCount:0, tasbihPhrase:0, contentView:'adhkar', menuFilter:'all', heading:null,
+    adhan:1, fired:{}, favs:[], avatar:'', tasbihCount:0, tasbihPhrase:0, contentView:'adhkar', adhkarCat:'morning', adhkarCounts:{}, menuFilter:'all', heading:null,
     qiblaVibrate:false
   };
 }
@@ -361,6 +346,13 @@ function nxNormalizeState(st){
   out.tasbihCount = Math.floor(nxNum(nx.tasbihCount,0,0,1000000));
   out.tasbihPhrase = Math.floor(nxNum(nx.tasbihPhrase,0,0,NX_TASBIH_PHRASES.length-1));
   out.contentView = ['adhkar','dua','ruqya','friday','revelation','benefits','tasbih','live','library'].includes(nx.contentView) ? nx.contentView : 'adhkar';
+  out.adhkarCat = NX_ADHKAR_CATS.includes(nx.adhkarCat) ? nx.adhkarCat : 'morning';
+  out.adhkarCounts = {};
+  if(nx.adhkarCounts && typeof nx.adhkarCounts === 'object'){
+    for(const [k,v] of Object.entries(nx.adhkarCounts)){
+      if(/^[a-z]+-\d+$/.test(k) && Number.isFinite(Number(v)) && Number(v) >= 0) out.adhkarCounts[k] = Math.floor(Math.min(1000, Number(v)));
+    }
+  }
   out.menuFilter = ['all','quran','worship','media'].includes(nx.menuFilter) ? nx.menuFilter : 'all';
   out.heading = (nx.heading === null || !Number.isFinite(Number(nx.heading))) ? null : nxNum(nx.heading,0,0,360);
   out.cityName = typeof nx.cityName === 'string' && nx.cityName.trim() ? nx.cityName.slice(0,60) : d.cityName;
@@ -1686,14 +1678,26 @@ function nxRenderContent(force){
   nxRenderedView = view;
   chips.innerHTML = NX_CONTENT_VIEWS.map(v=>`<button type="button" class="nx-chip ${v.key===view?'active':''}" onclick="nxContentView('${v.key}')">${v.label}</button>`).join('');
   if(view === 'tasbih'){ nxRenderTasbih(body); return; }
-  const dataByView = { adhkar:NX_ADHKAR, dua:NX_DUAS, ruqya:NX_RUQYA, friday:NX_FRIDAY, revelation:NX_REVELATION, benefits:NX_BENEFITS };
-  const data = dataByView[view] || null;
-  if(data){
+  if(['adhkar','dua','ruqya','friday','revelation','benefits'].includes(view)){
+    if(!NX_CONTENT){
+      if(!NX_CONTENT_ERROR) nxLoadContent();
+      body.innerHTML = nxContentHead(view) + (NX_CONTENT_ERROR
+        ? `<div class="nx-content-load"><p>تعذّر تحميل المحتوى.</p><button type="button" class="nx-btn-ghost" onclick="nxContentRetry()">إعادة المحاولة</button></div>`
+        : `<div class="nx-content-load"><p>جارٍ تحميل المحتوى…</p></div>`);
+      return;
+    }
+    const items = nxViewData(view) || [];
     const sourceNote = view==='revelation'
       ? 'الآيات من المصحف الشريف، وأسباب النزول منقولة حرفياً من كتب التفسير أو الحديث، وكل نص مرفق بمصدره ورابط التحقق.'
-      : 'جميع النصوص منقولة من القرآن الكريم أو من الأحاديث النبوية الصحيحة، والمصدر مذكور تحت كل نص. لا يوجد نص مؤلَّف أو مجهول المصدر.';
-    body.innerHTML = nxContentHead(view) + `<div class="nx-content-search"><span class="ic ic-ayah-search" aria-hidden="true"></span><input type="text" id="nxContentSearch" placeholder="ابحث في النصوص..." oninput="nxFilterContent()" /></div>
-      <div id="nxContentItems">${data.map((it,i)=>nxTextCard(it, view+'-'+i)).join('')}</div>
+      : 'جميع النصوص منقولة من القرآن الكريم أو كتب السنة حرفياً عبر دلائل، ومع كل نص حكمه ومصدره وجزؤه وصفحته. لا يوجد نص مؤلَّف أو مجهول المصدر.';
+    const cats = view === 'adhkar' && NX_CONTENT.sections && NX_CONTENT.sections.adhkar ? NX_CONTENT.sections.adhkar.categories : null;
+    const activeCat = cats ? (cats.find(c=>c.key===state.nx.adhkarCat) || cats[0]) : null;
+    const catBar = cats
+      ? `<div class="nx-adhkar-cats" role="tablist">${cats.map(c=>`<button type="button" role="tab" aria-selected="${c.key===state.nx.adhkarCat}" class="nx-chip ${c.key===state.nx.adhkarCat?'active':''}" onclick="nxAdhkarCat('${c.key}')">${c.label}<small>${n(c.items.length)}</small></button>`).join('')}</div>`
+      : '';
+    body.innerHTML = nxContentHead(view) + catBar + `<div class="nx-content-search"><span class="ic ic-ayah-search" aria-hidden="true"></span><input type="text" id="nxContentSearch" placeholder="ابحث في النصوص..." oninput="nxFilterContent()" /></div>
+      <div id="nxContentItems">${items.map(it=>nxTextCard(it, it.id, activeCat && it.cat === activeCat.label)).join('')}</div>
+      ${nxContentNotesBox(view)}
       <p class="nx-source-box">${sourceNote}</p>`;
     return;
   }
@@ -1754,29 +1758,43 @@ function nxRenderContent(force){
     </div>
     <p class="nx-source-box">المكتبة تجمع أدوات المتابعة الموجودة في التطبيق دون إضافة أي محتوى غير موثّق.</p>`;
 }
-function nxTextCard(it, id){
+function nxTextCard(it, id, hideCat){
   const fav = state.nx.favs.includes(id);
-  const search = (it.text + ' ' + (it.extra || '') + ' ' + it.ref + ' ' + (it.cat || '')).replace(/"/g,'&quot;');
-  return `<div class="nx-dua-card" data-search="${search}">
-    ${it.cat ? `<span class="nx-dua-cat">${it.cat}</span>` : ''}
+  const rep = it.rep > 1 ? it.rep : 0;
+  const count = rep ? Math.min(rep, state.nx.adhkarCounts[id] || 0) : 0;
+  const done = rep && count >= rep;
+  const tz = it.tz && it.tz.length ? it.tz.join('؛ ') : '';
+  const extraLabel = it.cat === 'أسباب النزول' ? 'سبب النزول' : 'شرح';
+  const hasFold = !!(it.hukmSrc || tz || it.tzEd || it.tzNote);
+  const search = [it.text, it.extra, it.note, it.ref, it.cat, it.book, it.author, it.hukm].filter(Boolean).join(' ').replace(/"/g,'&quot;');
+  return `<div class="nx-dua-card${done ? ' done' : ''}" data-id="${id}" data-search="${search}">
+    ${it.cat && !hideCat ? `<span class="nx-dua-cat">${it.cat}</span>` : ''}
     <p class="nx-dua-text">${it.text}</p>
-    ${it.extra ? `<div class="nx-dua-extra"><span class="nx-dua-extra-label">سبب النزول</span><p>${it.extra}</p></div>` : ''}
+    ${it.note ? `<p class="nx-dua-note">${it.note}</p>` : ''}
+    ${it.extra ? `<div class="nx-dua-extra"><span class="nx-dua-extra-label">${extraLabel}</span><p>${it.extra}</p></div>` : ''}
+    ${it.hukm ? `<div class="nx-dua-hukm"><span class="nx-dua-hukm-lbl">الحكم</span><span class="nx-dua-hukm-val">${it.hukm}</span></div>` : ''}
     <div class="nx-dua-meta">
-      <span class="nx-dua-ref">${it.ref}</span>
+      <span class="nx-dua-ref">${nxBidiRange(it.ref)}</span>
       ${it.sourceUrl ? `<a class="nx-dua-source" href="${it.sourceUrl}" target="_blank" rel="noopener noreferrer"><span class="ic ic-hadith-book" aria-hidden="true"></span>المصدر</a>` : ''}
       ${it.quranUrl ? `<a class="nx-dua-source" href="${it.quranUrl}" target="_blank" rel="noopener noreferrer"><span class="ic ic-quran-ornate" aria-hidden="true"></span>المصحف</a>` : ''}
     </div>
+    <p class="nx-dua-src">${nxContentSrc(it)}</p>
+    ${hasFold ? `<details class="nx-dua-fold"><summary>تفاصيل التوثيق والحكم</summary>
+      ${it.hukmSrc ? `<p><b>الحكم:</b> ${it.hukmSrc}</p>` : ''}
+      ${tz ? `<p><b>التخريج:</b> ${tz}</p>` : ''}
+      ${it.tzEd ? `<p><b>في حاشية الطبعة:</b> ${it.tzEd}</p>` : ''}
+      ${it.tzNote ? `<p><b>ملاحظة:</b> ${it.tzNote}</p>` : ''}
+    </details>` : ''}
     <div class="nx-dua-actions">
+      ${rep ? `<button type="button" class="nx-adhkar-count ${done?'done':''}" onclick="nxAdhkarTap('${id}')"><svg class="nx-icon" viewBox="0 0 24 24"><path d="M5 12.5a7 7 0 1 0 2.2-5.1"/><path d="M5 4v4h4"/></svg><span>${done ? 'تمّ ✓' : n(count) + ' / ' + n(rep)}</span></button>` : ''}
+      ${rep ? `<button type="button" class="nx-adhkar-reset ${count ? '' : 'nx-hidden'}" onclick="nxAdhkarReset('${id}')"><span>تصفير</span></button>` : ''}
       <button type="button" class="${fav?'fav':''}" onclick="nxToggleFav('${id}')"><svg class="nx-icon" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span>${fav?'في المفضلة':'حفظ'}</span></button>
       <button type="button" onclick="nxCopyText('${id}')"><svg class="nx-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>نسخ</span></button>
     </div>
   </div>`;
 }
 function nxCurrentItem(id){
-  const view = id.split('-')[0];
-  const idx = parseInt(id.split('-')[1],10);
-  const data = { adhkar:NX_ADHKAR, dua:NX_DUAS, ruqya:NX_RUQYA, friday:NX_FRIDAY, revelation:NX_REVELATION, benefits:NX_BENEFITS }[view];
-  return data && data[idx] ? data[idx] : null;
+  return NX_CONTENT_INDEX[id] || null;
 }
 function nxContentView(view){
   if(!NX_CONTENT_VIEWS.some(v=>v.key===view)) return;
@@ -1798,9 +1816,43 @@ function nxToggleFav(id){
 function nxCopyText(id){
   const it = nxCurrentItem(id);
   if(!it) return;
-  const text = it.text + (it.extra ? '\n' + it.extra : '') + '\n(' + it.ref + ')';
+  const lines = [it.text];
+  if(it.extra) lines.push(it.extra);
+  if(it.note) lines.push(it.note);
+  if(it.hukm) lines.push('الحكم: ' + it.hukm);
+  const src = nxContentSrc(it);
+  lines.push('(' + [it.ref, src].filter(Boolean).join(' • ') + ')');
+  const text = lines.join('\n');
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(()=>showToast('تم النسخ ✓')).catch(()=>nxFallbackCopy(text));
   else nxFallbackCopy(text);
+}
+function nxAdhkarTap(id){
+  const it = nxCurrentItem(id);
+  if(!it || !(it.rep > 1)) return;
+  const cur = Math.min(it.rep, state.nx.adhkarCounts[id] || 0);
+  const next = cur >= it.rep ? 0 : cur + 1;
+  state.nx.adhkarCounts[id] = next;
+  saveState();
+  nxUpdateCount(id, next);
+  if(typeof navigator.vibrate === 'function') navigator.vibrate(next >= it.rep ? [18,40,18] : 12);
+  if(next >= it.rep) showToast('تمّ ✓ ' + (it.repLabel || (n(it.rep) + ' مرات')));
+}
+function nxAdhkarReset(id){
+  const it = nxCurrentItem(id);
+  if(!it) return;
+  state.nx.adhkarCounts[id] = 0; saveState(); nxUpdateCount(id, 0);
+}
+function nxUpdateCount(id, val){
+  const it = nxCurrentItem(id);
+  if(!it || !(it.rep > 1)) return;
+  const card = document.querySelector('#nxContentItems .nx-dua-card[data-id="' + id + '"]');
+  if(!card) return;
+  const done = val >= it.rep;
+  card.classList.toggle('done', done);
+  const btn = card.querySelector('.nx-adhkar-count');
+  if(btn){ btn.classList.toggle('done', done); const lbl = btn.querySelector('span'); if(lbl) lbl.textContent = done ? 'تمّ ✓' : n(val) + ' / ' + n(it.rep); }
+  const reset = card.querySelector('.nx-adhkar-reset');
+  if(reset) reset.classList.toggle('nx-hidden', !val);
 }
 function nxFallbackCopy(text){
   const ta = document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
