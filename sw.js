@@ -1,10 +1,11 @@
-﻿const CACHE_NAME = 'quran-program-v81';
+﻿const CACHE_NAME = 'quran-program-v82';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const ICONS_CACHE = 'quran-islamicons-v1';
 const WARSH_CACHE = 'quran-warsh-v1';
 const HAFS_CACHE = 'quran-hafs-v1';
 const ASBAHANI_CACHE = 'quran-asbahani-v2';
+const SHATIBIYYA_CACHE = 'quran-shatibiyya-v1';
 const RECITERS_CACHE = 'quran-reciters-v1';
 const CORE_ICONS = [
   './icons/islamicons/adhan.svg',
@@ -406,6 +407,7 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(keys.filter((key) => key.startsWith('quran-program-') && key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => caches.open(PAGES_CACHE).then((cache) => cache.keys().then((reqs) => Promise.all(reqs.filter((r) => /\/pages_asbahani\/\d{3}\.webp$/.test(new URL(r.url).pathname)).map((r) => cache.delete(r))))).catch(() => {}))
+      .then(() => caches.open(PAGES_CACHE).then((cache) => cache.keys().then((reqs) => Promise.all(reqs.filter((r) => /\/pages_shatibiyya\/\d{3}\.webp$/.test(new URL(r.url).pathname)).map((r) => cache.delete(r))))).catch(() => {}))
       .then(() => self.clients.claim())
   );
 });
@@ -462,6 +464,7 @@ self.addEventListener('fetch', (event) => {
   const isWarshAsset = /\/warsh\/(data|font)\/[A-Za-z0-9._-]+$/.test(url.pathname);
   const isHafsAsset = /\/hafs\/(data|font)\/[A-Za-z0-9._-]+$/.test(url.pathname);
   const isAsbahaniAsset = /\/asbahani\/(data|font)\/[A-Za-z0-9._-]+$/.test(url.pathname);
+  const isShatibiyyaAsset = /\/shatibiyya\/data\/[A-Za-z0-9._-]+$/.test(url.pathname);
   const isReciterPhoto = /\/reciters\/[a-z0-9-]+\.jpg$/.test(url.pathname);
 
   event.respondWith((async () => {
@@ -529,6 +532,20 @@ self.addEventListener('fetch', (event) => {
         const response = await fetch(event.request);
         if (response && response.status === 200) {
           try { await asbCache.put(event.request, response.clone()); } catch (e) {}
+        }
+        return response;
+      } catch (error) {
+        return new Response('', { status: 504 });
+      }
+    }
+    if (isShatibiyyaAsset) {
+      const shbCache = await caches.open(SHATIBIYYA_CACHE);
+      const saved = await shbCache.match(event.request);
+      if (saved) return saved;
+      try {
+        const response = await fetch(event.request);
+        if (response && response.status === 200) {
+          try { await shbCache.put(event.request, response.clone()); } catch (e) {}
         }
         return response;
       } catch (error) {
