@@ -978,9 +978,6 @@
         </button>
         <div class="nx-prayer-title">
           <h2 class="nx-city-name" id="nxCityName">الجزائر</h2>
-          <p class="nx-city-sub" id="nxCitySub">اختيار يدوي</p>
-          <p class="nx-gps-line" id="nxGpsLine" role="status"></p>
-          <button type="button" class="nx-gps-update" onclick="nxDetectLocation()" aria-label="تحديث الموقع بدقة عبر GPS">تحديث الموقع</button>
         </div>
       </div>
 
@@ -3039,7 +3036,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v94';
+const APP_BUILD='quran-program-v95';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

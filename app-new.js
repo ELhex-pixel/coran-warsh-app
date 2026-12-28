@@ -1408,7 +1408,7 @@ function nxTime12(str){
   const h = Number(m[1]);
   return `${h % 12 === 0 ? 12 : h % 12}:${m[2]} ${h < 12 ? 'ص' : 'م'}`;
 }
-/* Ligne de transparence GPS sous le nom de la ville (écran الصلاة) */
+/* Ligne de transparence GPS — feuille إعدادات المواقيت uniquement (écran الصلاة épuré depuis v95) */
 function nxGpsStatusText(nx, now){
   const lp = nx.lastPosition;
   if(nx.mosque) return 'المواقيت حسب المسجد المختار، والقبلة من موقعك';
@@ -1428,14 +1428,9 @@ function nxGpsStatusText(nx, now){
 function nxRenderPrayers(prayers, now, bearing){
   const nx = state.nx;
   const next = nxNextPrayer(prayers, now);
-  const m = nxMethodDef(nx);
   const place = nxPlaceLabel(nx);
   const cityEl = document.getElementById('nxCityName');
   if(cityEl) cityEl.textContent = place.main;
-  const sub = document.getElementById('nxCitySub');
-  if(sub) sub.textContent = nx.mosque ? ('حسب المسجد • ' + m.label) : (m.source || m.label);
-  const gpsLine = document.getElementById('nxGpsLine');
-  if(gpsLine) gpsLine.textContent = nxGpsStatusText(nx, now);
   nxUpdateCompassUI(bearing);
   const dateGregEl = document.getElementById('nxPrayerDateGreg');
   if(dateGregEl) dateGregEl.textContent = nxGregString(now);
@@ -1630,7 +1625,7 @@ function nxMaybeStartLocationWatch(){
   }
 }
 /* Détection automatique prudente : jamais de demande de permission à
-   l'ouverture (bouton « تحديث الموقع » pour ça). Si la permission est déjà
+   l'ouverture (bouton « تحديث الموقع بدقة (GPS) » dans la feuille إعدادات المواقيت pour ça). Si la permission est déjà
    accordée et la position stockée vieille (> 6 h) ou floue (> 100 m),
    redétection précise silencieuse ; sinon on garde la position connue. */
 let nxGeoAutoAsked = false;
@@ -1642,7 +1637,7 @@ function nxAutoLocate(){
   if(navigator.permissions && typeof navigator.permissions.query === 'function'){
     navigator.permissions.query({name:'geolocation'}).then(res=>{
       if(res.state === 'granted') silent();
-      // 'prompt' / 'denied' : on ne force rien, le bouton تحديث الموقع est là
+      // 'prompt' / 'denied' : on ne force rien, le bouton تحديث الموقع بدقة (GPS) est dans la feuille des réglages
     }).catch(()=>{ if(state.nx.gps) silent(); });
   } else if(state.nx.gps) silent();
 }

@@ -406,7 +406,6 @@ body.nx #prayers .nx-card{background:rgba(255,255,255,.92)}
 }
 .nx-city-btn svg{color:var(--ngreen);width:20px;height:20px}
 .nx-city-name{font-size:17px;font-weight:600;line-height:1.25}
-.nx-city-sub{display:block;font-size:11.5px;color:#8A7C67;font-weight:400}
 .nx-method-btn{
   display:inline-flex;align-items:center;gap:5px;
   border:1px solid rgba(201,154,72,.35);background:rgba(255,255,255,.7);
@@ -1072,7 +1071,6 @@ body.nx #prayers.active{
 }
 .nx-prayer-title{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 .nx-prayer-head-simple .nx-city-name{font-size:21px;font-weight:700;color:#26344D;line-height:1.25}
-.nx-prayer-head-simple .nx-city-sub{font-size:12px;color:#8A7C67;font-weight:500;line-height:1.55;max-width:280px}
 .nx-prayer-menu-btn{
   position:absolute;top:6px;right:2px;left:auto;
   width:42px;height:42px;border-radius:50%;padding:0;
@@ -1141,7 +1139,6 @@ body.nx #prayers.active{
 .nx-prayer-row .nx-mode-indicator.off{opacity:.4}
 body.nx.dark #prayers.active{background:linear-gradient(180deg,#20232B 0%,#23252C 45%,#1E2025 100%)}
 body.nx.dark .nx-prayer-head-simple .nx-city-name{color:#F0EEE9}
-body.nx.dark .nx-prayer-head-simple .nx-city-sub{color:#B4B0A7}
 body.nx.dark .nx-prayer-menu-btn{background:#2C303A;border-color:#4B4335;color:#E8D1AE}
 body.nx.dark .nx-compass-card-simple{background:linear-gradient(165deg,#262A33 0%,#242730 100%);border-color:#3A3F4C;box-shadow:none}
 body.nx.dark .nx-compass-card-simple .nx-compass-wrap{background:radial-gradient(circle at 50% 42%,#2E3340 0%,#272B36 60%,#20232B 100%);border-color:#4A5060}
@@ -1198,12 +1195,7 @@ body.nx #prayers .nx-prayer-head-simple .nx-city-name{
   margin:0;font-size:clamp(20px,5.8vw,25px);font-weight:700;color:#FFF9EE;line-height:1.25;
   transition:color .45s ease;text-shadow:0 1px 10px rgba(0,0,0,.12);
 }
-body.nx #prayers .nx-prayer-head-simple .nx-city-sub{
-  margin:0;font-size:clamp(10.5px,3vw,12.5px);color:#C9D3E2;font-weight:500;line-height:1.5;
-  max-width:320px;transition:color .45s ease;
-}
 body.nx #prayers.found .nx-prayer-head-simple .nx-city-name{color:#FFFDF8;text-shadow:0 1px 12px rgba(120,70,10,.28)}
-body.nx #prayers.found .nx-prayer-head-simple .nx-city-sub{color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(120,70,10,.25)}
 body.nx #prayers .nx-prayer-menu-btn{
   position:absolute;top:2px;right:2px;left:auto;width:40px;height:40px;border-radius:50%;
   background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);color:#F8EFE0;box-shadow:none;
@@ -2105,14 +2097,3 @@ body.nx.dark .nx-adhkar-cats .nx-chip.active{background:var(--ngreen);border-col
 .nx-dua-title{margin:0 0 8px;padding-inline-start:10px;border-inline-start:3px solid #D9A14B;font-size:16px;line-height:1.75;font-weight:700;color:#1F4A38}
 body.nx.dark .nx-dua-title{color:#7BD3AD}
 
-/* ---------- v94 : précision GPS (ligne + bouton تحديث الموقع) ---------- */
-.nx-gps-line{font-size:11.5px;color:#8A7C67;font-weight:500;line-height:1.6;margin:0;min-height:18px}
-.nx-gps-update{
-  margin-top:6px;min-height:36px;padding:6px 16px;border-radius:999px;cursor:pointer;
-  border:1px solid rgba(195,146,77,.55);background:rgba(255,255,255,.92);color:#7A5A1E;
-  font-family:var(--nfont);font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(38,52,77,.10);
-}
-.nx-gps-update:active{transform:scale(.97)}
-.nx-gps-update:focus-visible{outline:2px solid var(--ngreen);outline-offset:2px}
-body.nx.dark .nx-gps-line{color:#B4B0A7}
-body.nx.dark .nx-gps-update{background:#24302C;color:#E3BF76;border-color:#C3924D}
