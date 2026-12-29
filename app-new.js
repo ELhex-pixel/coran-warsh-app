@@ -2839,9 +2839,47 @@ function nxJourneyStarsHtml(stars){
   return '<span class="nx-journey-stars" role="img" aria-label="' + n(stars) + ' من 3 نجوم">' + out + '</span>';
 }
 
-/* ---------- v97 : état du jeu (state.nx.game, local uniquement) ---------- */
+/* ---------- v97/v98 : état du jeu (state.nx.game, local uniquement) ---------- */
 function nxGameDefault(){
-  return { noor: 0, donePages: {}, chests: {}, questDay: '', questDone: false, muted: false, fontSize: 26 };
+  return { noor: 0, donePages: {}, chests: {}, questDay: '', questDone: false, muted: false, fontSize: 26, repeat: 3, rate: 1 };
+}
+/* v98 : réglages hifd du mushaf du jeu — répétitions (0 = ∞) et vitesse d'écoute */
+function nxGameNormalizeRepeat(v){
+  const x = Math.floor(Number(v));
+  return [3, 5, 10, 0].includes(x) ? x : 3;
+}
+function nxGameNormalizeRate(v){
+  const x = Number(v);
+  return [0.75, 1, 1.25].includes(x) ? x : 1;
+}
+function nxGameRateNext(rate){
+  const rates = [0.75, 1, 1.25];
+  const i = rates.indexOf(nxGameNormalizeRate(rate));
+  return rates[(i + 1) % rates.length];
+}
+/* Compteur de répétition : left = lectures restantes (0 = ∞, jamais épuisé).
+   Une lecture vient de se terminer -> faut-il rejouer, et que reste-t-il ? */
+function nxGameRepeatStep(left){
+  if(left === 0) return { left: 0, again: true };
+  const rest = Math.max(0, Math.floor(Number(left) || 0) - 1);
+  return { left: rest, again: rest > 0 };
+}
+/* Segment audio d'une āyah dans le timing réel mp3quran (jamais deviné).
+   Retourne {start, end} en secondes, ou null si le timing ne couvre pas l'āyah. */
+function nxGameAyaSegment(timing, ayaNo){
+  if(!Array.isArray(timing) || !timing.length) return null;
+  const i = timing.findIndex(x => Number(x.a) === Number(ayaNo));
+  if(i < 0) return null;
+  const start = Number(timing[i].s);
+  let end = Number(timing[i].e);
+  if(!(end > start) && timing[i + 1]) end = Number(timing[i + 1].s);
+  if(!isFinite(start) || !(end > start)) return null;
+  return { start, end };
+}
+function nxGameClampSel(i, len){
+  const n = Math.max(0, Math.floor(Number(len) || 0));
+  if(!n) return 0;
+  return Math.max(0, Math.min(n - 1, Math.floor(Number(i) || 0)));
 }
 function nxGameNormalize(g){
   const out = nxGameDefault();
@@ -2863,6 +2901,8 @@ function nxGameNormalize(g){
   out.questDone = g.questDone === true;
   out.muted = g.muted === true;
   out.fontSize = Math.max(20, Math.min(36, Math.floor(Number(g.fontSize) || 26)));
+  out.repeat = nxGameNormalizeRepeat(g.repeat);
+  out.rate = nxGameNormalizeRate(g.rate);
   return out;
 }
 function nxGameState(){
@@ -3018,10 +3058,11 @@ function nxGamePalmHtml(side){
 
 /* ---------- v97 : vues du jeu (carte / pages du juz / leçon) ---------- */
 let nxJourneyView = { mode: 'map', juz: 0, page: 0 };
-let nxGameLesson = null;      // { page, juz, step, ayat, challenge, tries, firstTry }
+let nxGameLesson = null;      // { page, juz, step, ayat, challenge, tries, firstTry, sel, hide, revealed, timings }
 let nxGameAyat = null;
 let nxGameAyatP = null;
 let nxGameAudio = null;
+let nxGamePlay = null;        // v98 : { mode:'sura'|'aya'|'page', segs:[{sura,start,end}], segIx, left, timer }
 function nxGameLoadAyat(){
   if(nxGameAyat) return Promise.resolve(nxGameAyat);
   if(!nxGameAyatP){
@@ -3132,11 +3173,13 @@ function nxRenderJourney(){
   }
 }
 function nxOpenJourney(){
+  nxGameStopAudio();
   nxJourneyView = { mode: 'map', juz: 0, page: 0 };
   showTab('journey');
 }
 /* Toucher un juz ouvre SES PAGES dans le jeu (jamais le mushaf existant). */
 function nxJourneyOpen(juz){
+  nxGameStopAudio();
   nxJourneyView = { mode: 'juz', juz: Math.max(1, Math.min(30, parseInt(juz, 10) || 1)), page: 0 };
   nxGameRenderJuz(nxJourneyView.juz);
 }
@@ -3206,7 +3249,7 @@ function nxGameOpenChest(juz){
 function nxGameOpenPage(page){
   const p = Math.max(1, Math.min(604, parseInt(page, 10) || 1));
   nxGameStopAudio();
-  nxGameLesson = { page: p, juz: juzForPage(p), step: 'read', ayat: null, challenge: null, tries: 0, firstTry: false, error: false };
+  nxGameLesson = { page: p, juz: juzForPage(p), step: 'read', ayat: null, challenge: null, tries: 0, firstTry: false, error: false, sel: 0, hide: 'off', revealed: {}, timings: {} };
   nxJourneyView = { mode: 'lesson', juz: nxGameLesson.juz, page: p };
   nxGameRenderLesson();
   nxGameLoadAyat().then(all => {
@@ -3223,18 +3266,287 @@ function nxGameOpenPage(page){
     nxGameRenderLesson();
   });
 }
-function nxGameStopAudio(){
-  if(nxGameAudio){ try{ nxGameAudio.pause(); }catch(e){} nxGameAudio = null; }
+/* ---------- v98 : écoute du mushaf du jeu — suivi coloré + répétition hifd ----------
+   Même read que v97 (premier NX_WARSH_AUDIO_READS, القارئ ياسين id 14) et timing
+   RÉEL mp3quran via nxWarshTiming/nxWarshTimingScale/nxWarshTimingAyah.
+   Aucun timing deviné : si l'API ne répond pas pour une sourate, on dégrade
+   proprement (sélection manuelle au toucher, répétition de la sourate entière). */
+function nxGameRead(){
+  return (typeof NX_WARSH_AUDIO_READS !== 'undefined' && NX_WARSH_AUDIO_READS[0]) || null;
 }
-function nxGameListen(sura){
-  if(nxGameAudio && !nxGameAudio.paused){ nxGameStopAudio(); nxGameRenderLesson(); return; }
-  const read = (typeof NX_WARSH_AUDIO_READS !== 'undefined' && NX_WARSH_AUDIO_READS[0]) || null;
-  if(!read) return;
-  nxGameStopAudio();
-  nxGameAudio = new Audio(read.server + String(sura).padStart(3, '0') + '.mp3');
-  nxGameAudio.addEventListener('ended', () => { nxGameAudio = null; if(nxJourneyView.mode === 'lesson') nxGameRenderLesson(); });
-  nxGameAudio.play().catch(() => { showToast('تعذّر تشغيل الصوت — تحقق من الاتصال'); nxGameAudio = null; nxGameRenderLesson(); });
-  nxGameRenderLesson();
+function nxGameStopAudio(){
+  if(nxGamePlay && nxGamePlay.timer){ clearTimeout(nxGamePlay.timer); }
+  nxGamePlay = null;
+  if(nxGameAudio){ try{ nxGameAudio.pause(); }catch(e){} }
+  nxGamePaintPlay();
+}
+function nxGameLoadTiming(sura){
+  const L = nxGameLesson;
+  const read = nxGameRead();
+  if(!L || !read || typeof nxWarshTiming !== 'function') return Promise.resolve([]);
+  const key = String(Number(sura));
+  if(L.timings[key]) return Promise.resolve(L.timings[key]);
+  return nxWarshTiming(read.id, Number(sura)).then(list => {
+    const scaled = (typeof nxWarshTimingScale === 'function') ? nxWarshTimingScale(read, list || []) : (list || []);
+    if(nxGameLesson === L) L.timings[key] = scaled;
+    return scaled;
+  }).catch(() => []);
+}
+function nxGameEnsureAudio(sura){
+  const read = nxGameRead();
+  if(!read) return null;
+  const src = read.server + String(sura).padStart(3, '0') + '.mp3';
+  if(!nxGameAudio){
+    nxGameAudio = new Audio();
+    nxGameAudio.preload = 'auto';
+    nxGameAudio.addEventListener('timeupdate', nxGameAudioTick);
+    nxGameAudio.addEventListener('ended', nxGameAudioEnded);
+    nxGameAudio.addEventListener('error', () => {
+      if(nxGamePlay){ nxGameStopAudio(); showToast('تعذّر تشغيل الصوت — تحقق من الاتصال'); }
+    });
+  }
+  if(nxGameAudio.dataset.sura !== String(sura)){
+    nxGameAudio.dataset.sura = String(sura);
+    nxGameAudio.src = src;
+    nxGameAudio.load();
+  }
+  nxGameAudio.playbackRate = nxGameNormalizeRate(nxGameState().rate);
+  return nxGameAudio;
+}
+function nxGamePlaySeg(){
+  const P = nxGamePlay;
+  if(!P || !P.segs.length) return;
+  const seg = P.segs[P.segIx % P.segs.length];
+  const a = nxGameEnsureAudio(seg.sura);
+  if(!a){ nxGameStopAudio(); return; }
+  const startAt = Math.max(0, Number(seg.start) || 0);
+  const go = () => {
+    try{ a.currentTime = startAt; }catch(e){}
+    a.playbackRate = nxGameNormalizeRate(nxGameState().rate);
+    a.play().catch(() => { showToast('تعذّر تشغيل الصوت — تحقق من الاتصال'); nxGameStopAudio(); });
+    nxGamePaintPlay();
+  };
+  if(a.readyState >= 1) go();
+  else a.addEventListener('loadedmetadata', go, { once: true });
+  nxGamePaintPlay();
+}
+/* Une lecture du segment (ou de la file de segments) vient de se terminer. */
+function nxGameSegDone(){
+  const P = nxGamePlay;
+  if(!P) return;
+  if(P.segIx < P.segs.length - 1){ P.segIx++; nxGamePlaySeg(); return; }
+  if(P.mode === 'sura'){ nxGameStopAudio(); return; }
+  const step = nxGameRepeatStep(P.left);
+  P.left = step.left;
+  if(!step.again){
+    nxGameStopAudio();
+    nxGameSound('win');
+    showToast('تم التكرار، أحسنت 🌟');
+    return;
+  }
+  P.segIx = 0;
+  nxGamePaintPlay();
+  // petite pause entre répétitions, pour répéter à voix haute
+  if(nxGameAudio){ try{ nxGameAudio.pause(); }catch(e){} }
+  P.timer = setTimeout(() => { if(nxGamePlay === P){ P.timer = null; nxGamePlaySeg(); } }, 700);
+}
+function nxGameAudioEnded(){
+  if(nxGamePlay) nxGameSegDone();
+}
+function nxGameAudioTick(){
+  const P = nxGamePlay, L = nxGameLesson, a = nxGameAudio;
+  if(!P || !L || !a || a.paused) return;
+  const seg = P.segs[P.segIx % P.segs.length];
+  if(seg && seg.end != null && a.currentTime >= seg.end - 0.05){ nxGameSegDone(); return; }
+  // suivi coloré : l'āyah en cours selon le timing réel
+  const timing = L.timings[String(seg.sura)];
+  if(timing && timing.length && typeof nxWarshTimingAyah === 'function'){
+    const ayaNo = nxWarshTimingAyah(timing, a.currentTime);
+    if(ayaNo){
+      const ix = (L.ayat || []).findIndex(v => Number(v.sura_no) === Number(seg.sura) && Number(v.aya_no) === ayaNo);
+      if(ix >= 0 && ix !== L.sel){
+        L.sel = ix;
+        nxGamePaintSel(true);
+      }
+    }
+  }
+}
+function nxGameStartPlay(mode, segs){
+  if(!segs || !segs.length) return;
+  if(nxGamePlay && nxGamePlay.timer) clearTimeout(nxGamePlay.timer);
+  const g = nxGameState();
+  nxGamePlay = { mode, segs, segIx: 0, left: mode === 'sura' ? 1 : nxGameNormalizeRepeat(g.repeat), timer: null };
+  nxGamePlaySeg();
+}
+function nxGameSelAya(){
+  const L = nxGameLesson;
+  if(!L || !L.ayat || !L.ayat.length) return null;
+  return L.ayat[nxGameClampSel(L.sel, L.ayat.length)];
+}
+/* Écoute de la sourate à partir de l'āyah sélectionnée (suivi coloré ensuite). */
+function nxGameListen(){
+  if(nxGamePlay){ nxGameStopAudio(); return; }
+  const v = nxGameSelAya();
+  if(!v) return;
+  const sura = Number(v.sura_no);
+  nxGameLoadTiming(sura).then(timing => {
+    if(!nxGameLesson || nxJourneyView.mode !== 'lesson') return;
+    const seg = nxGameAyaSegment(timing, v.aya_no);
+    nxGameStartPlay('sura', [{ sura, start: seg ? seg.start : 0, end: null }]);
+  });
+}
+/* 🔁 تكرار الآية : boucle le segment de l'āyah sélectionnée (×3/×5/×10/∞). */
+function nxGameRepeatAya(){
+  if(nxGamePlay && nxGamePlay.mode === 'aya'){ nxGameStopAudio(); return; }
+  const v = nxGameSelAya();
+  if(!v) return;
+  const sura = Number(v.sura_no);
+  nxGameLoadTiming(sura).then(timing => {
+    if(!nxGameLesson || nxJourneyView.mode !== 'lesson') return;
+    const seg = nxGameAyaSegment(timing, v.aya_no);
+    if(!seg) showToast('توقيت الآيات غير متاح — سيُكرَّر صوت السورة كاملاً');
+    nxGameStartPlay('aya', [{ sura, start: seg ? seg.start : 0, end: seg ? seg.end : null }]);
+  });
+}
+/* تكرار الصفحة : boucle de la première à la dernière āyah de la page
+   (file de segments si la page couvre deux sourates). */
+function nxGameRepeatPage(){
+  if(nxGamePlay && nxGamePlay.mode === 'page'){ nxGameStopAudio(); return; }
+  const L = nxGameLesson;
+  if(!L || !L.ayat || !L.ayat.length) return;
+  const groups = [];
+  for(const v of L.ayat){
+    const sura = Number(v.sura_no);
+    const last = groups[groups.length - 1];
+    if(last && last.sura === sura) last.last = v; else groups.push({ sura, first: v, last: v });
+  }
+  Promise.all(groups.map(gr => nxGameLoadTiming(gr.sura))).then(timings => {
+    if(!nxGameLesson || nxJourneyView.mode !== 'lesson') return;
+    let degraded = false;
+    const segs = groups.map((gr, i) => {
+      const a = nxGameAyaSegment(timings[i], gr.first.aya_no);
+      const b = nxGameAyaSegment(timings[i], gr.last.aya_no);
+      if(!a || !b){ degraded = true; return { sura: gr.sura, start: 0, end: null }; }
+      return { sura: gr.sura, start: a.start, end: b.end };
+    });
+    if(degraded) showToast('توقيت الآيات غير متاح — سيُكرَّر صوت السورة كاملاً');
+    nxGameStartPlay('page', segs);
+  });
+}
+function nxGameSetRepeat(v){
+  const g = nxGameState();
+  g.repeat = nxGameNormalizeRepeat(v);
+  saveState();
+  if(nxGamePlay && nxGamePlay.mode !== 'sura') nxGamePlay.left = g.repeat;
+  nxGamePaintPlay();
+}
+function nxGameCycleRate(){
+  const g = nxGameState();
+  g.rate = nxGameRateNext(g.rate);
+  saveState();
+  if(nxGameAudio) nxGameAudio.playbackRate = g.rate;
+  nxGamePaintPlay();
+}
+/* Sélection colorée d'une āyah (toucher, précédent/suivant, ou suivi audio). */
+function nxGameSelectAya(i){
+  const L = nxGameLesson;
+  if(!L || !L.ayat || !L.ayat.length) return;
+  L.sel = nxGameClampSel(i, L.ayat.length);
+  if(L.hide === 'all') L.revealed[L.sel] = !L.revealed[L.sel];
+  nxGamePaintSel(false);
+  const v = nxGameSelAya();
+  if(!v) return;
+  if(nxGamePlay && nxGamePlay.mode === 'aya'){ nxGameStopAudio(); nxGameRepeatAya(); return; }
+  if(nxGamePlay && nxGamePlay.mode === 'sura'){
+    const sura = Number(v.sura_no);
+    nxGameLoadTiming(sura).then(timing => {
+      if(!nxGamePlay || nxGamePlay.mode !== 'sura') return;
+      const seg = nxGameAyaSegment(timing, v.aya_no);
+      nxGameStartPlay('sura', [{ sura, start: seg ? seg.start : 0, end: null }]);
+    });
+  }
+}
+function nxGameStepAya(d){
+  const L = nxGameLesson;
+  if(!L || !L.ayat) return;
+  L.sel = nxGameClampSel((L.sel || 0) + d, L.ayat.length);
+  nxGamePaintSel(true);
+}
+function nxGameAyaKey(ev, i){
+  if(ev && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); nxGameSelectAya(i); }
+}
+/* إخفاء النص / إخفاء الآية : flou pour tester la mémorisation. */
+function nxGameToggleHide(mode){
+  const L = nxGameLesson;
+  if(!L) return;
+  L.hide = L.hide === mode ? 'off' : mode;
+  L.revealed = {};
+  nxGamePaintSel(false);
+  nxGamePaintPlay();
+}
+function nxGamePaintSel(scroll){
+  const L = nxGameLesson;
+  if(!L || !L.ayat) return;
+  const spans = document.querySelectorAll('.nx-game-aya');
+  spans.forEach((el, i) => {
+    el.classList.toggle('is-sel', i === L.sel);
+    el.classList.toggle('is-masked', L.hide === 'aya' && i === L.sel);
+    el.classList.toggle('is-revealed', !!L.revealed[i]);
+    el.setAttribute('aria-pressed', i === L.sel ? 'true' : 'false');
+  });
+  const text = document.getElementById('nxGamePageText');
+  if(text) text.classList.toggle('hide-all', L.hide === 'all');
+  const v = nxGameSelAya();
+  const label = document.getElementById('nxGameSelLabel');
+  if(label && v) label.textContent = 'الآية ' + n(v.aya_no) + ' من ' + n(L.ayat.length) + ' في الصفحة';
+  if(scroll && spans[L.sel] && spans[L.sel].scrollIntoView){
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try{ spans[L.sel].scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); }catch(e){}
+  }
+}
+function nxGamePaintPlay(){
+  const L = nxGameLesson;
+  const g = nxGameState();
+  const P = nxGamePlay;
+  const playing = !!(P && nxGameAudio && !nxGameAudio.paused);
+  const listenBtn = document.getElementById('nxGameListenBtn');
+  if(listenBtn) listenBtn.innerHTML = P && P.mode === 'sura' ? '⏸ إيقاف الصوت' : '🔊 استمع إلى السورة';
+  const repAyaBtn = document.getElementById('nxGameRepAyaBtn');
+  if(repAyaBtn){
+    repAyaBtn.classList.toggle('is-on', !!(P && P.mode === 'aya'));
+    repAyaBtn.innerHTML = P && P.mode === 'aya' ? '⏹ إيقاف التكرار' : '🔁 تكرار الآية';
+  }
+  const repPageBtn = document.getElementById('nxGameRepPageBtn');
+  if(repPageBtn){
+    repPageBtn.classList.toggle('is-on', !!(P && P.mode === 'page'));
+    repPageBtn.innerHTML = P && P.mode === 'page' ? '⏹ إيقاف التكرار' : '🔁 تكرار الصفحة';
+  }
+  const status = document.getElementById('nxGameRepStatus');
+  if(status){
+    if(P && P.mode !== 'sura'){
+      status.hidden = false;
+      status.innerHTML = '🔁 ' + (P.mode === 'aya' ? 'تكرار الآية' : 'تكرار الصفحة') +
+        (P.left === 0 ? ' — بلا نهاية ∞' : ' — تبقّى ' + n(P.left)) +
+        (playing ? '' : ' …');
+    } else status.hidden = true;
+  }
+  document.querySelectorAll('.nx-game-rep-chip').forEach(chip => {
+    const on = Number(chip.dataset.repeat) === nxGameNormalizeRepeat(g.repeat);
+    chip.classList.toggle('is-on', on);
+    chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const rateBtn = document.getElementById('nxGameRateBtn');
+  if(rateBtn) rateBtn.innerHTML = '⏩ السرعة ' + String(nxGameNormalizeRate(g.rate)).replace('.', '٫') + '×';
+  const hideAllBtn = document.getElementById('nxGameHideAllBtn');
+  if(hideAllBtn){
+    hideAllBtn.classList.toggle('is-on', !!(L && L.hide === 'all'));
+    hideAllBtn.innerHTML = L && L.hide === 'all' ? '👁 إظهار النص' : '🙈 إخفاء النص';
+  }
+  const hideAyaBtn = document.getElementById('nxGameHideAyaBtn');
+  if(hideAyaBtn){
+    hideAyaBtn.classList.toggle('is-on', !!(L && L.hide === 'aya'));
+    hideAyaBtn.innerHTML = L && L.hide === 'aya' ? '👁 إظهار الآية' : '🙈 إخفاء الآية';
+  }
 }
 function nxGameLessonHeadHtml(){
   const L = nxGameLesson;
@@ -3264,12 +3576,20 @@ function nxGameRenderLesson(){
     } else if(!L.ayat.length){
       body = '<div class="nx-game-card"><p class="nx-game-msg">لا نص متاح لهذه الصفحة في بيانات المصحف.</p></div>';
     } else {
-      const sura = Number(L.ayat[0].sura_no);
       const suraName = String(L.ayat[0].sura_name_ar || '').trim();
-      const playing = !!(nxGameAudio && !nxGameAudio.paused);
       const gfs = nxGameState().fontSize || 26;
+      const g = nxGameState();
+      L.sel = nxGameClampSel(L.sel, L.ayat.length);
+      const selV = L.ayat[L.sel];
+      const repChips = [3, 5, 10, 0].map(v =>
+        '<button type="button" class="nx-game-rep-chip' + (nxGameNormalizeRepeat(g.repeat) === v ? ' is-on' : '') + '" data-repeat="' + v + '" onclick="nxGameSetRepeat(' + v + ')" aria-pressed="' + (nxGameNormalizeRepeat(g.repeat) === v) + '" aria-label="عدد مرات التكرار ' + (v === 0 ? 'بلا نهاية' : n(v)) + '">' + (v === 0 ? '∞' : '×' + n(v)) + '</button>'
+      ).join('');
       body =
         '<div class="nx-game-card nx-game-mushaf-card">' +
+          '<span class="nx-game-sparkle s1" aria-hidden="true">✦</span>' +
+          '<span class="nx-game-sparkle s2" aria-hidden="true">✦</span>' +
+          '<span class="nx-game-sparkle s3" aria-hidden="true">✦</span>' +
+          '<span class="nx-game-lantern-badge" aria-hidden="true">🏮</span>' +
           '<div class="nx-game-mushaf-head">' +
             '<h3 class="nx-game-mushaf-title">سورة ' + nxEsc(suraName) + '</h3>' +
             '<div class="nx-game-mushaf-line" aria-hidden="true"><i></i></div>' +
@@ -3280,11 +3600,35 @@ function nxGameRenderLesson(){
               '<button type="button" class="nx-game-font-btn" onclick="nxGameStepFont(2)" aria-label="تكبير الخط">+</button>' +
             '</div>' +
           '</div>' +
-          '<div class="nx-game-page-text" lang="ar" dir="rtl" style="font-size:' + gfs + 'px">' +
-            L.ayat.map(v => '<span class="nx-game-aya">' + nxEsc(v.aya_text) + '</span>').join(' ') +
+          '<div class="nx-game-page-text' + (L.hide === 'all' ? ' hide-all' : '') + '" id="nxGamePageText" lang="ar" dir="rtl" style="font-size:' + gfs + 'px">' +
+            L.ayat.map((v, i) =>
+              '<span class="nx-game-aya' + (i === L.sel ? ' is-sel' : '') + (L.hide === 'aya' && i === L.sel ? ' is-masked' : '') + (L.revealed[i] ? ' is-revealed' : '') + '"' +
+              ' role="button" tabindex="0" aria-pressed="' + (i === L.sel) + '" aria-label="آية ' + n(v.aya_no) + ' — اخترها للحفظ والتكرار"' +
+              ' style="animation-delay:' + Math.min(i * 70, 900) + 'ms"' +
+              ' onclick="nxGameSelectAya(' + i + ')" onkeydown="nxGameAyaKey(event,' + i + ')">' + nxEsc(v.aya_text) + '</span>'
+            ).join(' ') +
+          '</div>' +
+          '<div class="nx-game-hifd" aria-label="أدوات الحفظ">' +
+            '<div class="nx-game-hifd-row">' +
+              '<button type="button" class="nx-game-tool-btn" onclick="nxGameStepAya(1)" aria-label="الآية التالية">الآية التالية ›</button>' +
+              '<span class="nx-game-sel-label" id="nxGameSelLabel">الآية ' + n(selV.aya_no) + ' من ' + n(L.ayat.length) + ' في الصفحة</span>' +
+              '<button type="button" class="nx-game-tool-btn" onclick="nxGameStepAya(-1)" aria-label="الآية السابقة">‹ الآية السابقة</button>' +
+            '</div>' +
+            '<div class="nx-game-hifd-row">' +
+              '<span class="nx-game-hifd-label">عدد التكرار</span>' + repChips +
+              '<button type="button" class="nx-game-tool-btn" id="nxGameRateBtn" onclick="nxGameCycleRate()" aria-label="سرعة الاستماع">⏩ السرعة ' + String(nxGameNormalizeRate(g.rate)).replace('.', '٫') + '×</button>' +
+            '</div>' +
+            '<div class="nx-game-hifd-grid">' +
+              '<button type="button" class="nx-game-tool-btn is-main" id="nxGameRepAyaBtn" onclick="nxGameRepeatAya()" aria-label="تكرار الآية المختارة">🔁 تكرار الآية</button>' +
+              '<button type="button" class="nx-game-tool-btn is-main" id="nxGameRepPageBtn" onclick="nxGameRepeatPage()" aria-label="تكرار الصفحة كاملة">🔁 تكرار الصفحة</button>' +
+              '<button type="button" class="nx-game-tool-btn' + (L.hide === 'all' ? ' is-on' : '') + '" id="nxGameHideAllBtn" onclick="nxGameToggleHide(\'all\')" aria-label="إخفاء نص الصفحة لاختبار الحفظ">' + (L.hide === 'all' ? '👁 إظهار النص' : '🙈 إخفاء النص') + '</button>' +
+              '<button type="button" class="nx-game-tool-btn' + (L.hide === 'aya' ? ' is-on' : '') + '" id="nxGameHideAyaBtn" onclick="nxGameToggleHide(\'aya\')" aria-label="إخفاء الآية المختارة فقط">' + (L.hide === 'aya' ? '👁 إظهار الآية' : '🙈 إخفاء الآية') + '</button>' +
+            '</div>' +
+            '<p class="nx-game-rep-status" id="nxGameRepStatus" hidden></p>' +
+            '<p class="nx-game-hifd-hint">المس آية لاختيارها، وستتلوّن أثناء الاستماع 🌟</p>' +
           '</div>' +
           '<div class="nx-game-actions">' +
-            '<button type="button" class="nx-game-btn is-soft" onclick="nxGameListen(' + sura + ')" aria-label="استمع إلى سورة ' + nxEsc(suraName) + '">' + (playing ? '⏸ إيقاف الصوت' : '🔊 استمع إلى السورة') + '</button>' +
+            '<button type="button" class="nx-game-btn is-soft" id="nxGameListenBtn" onclick="nxGameListen()" aria-label="استمع إلى سورة ' + nxEsc(suraName) + '">🔊 استمع إلى السورة</button>' +
             '<button type="button" class="nx-game-btn" onclick="nxGameReadDone()">قرأتُ الصفحة ✓ إلى التحدي</button>' +
           '</div>' +
         '</div>';
@@ -3326,6 +3670,7 @@ function nxGameRenderLesson(){
       '</div>';
   }
   box.innerHTML = nxGameLessonHeadHtml() + body;
+  nxGamePaintPlay();
   const sec = document.getElementById('journey');
   if(sec && typeof sec.scrollIntoView === 'function'){
     try{ sec.scrollIntoView({ block: 'start' }); }catch(e){}

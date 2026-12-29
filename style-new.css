@@ -2251,3 +2251,46 @@ body.nx.dark .nx-journey-entry-chip{background:rgba(0,0,0,.28);color:#F0C987}
 .nx-game-mushaf-card .nx-game-done-title{color:#3A2C10}
 .nx-game-mushaf-card .nx-game-msg{color:#7A5A1E}
 body.nx.dark .nx-game-mushaf-card{background:linear-gradient(180deg,#FFFDF6 0%,#F7ECD2 100%)}
+
+/* ---------- v98 : mushaf du jeu animé + outils hifd (suivi coloré, تكرار, إخفاء) ---------- */
+.nx-game-mushaf-card{position:relative;overflow:hidden;animation:nxGameCardIn .55s ease both}
+.nx-game-mushaf-card::before{content:"";position:absolute;inset:-40% -20% auto;height:220px;pointer-events:none;background:radial-gradient(closest-side,rgba(247,201,72,.35),rgba(247,201,72,0) 72%);animation:nxGameGlow 4.5s ease-in-out infinite alternate}
+@keyframes nxGameCardIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes nxGameGlow{from{transform:translateX(-6%) scale(1);opacity:.65}to{transform:translateX(6%) scale(1.12);opacity:1}}
+.nx-game-mushaf-line i{background:linear-gradient(90deg,transparent,#D9A14B 30%,#FFE9A8 50%,#D9A14B 70%,transparent);background-size:220% 100%;animation:nxGameShimmer 3.2s ease-in-out infinite}
+@keyframes nxGameShimmer{0%,100%{background-position:110% 0}50%{background-position:-10% 0}}
+.nx-game-sparkle{position:absolute;color:#D9A14B;pointer-events:none;animation:nxGameTwinkle 2.6s ease-in-out infinite}
+.nx-game-sparkle.s1{top:16px;inset-inline-start:20px;font-size:15px}
+.nx-game-sparkle.s2{top:52px;inset-inline-end:26px;font-size:12px;animation-delay:.8s}
+.nx-game-sparkle.s3{top:96px;inset-inline-start:34px;font-size:11px;animation-delay:1.5s}
+@keyframes nxGameTwinkle{0%,100%{opacity:.15;transform:scale(.7) rotate(0deg)}50%{opacity:1;transform:scale(1.25) rotate(35deg)}}
+.nx-game-lantern-badge{position:absolute;top:12px;inset-inline-end:16px;font-size:22px;pointer-events:none;filter:drop-shadow(0 0 7px rgba(247,201,72,.9));animation:nxGameLantern 2.4s ease-in-out infinite;transform-origin:50% 0}
+@keyframes nxGameLantern{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.nx-game-aya{border-radius:12px;padding:1px 5px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .35s ease,box-shadow .35s ease,filter .3s ease,opacity .3s ease;animation:nxGameAyaIn .65s ease both}
+@keyframes nxGameAyaIn{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
+.nx-game-aya:active{background:rgba(247,201,72,.35)}
+.nx-game-aya.is-sel{background:linear-gradient(120deg,rgba(247,201,72,.5),rgba(127,200,188,.42));box-shadow:inset 0 0 0 1.5px rgba(212,143,42,.55),0 2px 12px rgba(212,143,42,.25);animation:nxGameSelPop .45s ease both}
+@keyframes nxGameSelPop{0%{box-shadow:inset 0 0 0 1.5px rgba(212,143,42,.55),0 0 0 0 rgba(247,201,72,.65)}100%{box-shadow:inset 0 0 0 1.5px rgba(212,143,42,.55),0 2px 12px rgba(212,143,42,.25)}}
+.nx-game-page-text.hide-all .nx-game-aya{filter:blur(10px);opacity:.5}
+.nx-game-page-text.hide-all .nx-game-aya.is-revealed{filter:blur(0);opacity:1}
+.nx-game-aya.is-masked{filter:blur(10px);opacity:.5}
+.nx-game-hifd{margin-top:16px;padding:12px;border-radius:18px;background:rgba(255,255,255,.62);border:1px dashed #E0C896}
+.nx-game-hifd-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.nx-game-hifd-label{font-size:13px;font-weight:800;color:#96742F}
+.nx-game-sel-label{flex:1;text-align:center;font-size:13.5px;font-weight:800;color:#7A5A1E;font-variant-numeric:tabular-nums}
+.nx-game-tool-btn{padding:10px 13px;border-radius:999px;border:1.5px solid #EAD9B8;background:#FFFDF6;color:#5B4210;font-family:var(--nfont);font-size:13.5px;font-weight:800;cursor:pointer;min-height:42px;transition:transform .12s ease,background .2s ease,border-color .2s ease;-webkit-tap-highlight-color:transparent}
+.nx-game-tool-btn:active{transform:scale(.95)}
+.nx-game-tool-btn.is-main{background:linear-gradient(150deg,#F7C948,#E8A93D);border-color:#D48F2A;color:#4A3205;box-shadow:0 4px 14px rgba(212,143,42,.3)}
+.nx-game-tool-btn.is-on{background:linear-gradient(150deg,#2E7D5B,#1F5C42);border-color:#1F5C42;color:#fff}
+.nx-game-rep-chip{width:44px;height:42px;border-radius:999px;border:1.5px solid #EAD9B8;background:#FFFDF6;color:#7A5A1E;font-family:var(--nfont);font-size:14px;font-weight:800;cursor:pointer;transition:transform .12s ease,background .2s ease;-webkit-tap-highlight-color:transparent}
+.nx-game-rep-chip:active{transform:scale(.92)}
+.nx-game-rep-chip.is-on{background:linear-gradient(150deg,#F7C948,#D48F2A);border-color:#D48F2A;color:#4A3205;box-shadow:0 4px 12px rgba(212,143,42,.35)}
+.nx-game-hifd-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.nx-game-rep-status{margin:11px 0 0;text-align:center;font-size:14px;font-weight:800;color:#16543F;animation:nxGamePulse 1.4s ease-in-out infinite}
+.nx-game-hifd-hint{margin:9px 0 0;text-align:center;font-size:12.5px;font-weight:700;color:#96742F}
+.nx-game-btn{transition:transform .12s ease}
+.nx-game-page-step{animation:nxJourneyIn .5s ease both}
+@media (prefers-reduced-motion: reduce){
+  .nx-game-mushaf-card,.nx-game-mushaf-card::before,.nx-game-mushaf-line i,.nx-game-sparkle,.nx-game-lantern-badge,.nx-game-aya,.nx-game-aya.is-sel,.nx-game-rep-status,.nx-game-page-step{animation:none}
+  .nx-game-aya,.nx-game-tool-btn,.nx-game-rep-chip,.nx-game-btn{transition:none}
+}
