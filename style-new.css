@@ -2142,3 +2142,112 @@ body.nx.dark .nx-journey-step.is-current .nx-journey-card{border-color:#6B5527}
 @media (prefers-reduced-motion: reduce){
   .nx-journey-step{animation:none}
 }
+
+/* ---------- v97 : رحلة الأجزاء — le jeu du désert (carte oasis, voyageur, leçons) ---------- */
+.nx-game-hero{position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(180deg,#BFE3F2 0%,#F6E7C8 62%,#EFD9A7 100%);border:1px solid #EAD9B8;box-shadow:0 10px 28px rgba(140,100,30,.14);margin:10px 0 12px;min-height:150px}
+.nx-game-desert{position:absolute;inset:auto 0 0 0;width:100%;height:104px;display:block}
+.nx-game-hero-copy{position:relative;z-index:2;padding:16px 18px 74px}
+.nx-game-hero-title{font-size:23px;font-weight:800;color:#5B4210;line-height:1.4}
+.nx-game-hero-sub{margin-top:3px;font-size:13.5px;font-weight:600;color:#7A5A1E;line-height:1.7;max-width:78%}
+.nx-game-traveler{width:54px;height:54px;flex:none}
+.nx-game-traveler.is-hero{position:absolute;z-index:2;bottom:16px;inset-inline-end:22px;width:66px;height:66px;animation:nxGameBob 2.2s ease-in-out infinite}
+.nx-game-traveler.is-node{position:absolute;top:-40px;inset-inline-start:50%;margin-inline-start:-21px;width:42px;height:42px;z-index:3;animation:nxGameBob 1.8s ease-in-out infinite;pointer-events:none}
+.nx-game-traveler.is-celebrate{width:84px;height:84px;margin:2px auto 0;display:block;animation:nxGameJump .7s ease infinite alternate}
+.nx-game-lantern{filter:drop-shadow(0 0 5px rgba(247,201,72,.95))}
+@keyframes nxGameBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes nxGameJump{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+.nx-game-hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 4px}
+.nx-game-chip{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;background:var(--ncard);border:1px solid var(--nline);font-size:12.5px;font-weight:700;color:var(--nink);font-variant-numeric:tabular-nums}
+.nx-game-chip.is-noor{border-color:#EAD9B8;background:var(--ngold-soft);color:#81551E}
+.nx-game-chip.is-quest.done{border-color:#BFE3D2;background:#EAF7F1;color:#16543F}
+.nx-game-mute{margin-inline-start:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--nline);background:var(--ncard);font-size:16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nx-game-map-row{position:relative;display:flex}
+.nx-game-palm{position:absolute;bottom:2px;width:44px;opacity:.9;pointer-events:none;z-index:0}
+.nx-game-palm svg{width:100%;height:auto;display:block}
+.nx-game-palm.is-start{inset-inline-start:2px}
+.nx-game-palm.is-end{inset-inline-end:2px}
+.nx-game-chest-pulse{animation:nxGamePulse 1.2s ease-in-out infinite}
+@keyframes nxGamePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
+.nx-game-subhead{display:flex;align-items:center;gap:10px;margin:10px 0 12px}
+.nx-game-back{flex:none;padding:9px 14px;border-radius:999px;border:1px solid var(--nline);background:var(--ncard);color:var(--nink);font-family:var(--nfont);font-size:13.5px;font-weight:700;cursor:pointer;min-height:42px;-webkit-tap-highlight-color:transparent}
+.nx-game-subtitle{flex:1;min-width:0;font-size:19px;font-weight:800;color:var(--nink);line-height:1.45}
+.nx-game-subtitle small{font-size:13px;color:var(--ngold);font-weight:700}
+.nx-game-progress{height:12px;border-radius:999px;background:var(--nx-journey-track,#EFEAE2);overflow:hidden;border:1px solid var(--nline)}
+.nx-game-progress i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F4BA55,#D48F2A);transition:width .5s ease}
+.nx-game-juz-sub{margin:8px 2px 4px;font-size:13px;font-weight:600;color:var(--nmuted)}
+.nx-game-chest-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 4px;padding:15px;border:0;border-radius:18px;background:linear-gradient(150deg,#F7C948,#D48F2A);color:#4A3205;font-family:var(--nfont);font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 22px rgba(212,143,42,.35);animation:nxGamePulse 1.6s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.nx-game-chest-done{margin:10px 2px 0;font-size:13px;font-weight:700;color:var(--ngold)}
+.nx-game-pages .nx-journey-node{width:50px;height:50px}
+.nx-game-pages .nx-journey-node-core{width:41px;height:41px;font-size:14.5px}
+.nx-game-page-step{min-height:60px}
+.nx-game-steps{display:flex;align-items:center;gap:6px;margin:0 0 14px}
+.nx-game-step-dot{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:var(--ncard);border:1px solid var(--nline);font-size:12px;font-weight:700;color:var(--nmuted);white-space:nowrap}
+.nx-game-step-dot.on{border-color:#E4C98F;background:var(--ngold-soft);color:#81551E}
+.nx-game-step-dot.done{border-color:#BFE3D2;background:#EAF7F1;color:#16543F}
+.nx-game-step-line{flex:1;height:2px;border-radius:2px;background:var(--nline);min-width:8px}
+.nx-game-card{background:var(--ncard);border:1px solid var(--nline);border-radius:22px;padding:18px;box-shadow:0 8px 26px rgba(48,40,29,.06)}
+.nx-game-page-head{font-size:14px;font-weight:800;color:var(--ngold);margin-bottom:12px}
+.nx-game-page-text{font-size:23px;line-height:2.15;font-weight:600;color:var(--nink);text-align:justify}
+.nx-game-aya{white-space:normal}
+.nx-game-challenge-text{font-size:25px;line-height:2.1;font-weight:700;color:var(--nink);text-align:center;margin:6px 0 12px}
+.nx-game-msg{font-size:14.5px;font-weight:600;color:var(--nmuted);text-align:center;line-height:1.8;margin:8px 0}
+.nx-game-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.nx-game-choice{padding:16px 10px;border-radius:16px;border:2px solid var(--nline);background:var(--ncard);color:var(--nink);font-family:var(--nfont);font-size:19px;font-weight:700;cursor:pointer;min-height:60px;transition:border-color .15s ease,background .15s ease,transform .15s ease;-webkit-tap-highlight-color:transparent}
+.nx-game-choice:active{transform:scale(.97)}
+.nx-game-choice.is-wrong{background:#FDECEC;border-color:#E3A0A0;color:#8B1E1E;animation:nxGameShake .35s ease}
+@keyframes nxGameShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.nx-game-actions{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.nx-game-btn{padding:15px 18px;border:0;border-radius:16px;background:linear-gradient(150deg,#2E7D5B,#1F5C42);color:#fff;font-family:var(--nfont);font-size:16px;font-weight:800;cursor:pointer;min-height:56px;box-shadow:0 6px 18px rgba(31,92,66,.28);-webkit-tap-highlight-color:transparent}
+.nx-game-btn:active{transform:scale(.98)}
+.nx-game-btn.is-soft{background:var(--ncard);color:var(--nink);border:1.5px solid var(--nline);box-shadow:none}
+.nx-game-btn.is-gold{background:linear-gradient(150deg,#F7C948,#D48F2A);color:#4A3205;box-shadow:0 6px 18px rgba(212,143,42,.35)}
+.nx-game-celebrate{text-align:center}
+.nx-game-stars-burst{display:flex;justify-content:center;gap:14px;font-size:26px;margin-bottom:6px}
+.nx-game-stars-burst span{animation:nxGameBurst .8s ease both}
+.nx-game-stars-burst span:nth-child(2){animation-delay:.08s}
+.nx-game-stars-burst span:nth-child(3){animation-delay:.16s}
+.nx-game-stars-burst span:nth-child(4){animation-delay:.24s}
+.nx-game-stars-burst span:nth-child(5){animation-delay:.32s}
+@keyframes nxGameBurst{0%{transform:scale(.2) translateY(14px);opacity:0}60%{transform:scale(1.35) translateY(-6px);opacity:1}100%{transform:scale(1) translateY(0);opacity:1}}
+.nx-game-done-title{margin:8px 0 4px;font-size:21px;font-weight:800;color:var(--nink)}
+/* carte d'entrée accueil attractive */
+.nx-journey-entry{background:linear-gradient(135deg,#F6E7C8 0%,#EFD9A7 55%,#E3C078 100%);border:1px solid #EAD9B8}
+.nx-journey-entry .nx-ward-quiz-title{color:#5B4210}
+.nx-journey-entry .nx-ward-quiz-sub{color:#7A5A1E}
+.nx-journey-entry-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.nx-journey-entry-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.65);font-size:11.5px;font-weight:800;color:#81551E;font-variant-numeric:tabular-nums}
+body.nx.dark .nx-game-hero{background:linear-gradient(180deg,#1E2A44 0%,#3A3348 58%,#54452C 100%);border-color:#54452C}
+body.nx.dark .nx-game-hero-title{color:#F7E3B0}
+body.nx.dark .nx-game-hero-sub{color:#E8CF9A}
+body.nx.dark .nx-game-chip.is-noor{color:#F0C987;border-color:#54452C}
+body.nx.dark .nx-game-chip.is-quest.done{background:#17352A;border-color:#245C46;color:#7BD3AD}
+body.nx.dark .nx-game-step-dot.on{color:#F0C987;border-color:#6B5527}
+body.nx.dark .nx-game-step-dot.done{background:#17352A;border-color:#245C46;color:#7BD3AD}
+body.nx.dark .nx-game-choice.is-wrong{background:#3D1F24;border-color:#7A3A44;color:#F2A9B4}
+body.nx.dark .nx-journey-entry{background:linear-gradient(135deg,#3A3348 0%,#54452C 100%);border-color:#6B5527}
+body.nx.dark .nx-journey-entry .nx-ward-quiz-title{color:#F7E3B0}
+body.nx.dark .nx-journey-entry .nx-ward-quiz-sub{color:#E8CF9A}
+body.nx.dark .nx-journey-entry-chip{background:rgba(0,0,0,.28);color:#F0C987}
+@media (prefers-reduced-motion: reduce){
+  .nx-game-traveler,.nx-game-chest-pulse,.nx-game-chest-btn,.nx-game-stars-burst span,.nx-game-choice.is-wrong{animation:none}
+  .nx-game-progress i{transition:none}
+}
+
+/* v97 : mushaf UNIQUE du jeu — carte crème élégante (capture YASS), palette désert */
+.nx-game-mushaf-card{background:linear-gradient(180deg,#FFFDF6 0%,#FBF3DF 100%);border:1px solid #EAD9B8;box-shadow:0 12px 32px rgba(140,100,30,.16)}
+.nx-game-mushaf-head{text-align:center;margin-bottom:14px}
+.nx-game-mushaf-title{margin:0;font-size:24px;font-weight:800;color:#3A2C10;line-height:1.5}
+.nx-game-mushaf-line{display:flex;justify-content:center;margin:8px 0 7px}
+.nx-game-mushaf-line i{display:block;width:64%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#D9A14B 22%,#D9A14B 78%,transparent)}
+.nx-game-mushaf-meta{font-size:12.5px;font-weight:700;color:#96742F;font-variant-numeric:tabular-nums}
+.nx-game-font{display:inline-flex;align-items:center;gap:10px;margin-top:10px;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.75);border:1px solid #EAD9B8}
+.nx-game-font-btn{width:34px;height:34px;border-radius:50%;border:0;background:#F3E3C2;color:#7A5A1E;font-size:18px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nx-game-font-btn:active{transform:scale(.94)}
+.nx-game-font-val{min-width:26px;font-size:14px;font-weight:800;color:#7A5A1E;font-variant-numeric:tabular-nums}
+.nx-game-mushaf-card .nx-game-page-text{color:#1E1A12}
+.nx-game-mushaf-card .nx-game-challenge-text{color:#1E1A12}
+.nx-game-mushaf-card .nx-game-page-head{color:#96742F;text-align:center}
+.nx-game-mushaf-card .nx-game-choice{background:rgba(255,255,255,.8);border-color:#EAD9B8;color:#3A2C10}
+.nx-game-mushaf-card .nx-game-done-title{color:#3A2C10}
+.nx-game-mushaf-card .nx-game-msg{color:#7A5A1E}
+body.nx.dark .nx-game-mushaf-card{background:linear-gradient(180deg,#FFFDF6 0%,#F7ECD2 100%)}

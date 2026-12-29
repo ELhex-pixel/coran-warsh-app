@@ -951,12 +951,17 @@
       </div>
 
 
-      <!-- v96 : carte d'entrée رحلة الأجزاء (Voyage des 30 juz) -->
+      <!-- v96/v97 : carte d'entrée رحلة الأجزاء (jeu du désert, Voyage des 30 juz) -->
       <button type="button" class="nx-ward-quiz nx-journey-entry" id="homeJourneyEntry" onclick="nxOpenJourney()" aria-label="رحلة الأجزاء — افتح خريطة الأجزاء الثلاثين">
         <span class="nx-ward-quiz-icon" aria-hidden="true"><span class="ic ic-khatm ic-lg"></span></span>
         <span class="nx-ward-quiz-copy">
           <span class="nx-ward-quiz-title">رحلة الأجزاء</span>
-          <span class="nx-ward-quiz-sub" id="homeJourneySub">خريطة الأجزاء الثلاثين — نجوم وأوسمة حسب تقدمك</span>
+          <span class="nx-ward-quiz-sub" id="homeJourneySub">🏜️ لعبة الحفظ — صفحات ونجوم وصناديق نور</span>
+          <span class="nx-journey-entry-chips">
+            <span class="nx-journey-entry-chip" id="homeJourneyNoor">✨ 0 نور</span>
+            <span class="nx-journey-entry-chip" id="homeJourneyStreak">🔥 0 يوم</span>
+            <span class="nx-journey-entry-chip" id="homeJourneyQuest">🎯 أكمل صفحة اليوم +15</span>
+          </span>
         </span>
         <span class="nx-ward-quiz-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
       </button>
@@ -982,11 +987,11 @@
     </section>
 
 
-    <!-- ========== v96 : رحلة الأجزاء (Voyage des 30 juz) ========== -->
+    <!-- ========== v96/v97 : رحلة الأجزاء (jeu du désert, Voyage des 30 juz) ========== -->
     <section class="section" id="journey" aria-label="رحلة الأجزاء">
       <div class="nx-journey-head">
         <h2 class="nx-journey-title">رحلة الأجزاء</h2>
-        <p class="nx-journey-rule">★ تلاوة كاملة &nbsp;★★ حفظ كامل &nbsp;★★★ حفظ ومراجعة كاملة</p>
+        <p class="nx-journey-rule">🏜️ سافر عبر الصحراء: كل صفحة تُكملها تُضيء فانوساً وتمنحك نوراً ✨ &nbsp;★ تلاوة &nbsp;★★ حفظ &nbsp;★★★ حفظ ومراجعة</p>
       </div>
       <div id="journeyBody"></div>
     </section>
@@ -3058,7 +3063,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v96';
+const APP_BUILD='quran-program-v97';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

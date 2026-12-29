@@ -609,7 +609,7 @@ function nxDefault(){
     alerts:{fajr:true,sunrise:false,dhuhr:true,asr:true,maghrib:true,isha:true},
     modes:prayerPreferences.modes, adhans:prayerPreferences.adhans,
     adhan:1, fired:{}, favs:[], avatar:'', tasbihCount:0, tasbihPhrase:0, contentView:'adhkar', adhkarCat:'morning', adhkarCounts:{}, menuFilter:'all', heading:null, ruqyaShaykh:'', duaVoice:'all', audioRate:1,
-    qiblaVibrate:false
+    qiblaVibrate:false, game:null
   };
 }
 function nxNum(v, fallback, min, max){
@@ -647,6 +647,7 @@ function nxNormalizeState(st){
   }
   out.adhans = prayerPreferences.adhans;
   out.qiblaVibrate = nx.qiblaVibrate === true;
+  out.game = nxGameNormalize(nx.game);
   out.gps = !!nx.gps;
   out.countryCode = typeof nx.countryCode === 'string' && /^[A-Z]{2}$/.test(nx.countryCode.toUpperCase()) ? nx.countryCode.toUpperCase() : null;
   out.countryName = typeof nx.countryName === 'string' ? nx.countryName.slice(0,60) : '';
@@ -2776,13 +2777,22 @@ function nxRequestNotifications(){
 
 /* ---------- Initialisation ---------- */
 
-/* ---------- v96 : رحلة الأجزاء — Voyage des 30 juz ----------
-   Récompense la progression RÉELLE du suivi existant (state.pages : t تلاوة / h حفظ /
-   n مراجعة قريبة / f مراجعة بعيدة, par page 1..604). Aucune donnée inventée :
-   un juz est « terminé » quand toutes ses pages sont marquées حفظ (même règle que
-   le compteur kJuz existant). Étoiles : 1 = تلاوة complète, 2 = حفظ complet,
-   3 = حفظ + مراجعة قريبة وبعيدة complètes. Série de jours : state.activityDays
-   existant (même calcul que calcStreak). Verrouillage visuel uniquement. */
+/* ---------- v96/v97 : رحلة الأجزاء — Voyage des 30 juz, le jeu du désert ----------
+   v96 : récompense la progression RÉELLE du suivi existant (state.pages : t تلاوة / h حفظ /
+   n مراجعة قريبة / f مراجعة بعيدة, par page 1..604). Un juz est « terminé » quand toutes
+   ses pages sont marquées حفظ. Étoiles : 1 = تلاوة complète, 2 = حفظ complet,
+   3 = حفظ + مراجعة قريبة وبعيدة complètes. Série de jours : state.activityDays existant.
+   v97 : vrai jeu (choix de YASS : carte du désert avec oasis, petit voyageur, mini-défi
+   à chaque page, points de lumière نور et coffres, chaque juz divisé en pages).
+   TOUT se passe DANS le jeu : la page du mushaf s'affiche dans la leçon (texte Warsh
+   réel depuis warsh/data/warshData_v10.json, champ page de chaque آية), aucune
+   redirection vers les écrans mushaf existants. Points : leçon validée +10 نور
+   (une seule fois par page), mini-défi réussi du premier coup +5, حفظ confirmé
+   explicitement par l'utilisateur +5, quête du jour +15 (une fois par jour),
+   coffre de fin de juz +30 (grandes étapes 5/10/15/20/25 : +50, الختمة : +100),
+   chaque coffre ouvert une seule fois. Aucun point rétroactif fabriqué : les
+   étapes affichent la progression existante, les نور ne comptent que les actions
+   de jeu (les coffres des juz déjà حفظ complets restent ouvrables). */
 const NX_JOURNEY_BADGES = [5, 10, 15, 20, 25, 30];
 function nxJourneyStreak(activityDays, todayKey){
   const days = activityDays || {};
@@ -2828,44 +2838,556 @@ function nxJourneyStarsHtml(stars){
   for(let i = 1; i <= 3; i++) out += '<span class="nx-journey-star' + (i <= stars ? ' on' : '') + '" aria-hidden="true">★</span>';
   return '<span class="nx-journey-stars" role="img" aria-label="' + n(stars) + ' من 3 نجوم">' + out + '</span>';
 }
+
+/* ---------- v97 : état du jeu (state.nx.game, local uniquement) ---------- */
+function nxGameDefault(){
+  return { noor: 0, donePages: {}, chests: {}, questDay: '', questDone: false, muted: false, fontSize: 26 };
+}
+function nxGameNormalize(g){
+  const out = nxGameDefault();
+  if(!g || typeof g !== 'object') return out;
+  out.noor = Math.max(0, Math.floor(Number(g.noor) || 0));
+  if(g.donePages && typeof g.donePages === 'object'){
+    for(const k of Object.keys(g.donePages)){
+      const p = parseInt(k, 10);
+      if(p >= 1 && p <= 604 && g.donePages[k]) out.donePages[p] = 1;
+    }
+  }
+  if(g.chests && typeof g.chests === 'object'){
+    for(const k of Object.keys(g.chests)){
+      const j = parseInt(k, 10);
+      if(j >= 1 && j <= 30 && g.chests[k]) out.chests[j] = 1;
+    }
+  }
+  out.questDay = typeof g.questDay === 'string' ? g.questDay.slice(0, 10) : '';
+  out.questDone = g.questDone === true;
+  out.muted = g.muted === true;
+  out.fontSize = Math.max(20, Math.min(36, Math.floor(Number(g.fontSize) || 26)));
+  return out;
+}
+function nxGameState(){
+  if(!state.nx.game || typeof state.nx.game !== 'object') state.nx.game = nxGameNormalize(state.nx.game);
+  return state.nx.game;
+}
+/* Étoiles d'une page, même esprit que le juz : 1 تلاوة, 2 حفظ, 3 حفظ+مراجعة */
+function nxGamePageStars(s){
+  s = s || {};
+  if(s.h && s.n && s.f) return 3;
+  if(s.h) return 2;
+  if(s.t) return 1;
+  return 0;
+}
+/* Découpage d'un juz en pages-étapes. Une page est « franchie » pour le jeu si elle
+   est حفظ ou si sa leçon a déjà été validée ; la page en cours est la première non
+   franchie. Aucun blocage : toutes les pages restent touchables. */
+function nxGameJuzPages(getPageFn, range, donePages){
+  const pages = [];
+  let current = 0, cleared = 0;
+  for(let p = range.start; p <= range.end; p++){
+    const s = getPageFn(p) || {};
+    const lessonDone = !!(donePages && donePages[p]);
+    const isCleared = !!s.h || lessonDone;
+    if(isCleared) cleared++;
+    else if(!current) current = p;
+    pages.push({ page: p, stars: nxGamePageStars(s), h: !!s.h, t: !!s.t, lessonDone, cleared: isCleared, status: 'todo' });
+  }
+  pages.forEach(pg => { pg.status = pg.cleared ? 'done' : (pg.page === current ? 'current' : 'todo'); });
+  return { pages, current, cleared, total: pages.length };
+}
+/* Mini-défi « أكمل الآية » : un mot masqué dans un verset RÉEL de la page
+   (texte Warsh des données internes, jamais retapé), 3 distracteurs tirés des
+   autres versets de la même page. Déterministe par graine (page + jour). */
+function nxGameWords(text){
+  return String(text || '').replace(/\s*[٠-٩0-9]+\s*$/, '').trim().split(/\s+/).filter(Boolean);
+}
+function nxGameNormWord(w){
+  return String(w || '').replace(/[ً-ٰٟۖ-ۭۡۜ]/g, '');
+}
+function nxGameHash(seed){
+  let h = 2166136261;
+  const s = String(seed);
+  for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function nxGameChallenge(ayat, seed){
+  const list = (ayat || []).filter(v => nxGameWords(v && v.aya_text).length >= 4);
+  if(!list.length) return null;
+  const h = nxGameHash(seed);
+  const v = list[h % list.length];
+  const words = nxGameWords(v.aya_text);
+  let cand = [];
+  for(let i = 1; i < words.length - 1; i++) if(nxGameNormWord(words[i]).length >= 3) cand.push(i);
+  if(!cand.length) cand = words.map((_, i) => i).filter(i => nxGameNormWord(words[i]).length >= 2);
+  if(!cand.length) return null;
+  const wi = cand[Math.floor(h / 8) % cand.length];
+  const answer = words[wi];
+  const answerNorm = nxGameNormWord(answer);
+  const pool = [];
+  const seen = new Set([answerNorm]);
+  for(const a of (ayat || [])){
+    for(const w of nxGameWords(a && a.aya_text)){
+      const nw = nxGameNormWord(w);
+      if(nw.length >= 3 && !seen.has(nw)){ seen.add(nw); pool.push(w); }
+    }
+  }
+  if(pool.length < 3) return null;
+  const distractors = [];
+  let idx = Math.floor(h / 32) % pool.length;
+  while(distractors.length < 3){
+    distractors.push(pool[idx % pool.length]);
+    idx += 7;
+  }
+  const choices = [answer].concat(distractors);
+  // mélange déterministe (Fisher-Yates graine)
+  let x = h || 1;
+  const rnd = () => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return x / 4294967296; };
+  for(let i = choices.length - 1; i > 0; i--){
+    const j = Math.floor(rnd() * (i + 1));
+    const tmp = choices[i]; choices[i] = choices[j]; choices[j] = tmp;
+  }
+  const masked = words.map((w, i) => i === wi ? '……' : w).join(' ');
+  return {
+    sura_no: Number(v.sura_no), sura_name: String(v.sura_name_ar || '').trim(),
+    aya_no: Number(v.aya_no), masked, answer, choices,
+    correctIndex: choices.indexOf(answer)
+  };
+}
+/* Validation d'une leçon : points une seule fois par page, quête du jour une fois
+   par jour (même en rejouant une page, pour l'habitude quotidienne). */
+function nxGameAward(game, page, todayKey, opts){
+  opts = opts || {};
+  let gained = 0, first = false, quest = false;
+  if(!game.donePages[page]){
+    game.donePages[page] = 1;
+    first = true;
+    gained += 10;
+    if(opts.firstTry) gained += 5;
+    if(opts.hifz) gained += 5;
+  }
+  if(game.questDay !== todayKey){ game.questDay = todayKey; game.questDone = false; }
+  if(!game.questDone){ game.questDone = true; quest = true; gained += 15; }
+  game.noor += gained;
+  return { gained, first, quest };
+}
+function nxGameChestValue(juz){ return juz === 30 ? 100 : (juz % 5 === 0 ? 50 : 30); }
+function nxGameClaimChest(game, juz, juzDone){
+  if(!juzDone || game.chests[juz]) return 0;
+  game.chests[juz] = 1;
+  const v = nxGameChestValue(juz);
+  game.noor += v;
+  return v;
+}
+function nxGameQuestDone(game, todayKey){
+  return game.questDay === todayKey && game.questDone === true;
+}
+
+/* ---------- v97 : décor désert/oasis + voyageur (SVG original, sans visage) ---------- */
+function nxGameTravelerSvg(cls){
+  return '<svg class="' + (cls || 'nx-game-traveler') + '" viewBox="0 0 64 64" aria-hidden="true">' +
+    '<ellipse cx="32" cy="58" rx="14" ry="3.5" fill="rgba(90,60,20,.25)"/>' +
+    '<path d="M32 14c7 0 11 6 12 14l3 26c0 2-2 3-4 3H21c-2 0-4-1-4-3l3-26c1-8 5-14 12-14z" fill="#2E6E5E"/>' +
+    '<path d="M32 14c7 0 11 6 12 14l1 8H19l1-8c1-8 5-14 12-14z" fill="#35806C"/>' +
+    '<circle cx="32" cy="12" r="8" fill="#F3E3C2"/>' +
+    '<path d="M24 12a8 8 0 0 1 16 0l1 4H23z" fill="#E8A93D"/>' +
+    '<rect x="44" y="26" width="3" height="26" rx="1.5" fill="#8A5A2B" transform="rotate(8 45 39)"/>' +
+    '<g class="nx-game-lantern"><rect x="13" y="34" width="9" height="12" rx="2" fill="#F7C948"/><rect x="15.5" y="37" width="4" height="6" rx="1" fill="#FFF3C4"/><path d="M15 34c0-3 5-3 5 0" fill="none" stroke="#8A5A2B" stroke-width="1.6"/></g>' +
+  '</svg>';
+}
+function nxGameDesertSvg(){
+  return '<svg class="nx-game-desert" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+    '<circle cx="332" cy="34" r="20" fill="#F7C948" opacity=".9"/>' +
+    '<circle cx="332" cy="34" r="30" fill="#F7C948" opacity=".18"/>' +
+    '<path d="M0 96 Q90 58 190 88 T400 80 V150 H0 Z" fill="#EFD9A7"/>' +
+    '<path d="M0 118 Q120 84 240 110 T400 104 V150 H0 Z" fill="#E3C078"/>' +
+    '<path d="M0 140 Q140 112 280 132 T400 128 V150 H0 Z" fill="#D9AC55"/>' +
+    '<g stroke="#2E6E5E" stroke-width="4" fill="none" stroke-linecap="round">' +
+      '<path d="M52 118 q3-26 -4-40"/><path d="M48 78 q-16-12-28-8"/><path d="M48 78 q-4-18 6-26"/><path d="M48 78 q14-14 26-10"/><path d="M48 78 q16-4 24 6"/>' +
+      '<path d="M348 122 q3-24 -3-36"/><path d="M345 86 q-14-11-25-7"/><path d="M345 86 q-3-16 6-23"/><path d="M345 86 q13-12 23-9"/>' +
+    '</g>' +
+    '<ellipse cx="86" cy="128" rx="34" ry="7" fill="#7FC8BC" opacity=".85"/>' +
+    '<ellipse cx="86" cy="126" rx="24" ry="4.5" fill="#A8DDD2"/>' +
+  '</svg>';
+}
+function nxGamePalmHtml(side){
+  return '<span class="nx-game-palm ' + side + '" aria-hidden="true"><svg viewBox="0 0 60 80">' +
+    '<path d="M30 78 q3-34 -3-52" stroke="#8A5A2B" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+    '<g stroke="#2E7D5B" stroke-width="4.5" fill="none" stroke-linecap="round">' +
+    '<path d="M27 26 q-18-14-27-8"/><path d="M27 26 q-5-20 5-27"/><path d="M27 26 q15-16 27-11"/><path d="M27 26 q18-4 26 8"/><path d="M27 26 q-14 2-20 12"/></g>' +
+    '<circle cx="24" cy="30" r="3.4" fill="#D48F2A"/><circle cx="31" cy="32" r="3.4" fill="#D48F2A"/></svg></span>';
+}
+
+/* ---------- v97 : vues du jeu (carte / pages du juz / leçon) ---------- */
+let nxJourneyView = { mode: 'map', juz: 0, page: 0 };
+let nxGameLesson = null;      // { page, juz, step, ayat, challenge, tries, firstTry }
+let nxGameAyat = null;
+let nxGameAyatP = null;
+let nxGameAudio = null;
+function nxGameLoadAyat(){
+  if(nxGameAyat) return Promise.resolve(nxGameAyat);
+  if(!nxGameAyatP){
+    nxGameAyatP = fetch(NX_WARSH_DATA_URL)
+      .then(res => { if(!res.ok) throw new Error('warsh ' + res.status); return res.json(); })
+      .then(data => { if(!Array.isArray(data)) throw new Error('warsh data'); nxGameAyat = data; return data; })
+      .catch(err => { nxGameAyatP = null; throw err; });
+  }
+  return nxGameAyatP;
+}
+function nxGameSound(kind){
+  try{
+    const g = nxGameState();
+    if(g.muted) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    const ctx = nxGameSound.ctx || (nxGameSound.ctx = new AC());
+    if(ctx.state === 'suspended') ctx.resume();
+    const notes = kind === 'win' ? [659.25, 783.99, 1046.5] : (kind === 'chest' ? [523.25, 659.25, 783.99, 1046.5] : [440]);
+    notes.forEach((f, i) => {
+      const o = ctx.createOscillator(), gn = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      const t0 = ctx.currentTime + i * 0.11;
+      gn.gain.setValueAtTime(0.0001, t0);
+      gn.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.34);
+      o.connect(gn); gn.connect(ctx.destination);
+      o.start(t0); o.stop(t0 + 0.4);
+    });
+  }catch(e){}
+}
+function nxGameVibrate(ms){
+  try{ if(navigator.vibrate) navigator.vibrate(ms || 30); }catch(e){}
+}
+function nxGameHudHtml(data){
+  const g = nxGameState();
+  const quest = nxGameQuestDone(g, todayStr());
+  return '<div class="nx-game-hud">' +
+    '<span class="nx-game-chip is-noor" aria-label="نقاط النور">✨ <b>' + n(g.noor) + '</b> نور</span>' +
+    '<span class="nx-game-chip is-streak" aria-label="أيام المواظبة">🔥 <b>' + n(data.streak) + '</b> يوم</span>' +
+    '<span class="nx-game-chip is-quest' + (quest ? ' done' : '') + '" aria-label="مهمة اليوم">' + (quest ? '✅ مهمة اليوم تمت' : '🎯 أكمل صفحة اليوم <b>+15</b>') + '</span>' +
+    '<button type="button" class="nx-game-mute" onclick="nxGameToggleMute()" aria-label="' + (g.muted ? 'تشغيل أصوات اللعبة' : 'كتم أصوات اللعبة') + '">' + (g.muted ? '🔇' : '🔊') + '</button>' +
+  '</div>';
+}
+function nxGameToggleMute(){
+  const g = nxGameState();
+  g.muted = !g.muted;
+  saveState();
+  nxRenderJourney();
+}
+function nxGameStepFont(d){
+  const g = nxGameState();
+  g.fontSize = Math.max(20, Math.min(36, (g.fontSize || 26) + d));
+  saveState();
+  if(nxJourneyView.mode === 'lesson') nxGameRenderLesson();
+}
 function nxRenderJourney(){
   const box = document.getElementById('journeyBody');
   if(!box) return;
+  if(nxJourneyView.mode === 'juz') return nxGameRenderJuz(nxJourneyView.juz);
+  if(nxJourneyView.mode === 'lesson' && nxGameLesson) return nxGameRenderLesson();
   const data = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, calcStreak());
+  const g = nxGameState();
+  const hero =
+    '<div class="nx-game-hero">' + nxGameDesertSvg() +
+      '<div class="nx-game-hero-copy">' +
+        '<div class="nx-game-hero-title">🏜️ رحلة الأجزاء</div>' +
+        '<div class="nx-game-hero-sub">' + (data.current
+          ? 'أنت في الجزء ' + n(data.current) + ' — أكمل صفحة اليوم وواصل السفر 🌴'
+          : 'ختمة كاملة، ما شاء الله! 🏆') + '</div>' +
+      '</div>' + nxGameTravelerSvg('nx-game-traveler is-hero') +
+    '</div>' + nxGameHudHtml(data);
   const summary =
     '<div class="nx-journey-summary">' +
       '<div class="nx-journey-stat"><b>' + n(data.doneCount) + '<small>/30</small></b><span>جزءاً محفوظاً</span></div>' +
       '<div class="nx-journey-stat"><b>' + n(data.starsTotal) + '<small>/90</small></b><span>نجمة</span></div>' +
-      '<div class="nx-journey-stat"><b>' + n(data.streak) + '</b><span>يوم مواظبة</span></div>' +
+      '<div class="nx-journey-stat"><b>' + n(g.noor) + '</b><span>نقطة نور ✨</span></div>' +
     '</div>' +
     '<div class="nx-journey-badges" aria-label="الأوسمة">' + data.badges.map(b =>
       '<span class="nx-journey-badge' + (b.unlocked ? ' on' : '') + '" aria-label="وسام ' + (b.khatma ? 'الختمة' : 'الجزء ' + n(b.juz)) + (b.unlocked ? ' — مفتوح' : ' — لم يُفتح بعد') + '">' +
       '<span aria-hidden="true">' + (b.khatma ? '🏆' : '🏅') + '</span><small>' + (b.khatma ? 'الختمة' : n(b.juz)) + '</small></span>'
     ).join('') + '</div>';
-  const path = '<div class="nx-journey-path">' + data.steps.map((s, i) => {
+  const path = '<div class="nx-journey-path nx-game-map">' + data.steps.map((s, i) => {
     const side = i % 2 === 0 ? 'side-a' : 'side-b';
     const statusText = s.done ? 'تم الحفظ ✓' : (s.status === 'current' ? 'أنت هنا — ' + n(s.pct) + '٪' : (s.started ? n(s.pct) + '٪' : 'قادم'));
     const nodeInner = s.done ? '✓' : n(s.juz);
     const ring = s.status === 'current' ? ' style="background:conic-gradient(#D48F2A ' + s.pct + '%, var(--nx-journey-track) 0)"' : '';
-    return '<button type="button" class="nx-journey-step ' + side + ' is-' + s.status + (s.badge ? ' is-badge' : '') + '" style="animation-delay:' + Math.min(i * 35, 700) + 'ms" onclick="nxJourneyOpen(' + s.juz + ')" aria-label="الجزء ' + n(s.juz) + ' ' + s.name + ' — ' + statusText + '، افتح المصحف صفحة ' + n(s.start) + '">' +
-      '<span class="nx-journey-node-wrap"><span class="nx-journey-node"' + ring + '><span class="nx-journey-node-core">' + nodeInner + '</span></span>' +
-      (s.badge ? '<span class="nx-journey-node-badge" aria-hidden="true">' + (s.juz === 30 ? '🏆' : '🏅') + '</span>' : '') + '</span>' +
+    const chestReady = s.done && !g.chests[s.juz];
+    return '<div class="nx-game-map-row">' +
+      (s.badge ? nxGamePalmHtml(side === 'side-a' ? 'is-end' : 'is-start') : '') +
+      '<button type="button" class="nx-journey-step ' + side + ' is-' + s.status + (s.badge ? ' is-badge' : '') + '" style="animation-delay:' + Math.min(i * 35, 700) + 'ms" onclick="nxJourneyOpen(' + s.juz + ')" aria-label="الجزء ' + n(s.juz) + ' ' + s.name + ' — ' + statusText + '، افتح صفحات الجزء">' +
+      '<span class="nx-journey-node-wrap">' +
+        (s.status === 'current' ? nxGameTravelerSvg('nx-game-traveler is-node') : '') +
+        '<span class="nx-journey-node"' + ring + '><span class="nx-journey-node-core">' + nodeInner + '</span></span>' +
+        (chestReady ? '<span class="nx-journey-node-badge nx-game-chest-pulse" aria-hidden="true">🎁</span>'
+          : (s.badge ? '<span class="nx-journey-node-badge" aria-hidden="true">' + (s.juz === 30 ? '🏆' : '🏅') + '</span>' : '')) +
+      '</span>' +
       '<span class="nx-journey-card">' +
         '<span class="nx-journey-card-title">الجزء ' + n(s.juz) + ' <small>' + s.name + '</small></span>' +
         nxJourneyStarsHtml(s.stars) +
-        '<span class="nx-journey-card-sub">' + statusText + ' · صفحة ' + n(s.start) + '–' + n(s.end) + '</span>' +
-      '</span></button>';
+        '<span class="nx-journey-card-sub">' + statusText + ' · صفحة ' + n(s.start) + '–' + n(s.end) + (chestReady ? ' · 🎁 صندوق ينتظرك' : '') + '</span>' +
+      '</span></button></div>';
   }).join('') + '</div>';
-  box.innerHTML = summary + path;
+  box.innerHTML = hero + summary + path;
   const cur = box.querySelector('.nx-journey-step.is-current');
   if(cur && typeof cur.scrollIntoView === 'function'){
     setTimeout(() => { try{ cur.scrollIntoView({ block: 'center', behavior: 'smooth' }); }catch(e){} }, 350);
   }
 }
-function nxOpenJourney(){ showTab('journey'); }
+function nxOpenJourney(){
+  nxJourneyView = { mode: 'map', juz: 0, page: 0 };
+  showTab('journey');
+}
+/* Toucher un juz ouvre SES PAGES dans le jeu (jamais le mushaf existant). */
 function nxJourneyOpen(juz){
-  const r = pagesForJuz(Math.max(1, Math.min(30, parseInt(juz, 10) || 1)));
-  goPage(r.start);
+  nxJourneyView = { mode: 'juz', juz: Math.max(1, Math.min(30, parseInt(juz, 10) || 1)), page: 0 };
+  nxGameRenderJuz(nxJourneyView.juz);
+}
+function nxGameBackToMap(){
+  nxGameStopAudio();
+  nxJourneyView = { mode: 'map', juz: 0, page: 0 };
+  nxRenderJourney();
+}
+function nxGameRenderJuz(juz){
+  const box = document.getElementById('journeyBody');
+  if(!box) return;
+  nxJourneyView = { mode: 'juz', juz, page: 0 };
+  const data = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, calcStreak());
+  const step = data.steps[juz - 1];
+  const g = nxGameState();
+  const jp = nxGameJuzPages(getPage, { start: step.start, end: step.end }, g.donePages);
+  const chestReady = step.done && !g.chests[juz];
+  const head =
+    '<div class="nx-game-subhead">' +
+      '<button type="button" class="nx-game-back" onclick="nxGameBackToMap()" aria-label="عودة إلى خريطة الرحلة">› الخريطة</button>' +
+      '<div class="nx-game-subtitle">الجزء ' + n(juz) + ' <small>' + step.name + '</small></div>' +
+      '<span class="nx-game-chip is-noor">✨ <b>' + n(g.noor) + '</b></span>' +
+    '</div>' +
+    '<div class="nx-game-progress" role="progressbar" aria-valuenow="' + n(jp.cleared) + '" aria-valuemin="0" aria-valuemax="' + n(jp.total) + '" aria-label="صفحات الجزء المنجزة">' +
+      '<i style="width:' + Math.round(jp.cleared / jp.total * 100) + '%"></i>' +
+    '</div>' +
+    '<p class="nx-game-juz-sub">' + n(jp.cleared) + ' من ' + n(jp.total) + ' صفحة · ' +
+      (jp.current ? 'صفحتك التالية: ' + n(jp.current) + ' 🏮' : 'الجزء مكتمل، أحسنت! 🌴') + '</p>' +
+    (chestReady
+      ? '<button type="button" class="nx-game-chest-btn" onclick="nxGameOpenChest(' + juz + ')" aria-label="افتح صندوق الجزء ' + n(juz) + '">🎁 افتح صندوق الجزء <b>+' + n(nxGameChestValue(juz)) + ' نور</b></button>'
+      : (step.done ? '<p class="nx-game-chest-done">🎁 صندوق هذا الجزء فُتح — +' + n(nxGameChestValue(juz)) + ' نور</p>' : ''));
+  const path = '<div class="nx-journey-path nx-game-pages">' + jp.pages.map((pg, i) => {
+    const side = i % 2 === 0 ? 'side-a' : 'side-b';
+    const label = pg.status === 'done' ? 'تمت ✓' : (pg.status === 'current' ? 'ابدأ هنا 🏮' : 'قادمة');
+    return '<div class="nx-game-map-row">' +
+      '<button type="button" class="nx-journey-step nx-game-page-step ' + side + ' is-' + pg.status + '" style="animation-delay:' + Math.min(i * 30, 600) + 'ms" onclick="nxGameOpenPage(' + pg.page + ')" aria-label="صفحة ' + n(pg.page) + ' — ' + label + '، ابدأ الدرس">' +
+      '<span class="nx-journey-node-wrap">' +
+        (pg.status === 'current' ? nxGameTravelerSvg('nx-game-traveler is-node') : '') +
+        '<span class="nx-journey-node"><span class="nx-journey-node-core">' + (pg.status === 'done' ? '✓' : n(pg.page)) + '</span></span>' +
+      '</span>' +
+      '<span class="nx-journey-card">' +
+        '<span class="nx-journey-card-title">صفحة ' + n(pg.page) + '</span>' +
+        nxJourneyStarsHtml(pg.stars) +
+        '<span class="nx-journey-card-sub">' + label + '</span>' +
+      '</span></button></div>';
+  }).join('') + '</div>';
+  box.innerHTML = head + path;
+  const cur = box.querySelector('.nx-game-page-step.is-current');
+  if(cur && typeof cur.scrollIntoView === 'function'){
+    setTimeout(() => { try{ cur.scrollIntoView({ block: 'center', behavior: 'smooth' }); }catch(e){} }, 300);
+  }
+}
+function nxGameOpenChest(juz){
+  const data = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, calcStreak());
+  const step = data.steps[juz - 1];
+  const g = nxGameState();
+  const gained = nxGameClaimChest(g, juz, !!(step && step.done));
+  if(gained > 0){
+    saveState();
+    nxGameSound('chest');
+    nxGameVibrate([40, 60, 40]);
+    showToast('🎁 صندوق الجزء ' + n(juz) + ' — +' + n(gained) + ' نقطة نور ✨');
+  }
+  nxGameRenderJuz(juz);
+}
+/* ---------- Leçon de page, entièrement dans le jeu ---------- */
+function nxGameOpenPage(page){
+  const p = Math.max(1, Math.min(604, parseInt(page, 10) || 1));
+  nxGameStopAudio();
+  nxGameLesson = { page: p, juz: juzForPage(p), step: 'read', ayat: null, challenge: null, tries: 0, firstTry: false, error: false };
+  nxJourneyView = { mode: 'lesson', juz: nxGameLesson.juz, page: p };
+  nxGameRenderLesson();
+  nxGameLoadAyat().then(all => {
+    if(!nxGameLesson || nxGameLesson.page !== p) return;
+    nxGameLesson.ayat = all.filter(v => {
+      const parts = String(v.page).split('-').map(x => parseInt(x, 10));
+      return p >= parts[0] && p <= (parts[1] || parts[0]);
+    });
+    nxGameLesson.challenge = nxGameChallenge(nxGameLesson.ayat, p + ':' + todayStr());
+    nxGameRenderLesson();
+  }).catch(() => {
+    if(!nxGameLesson || nxGameLesson.page !== p) return;
+    nxGameLesson.error = true;
+    nxGameRenderLesson();
+  });
+}
+function nxGameStopAudio(){
+  if(nxGameAudio){ try{ nxGameAudio.pause(); }catch(e){} nxGameAudio = null; }
+}
+function nxGameListen(sura){
+  if(nxGameAudio && !nxGameAudio.paused){ nxGameStopAudio(); nxGameRenderLesson(); return; }
+  const read = (typeof NX_WARSH_AUDIO_READS !== 'undefined' && NX_WARSH_AUDIO_READS[0]) || null;
+  if(!read) return;
+  nxGameStopAudio();
+  nxGameAudio = new Audio(read.server + String(sura).padStart(3, '0') + '.mp3');
+  nxGameAudio.addEventListener('ended', () => { nxGameAudio = null; if(nxJourneyView.mode === 'lesson') nxGameRenderLesson(); });
+  nxGameAudio.play().catch(() => { showToast('تعذّر تشغيل الصوت — تحقق من الاتصال'); nxGameAudio = null; nxGameRenderLesson(); });
+  nxGameRenderLesson();
+}
+function nxGameLessonHeadHtml(){
+  const L = nxGameLesson;
+  const g = nxGameState();
+  const steps = ['اقرأ واستمع', 'التحدي', 'أحسنت'];
+  const cur = L.step === 'read' ? 0 : (L.step === 'challenge' ? 1 : 2);
+  return '<div class="nx-game-subhead">' +
+      '<button type="button" class="nx-game-back" onclick="nxJourneyOpen(' + L.juz + ')" aria-label="عودة إلى صفحات الجزء">› الجزء ' + n(L.juz) + '</button>' +
+      '<div class="nx-game-subtitle">صفحة ' + n(L.page) + '</div>' +
+      '<span class="nx-game-chip is-noor">✨ <b>' + n(g.noor) + '</b></span>' +
+    '</div>' +
+    '<div class="nx-game-steps" aria-label="خطوات الدرس">' + steps.map((s, i) =>
+      '<span class="nx-game-step-dot' + (i < cur ? ' done' : (i === cur ? ' on' : '')) + '">' + (i < cur ? '✓' : n(i + 1)) + ' ' + s + '</span>'
+    ).join('<i class="nx-game-step-line"></i>') + '</div>';
+}
+function nxGameRenderLesson(){
+  const box = document.getElementById('journeyBody');
+  const L = nxGameLesson;
+  if(!box || !L) return;
+  let body = '';
+  if(L.step === 'read'){
+    if(L.error){
+      body = '<div class="nx-game-card"><p class="nx-game-msg">تعذّر تحميل نص الصفحة الآن. تحقق من الاتصال ثم أعد المحاولة.</p>' +
+        '<button type="button" class="nx-game-btn" onclick="nxGameOpenPage(' + L.page + ')">إعادة المحاولة</button></div>';
+    } else if(!L.ayat){
+      body = '<div class="nx-game-card"><p class="nx-game-msg">جارٍ تجهيز الصفحة… 🏮</p></div>';
+    } else if(!L.ayat.length){
+      body = '<div class="nx-game-card"><p class="nx-game-msg">لا نص متاح لهذه الصفحة في بيانات المصحف.</p></div>';
+    } else {
+      const sura = Number(L.ayat[0].sura_no);
+      const suraName = String(L.ayat[0].sura_name_ar || '').trim();
+      const playing = !!(nxGameAudio && !nxGameAudio.paused);
+      const gfs = nxGameState().fontSize || 26;
+      body =
+        '<div class="nx-game-card nx-game-mushaf-card">' +
+          '<div class="nx-game-mushaf-head">' +
+            '<h3 class="nx-game-mushaf-title">سورة ' + nxEsc(suraName) + '</h3>' +
+            '<div class="nx-game-mushaf-line" aria-hidden="true"><i></i></div>' +
+            '<div class="nx-game-mushaf-meta">' + n(L.ayat.length) + ' آية في الصفحة • صفحة ' + n(L.page) + ' • رواية ورش</div>' +
+            '<div class="nx-game-font" role="group" aria-label="حجم خط مصحف اللعبة">' +
+              '<button type="button" class="nx-game-font-btn" onclick="nxGameStepFont(-2)" aria-label="تصغير الخط">−</button>' +
+              '<span class="nx-game-font-val">' + n(gfs) + '</span>' +
+              '<button type="button" class="nx-game-font-btn" onclick="nxGameStepFont(2)" aria-label="تكبير الخط">+</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="nx-game-page-text" lang="ar" dir="rtl" style="font-size:' + gfs + 'px">' +
+            L.ayat.map(v => '<span class="nx-game-aya">' + nxEsc(v.aya_text) + '</span>').join(' ') +
+          '</div>' +
+          '<div class="nx-game-actions">' +
+            '<button type="button" class="nx-game-btn is-soft" onclick="nxGameListen(' + sura + ')" aria-label="استمع إلى سورة ' + nxEsc(suraName) + '">' + (playing ? '⏸ إيقاف الصوت' : '🔊 استمع إلى السورة') + '</button>' +
+            '<button type="button" class="nx-game-btn" onclick="nxGameReadDone()">قرأتُ الصفحة ✓ إلى التحدي</button>' +
+          '</div>' +
+        '</div>';
+    }
+  } else if(L.step === 'challenge'){
+    const c = L.challenge;
+    if(!c){
+      body = '<div class="nx-game-card"><p class="nx-game-msg">لا تحدي لهذه الصفحة اليوم — أكمل مباشرة 🌴</p>' +
+        '<div class="nx-game-actions"><button type="button" class="nx-game-btn" onclick="nxGameFinish(false)">إنهاء الصفحة ✓</button></div></div>';
+    } else {
+      body =
+        '<div class="nx-game-card nx-game-mushaf-card">' +
+          '<div class="nx-game-page-head">🧩 أكمل الآية — سورة ' + nxEsc(c.sura_name) + '، آية ' + n(c.aya_no) + '</div>' +
+          '<p class="nx-game-challenge-text" lang="ar" dir="rtl">' + nxEsc(c.masked) + '</p>' +
+          '<p class="nx-game-msg" id="nxGameFeedback">' + (L.tries ? 'قريب! جرّب مرة أخرى، أنت قادر 💪' : 'ما الكلمة الناقصة؟') + '</p>' +
+          '<div class="nx-game-choices">' + c.choices.map((ch, i) =>
+            '<button type="button" class="nx-game-choice" onclick="nxGameAnswer(' + i + ')" aria-label="اختيار: ' + nxEsc(ch) + '">' + nxEsc(ch) + '</button>'
+          ).join('') + '</div>' +
+        '</div>';
+    }
+  } else if(L.step === 'done'){
+    const r = L.result || { gained: 0, first: false, quest: false };
+    const next = L.page < 604 ? L.page + 1 : 0;
+    body =
+      '<div class="nx-game-card nx-game-celebrate">' +
+        '<div class="nx-game-stars-burst" aria-hidden="true"><span>⭐</span><span>✨</span><span>🏮</span><span>✨</span><span>⭐</span></div>' +
+        nxGameTravelerSvg('nx-game-traveler is-celebrate') +
+        '<h3 class="nx-game-done-title">أحسنت! صفحة ' + n(L.page) + ' تمت 🎉</h3>' +
+        '<p class="nx-game-msg">' +
+          (r.gained > 0 ? '+' + n(r.gained) + ' نقطة نور ✨' : 'صفحة منجزة من قبل — مراجعة موفقة 🌴') +
+          (r.quest ? '<br>🎯 مهمة اليوم تمت!' : '') +
+          (L.chestHint ? '<br>🎁 أكملتَ الجزء! صندوق ينتظرك في صفحات الجزء' : '') +
+        '</p>' +
+        '<div class="nx-game-actions">' +
+          (next ? '<button type="button" class="nx-game-btn" onclick="nxGameOpenPage(' + next + ')">الصفحة التالية ' + n(next) + ' ←</button>' : '') +
+          '<button type="button" class="nx-game-btn is-soft" onclick="nxJourneyOpen(' + L.juz + ')">صفحات الجزء</button>' +
+          '<button type="button" class="nx-game-btn is-soft" onclick="nxGameBackToMap()">🗺️ الخريطة</button>' +
+        '</div>' +
+      '</div>';
+  }
+  box.innerHTML = nxGameLessonHeadHtml() + body;
+  const sec = document.getElementById('journey');
+  if(sec && typeof sec.scrollIntoView === 'function'){
+    try{ sec.scrollIntoView({ block: 'start' }); }catch(e){}
+  }
+}
+function nxGameReadDone(){
+  if(!nxGameLesson) return;
+  nxGameStopAudio();
+  nxGameLesson.step = 'challenge';
+  nxGameRenderLesson();
+}
+function nxGameAnswer(i){
+  const L = nxGameLesson;
+  if(!L || !L.challenge) return;
+  if(i === L.challenge.correctIndex){
+    L.firstTry = L.tries === 0;
+    nxGameSound('win');
+    nxGameVibrate(30);
+    // choix explicite : إنهاء بالتلاوة فقط، أو تأكيد الحفظ aussi
+    const box = document.getElementById('journeyBody');
+    if(box){
+      box.innerHTML = nxGameLessonHeadHtml() +
+        '<div class="nx-game-card nx-game-mushaf-card nx-game-celebrate">' +
+          '<div class="nx-game-stars-burst" aria-hidden="true"><span>⭐</span><span>✨</span><span>⭐</span></div>' +
+          '<h3 class="nx-game-done-title">إجابة صحيحة! 🎉</h3>' +
+          '<p class="nx-game-challenge-text" lang="ar" dir="rtl">' + nxEsc(L.challenge.masked.replace('……', L.challenge.answer)) + '</p>' +
+          '<p class="nx-game-msg">سورة ' + nxEsc(L.challenge.sura_name) + '، آية ' + n(L.challenge.aya_no) + '</p>' +
+          '<div class="nx-game-actions">' +
+            '<button type="button" class="nx-game-btn" onclick="nxGameFinish(false)">إنهاء الصفحة ✓</button>' +
+            '<button type="button" class="nx-game-btn is-gold" onclick="nxGameFinish(true)">حفظتُها أيضاً 🌟</button>' +
+          '</div>' +
+        '</div>';
+    }
+  } else {
+    L.tries++;
+    nxGameVibrate(15);
+    const btns = document.querySelectorAll('.nx-game-choice');
+    if(btns[i]){ btns[i].classList.add('is-wrong'); btns[i].disabled = true; }
+    const fb = document.getElementById('nxGameFeedback');
+    if(fb) fb.textContent = 'قريب! جرّب مرة أخرى، أنت قادر 💪';
+  }
+}
+function nxGameFinish(hifz){
+  const L = nxGameLesson;
+  if(!L) return;
+  nxGameStopAudio();
+  const before = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, 0);
+  const wasDone = before.steps[L.juz - 1] && before.steps[L.juz - 1].done;
+  // progression réelle : تلاوة toujours, حفظ seulement si confirmé explicitement
+  const patch = { t: 1 };
+  if(hifz) patch.h = 1;
+  setPage(L.page, patch);
+  const g = nxGameState();
+  const result = nxGameAward(g, L.page, todayStr(), { firstTry: L.firstTry, hifz: !!hifz });
+  saveState();
+  const after = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, 0);
+  L.chestHint = !wasDone && after.steps[L.juz - 1] && after.steps[L.juz - 1].done && !g.chests[L.juz];
+  L.result = result;
+  L.step = 'done';
+  if(result.gained > 0){ nxGameSound('win'); nxGameVibrate([30, 50, 30]); }
+  nxGameRenderLesson();
+  if(typeof nxRenderHomeProgress === 'function') nxRenderHomeProgress();
 }
 
 /* ---------- v59 : carte تقدم الحفظ de l'accueil (anneau doré, 4 barres, pastilles du jour) ---------- */
@@ -2891,7 +3413,11 @@ function nxRenderHomeProgress(){
   txt('homeProgStreak', n(calcStreak())+' يوم مواظبة');
   if(document.getElementById('homeJourneySub')){
     const jd = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, calcStreak());
-    txt('homeJourneySub', n(jd.doneCount) + '/30 جزءاً محفوظاً · ' + n(jd.starsTotal) + ' نجمة' + (jd.current ? ' · أنت في الجزء ' + n(jd.current) : ' · ختمة كاملة 🏆'));
+    const gm = nxGameState();
+    txt('homeJourneySub', '🏜️ ' + n(jd.doneCount) + '/30 جزءاً محفوظاً · ' + n(jd.starsTotal) + ' نجمة' + (jd.current ? ' · أنت في الجزء ' + n(jd.current) : ' · ختمة كاملة 🏆'));
+    txt('homeJourneyNoor', '✨ ' + n(gm.noor) + ' نور');
+    txt('homeJourneyStreak', '🔥 ' + n(jd.streak) + ' يوم');
+    txt('homeJourneyQuest', nxGameQuestDone(gm, todayStr()) ? '✅ مهمة اليوم تمت' : '🎯 أكمل صفحة اليوم +15');
   }
 }
 function nxInit(){
