@@ -118,7 +118,7 @@ test('mushaf block lists the 17 Warsh reciters with an integrated streaming play
     assert.ok(new RegExp('function ' + fn + '\\(').test(app), fn + ' should exist');
   }
   assert.match(app, /function nxInit\(\)\{[\s\S]{0,800}nxRecitersRender\(\);/);
-  assert.match(app, /function nxMediaSession\(\)\{[\s\S]*mediaSession\.metadata[\s\S]*set\('previoustrack'[\s\S]*set\('nexttrack'[\s\S]*set\('seekto'/);
+  assert.match(app, /function nxMediaSession\(\)\{[\s\S]*nxMediaSessionSet\('quran'/); // v102 : session centrale (metadata/handlers dans core.js)
   assert.match(app, /new MediaMetadata\(\{[\s\S]*artist: r\.name[\s\S]*album:/);
   assert.match(app, /padStart\(3, '0'\) \+ '\.mp3'/);
   const wardSeg = html.slice(html.indexOf('<section class="section" id="warshHome"'), html.indexOf('<section class="section" id="hafsHome"'));
@@ -328,8 +328,8 @@ test('Warsh text mushaf follows the current ayah with timings, tap plays at that
   for(const cls of ['.nx-warsh-ap-ab{', '.nx-warsh-ap-rep{', '.nx-warsh-ap-rep.is-on{', '.nx-warsh-text .nx-ayah.is-ab{', 'body.nx.dark .nx-warsh-text .nx-ayah.is-ab{', '.nx-warsh-rep-body{', '.nx-warsh-rep-row{', '.nx-warsh-step-btn{', '.nx-warsh-step-val{', '.nx-warsh-rep-info{', '.nx-warsh-rep-go{', '.nx-warsh-rep-go.is-stop{']){
     assert.ok(css.includes(cls), 'CSS should define ' + cls);
   }
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v101'));
-  assert.ok(fs.readFileSync(require.resolve('../sw.js'), 'utf8').replace(/\r\n/g, '\n').includes("CACHE_NAME = 'quran-program-v101'"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v102'));
+  assert.ok(fs.readFileSync(require.resolve('../sw.js'), 'utf8').replace(/\r\n/g, '\n').includes("CACHE_NAME = 'quran-program-v102'"));
 });
 
 test('Warsh chyoukh get their own ورش section and Hafs ships the same text mushaf with 24 reads and timings (v72)', () => {
@@ -481,9 +481,9 @@ test('Warsh chyoukh get their own ورش section and Hafs ships the same text mu
   assert.match(sw, /if \(isHafsAsset\) \{\n\s*const hafsCache = await caches\.open\(HAFS_CACHE\);/);
   const assetsBlock = sw.slice(sw.indexOf('const ASSETS = ['), sw.indexOf('];', sw.indexOf('const ASSETS = [')));
   assert.ok(!/hafs\//.test(assetsBlock) && !/warsh\//.test(assetsBlock));
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v101'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v101'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v101';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v102'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v102'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v102';"));
 });
 
 test('Mushaf index tabs (سور / أجزاء / أحزاب / صفحات) and memorization repeat per ayah for ورش and حفص (v73)', () => {
@@ -566,9 +566,9 @@ test('Mushaf index tabs (سور / أجزاء / أحزاب / صفحات) and memo
   for(const cls of ['.nx-ix-tabs{', '.nx-ix-tab{', '.nx-ix-tab.is-on{', 'body.nx.dark .nx-ix-tab.is-on{', '.nx-warsh-text .nx-ayah.is-jump', '.nx-hafs-text .nx-ayah.is-jump', '.nx-warsh-ap-rep text,']){
     assert.ok(css.includes(cls), 'CSS should define ' + cls);
   }
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v101'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v101'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v101';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v102'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v102'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v102';"));
 });
 
 test('Reciters grids note removed and version v74', () => {
@@ -578,9 +578,9 @@ test('Reciters grids note removed and version v74', () => {
   assert.ok(!html.includes('nx-rec-note'), 'note markup removed from index.html');
   assert.ok(!html.includes('اختر قارئاً ثم السورة للاستماع'), 'reciters note phrase removed');
   assert.ok(!css.includes('.nx-rec-note'), 'unused .nx-rec-note CSS rule removed');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v101'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v101'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v101';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v102'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v102'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v102';"));
 });
 
 test('Carte المصحف — ورش وحفص moved from وردي to the accueil between وردك الآن and تقدم الحفظ (v75)', () => {
@@ -596,9 +596,9 @@ test('Carte المصحف — ورش وحفص moved from وردي to the accueil 
   const homeSeg = html.slice(html.indexOf('<section class="section" id="home">'), html.indexOf('<section class="section" id="mushaf">'));
   assert.ok(!homeSeg.includes('id="wardWarsh"'), 'card no longer in وردي');
   assert.ok(!html.includes('id="wardWarsh"') || (html.match(/id="wardWarsh"/g) || []).length === 1, 'single card');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v101'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v101'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v101';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v102'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v102'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v102';"));
 });
 
 test('Photos des réciteurs dans les cartes de شيوخ (v76)', () => {
@@ -633,9 +633,9 @@ test('Photos des réciteurs dans les cartes de شيوخ (v76)', () => {
   assert.ok(sw.includes('isReciterPhoto'), 'reciter photo fetch handler');
   assert.ok(sw.includes('for (const photo of RECITER_PHOTOS)'), 'reciter photos precached at install');
   assert.ok(css.includes('.nx-rec-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover'), 'photo css fills the icon box');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v101'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v101'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v101';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v102'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v102'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v102';"));
 });
 
 test('Icône de secours masquée quand la photo du réciteur est affichée (v77)', () => {
@@ -647,9 +647,9 @@ test('Icône de secours masquée quand la photo du réciteur est affichée (v77)
   assert.ok(app.includes("onerror=\"this.parentNode.classList.remove(\\'has-photo\\');this.remove()\""), 'échec image → icône de secours réaffichée');
   assert.ok(css.includes('.nx-rec-ic.has-photo .ic{display:none}'), 'icône masquée sous la photo');
   assert.ok(css.includes('.nx-rec-ic.has-photo{background:transparent}'), 'fond doré retiré sous la photo');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v101'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v101'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v101';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v102'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v102'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v102';"));
 });
 
 test('Réciteurs par mushaf dans l\'écran المصحف (v78)', () => {
@@ -688,9 +688,9 @@ test('Réciteurs par mushaf dans l\'écran المصحف (v78)', () => {
     assert.ok(fs.existsSync(path.join(dir, slug + '.jpg')), 'photo ' + slug);
     assert.ok(sw.includes("'./reciters/" + slug + ".jpg'"), 'photo précachée ' + slug);
   }
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v101'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v101'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v101';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v102'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v102'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v102';"));
 });
 
 test('Trois مصاحف نصية : الأصبهاني / التجويد الملون / الشاطبية dans le lecteur #nxWarsh (v79)', () => {
@@ -738,9 +738,9 @@ test('Trois مصاحف نصية : الأصبهاني / التجويد الملو
   assert.ok(sw.includes("const ASBAHANI_CACHE = 'quran-asbahani-v2';"), 'cache assets الأصبهاني');
   assert.ok(sw.includes('const isAsbahaniAsset = /\\/asbahani\\/(data|font)\\/[A-Za-z0-9._-]+$/.test(url.pathname);'), 'regex assets الأصبهاني');
   assert.ok(sw.includes('const asbCache = await caches.open(ASBAHANI_CACHE);'), 'branche cache الأصبهاني');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v101'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v101'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v101';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v102'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v102'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v102';"));
 });
 
 test('Chip قراءة dans les contrôles plein écran du mushaf (v80)', () => {
@@ -752,9 +752,9 @@ test('Chip قراءة dans les contrôles plein écran du mushaf (v80)', () => {
   assert.ok(checks.indexOf('mushaf-read-chip') < checks.indexOf('mushaf-listen-chip'), 'chip قراءة avant استماع');
   assert.ok(css.includes('body.nx.mushaf-fullscreen .mushaf-fullscreen-checks .check-chip.mushaf-read-chip{'), 'style or du chip قراءة');
   assert.ok(html.includes('body.mushaf-fullscreen #mushafTextReaderBtn'), 'bouton flux masqué en plein écran');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v101'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v101'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v101';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v102'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v102'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v102';"));
 });
 
 test('Mushaf الأصبهاني big_mushaf : 604 pages, surlignage des آيات, توفيق الخزاعي (توقيت) et أحمد الحداد (آية بآية) (v81)', () => {
@@ -838,9 +838,9 @@ test('Mushaf الأصبهاني big_mushaf : 604 pages, surlignage des آيات,
   assert.ok(sw.includes("const ASBAHANI_CACHE = 'quran-asbahani-v2';"), 'cache assets الأصبهاني v2');
   assert.ok(sw.includes('const isMushafImage = /\\/pages_(asbahani|shatibiyya|tajwid|tajwid_v2)\\/\\d{3}\\.(webp|jpg)$/.test(url.pathname);'), 'regex pages jpg/webp');
   assert.ok(sw.includes('/\\/pages_asbahani\\/\\d{3}\\.webp$/.test(new URL(r.url).pathname)'), 'purge des anciens webp');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v101'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v101'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v101';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v102'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v102'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v102';"));
 });
 
 test('Mushaf الشاطبية (ورش، طريق الأزرق) big_mushaf azraq : 604 pages, surlignage, minutages, 9 récitateurs fusionnés, même مشغّل (v82)', () => {
@@ -943,9 +943,9 @@ test('Mushaf الشاطبية (ورش، طريق الأزرق) big_mushaf azraq 
   assert.ok(sw.includes('const isShatibiyyaAsset = /\\/shatibiyya\\/data\\/[A-Za-z0-9._-]+$/.test(url.pathname);'), 'regex assets الشاطبية');
   assert.ok(sw.includes('const shbCache = await caches.open(SHATIBIYYA_CACHE);'), 'branche cache الشاطبية');
   assert.ok(sw.includes('/\\/pages_shatibiyya\\/\\d{3}\\.webp$/.test(new URL(r.url).pathname)'), 'purge des anciens webp الشاطبية');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v101'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v101'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v101';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v102'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v102'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v102';"));
 });
 
 test('Mushaf التجويد الملون (mushaf-warsh-webp) : 604 pages webp, même مشغّل, شيوخ azraq, sans surlignage (v83)', () => {
@@ -998,9 +998,9 @@ test('Mushaf التجويد الملون (mushaf-warsh-webp) : 604 pages webp, m
   assert.ok(profiles.includes("reads: nxReadsForMushaf('tajwid')"), 'profil texte tajwid → شيوخ azraq');
   assert.ok(app.includes("if(r && r.az){"), 'minutages azraq dans le lecteur texte');
 
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v101'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v101'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v101';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v102'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v102'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v102';"));
 });
 
 test('Mushaf plein écran plein cadre, dock de changement de مصحف et مشغّل منظم (v85)', () => {

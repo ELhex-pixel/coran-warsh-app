@@ -666,7 +666,7 @@ function nxMakeTextReader(cfg){
     }
     const nm = document.getElementById(cfg.dom + 'ApRecName');
     if(nm){ const r = ReadById(S.A.read || ReadId()); if(r) nm.textContent = r.name; }
-    if('mediaSession' in navigator && S.A.loaded){ try{ navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'; }catch(e){} }
+    if(S.A.loaded) nxMediaSessionState(cfg.key, playing);
   }
   function RecAyah(no){
     const box = document.getElementById(cfg.dom + 'Text');
@@ -777,7 +777,7 @@ function nxMakeTextReader(cfg){
     if(cfg.onAudioChange) cfg.onAudioChange();
     AudioPaintState();
     AudioPaintTime();
-    if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; }catch(e){} }
+    nxMediaSessionClear(cfg.key);
   }
   function AudioEnded(){
     if(!S.A.loaded) return;
@@ -881,27 +881,17 @@ function nxMakeTextReader(cfg){
     AudioLoad(r.id, surah, true, S.sel);
   }
   function MediaSet(r, surah){
-    if(!('mediaSession' in navigator)) return;
-    try{
-      if(typeof MediaMetadata === 'function'){
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: 'سورة ' + SuraName(surah),
-          artist: r.name,
-          album: Prof().album
-        });
-      }
-    }catch(e){}
+    nxMediaSessionSet(cfg.key,
+      { title: 'سورة ' + SuraName(surah), artist: r.name, album: Prof().album },
+      { play: ()=>{ if(S.A.loaded && S.audio){ nxAudioBusStopAll(cfg.key); const p = S.audio.play(); if(p && typeof p.catch === 'function') p.catch(()=>{}); } },
+        pause: ()=>{ if(S.audio) S.audio.pause(); },
+        stop: ()=>{ AudioStop(); },
+        prev: ()=>{ if(S.A.loaded) Step(-1); },
+        next: ()=>{ if(S.A.loaded) Step(1); },
+        seekto: ev=>{ if(ev && ev.seekTime != null) AudioSeekTo(ev.seekTime); } },
+      S.audio);
   }
-  function MediaSession(){
-    if(!('mediaSession' in navigator)) return;
-    const set = (k, fn)=>{ try{ navigator.mediaSession.setActionHandler(k, fn); }catch(e){} };
-    set('play', ()=>{ if(S.A.loaded && S.audio){ const p = S.audio.play(); if(p && typeof p.catch === 'function') p.catch(()=>{}); } });
-    set('pause', ()=>{ if(S.audio) S.audio.pause(); });
-    set('stop', ()=>{ AudioStop(); });
-    set('previoustrack', ()=>{ if(S.A.loaded) Step(-1); });
-    set('nexttrack', ()=>{ if(S.A.loaded) Step(1); });
-    set('seekto', ev=>{ if(ev && ev.seekTime != null) AudioSeekTo(ev.seekTime); });
-  }
+  function MediaSession(){ /* v102 : handlers posés par MediaSet via le bus central */ }
 
   /* ---------- v71 : suivi du verset en cours, appui = lecture à cet endroit, répétition أ–ب ---------- */
   function AudioResume(){

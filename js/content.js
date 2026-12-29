@@ -293,7 +293,22 @@ function nxPrayerAdhan(key){
   const v = state.nx.adhans && state.nx.adhans[key];
   return (v === undefined || v === null) ? state.nx.adhan : v;
 }
-function nxAdhanName(idx){ return idx > 0 ? `الأذان ${n(idx)}` : 'بدون صوت'; }
+/* v102 : noms des muezzins — UNIQUEMENT si prouvés par la source.
+   Vérification du 2026-12-29 : les 15 fichiers « Adhan mp3/azanN.mp3 » ne
+   portent aucun nom de muezzin (ID3 : azan1/2/9/10/11 = « www.islamcan.com »,
+   les autres = encodeur Lavf ou rien ; README et code sans noms). Aucun nom
+   n'est donc affiché plutôt qu'un nom deviné à l'oreille. Si YASS fournit la
+   source d'une voix, remplir le nom ici et il s'affichera partout. */
+const NX_ADHAN_MUEZZINS = ['', '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
+function nxAdhanMuezzin(idx){
+  const name = NX_ADHAN_MUEZZINS[idx - 1];
+  return (typeof name === 'string' && name.trim()) ? name.trim() : '';
+}
+function nxAdhanName(idx){
+  if(idx <= 0) return 'بدون صوت';
+  const muezzin = nxAdhanMuezzin(idx);
+  return muezzin ? `الأذان ${n(idx)} — ${muezzin}` : `الأذان ${n(idx)}`;
+}
 function nxWarmAdhan(i){
   if(i > 0 && 'caches' in window){
     const url = nxAdhanUrl(i);
@@ -302,6 +317,7 @@ function nxWarmAdhan(i){
 }
 function nxStopAdhan(){
   if(nxAdhanAudio){ try{ nxAdhanAudio.pause(); nxAdhanAudio.currentTime = 0; }catch(e){} }
+  nxMediaSessionClear('adhan');
 }
 function nxPlayAdhan(num, mode){
   const m = mode || 'audio';
@@ -314,6 +330,13 @@ function nxPlayAdhan(num, mode){
       try{
         nxAdhanAudio = new Audio(nxAdhanUrl(idx));
         nxAdhanAudio.preload = 'auto';
+        nxAdhanAudio.addEventListener('ended', ()=>nxMediaSessionClear('adhan'));
+        nxMediaSessionSet('adhan',
+          { title: nxAdhanName(idx), artist: 'الأذان', album: 'قرآني' },
+          { play: ()=>{ if(nxAdhanAudio) nxAdhanAudio.play().catch(()=>{}); },
+            pause: ()=>{ if(nxAdhanAudio) nxAdhanAudio.pause(); },
+            stop: ()=>nxStopAdhan() },
+          nxAdhanAudio);
         try{ if(nxAudioCtx && nxAudioCtx.state === 'suspended') nxAudioCtx.resume().catch(()=>{}); }catch(e){}
         const p = nxAdhanAudio.play();
         if(p && typeof p.catch === 'function') p.catch(()=>showToast('تعذر تشغيل الأذان. تحقق من إعدادات الصوت أو اتصالك بالإنترنت.'));
@@ -339,7 +362,7 @@ function nxAdhanRows(cur, clickAttr){
   let rows = `<button type="button" class="nx-list-btn ${cur===0?'active':''}" onclick="${clickAttr(0)}"><span>بدون صوت</span><span class="nx-muted">${cur===0?'مختار':''}</span></button>`;
   for(let i=1;i<=NX_ADHAN_COUNT;i++){
     rows += `<div class="nx-adhan-row ${cur===i?'active':''}">
-      <button type="button" class="nx-list-btn ${cur===i?'active':''}" onclick="${clickAttr(i)}" style="flex:1;border:0;background:transparent"><span>الأذان ${n(i)}</span><span class="nx-muted">${cur===i?'مختار':'اختيار'}</span></button>
+      <button type="button" class="nx-list-btn ${cur===i?'active':''}" onclick="${clickAttr(i)}" style="flex:1;border:0;background:transparent"><span>${nxEsc(nxAdhanName(i))}</span><span class="nx-muted">${cur===i?'مختار':'اختيار'}</span></button>
       <button type="button" class="nx-adhan-play" onclick="nxPreviewAdhan(${i})" aria-label="استماع الأذان ${n(i)}"><span class="ic ic-adhan ic-sm" aria-hidden="true"></span></button>
     </div>`;
   }
@@ -348,6 +371,7 @@ function nxAdhanRows(cur, clickAttr){
 /* الأذان الافتراضي لجميع الصلوات التي لم تُخصَّص */
 function nxOpenAdhan(){
   const rows = nxAdhanRows(state.nx.adhan, i => `nxChooseAdhan(${i})`)
+    + `<p class="nx-source-box">أسماء المؤذّنين غير مذكورة في ملفات الصوت الأصلية، لذلك تُعرض الأصوات بأرقامها دون أسماء مُخمَّنة.</p>`
     + `<p class="nx-source-box">هذا هو الأذان الافتراضي. لتخصيص صوت أو اهتزاز أو صمت لكل صلاة على حدة، افتح « تنبيهات كل صلاة ».</p>`;
   nxShowSheet('الأذان الافتراضي', rows);
 }
@@ -371,21 +395,84 @@ function nxNativePlugin(){
   }catch(e){}
   return null;
 }
+/* v102 : doua du jour — rotation déterministe dans les douas déjà présentes
+   et vérifiées de l'app (content_v84, section dua), aucun texte inventé. */
+function nxDuaOfDay(date, list){
+  const items = (Array.isArray(list) ? list : ((NX_CONTENT && NX_CONTENT.sections && NX_CONTENT.sections.dua) || []))
+    .filter(it=>it && it.text)
+    .slice()
+    .sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  if(!items.length) return null;
+  const d = date instanceof Date ? date : new Date(date || Date.now());
+  const dayNumber = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  return items[((dayNumber % items.length) + items.length) % items.length];
+}
+function nxDuaNotifText(dua){
+  if(!dua) return '';
+  const text = String(dua.text || '').trim();
+  const short = text.length > 220 ? text.slice(0, 220).trim() + '…' : text;
+  return dua.ref ? short + ' — ' + dua.ref : short;
+}
 function nxBuildNativeSchedule(now, days){
   const nx = state.nx;
-  return QuranInteraction.buildAdhanSchedule({
-    now: now || new Date(),
-    days: days || 8,
+  const from = now || new Date();
+  const horizon = days || 8;
+  const items = QuranInteraction.buildAdhanSchedule({
+    now: from,
+    days: horizon,
     prayers: NX_PRAYERS,
     calcDay: (day)=> nxCalcPrayers(day, nx, { calendarDate:true }),
     enabled: (key)=> !!nx.alerts[key],
     mode: (key)=> nx.modes[key] || 'silent',
     track: (key)=> nxPrayerAdhan(key)
-  });
+  }).map(it=>Object.assign({ kind: 'adhan' }, it));
+  const notifs = nx.notifs || {};
+  if(notifs.preAdhan){
+    // Rappel 5 minutes avant chaque adhan (hors الشروق), mêmes horaires calculés.
+    const pre = QuranInteraction.buildAdhanSchedule({
+      now: new Date(from.getTime() - 5 * 60000),
+      days: horizon,
+      prayers: NX_PRAYERS,
+      calcDay: (day)=> nxCalcPrayers(day, nx, { calendarDate:true }),
+      enabled: (key)=> key !== 'sunrise',
+      mode: ()=> 'silent',
+      track: ()=> 0
+    });
+    for(const it of pre){
+      const at = it.at - 5 * 60000;
+      if(at <= from.getTime()) continue;
+      items.push({
+        kind: 'pre', key: 'pre:' + it.key, name: it.name, at, mode: 'silent', track: 0,
+        title: 'اقترب وقت صلاة ' + it.name,
+        body: 'بقيت ٥ دقائق على أذان ' + it.name + ' — استعدّ للصلاة'
+      });
+    }
+  }
+  if(notifs.dua){
+    const parts = String(notifs.duaTime || '08:00').split(':');
+    const hh = Math.min(23, Math.max(0, parseInt(parts[0], 10) || 8));
+    const mm = Math.min(59, Math.max(0, parseInt(parts[1], 10) || 0));
+    for(let d = 0; d < horizon; d++){
+      const when = new Date(from.getFullYear(), from.getMonth(), from.getDate() + d, hh, mm, 0, 0);
+      if(when.getTime() <= from.getTime()) continue;
+      const dua = nxDuaOfDay(when);
+      if(!dua) break;
+      items.push({
+        kind: 'dua', key: 'dua', name: 'دعاء اليوم', at: when.getTime(), mode: 'silent', track: 0,
+        title: dua.title || 'دعاء اليوم',
+        body: nxDuaNotifText(dua)
+      });
+    }
+  }
+  items.sort((a,b)=>a.at - b.at);
+  return items;
 }
 function nxSyncNativeSchedule(force){
   const plugin = nxNativePlugin();
   if(!plugin || !state.nx) return;
+  if(state.nx.notifs && state.nx.notifs.dua && !NX_CONTENT && typeof nxLoadContent === 'function'){
+    nxLoadContent().then(()=>nxSyncNativeSchedule(true)).catch(()=>{});
+  }
   try{
     const items = nxBuildNativeSchedule(new Date(), 8);
     const sig = JSON.stringify(items);
@@ -536,6 +623,84 @@ function nxApplyPrayerToAll(key){
   nxOpenPrayerAlerts();
   showToast('تم تطبيق الإعداد على جميع الصلوات ✓');
 }
+function nxShowWebNotification(title, body){
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  const opts = { body, icon: 'icons/qurani-mushaf-192-v40.png', badge: 'icons/qurani-mushaf-192-v40.png', dir: 'rtl', lang: 'ar' };
+  try{
+    navigator.serviceWorker.ready.then(reg=>reg.showNotification(title, opts)).catch(()=>new Notification(title, opts));
+  }catch(e){ try{ new Notification(title, opts); }catch(_){} }
+}
+function nxCheckNotifReminders(now, prayers){
+  // Web/PWA uniquement (le natif Android planifie via AlarmManager) :
+  // rappel 5 min avant l'adhan + doua du jour, app ouverte.
+  const nx = state.nx;
+  const notifs = nx.notifs || {};
+  if(nxNativePlugin()) return;
+  const today = todayStr();
+  const fireOnce = (key)=>{
+    if(nx.fired[key]) return false;
+    nx.fired[key] = true;
+    if(Object.keys(nx.fired).length > 60) nx.fired = { [key]: true };
+    saveState();
+    return true;
+  };
+  if(notifs.preAdhan){
+    for(const p of NX_PRAYERS){
+      if(p.key === 'sunrise') continue;
+      const t = prayers[p.key];
+      if(!t || !Number.isFinite(t.ts)) continue;
+      const dueAt = t.ts - 5 * 60000;
+      if(now.getTime() < dueAt || now.getTime() > dueAt + 2 * 60000) continue;
+      if(!fireOnce(today + ':pre:' + p.key)) continue;
+      const msg = 'بقيت ٥ دقائق على أذان ' + p.name + ' — استعدّ للصلاة';
+      nxShowWebNotification('اقترب وقت صلاة ' + p.name, msg);
+      showToast(msg);
+    }
+  }
+  if(notifs.dua){
+    const parts = String(notifs.duaTime || '08:00').split(':');
+    const due = new Date(now.getFullYear(), now.getMonth(), now.getDate(),
+      Math.min(23, Math.max(0, parseInt(parts[0], 10) || 8)),
+      Math.min(59, Math.max(0, parseInt(parts[1], 10) || 0)), 0, 0);
+    if(now.getTime() >= due.getTime() && now.getTime() <= due.getTime() + 2 * 60000){
+      const show = ()=>{
+        const dua = nxDuaOfDay(now);
+        if(!dua) return;
+        if(!fireOnce(today + ':dua')) return;
+        nxShowWebNotification(dua.title || 'دعاء اليوم', nxDuaNotifText(dua));
+        showToast(dua.title || 'دعاء اليوم');
+      };
+      if(NX_CONTENT) show();
+      else if(typeof nxLoadContent === 'function') nxLoadContent().then(show).catch(()=>{});
+    }
+  }
+}
+function nxSaveNotifSettings(){
+  if(!state.nx) return;
+  const pre = document.getElementById('nxNotifPreAdhan');
+  const dua = document.getElementById('nxNotifDua');
+  const time = document.getElementById('nxNotifDuaTime');
+  state.nx.notifs = {
+    preAdhan: !!(pre && pre.checked),
+    dua: !!(dua && dua.checked),
+    duaTime: time && /^([01]\d|2[0-3]):[0-5]\d$/.test(time.value || '') ? time.value : '08:00'
+  };
+  saveState();
+  const enabling = state.nx.notifs.preAdhan || state.nx.notifs.dua;
+  if(enabling){
+    const plugin = nxNativePlugin();
+    if(plugin && typeof plugin.requestNotificationPermission === 'function'){
+      Promise.resolve(plugin.requestNotificationPermission()).catch(()=>{});
+    } else if('Notification' in window && Notification.permission === 'default'){
+      Notification.requestPermission().catch(()=>{});
+    }
+    if(state.nx.notifs.dua && !NX_CONTENT && typeof nxLoadContent === 'function'){
+      nxLoadContent().then(()=>nxSyncNativeSchedule(true)).catch(()=>{});
+    }
+  }
+  nxSyncNativeSchedule(true);
+  showToast(enabling ? 'تم تفعيل الإشعارات ✓' : 'تم إيقاف هذه الإشعارات');
+}
 function nxCheckPrayerAlerts(){
   if(!state.nx) return;
   const nx = state.nx;
@@ -543,6 +708,7 @@ function nxCheckPrayerAlerts(){
   const today = todayStr();
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const prayers = nxCalcPrayers(now, nx);
+  nxCheckNotifReminders(now, prayers);
   for(const p of NX_PRAYERS){
     if(!nx.alerts[p.key]) continue;
     const t = prayers[p.key];

@@ -1076,6 +1076,7 @@ function nxGameStopAudio(){
   if(nxGamePlay && nxGamePlay.timer){ clearTimeout(nxGamePlay.timer); }
   nxGamePlay = null;
   if(nxGameAudio){ try{ nxGameAudio.pause(); }catch(e){} }
+  nxMediaSessionClear('game');
   nxGamePaintPlay();
 }
 function nxGameLoadTiming(sura){
@@ -1126,6 +1127,15 @@ function nxGamePlaySeg(){
   };
   if(a.readyState >= 1) go();
   else a.addEventListener('loadedmetadata', go, { once: true });
+  const read = nxGameRead();
+  nxMediaSessionSet('game',
+    { title: 'سورة ' + (typeof nxSurahName === 'function' ? nxSurahName(seg.sura) : seg.sura) + ' — رحلة الأجزاء',
+      artist: read ? read.name : '', album: 'قرآني' },
+    { play: ()=>{ if(nxGameAudio) nxGameAudio.play().catch(()=>{}); },
+      pause: ()=>{ if(nxGameAudio) nxGameAudio.pause(); },
+      stop: ()=>nxGameStopAudio(),
+      prev: ()=>nxGameStepAya(-1), next: ()=>nxGameStepAya(1) },
+    a);
   nxGamePaintPlay();
 }
 /* Une lecture du segment (ou de la file de segments) vient de se terminer. */
@@ -1274,7 +1284,7 @@ function nxGameStepAya(d){
 function nxGameAyaKey(ev, i){
   if(ev && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); nxGameSelectAya(i); }
 }
-/* إخفاء النص / إخفاء الآية : flou pour tester la mémorisation. */
+/* إخفاء الصفحة / إخفاء الآية : flou pour tester la mémorisation. */
 function nxGameToggleHide(mode){
   const L = nxGameLesson;
   if(!L) return;
@@ -1339,7 +1349,7 @@ function nxGamePaintPlay(){
   const hideAllBtn = document.getElementById('nxGameHideAllBtn');
   if(hideAllBtn){
     hideAllBtn.classList.toggle('is-on', !!(L && L.hide === 'all'));
-    hideAllBtn.innerHTML = L && L.hide === 'all' ? '👁 إظهار النص' : '🙈 إخفاء النص';
+    hideAllBtn.innerHTML = L && L.hide === 'all' ? '👁 إظهار الصفحة' : '🙈 إخفاء الصفحة';
   }
   const hideAyaBtn = document.getElementById('nxGameHideAyaBtn');
   if(hideAyaBtn){
@@ -1420,7 +1430,7 @@ function nxGameRenderLesson(){
             '<div class="nx-game-hifd-grid">' +
               '<button type="button" class="nx-game-tool-btn is-main" id="nxGameRepAyaBtn" onclick="nxGameRepeatAya()" aria-label="تكرار الآية المختارة">🔁 تكرار الآية</button>' +
               '<button type="button" class="nx-game-tool-btn is-main" id="nxGameRepPageBtn" onclick="nxGameRepeatPage()" aria-label="تكرار الصفحة كاملة">🔁 تكرار الصفحة</button>' +
-              '<button type="button" class="nx-game-tool-btn' + (L.hide === 'all' ? ' is-on' : '') + '" id="nxGameHideAllBtn" onclick="nxGameToggleHide(\'all\')" aria-label="إخفاء نص الصفحة لاختبار الحفظ">' + (L.hide === 'all' ? '👁 إظهار النص' : '🙈 إخفاء النص') + '</button>' +
+              '<button type="button" class="nx-game-tool-btn' + (L.hide === 'all' ? ' is-on' : '') + '" id="nxGameHideAllBtn" onclick="nxGameToggleHide(\'all\')" aria-label="إخفاء نص الصفحة لاختبار الحفظ">' + (L.hide === 'all' ? '👁 إظهار الصفحة' : '🙈 إخفاء الصفحة') + '</button>' +
               '<button type="button" class="nx-game-tool-btn' + (L.hide === 'aya' ? ' is-on' : '') + '" id="nxGameHideAyaBtn" onclick="nxGameToggleHide(\'aya\')" aria-label="إخفاء الآية المختارة فقط">' + (L.hide === 'aya' ? '👁 إظهار الآية' : '🙈 إخفاء الآية') + '</button>' +
             '</div>' +
             '<p class="nx-game-rep-status" id="nxGameRepStatus" hidden></p>' +

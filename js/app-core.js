@@ -354,6 +354,10 @@ function refreshAll(){
   document.getElementById('showFar').checked=!!st.showFar;
   document.getElementById('reminderOn').checked=!!st.reminderOn;
   document.getElementById('reminderTime').value=st.reminderTime||'20:00';
+  const nt=(state.nx&&state.nx.notifs)||{};
+  const preEl=document.getElementById('nxNotifPreAdhan'); if(preEl) preEl.checked=!!nt.preAdhan;
+  const duaEl=document.getElementById('nxNotifDua'); if(duaEl) duaEl.checked=!!nt.dua;
+  const duaTimeEl=document.getElementById('nxNotifDuaTime'); if(duaTimeEl) duaTimeEl.value=nt.duaTime||'08:00';
   applyTheme();
   updateOfflineIndicator();
   updateReminderStatus();
@@ -1171,7 +1175,7 @@ function resetAll(){
   state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
 }
 
-const APP_BUILD='quran-program-v101';
+const APP_BUILD='quran-program-v102';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
@@ -1486,6 +1490,18 @@ function startQuiz(){
   quizState={questions,index:0,score:0,answered:false};
   document.getElementById('quizCard').style.display='block';
   renderQuizQuestion();
+  scrollToQuizQuestion();
+}
+function scrollToQuizQuestion(){
+  // v102 : après « ابدأ الاختبار » (et à chaque question suivante), descendre
+  // automatiquement vers la question, en tenant compte de la nav du bas.
+  const card=document.getElementById('quizCard');
+  if(!card) return;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(()=>{
+    const y = card.getBoundingClientRect().top + window.scrollY - 12;
+    window.scrollTo({ top: Math.max(0, y), behavior: reduced ? 'auto' : 'smooth' });
+  });
 }
 function renderQuizQuestion(){
   const qs=quizState.questions; const i=quizState.index; const q=qs[i];
@@ -1539,7 +1555,7 @@ function answerQuiz(opt, btn){
   next.textContent = (quizState.index === quizState.questions.length-1) ? 'إنهاء الاختبار' : 'السؤال التالي';
 }
 function nextQuizQuestion(){
-  if(quizState.index < quizState.questions.length-1){ quizState.index++; renderQuizQuestion(); }
+  if(quizState.index < quizState.questions.length-1){ quizState.index++; renderQuizQuestion(); scrollToQuizQuestion(); }
   else {
     const total=quizState.questions.length; const score=quizState.score;
     document.getElementById('quizQuestion').textContent = `انتهى الاختبار. نتيجتك: ${score} من ${total}`;

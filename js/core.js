@@ -230,6 +230,161 @@ function nxAudioBusStopAll(except){
   stop('adhan', typeof nxStopAdhan === 'function' ? nxStopAdhan : null);
 }
 
+
+/* ---------- v102 : lecteur visible « en haut » (notification / écran verrouillé)
+   Media Session centralisée pour TOUS les lecteurs (contenu, récitateurs,
+   mushafs Warsh/Hafs/image, jeu, adhan) : métadonnées réelles, contrôles
+   play/pause/stop/seek/précédent/suivant, état et position. Sur Android
+   natif (Capacitor), le plugin QuranMedia affiche en plus une vraie
+   notification média avec contrôles (service mediaPlayback) et renvoie les
+   actions ici ; sur le web/iPhone, navigator.mediaSession suffit. */
+const NX_MEDIA_ARTWORK = [
+  { src: 'icons/qurani-mushaf-192-v40.png', sizes: '192x192', type: 'image/png' },
+  { src: 'icons/qurani-mushaf-512-v40.png', sizes: '512x512', type: 'image/png' }
+];
+let nxMediaOwner = '';
+let nxMediaHandlers = null;
+let nxMediaAudio = null;
+let nxMediaMeta = null;
+let nxNativeMediaPluginCache = undefined;
+let nxNativeMediaListenerBound = false;
+let nxNativeMediaLastSent = 0;
+function nxNativeMediaPlugin(){
+  if(nxNativeMediaPluginCache !== undefined) return nxNativeMediaPluginCache;
+  nxNativeMediaPluginCache = null;
+  try{
+    const C = window.Capacitor;
+    if(C){
+      const platform = typeof C.getPlatform === 'function' ? C.getPlatform() : C.platform;
+      const isNative = platform === 'android' || platform === 'ios' || (typeof C.isNativePlatform === 'function' && C.isNativePlatform());
+      if(isNative){
+        if(C.Plugins && C.Plugins.QuranMedia) nxNativeMediaPluginCache = C.Plugins.QuranMedia;
+        else if(typeof C.registerPlugin === 'function') nxNativeMediaPluginCache = C.registerPlugin('QuranMedia');
+      }
+    }
+  }catch(e){ nxNativeMediaPluginCache = null; }
+  if(nxNativeMediaPluginCache && !nxNativeMediaListenerBound && typeof nxNativeMediaPluginCache.addListener === 'function'){
+    nxNativeMediaListenerBound = true;
+    try{
+      nxNativeMediaPluginCache.addListener('mediaAction', (ev)=>{
+        const action = ev && ev.action;
+        const h = nxMediaHandlers;
+        if(!action || !h) return;
+        try{
+          if(action === 'play' && h.play) h.play();
+          else if(action === 'pause' && h.pause) h.pause();
+          else if(action === 'stop' && h.stop) h.stop();
+          else if(action === 'next' && h.next) h.next();
+          else if(action === 'prev' && h.prev) h.prev();
+          else if(action === 'seekto' && h.seekto) h.seekto({ seekTime: Number(ev.seekTime) });
+        }catch(e){}
+      });
+    }catch(e){}
+  }
+  return nxNativeMediaPluginCache;
+}
+function nxNativeMediaSync(force){
+  const plugin = nxNativeMediaPlugin();
+  if(!plugin || typeof plugin.update !== 'function') return;
+  const now = Date.now();
+  if(!force && now - nxNativeMediaLastSent < 4000) return;
+  nxNativeMediaLastSent = now;
+  const a = nxMediaAudio;
+  const payload = {
+    title: (nxMediaMeta && nxMediaMeta.title) || 'قرآني',
+    artist: (nxMediaMeta && nxMediaMeta.artist) || '',
+    album: (nxMediaMeta && nxMediaMeta.album) || 'قرآني',
+    playing: !!(a && !a.paused && !a.ended),
+    duration: a && isFinite(a.duration) ? Math.round(a.duration * 1000) : 0,
+    position: a && isFinite(a.currentTime) ? Math.round(a.currentTime * 1000) : 0,
+    canNext: !!(nxMediaHandlers && nxMediaHandlers.next),
+    canPrev: !!(nxMediaHandlers && nxMediaHandlers.prev)
+  };
+  try{ Promise.resolve(plugin.update(payload)).catch(()=>{}); }catch(e){}
+}
+function nxMediaSessionPosition(){
+  const a = nxMediaAudio;
+  if(!a || !('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') return;
+  try{
+    if(isFinite(a.duration) && a.duration > 0){
+      navigator.mediaSession.setPositionState({
+        duration: a.duration,
+        playbackRate: a.playbackRate || 1,
+        position: Math.max(0, Math.min(a.duration, a.currentTime || 0))
+      });
+    }
+  }catch(e){}
+}
+function nxMediaSessionSet(owner, meta, handlers, audio){
+  nxMediaOwner = owner || '';
+  nxMediaMeta = meta || {};
+  nxMediaHandlers = handlers || {};
+  nxMediaAudio = audio || null;
+  const h = nxMediaHandlers;
+  const a = nxMediaAudio;
+  if(a && !a.__nxMediaBound){
+    a.__nxMediaBound = true;
+    a.addEventListener('play', ()=>{ if(nxMediaAudio === a) nxMediaSessionState(nxMediaOwner, true); });
+    a.addEventListener('pause', ()=>{ if(nxMediaAudio === a) nxMediaSessionState(nxMediaOwner, false); });
+    a.addEventListener('timeupdate', ()=>{ if(nxMediaAudio === a){ nxMediaSessionPosition(); nxNativeMediaSync(false); } });
+    a.addEventListener('loadedmetadata', ()=>{ if(nxMediaAudio === a){ nxMediaSessionPosition(); nxNativeMediaSync(true); } });
+    a.addEventListener('ratechange', ()=>{ if(nxMediaAudio === a) nxMediaSessionPosition(); });
+  }
+  if('mediaSession' in navigator){
+    try{
+      if(typeof MediaMetadata === 'function'){
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: nxMediaMeta.title || 'قرآني',
+          artist: nxMediaMeta.artist || '',
+          album: nxMediaMeta.album || 'قرآني',
+          artwork: NX_MEDIA_ARTWORK
+        });
+      }
+      const set = (k, fn)=>{ try{ navigator.mediaSession.setActionHandler(k, fn || null); }catch(e){} };
+      const seekBy = (delta)=>{ if(a && isFinite(a.duration)) a.currentTime = Math.max(0, Math.min(a.duration, (a.currentTime || 0) + delta)); };
+      set('play', h.play || null);
+      set('pause', h.pause || null);
+      set('stop', h.stop || null);
+      set('previoustrack', h.prev || null);
+      set('nexttrack', h.next || null);
+      set('seekbackward', h.seekbackward || (()=>seekBy(-10)));
+      set('seekforward', h.seekforward || (()=>seekBy(10)));
+      set('seekto', h.seekto || (ev=>{ if(a && ev && ev.seekTime != null && isFinite(a.duration)) a.currentTime = Math.max(0, Math.min(a.duration, ev.seekTime)); }));
+      navigator.mediaSession.playbackState = a && !a.paused && !a.ended ? 'playing' : 'paused';
+    }catch(e){}
+  }
+  nxMediaSessionPosition();
+  nxNativeMediaSync(true);
+}
+function nxMediaSessionState(owner, playing){
+  if(owner && nxMediaOwner && owner !== nxMediaOwner) return;
+  if('mediaSession' in navigator){
+    try{ navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'; }catch(e){}
+  }
+  nxMediaSessionPosition();
+  nxNativeMediaSync(true);
+}
+function nxMediaSessionClear(owner){
+  if(owner && nxMediaOwner && owner !== nxMediaOwner) return;
+  nxMediaOwner = '';
+  nxMediaHandlers = null;
+  nxMediaAudio = null;
+  nxMediaMeta = null;
+  if('mediaSession' in navigator){
+    try{
+      navigator.mediaSession.metadata = null;
+      navigator.mediaSession.playbackState = 'none';
+      for(const k of ['play','pause','stop','previoustrack','nexttrack','seekbackward','seekforward','seekto']){
+        try{ navigator.mediaSession.setActionHandler(k, null); }catch(e){}
+      }
+    }catch(e){}
+  }
+  const plugin = nxNativeMediaPlugin();
+  if(plugin && typeof plugin.clear === 'function'){
+    try{ Promise.resolve(plugin.clear()).catch(()=>{}); }catch(e){}
+  }
+}
+
 /* ---------- v93 : mini-lecteur audio de contenu (curseur + vitesse jusqu'à x2) ---------- */
 const NX_AUDIO_RATES = [1, 1.25, 1.5, 1.75, 2];
 let nxContentScrubbing = false;
@@ -334,10 +489,11 @@ function nxContentSeek(value){
   try{ a.currentTime = Math.max(0, Math.min(d, (v / 1000) * d)); }catch(e){}
   nxContentPaintProgress();
 }
-function nxContentPlayPause(){
+function nxContentPlayPause(force){
   const a = nxContentAudio;
   if(!a || !nxContentAudioKey) return;
-  if(a.paused || a.ended){
+  const wantPlay = typeof force === 'boolean' ? force : (a.paused || a.ended);
+  if(wantPlay){
     nxAudioBusStopAll('content');
     if(a.ended){ try{ a.currentTime = 0; }catch(e){} }
     nxAudioApplyRate(a);
@@ -353,6 +509,7 @@ function nxStopContentAudio(){
   if(nxContentAudio){ try{ nxContentAudio.pause(); }catch(e){} }
   const prev = nxContentAudioKey;
   nxContentAudioKey = '';
+  nxMediaSessionClear('content');
   nxContentScrubbing = false;
   nxContentPaintPlayer();
   if(prev) nxRefreshAudioButtons();
@@ -423,6 +580,10 @@ function nxPlayContentAudio(key){
     nxAudioApplyRate(nxContentAudio);
     nxContentAudio.load();
     nxContentAudioKey = key;
+    nxMediaSessionSet('content',
+      { title: nxContentTitle || 'الصوت', artist: nxContentSub || '', album: 'قرآني' },
+      { play: ()=>nxContentPlayPause(true), pause: ()=>nxContentPlayPause(false), stop: ()=>nxStopContentAudio() },
+      nxContentAudio);
   }
   const p = nxContentAudio.play();
   if(p && typeof p.catch === 'function') p.catch(err=>{ if(err && err.name === 'AbortError') return; showToast('تعذّر تشغيل الصوت'); });
@@ -765,6 +926,14 @@ function nxNormalizeState(st){
   out.cityName = typeof nx.cityName === 'string' && nx.cityName.trim() ? nx.cityName.slice(0,60) : d.cityName;
   out.cityKey = typeof nx.cityKey === 'string' ? nx.cityKey.slice(0,40) : d.cityKey;
   out.adhan = Math.max(0, Math.min(NX_ADHAN_COUNT, Math.floor(nxNum(nx.adhan, 1, 0, NX_ADHAN_COUNT))));
+  // v102 : notifications opt-in (rappel 5 min avant l'adhan, doua du jour).
+  // Éteintes par défaut, migration douce des anciens états sans le champ.
+  const nt = (nx.notifs && typeof nx.notifs === 'object') ? nx.notifs : {};
+  out.notifs = {
+    preAdhan: nt.preAdhan === true,
+    dua: nt.dua === true,
+    duaTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(nt.duaTime || '') ? nt.duaTime : '08:00'
+  };
   const today = new Date();
   const keepDay = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
   out.fired = {};

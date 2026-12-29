@@ -21,6 +21,7 @@ import java.util.List;
 
 final class AdhanScheduler {
     static final String CHANNEL_ID = "adhan_alerts_v1";
+    static final String REMINDER_CHANNEL_ID = "adhan_reminders_v1";
     static final String PREFS = "adhan_scheduler";
     static final String KEY_ITEMS = "items";
     static final int NOTIFICATION_ID = 4201;
@@ -31,6 +32,9 @@ final class AdhanScheduler {
     static final String EXTRA_MODE = "mode";
     static final String EXTRA_TRACK = "track";
     static final String EXTRA_AT = "at";
+    static final String EXTRA_KIND = "kind";
+    static final String EXTRA_TITLE = "title";
+    static final String EXTRA_BODY = "body";
 
     static class Item {
         String key = "";
@@ -38,6 +42,10 @@ final class AdhanScheduler {
         String mode = "audio";
         int track = 0;
         long at = 0;
+        // v102 : "adhan" (défaut), "pre" (rappel 5 min avant), "dua" (doua du jour)
+        String kind = "adhan";
+        String title = "";
+        String body = "";
     }
 
     private AdhanScheduler() {}
@@ -55,6 +63,21 @@ final class AdhanScheduler {
         nm.createNotificationChannel(ch);
     }
 
+    static void ensureReminderChannel(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager nm = context.getSystemService(NotificationManager.class);
+        if (nm == null || nm.getNotificationChannel(REMINDER_CHANNEL_ID) != null) return;
+        NotificationChannel ch = new NotificationChannel(REMINDER_CHANNEL_ID, "تذكيرات الصلاة والدعاء", NotificationManager.IMPORTANCE_DEFAULT);
+        ch.setDescription("منبّه قبل الأذان بخمس دقائق ودعاء اليوم");
+        ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(ch);
+    }
+
+    static int notificationIdFor(Item it) {
+        if (it == null || "adhan".equals(it.kind)) return NOTIFICATION_ID;
+        return 4400 + Math.abs((it.key + "@" + it.at).hashCode() % 400);
+    }
+
     static List<Item> parseItems(JSONArray arr) {
         List<Item> items = new ArrayList<>();
         if (arr == null) return items;
@@ -67,6 +90,9 @@ final class AdhanScheduler {
             it.mode = o.optString("mode", "audio");
             it.track = o.optInt("track", 0);
             it.at = o.optLong("at", 0);
+            it.kind = o.optString("kind", "adhan");
+            it.title = o.optString("title", "");
+            it.body = o.optString("body", "");
             if (it.key.isEmpty() || it.at <= 0) continue;
             items.add(it);
         }
@@ -88,6 +114,9 @@ final class AdhanScheduler {
         in.putExtra(EXTRA_MODE, it.mode);
         in.putExtra(EXTRA_TRACK, it.track);
         in.putExtra(EXTRA_AT, it.at);
+        in.putExtra(EXTRA_KIND, it.kind);
+        in.putExtra(EXTRA_TITLE, it.title);
+        in.putExtra(EXTRA_BODY, it.body);
         return in;
     }
 
@@ -176,10 +205,52 @@ final class AdhanScheduler {
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setAutoCancel(false)
-                .setOngoing(true)
+                // v102 (demande de YASS) : notification balayable — un glissement
+                // sur le côté l'enlève, l'adhan continue ; bouton إيقاف conservé.
+                .setOngoing(false)
                 .setContentIntent(contentIntent)
-                .addAction(0, "إيقاف", stopIntent)
-                .setDeleteIntent(stopIntent);
+                .addAction(0, "إيقاف", stopIntent);
+    }
+
+    /** Notification finale après l'adhan : elle ne disparaît pas toute seule,
+     *  l'utilisateur l'enlève en la balayant (demande de YASS, v102). */
+    static NotificationCompat.Builder finishedNotification(Context context, Item it) {
+        ensureChannel(context);
+        Intent open = new Intent(context, MainActivity.class);
+        open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent contentIntent = PendingIntent.getActivity(context, 9003, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        return new NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_adhan)
+                .setContentTitle("انتهى أذان " + it.name)
+                .setContentText("اسحب الإشعار لإزالته — قرآني")
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setAutoCancel(true)
+                .setOngoing(false)
+                .setContentIntent(contentIntent);
+    }
+
+    /** Rappel avant l'adhan / doua du jour : simple notification balayable. */
+    static NotificationCompat.Builder reminderNotification(Context context, Item it) {
+        ensureReminderChannel(context);
+        Intent open = new Intent(context, MainActivity.class);
+        open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent contentIntent = PendingIntent.getActivity(context, 9004, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        String title = it.title != null && !it.title.isEmpty() ? it.title : it.name;
+        String body = it.body != null ? it.body : "";
+        return new NotificationCompat.Builder(context, REMINDER_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_adhan)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setAutoCancel(true)
+                .setOngoing(false)
+                .setContentIntent(contentIntent);
     }
 
     static void triggerTest(Context context) {

@@ -24,6 +24,8 @@ public class AdhanService extends Service {
     static volatile boolean running = false;
 
     private MediaPlayer player;
+    private AdhanScheduler.Item current;
+    private boolean finishedNaturally = false;
     private Vibrator vibrator;
     private PowerManager.WakeLock wakeLock;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -58,6 +60,8 @@ public class AdhanService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            // Bouton إيقاف : tout s'arrête, notification comprise.
+            finishedNaturally = false;
             stopPlayback();
             stopSelf();
             return START_NOT_STICKY;
@@ -70,6 +74,8 @@ public class AdhanService extends Service {
         it.at = intent != null ? intent.getLongExtra(AdhanScheduler.EXTRA_AT, System.currentTimeMillis()) : System.currentTimeMillis();
         if (it.name == null || it.name.isEmpty()) it.name = "الصلاة";
         if (it.mode == null || it.mode.isEmpty()) it.mode = "audio";
+        current = it;
+        finishedNaturally = false;
 
         Notification notification = AdhanScheduler.baseNotification(this, it)
                 .setContentText("جاري تشغيل الأذان…")
@@ -98,13 +104,11 @@ public class AdhanService extends Service {
                     if (player != m) return;
                     player = null;
                     try { m.release(); } catch (Exception ignored) {}
-                    stopPlayback();
-                    stopSelf();
+                    finishNaturally();
                 });
                 mp.setOnErrorListener((m, what, extra) -> {
                     if (player != m) return true;
-                    stopPlayback();
-                    stopSelf();
+                    finishNaturally();
                     return true;
                 });
                 mp.prepare();
@@ -117,10 +121,10 @@ public class AdhanService extends Service {
                     wakeLock.acquire(10 * 60 * 1000L);
                 }
             } catch (Exception e) {
-                handler.postDelayed(() -> { stopPlayback(); stopSelf(); }, 8000);
+                handler.postDelayed(this::finishNaturally, 8000);
             }
         } else {
-            handler.postDelayed(() -> { stopPlayback(); stopSelf(); }, 15000);
+            handler.postDelayed(this::finishNaturally, 15000);
         }
     }
 
@@ -165,13 +169,34 @@ public class AdhanService extends Service {
         }
     }
 
+    /**
+     * Fin naturelle de l'adhan : le service s'arrête mais la notification
+     * RESTE, balayable — elle ne disparaît pas toute seule (demande de YASS).
+     */
+    private void finishNaturally() {
+        finishedNaturally = true;
+        releasePlayback();
+        AdhanAlertActivity.finishIfShown();
+        try {
+            stopForeground(false);
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm != null && current != null) {
+                nm.notify(AdhanScheduler.NOTIFICATION_ID,
+                        AdhanScheduler.finishedNotification(this, current).build());
+            }
+        } catch (Exception ignored) {}
+        stopSelf();
+    }
+
     private void stopPlayback() {
         releasePlayback();
-        try {
-            NotificationManager nm = getSystemService(NotificationManager.class);
-            if (nm != null) nm.cancel(AdhanScheduler.NOTIFICATION_ID);
-            NotificationManagerCompat.from(this).cancel(AdhanScheduler.NOTIFICATION_ID);
-        } catch (Exception ignored) {}
+        if (!finishedNaturally) {
+            try {
+                NotificationManager nm = getSystemService(NotificationManager.class);
+                if (nm != null) nm.cancel(AdhanScheduler.NOTIFICATION_ID);
+                NotificationManagerCompat.from(this).cancel(AdhanScheduler.NOTIFICATION_ID);
+            } catch (Exception ignored) {}
+        }
         AdhanAlertActivity.finishIfShown();
     }
 

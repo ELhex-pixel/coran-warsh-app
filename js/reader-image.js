@@ -496,7 +496,7 @@ function nxAsbStopOf(k){
   const aEl = st.audio;
   st.srcKey = ''; st.rec = ''; st.cur = null; st.playing = false; st.loading = false; st.audioSura = 0; st.audioAya = 0; st.seq = [0, 0]; st.seqIx = 0; st.khPending = 0; st.khK = 1;
   if(aEl){ try{ aEl.pause(); aEl.removeAttribute('src'); aEl.load(); }catch(e){} }
-  if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; }catch(e){} }
+  nxMediaSessionClear('asb');
 }
 function nxAsbStop(){
   nxAsbStopOf(nxAsbKind());
@@ -626,29 +626,22 @@ function nxAsbPaintProgress(){
 function nxAsbMedia(){
   const k = nxAsbKind();
   const p = nxAsbStore[k];
-  if(!('mediaSession' in navigator) || !p || !p.data || !p.st.cur || !p.st.rec) return;
+  if(!p || !p.data || !p.st.cur || !p.st.rec) return;
   const st = p.st;
-  try{
-    if(typeof MediaMetadata === 'function'){
-      const sr = p.data.sr[st.cur[0] - 1];
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: 'سورة ' + (sr ? sr[0] : st.cur[0]) + ' — آية ' + st.cur[1],
-        artist: nxAsbRecLabel(k, st.rec),
-        album: k === 'asbahani' ? 'المصحف المرتل برواية ورش عن نافع من طريق الأصبهاني' : (k === 'tajwid' ? 'المصحف المرتل برواية ورش عن نافع من طريق الأزرق — التجويد الملون' : 'المصحف المرتل برواية ورش عن نافع من طريق الأزرق — الشاطبية')
-      });
-    }
-    navigator.mediaSession.playbackState = st.playing ? 'playing' : 'paused';
-  }catch(e){}
+  const sr = p.data.sr[st.cur[0] - 1];
+  nxMediaSessionSet('asb',
+    { title: 'سورة ' + (sr ? sr[0] : st.cur[0]) + ' — آية ' + st.cur[1],
+      artist: nxAsbRecLabel(k, st.rec),
+      album: k === 'asbahani' ? 'المصحف المرتل برواية ورش عن نافع من طريق الأصبهاني' : (k === 'tajwid' ? 'المصحف المرتل برواية ورش عن نافع من طريق الأزرق — التجويد الملون' : 'المصحف المرتل برواية ورش عن نافع من طريق الأزرق — الشاطبية') },
+    { play: ()=>{ const s2 = nxAsbSt(); if(s2 && s2.cur && s2.audio && s2.audio.paused) nxAsbToggle(); },
+      pause: ()=>{ nxAsbPause(); },
+      stop: ()=>{ const s2 = nxAsbSt(); if(s2 && s2.cur) nxAsbStop(); },
+      prev: ()=>{ const s2 = nxAsbSt(); if(s2 && s2.cur) nxAsbStep(-1); },
+      next: ()=>{ const s2 = nxAsbSt(); if(s2 && s2.cur) nxAsbStep(1); } },
+    st.audio);
+  nxMediaSessionState('asb', !!st.playing);
 }
-function nxAsbMediaSession(){
-  if(!('mediaSession' in navigator)) return;
-  const set = (k, fn)=>{ try{ navigator.mediaSession.setActionHandler(k, fn); }catch(e){} };
-  set('play', ()=>{ const st = nxAsbSt(); if(st && st.cur && st.audio && st.audio.paused) nxAsbToggle(); });
-  set('pause', ()=>{ nxAsbPause(); });
-  set('stop', ()=>{ const st = nxAsbSt(); if(st && st.cur) nxAsbStop(); });
-  set('nexttrack', ()=>{ const st = nxAsbSt(); if(st && st.cur) nxAsbStep(1); });
-  set('previoustrack', ()=>{ const st = nxAsbSt(); if(st && st.cur) nxAsbStep(-1); });
-}
+function nxAsbMediaSession(){ /* v102 : handlers posés par nxAsbMedia via le bus central */ }
 (function(){
   if(typeof ResizeObserver !== 'function') return;
   const img = document.getElementById('mushafImg');

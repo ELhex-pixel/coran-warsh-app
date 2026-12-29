@@ -234,9 +234,7 @@ function nxQPaintState(){
   const prev = document.getElementById('nxQpPrev'), next = document.getElementById('nxQpNext');
   if(prev) prev.disabled = !nb.prev;
   if(next) next.disabled = !nb.next;
-  if(nxQCur && ('mediaSession' in navigator)){
-    try{ navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'; }catch(e){}
-  }
+  if(nxQCur) nxMediaSessionState('quran', playing);
 }
 function nxQPut(){
   const r = nxQList()[nxQCur.idx];
@@ -292,7 +290,7 @@ function nxQuranStop(){
   document.body.classList.remove('nx-qp-on');
   nxRecitersRender();
   nxMushafRecitersRender();
-  if('mediaSession' in navigator){ try{ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; }catch(e){} }
+  nxMediaSessionClear('quran');
 }
 function nxQuranStep(dir){
   if(!nxQCur) return;
@@ -323,24 +321,11 @@ function nxQuranOpenPicker(){
   else nxOpenReciter(nxQCur.idx);
 }
 function nxMediaSession(){
-  if(!('mediaSession' in navigator) || !nxQCur) return;
+  if(!nxQCur) return;
   const r = nxQList()[nxQCur.idx];
-  const set = (k, fn)=>{ try{ navigator.mediaSession.setActionHandler(k, fn); }catch(e){} };
-  try{
-    if(typeof MediaMetadata === 'function'){
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: 'سورة ' + nxSurahName(nxQCur.surah),
-        artist: r.name,
-        album: 'القرآن الكريم — رواية ورش عن نافع'
-      });
-    }
-    set('play', ()=>nxQuranPlayPause(true));
-    set('pause', ()=>nxQuranPlayPause(false));
-    set('stop', ()=>nxQuranStop());
-    set('previoustrack', ()=>nxQuranPrev());
-    set('nexttrack', ()=>nxQuranNext());
-    set('seekto', ev=>{
-      if(nxQAudio && ev && ev.seekTime != null && isFinite(nxQAudio.duration)) nxQAudio.currentTime = ev.seekTime;
-    });
-  }catch(e){}
+  nxMediaSessionSet('quran',
+    { title: 'سورة ' + nxSurahName(nxQCur.surah), artist: r.name, album: 'القرآن الكريم — قرآني' },
+    { play: ()=>nxQuranPlayPause(true), pause: ()=>nxQuranPlayPause(false),
+      stop: ()=>nxQuranStop(), prev: ()=>nxQuranPrev(), next: ()=>nxQuranNext() },
+    nxQAudio);
 }
