@@ -2839,9 +2839,36 @@ function nxJourneyStarsHtml(stars){
   return '<span class="nx-journey-stars" role="img" aria-label="' + n(stars) + ' من 3 نجوم">' + out + '</span>';
 }
 
-/* ---------- v97/v98 : état du jeu (state.nx.game, local uniquement) ---------- */
+/* ---------- v97/v98/v99 : état du jeu (state.nx.game, local uniquement) ---------- */
+/* v99 : collection de badges de pages. Conditions honnêtes : pages = leçons
+   validées dans le jeu (donePages), hifz/juz/série dérivés de la progression
+   réelle existante, défis premier coup et quêtes comptés à partir de la v99
+   (aucun historique fabriqué). */
+const NX_GAME_BADGES = [
+  { id: 'page1',   icon: '🌱', name: 'أول خطوة',        desc: 'أكمل أول صفحة في اللعبة',            metric: 'pages',    goal: 1 },
+  { id: 'page5',   icon: '🏮', name: 'نور البداية',     desc: 'أكمل ٥ صفحات في اللعبة',             metric: 'pages',    goal: 5 },
+  { id: 'page10',  icon: '🌴', name: 'واحة القارئ',     desc: 'أكمل ١٠ صفحات في اللعبة',            metric: 'pages',    goal: 10 },
+  { id: 'page25',  icon: '🐪', name: 'رحّالة الصفحات',  desc: 'أكمل ٢٥ صفحة في اللعبة',             metric: 'pages',    goal: 25 },
+  { id: 'page50',  icon: '⭐', name: 'نجم الصفحات',     desc: 'أكمل ٥٠ صفحة في اللعبة',             metric: 'pages',    goal: 50 },
+  { id: 'page100', icon: '🌙', name: 'رفيق الليل',      desc: 'أكمل ١٠٠ صفحة في اللعبة',            metric: 'pages',    goal: 100 },
+  { id: 'page604', icon: '👑', name: 'ختمة الصفحات',    desc: 'أكمل صفحات المصحف كلها في اللعبة',    metric: 'pages',    goal: 604 },
+  { id: 'hifz1',   icon: '🧠', name: 'أول حفظ',         desc: 'احفظ أول صفحة',                      metric: 'hifz',     goal: 1 },
+  { id: 'hifz10',  icon: '📿', name: 'حافظ مجتهد',      desc: 'احفظ ١٠ صفحات',                      metric: 'hifz',     goal: 10 },
+  { id: 'hifz30',  icon: '💎', name: 'جوهرة الحفظ',     desc: 'احفظ ٣٠ صفحة',                       metric: 'hifz',     goal: 30 },
+  { id: 'try1',    icon: '🎯', name: 'عين صقر',         desc: 'أجب عن تحدي من أول محاولة',           metric: 'firstTry', goal: 1 },
+  { id: 'try5',    icon: '🏹', name: 'رامي التحدي',     desc: '٥ تحديات من أول محاولة',              metric: 'firstTry', goal: 5 },
+  { id: 'try25',   icon: '🔥', name: 'بطل التحدي',      desc: '٢٥ تحدياً من أول محاولة',             metric: 'firstTry', goal: 25 },
+  { id: 'streak3', icon: '🔥', name: 'ثلاثة أيام',      desc: 'واظب ٣ أيام متتالية',                 metric: 'streak',   goal: 3 },
+  { id: 'streak7', icon: '🌅', name: 'أسبوع النور',     desc: 'واظب ٧ أيام متتالية',                 metric: 'streak',   goal: 7 },
+  { id: 'streak30',icon: '🗓️', name: 'شهر الهمة',       desc: 'واظب ٣٠ يوماً متتالية',               metric: 'streak',   goal: 30 },
+  { id: 'quest1',  icon: '🎯', name: 'صياد المهام',     desc: 'أكمل مهمة اليوم مرة',                 metric: 'quests',   goal: 1 },
+  { id: 'quest7',  icon: '🏅', name: 'المواظب',         desc: 'أكمل مهمة اليوم ٧ مرات',              metric: 'quests',   goal: 7 },
+  { id: 'juz5',    icon: '🕌', name: 'خمسة أجزاء',      desc: 'احفظ ٥ أجزاء كاملة',                  metric: 'juz',      goal: 5 },
+  { id: 'juz30',   icon: '🏆', name: 'الختمة',          desc: 'احفظ الأجزاء الثلاثين كلها',          metric: 'juz',      goal: 30 }
+];
 function nxGameDefault(){
-  return { noor: 0, donePages: {}, chests: {}, questDay: '', questDone: false, muted: false, fontSize: 26, repeat: 3, rate: 1 };
+  return { noor: 0, donePages: {}, chests: {}, questDay: '', questDone: false, muted: false, fontSize: 26, repeat: 3, rate: 1,
+    badgesSeen: {}, badgesInit: false, firstTryCount: 0, questCount: 0, lastPraise: -1 };
 }
 /* v98 : réglages hifd du mushaf du jeu — répétitions (0 = ∞) et vitesse d'écoute */
 function nxGameNormalizeRepeat(v){
@@ -2903,6 +2930,18 @@ function nxGameNormalize(g){
   out.fontSize = Math.max(20, Math.min(36, Math.floor(Number(g.fontSize) || 26)));
   out.repeat = nxGameNormalizeRepeat(g.repeat);
   out.rate = nxGameNormalizeRate(g.rate);
+  // v99 : badges + compteurs (sauvegardes v97/v98 : valeurs par défaut douces)
+  if(g.badgesSeen && typeof g.badgesSeen === 'object'){
+    const valid = new Set(NX_GAME_BADGES.map(b => b.id));
+    for(const k of Object.keys(g.badgesSeen)){
+      if(valid.has(k) && g.badgesSeen[k]) out.badgesSeen[k] = 1;
+    }
+  }
+  out.badgesInit = g.badgesInit === true;
+  out.firstTryCount = Math.max(0, Math.min(100000, Math.floor(Number(g.firstTryCount) || 0)));
+  out.questCount = Math.max(0, Math.min(100000, Math.floor(Number(g.questCount) || 0)));
+  const lp = Math.floor(Number(g.lastPraise));
+  out.lastPraise = isFinite(lp) ? Math.max(-1, Math.min(999, lp)) : -1;
   return out;
 }
 function nxGameState(){
@@ -3001,11 +3040,11 @@ function nxGameAward(game, page, todayKey, opts){
     game.donePages[page] = 1;
     first = true;
     gained += 10;
-    if(opts.firstTry) gained += 5;
+    if(opts.firstTry){ gained += 5; game.firstTryCount = (game.firstTryCount || 0) + 1; }
     if(opts.hifz) gained += 5;
   }
   if(game.questDay !== todayKey){ game.questDay = todayKey; game.questDone = false; }
-  if(!game.questDone){ game.questDone = true; quest = true; gained += 15; }
+  if(!game.questDone){ game.questDone = true; quest = true; gained += 15; game.questCount = (game.questCount || 0) + 1; }
   game.noor += gained;
   return { gained, first, quest };
 }
@@ -3019,6 +3058,118 @@ function nxGameClaimChest(game, juz, juzDone){
 }
 function nxGameQuestDone(game, todayKey){
   return game.questDay === todayKey && game.questDone === true;
+}
+
+/* ---------- v99 : badges de pages + félicitations ----------
+   Statistiques honnêtes : pages validées dans le jeu, pages حفظ réelles du
+   suivi, juz حفظ complets, série existante, compteurs v99 (défis/quêtes). */
+function nxGameBadgeStats(game, getPageFn, juzDone, streak){
+  let hifz = 0;
+  if(getPageFn){
+    for(let p = 1; p <= 604; p++){ if((getPageFn(p) || {}).h) hifz++; }
+  }
+  return {
+    pages: Object.keys((game && game.donePages) || {}).length,
+    hifz,
+    firstTry: (game && game.firstTryCount) || 0,
+    quests: (game && game.questCount) || 0,
+    streak: streak || 0,
+    juz: juzDone || 0
+  };
+}
+function nxGameBadgesEval(stats){
+  stats = stats || {};
+  return NX_GAME_BADGES.map(b => {
+    const value = Math.max(0, Math.floor(Number(stats[b.metric]) || 0));
+    return { id: b.id, icon: b.icon, name: b.name, desc: b.desc, metric: b.metric, goal: b.goal,
+      value, unlocked: value >= b.goal,
+      remaining: Math.max(0, b.goal - value),
+      pct: Math.min(100, Math.round(value / b.goal * 100)) };
+  });
+}
+/* Première ouverture v99 : les badges déjà mérités par la progression réelle
+   sont marqués vus SILENCIEUSEMENT (pas de spam d'animations). */
+function nxGameBadgesInitSilent(game, stats){
+  if(game.badgesInit) return false;
+  game.badgesInit = true;
+  if(!game.badgesSeen || typeof game.badgesSeen !== 'object') game.badgesSeen = {};
+  nxGameBadgesEval(stats).forEach(b => { if(b.unlocked) game.badgesSeen[b.id] = 1; });
+  return true;
+}
+/* Badges nouvellement franchis (à célébrer) : débloqués et pas encore vus.
+   Les marque vus au passage. Avant l'init silencieuse, ne célèbre rien. */
+function nxGameBadgesCollect(game, stats){
+  if(!game.badgesInit){ nxGameBadgesInitSilent(game, stats); return []; }
+  if(!game.badgesSeen || typeof game.badgesSeen !== 'object') game.badgesSeen = {};
+  const fresh = nxGameBadgesEval(stats).filter(b => b.unlocked && !game.badgesSeen[b.id]);
+  fresh.forEach(b => { game.badgesSeen[b.id] = 1; });
+  return fresh;
+}
+/* Prochain badge le plus proche : plus fort pourcentage, puis plus petit reste. */
+function nxGameNextBadge(evalList){
+  const locked = (evalList || []).filter(b => !b.unlocked);
+  if(!locked.length) return null;
+  return locked.slice().sort((a, b) => (b.pct - a.pct) || (a.remaining - b.remaining))[0];
+}
+/* Félicitations variées, adaptées au contexte, jamais deux fois la même de
+   suite (lastIx mémorisé dans l'état du jeu). */
+const NX_GAME_PRAISES = {
+  chest: [
+    { title: '🎁 أكملتَ جزءاً كاملاً!', sub: 'صندوق النور ينتظرك في صفحات الجزء، ما شاء الله!' },
+    { title: '🏆 إنجاز عظيم يا بطل!', sub: 'جزء كامل تم — واصل الرحلة نحو الواحة 🌴' }
+  ],
+  firstPage: [
+    { title: '🌱 أول صفحة… أول خطوة!', sub: 'بدأت الرحلة، وكل صفحة بعدها نور على نور ✨' },
+    { title: '🏮 أضأتَ أول فانوس!', sub: 'بارك الله فيك، واصل صفحة بعد صفحة' }
+  ],
+  hifzTry: [
+    { title: '💎 حفظ وتحدي من أول مرة!', sub: 'ما شاء الله، همة عالية وذاكرة قوية 🧠' },
+    { title: '⭐ نجمة الحفظ تلمع!', sub: 'حفظتَ وأجبتَ من أول محاولة، أحسنت!' }
+  ],
+  hifz: [
+    { title: '🧠 صفحة جديدة في صدرك!', sub: 'بارك الله فيك، الحفظ كنز لا يضيع' },
+    { title: '📿 أحسنت يا حافظ!', sub: 'كل صفحة تحفظها تقرّبك من الختمة 🌴' }
+  ],
+  quest: [
+    { title: '🎯 مهمة اليوم تمت!', sub: 'أحسنت يا بطل، عادة يومية تصنع الختمة 🔥' },
+    { title: '🌅 نور اليوم اكتمل!', sub: 'صفحة اليوم في جيبك، بارك الله فيك' }
+  ],
+  firstTry: [
+    { title: '🎯 عين صقر!', sub: 'أجبتَ من أول محاولة، ما شاء الله!' },
+    { title: '🏹 إصابة من أول مرة!', sub: 'تركيز عالٍ، واصل يا بطل 💪' }
+  ],
+  review: [
+    { title: '🌴 مراجعة موفقة!', sub: 'المراجعة تثبّت الحفظ، بارك الله فيك' },
+    { title: '🏮 نورك يزداد ثباتاً!', sub: 'كل مراجعة خطوة نحو الإتقان ✨' }
+  ],
+  generic: [
+    { title: '🎉 أحسنت يا بطل!', sub: 'خطوة نور جديدة في رحلتك ✨' },
+    { title: '🌟 بارك الله فيك!', sub: 'واصل، أنت تقترب من الواحة 🌴' },
+    { title: '🏮 ما شاء الله، همة عالية!', sub: 'صفحة أخرى أضاءت طريقك' },
+    { title: '🐪 الرحلة تتقدم!', sub: 'كل صفحة تقرّبك من الختمة، أحسنت' },
+    { title: '✨ نور على نور!', sub: 'استمر، فالقليل الدائم خير من الكثير المنقطع' },
+    { title: '🌙 أحسنت، يا رفيق القرآن!', sub: 'صفحة تمت، والواحة أقرب مما تظن 🌴' }
+  ]
+};
+function nxGamePraise(opts, lastIx){
+  opts = opts || {};
+  const cat = opts.chestHint ? 'chest'
+    : opts.firstPage ? 'firstPage'
+    : (opts.hifz && opts.firstTry) ? 'hifzTry'
+    : opts.hifz ? 'hifz'
+    : opts.quest ? 'quest'
+    : opts.firstTry ? 'firstTry'
+    : opts.review ? 'review'
+    : 'generic';
+  const list = NX_GAME_PRAISES[cat];
+  const cats = Object.keys(NX_GAME_PRAISES);
+  let pick = nxGameHash(String(opts.seed || cat)) % list.length;
+  let ix = cats.indexOf(cat) * 10 + pick;
+  if(ix === lastIx && list.length > 1){
+    pick = (pick + 1) % list.length;
+    ix = cats.indexOf(cat) * 10 + pick;
+  }
+  return { title: list[pick].title, sub: list[pick].sub, ix, cat };
 }
 
 /* ---------- v97 : décor désert/oasis + voyageur (SVG original, sans visage) ---------- */
@@ -3100,10 +3251,13 @@ function nxGameVibrate(ms){
 function nxGameHudHtml(data){
   const g = nxGameState();
   const quest = nxGameQuestDone(g, todayStr());
+  const stats = nxGameBadgeStats(g, getPage, data.doneCount, data.streak);
+  const got = nxGameBadgesEval(stats).filter(b => b.unlocked).length;
   return '<div class="nx-game-hud">' +
     '<span class="nx-game-chip is-noor" aria-label="نقاط النور">✨ <b>' + n(g.noor) + '</b> نور</span>' +
     '<span class="nx-game-chip is-streak" aria-label="أيام المواظبة">🔥 <b>' + n(data.streak) + '</b> يوم</span>' +
     '<span class="nx-game-chip is-quest' + (quest ? ' done' : '') + '" aria-label="مهمة اليوم">' + (quest ? '✅ مهمة اليوم تمت' : '🎯 أكمل صفحة اليوم <b>+15</b>') + '</span>' +
+    '<button type="button" class="nx-game-chip nx-game-badges-btn" onclick="nxGameOpenBadges()" aria-label="افتح معرض الشارات">🏅 شاراتي <b>' + n(got) + '/' + n(NX_GAME_BADGES.length) + '</b></button>' +
     '<button type="button" class="nx-game-mute" onclick="nxGameToggleMute()" aria-label="' + (g.muted ? 'تشغيل أصوات اللعبة' : 'كتم أصوات اللعبة') + '">' + (g.muted ? '🔇' : '🔊') + '</button>' +
   '</div>';
 }
@@ -3122,10 +3276,13 @@ function nxGameStepFont(d){
 function nxRenderJourney(){
   const box = document.getElementById('journeyBody');
   if(!box) return;
+  if(nxJourneyView.mode === 'badges') return nxGameRenderBadges();
   if(nxJourneyView.mode === 'juz') return nxGameRenderJuz(nxJourneyView.juz);
   if(nxJourneyView.mode === 'lesson' && nxGameLesson) return nxGameRenderLesson();
   const data = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, calcStreak());
   const g = nxGameState();
+  // v99 : première ouverture, badges déjà mérités marqués vus en silence
+  if(nxGameBadgesInitSilent(g, nxGameBadgeStats(g, getPage, data.doneCount, data.streak))) saveState();
   const hero =
     '<div class="nx-game-hero">' + nxGameDesertSvg() +
       '<div class="nx-game-hero-copy">' +
@@ -3187,6 +3344,58 @@ function nxGameBackToMap(){
   nxGameStopAudio();
   nxJourneyView = { mode: 'map', juz: 0, page: 0 };
   nxRenderJourney();
+}
+/* ---------- v99 : galerie « 🏅 شاراتي » ---------- */
+function nxGameOpenBadges(){
+  nxGameStopAudio();
+  nxJourneyView = { mode: 'badges', juz: 0, page: 0 };
+  nxGameRenderBadges();
+}
+function nxGameNextBadgeHtml(next){
+  if(!next) return '<p class="nx-game-next-badge">👑 جمعتَ الشارات كلها، ما شاء الله!</p>';
+  return '<p class="nx-game-next-badge">🏅 الشارة التالية: <b>' + next.icon + ' ' + nxEsc(next.name) + '</b>' +
+    ' — تبقّى <b>' + n(next.remaining) + '</b> (' + n(next.value) + '/' + n(next.goal) + ')</p>' +
+    '<div class="nx-game-progress nx-game-next-progress" role="progressbar" aria-valuenow="' + n(next.pct) +
+    '" aria-valuemin="0" aria-valuemax="100" aria-label="التقدم نحو الشارة التالية"><i style="width:' + n(next.pct) + '%"></i></div>';
+}
+function nxGameRenderBadges(){
+  const box = document.getElementById('journeyBody');
+  if(!box) return;
+  nxJourneyView = { mode: 'badges', juz: 0, page: 0 };
+  const data = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, calcStreak());
+  const g = nxGameState();
+  const stats = nxGameBadgeStats(g, getPage, data.doneCount, data.streak);
+  if(nxGameBadgesInitSilent(g, stats)) saveState();
+  const list = nxGameBadgesEval(stats);
+  const got = list.filter(b => b.unlocked).length;
+  const next = nxGameNextBadge(list);
+  const head =
+    '<div class="nx-game-subhead">' +
+      '<button type="button" class="nx-game-back" onclick="nxGameBackToMap()" aria-label="عودة إلى خريطة الرحلة">› الخريطة</button>' +
+      '<div class="nx-game-subtitle">🏅 شاراتي</div>' +
+      '<span class="nx-game-chip is-noor"><b>' + n(got) + '/' + n(list.length) + '</b> شارة</span>' +
+    '</div>' +
+    '<div class="nx-game-badges-hero">' + nxGameTravelerSvg('nx-game-traveler is-badges') +
+      '<p class="nx-game-badges-hero-txt">' + (got
+        ? 'جمعتَ <b>' + n(got) + '</b> شارة في رحلتك، واصل يا بطل 🌴'
+        : 'أكمل أول صفحة لتربح أول شارة 🌱') + '</p>' +
+    '</div>' +
+    nxGameNextBadgeHtml(next);
+  const grid = '<div class="nx-game-badges-grid">' + list.map((b, i) =>
+    '<div class="nx-game-badge-card' + (b.unlocked ? ' is-on' : ' is-locked') + '" style="animation-delay:' + Math.min(i * 45, 800) + 'ms"' +
+      ' role="img" aria-label="شارة ' + nxEsc(b.name) + ' — ' + (b.unlocked ? 'مفتوحة' : 'مقفلة') + '، ' + nxEsc(b.desc) + '">' +
+      '<span class="nx-game-badge-icon" aria-hidden="true">' + b.icon + (b.unlocked ? '' : '<i class="nx-game-badge-lock">🔒</i>') + '</span>' +
+      '<span class="nx-game-badge-name">' + nxEsc(b.name) + '</span>' +
+      '<span class="nx-game-badge-desc">' + nxEsc(b.desc) + '</span>' +
+      '<span class="nx-game-badge-bar" aria-hidden="true"><i style="width:' + n(b.pct) + '%"></i></span>' +
+      '<span class="nx-game-badge-count">' + (b.unlocked ? 'تمت ✓' : n(b.value) + '/' + n(b.goal)) + '</span>' +
+    '</div>'
+  ).join('') + '</div>';
+  box.innerHTML = head + grid;
+  const sec = document.getElementById('journey');
+  if(sec && typeof sec.scrollIntoView === 'function'){
+    try{ sec.scrollIntoView({ block: 'start' }); }catch(e){}
+  }
 }
 function nxGameRenderJuz(juz){
   const box = document.getElementById('journeyBody');
@@ -3652,29 +3861,79 @@ function nxGameRenderLesson(){
   } else if(L.step === 'done'){
     const r = L.result || { gained: 0, first: false, quest: false };
     const next = L.page < 604 ? L.page + 1 : 0;
+    const praise = r.praise || { title: '🎉 أحسنت يا بطل!', sub: 'خطوة نور جديدة في رحلتك ✨' };
+    const pageStars = Math.max(0, Math.min(3, r.pageStars || 0));
+    const rain = Array.from({ length: 18 }, (_, i) => {
+      const icons = ['✦', '⭐', '✨', '🏮'];
+      return '<span style="inset-inline-start:' + ((i * 53) % 96) + '%;animation-delay:' + (i * 0.14).toFixed(2) +
+        's;animation-duration:' + (2.4 + (i % 5) * 0.35).toFixed(2) + 's">' + icons[i % icons.length] + '</span>';
+    }).join('');
+    const starsHtml = [1, 2, 3].map(i =>
+      '<span class="nx-game-page-star' + (i <= pageStars ? ' on' : '') + '" style="animation-delay:' + (0.25 + i * 0.28).toFixed(2) + 's" aria-hidden="true">★</span>'
+    ).join('');
+    const newBadges = (r.newBadges || []).map(b =>
+      '<div class="nx-game-new-badge" role="status">' +
+        '<span class="nx-game-new-badge-halo" aria-hidden="true"></span>' +
+        '<span class="nx-game-new-badge-icon" aria-hidden="true">' + b.icon + '</span>' +
+        '<span class="nx-game-new-badge-txt"><b>🏅 شارة جديدة! ' + nxEsc(b.name) + '</b><small>' + nxEsc(b.desc) + '</small></span>' +
+      '</div>'
+    ).join('');
     body =
       '<div class="nx-game-card nx-game-celebrate">' +
+        '<div class="nx-game-star-rain" aria-hidden="true">' + rain + '</div>' +
         '<div class="nx-game-stars-burst" aria-hidden="true"><span>⭐</span><span>✨</span><span>🏮</span><span>✨</span><span>⭐</span></div>' +
-        nxGameTravelerSvg('nx-game-traveler is-celebrate') +
-        '<h3 class="nx-game-done-title">أحسنت! صفحة ' + n(L.page) + ' تمت 🎉</h3>' +
+        '<div class="nx-game-celebrate-stage"><span class="nx-game-light-ring" aria-hidden="true"></span>' +
+          nxGameTravelerSvg('nx-game-traveler is-celebrate') + '</div>' +
+        '<h3 class="nx-game-done-title">' + nxEsc(praise.title) + '</h3>' +
+        '<p class="nx-game-praise-sub">' + nxEsc(praise.sub) + '</p>' +
+        '<p class="nx-game-done-page">صفحة ' + n(L.page) + ' تمت 🎉</p>' +
+        '<div class="nx-game-page-stars" role="img" aria-label="نجوم الصفحة ' + n(pageStars) + ' من ٣">' + starsHtml + '</div>' +
         '<p class="nx-game-msg">' +
-          (r.gained > 0 ? '+' + n(r.gained) + ' نقطة نور ✨' : 'صفحة منجزة من قبل — مراجعة موفقة 🌴') +
+          (r.gained > 0
+            ? '+' + n(r.gained) + ' نقطة نور ✨ · مجموعك <b class="nx-game-noor-count" id="nxGameNoorCount" data-from="' +
+              n(r.noorFrom || 0) + '" data-to="' + n(r.noorTo || 0) + '">' + n(r.noorTo || 0) + '</b> نور'
+            : 'صفحة منجزة من قبل — مراجعة موفقة 🌴') +
           (r.quest ? '<br>🎯 مهمة اليوم تمت!' : '') +
           (L.chestHint ? '<br>🎁 أكملتَ الجزء! صندوق ينتظرك في صفحات الجزء' : '') +
         '</p>' +
+        newBadges +
+        nxGameNextBadgeHtml(r.nextBadge || null) +
         '<div class="nx-game-actions">' +
           (next ? '<button type="button" class="nx-game-btn" onclick="nxGameOpenPage(' + next + ')">الصفحة التالية ' + n(next) + ' ←</button>' : '') +
           '<button type="button" class="nx-game-btn is-soft" onclick="nxJourneyOpen(' + L.juz + ')">صفحات الجزء</button>' +
+          '<button type="button" class="nx-game-btn is-soft" onclick="nxGameOpenBadges()">🏅 شاراتي</button>' +
           '<button type="button" class="nx-game-btn is-soft" onclick="nxGameBackToMap()">🗺️ الخريطة</button>' +
         '</div>' +
       '</div>';
   }
   box.innerHTML = nxGameLessonHeadHtml() + body;
   nxGamePaintPlay();
+  if(L.step === 'done') nxGameAnimateNoor();
   const sec = document.getElementById('journey');
   if(sec && typeof sec.scrollIntoView === 'function'){
     try{ sec.scrollIntoView({ block: 'start' }); }catch(e){}
   }
+}
+/* v99 : compteur نور qui défile jusqu'au nouveau total (reduced-motion : direct) */
+function nxGameAnimateNoor(){
+  const el = document.getElementById('nxGameNoorCount');
+  if(!el) return;
+  const from = Math.max(0, Math.floor(Number(el.dataset.from) || 0));
+  const to = Math.max(0, Math.floor(Number(el.dataset.to) || 0));
+  if(from === to || typeof requestAnimationFrame !== 'function' ||
+     (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)){
+    el.textContent = n(to);
+    return;
+  }
+  const t0 = Date.now(), dur = 950;
+  const tick = () => {
+    const k = Math.min(1, (Date.now() - t0) / dur);
+    const ease = 1 - Math.pow(1 - k, 3);
+    el.textContent = n(Math.round(from + (to - from) * ease));
+    if(k < 1) requestAnimationFrame(tick);
+  };
+  el.textContent = n(from);
+  requestAnimationFrame(tick);
 }
 function nxGameReadDone(){
   if(!nxGameLesson) return;
@@ -3717,20 +3976,40 @@ function nxGameFinish(hifz){
   const L = nxGameLesson;
   if(!L) return;
   nxGameStopAudio();
-  const before = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, 0);
+  const before = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, calcStreak());
   const wasDone = before.steps[L.juz - 1] && before.steps[L.juz - 1].done;
+  const g = nxGameState();
+  const noorFrom = g.noor;
+  // v99 : badges déjà mérités avant cette page = vus en silence, jamais célébrés
+  nxGameBadgesInitSilent(g, nxGameBadgeStats(g, getPage, before.doneCount, before.streak));
   // progression réelle : تلاوة toujours, حفظ seulement si confirmé explicitement
   const patch = { t: 1 };
   if(hifz) patch.h = 1;
   setPage(L.page, patch);
-  const g = nxGameState();
   const result = nxGameAward(g, L.page, todayStr(), { firstTry: L.firstTry, hifz: !!hifz });
-  saveState();
-  const after = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, 0);
+  const after = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, calcStreak());
   L.chestHint = !wasDone && after.steps[L.juz - 1] && after.steps[L.juz - 1].done && !g.chests[L.juz];
-  L.result = result;
+  const statsAfter = nxGameBadgeStats(g, getPage, after.doneCount, after.streak);
+  const newBadges = nxGameBadgesCollect(g, statsAfter);
+  const praise = nxGamePraise({
+    chestHint: !!L.chestHint,
+    firstPage: result.first && statsAfter.pages === 1,
+    hifz: !!hifz, firstTry: !!L.firstTry, quest: result.quest,
+    review: !result.first,
+    seed: L.page + ':' + statsAfter.pages + ':' + g.questCount + ':' + g.firstTryCount
+  }, g.lastPraise);
+  g.lastPraise = praise.ix;
+  L.result = Object.assign({}, result, {
+    newBadges,
+    nextBadge: nxGameNextBadge(nxGameBadgesEval(statsAfter)),
+    praise,
+    pageStars: nxGamePageStars(getPage(L.page)),
+    noorFrom, noorTo: g.noor
+  });
+  saveState();
   L.step = 'done';
-  if(result.gained > 0){ nxGameSound('win'); nxGameVibrate([30, 50, 30]); }
+  if(newBadges.length){ nxGameSound('chest'); nxGameVibrate([40, 60, 40, 60, 80]); }
+  else if(result.gained > 0){ nxGameSound('win'); nxGameVibrate([30, 50, 30]); }
   nxGameRenderLesson();
   if(typeof nxRenderHomeProgress === 'function') nxRenderHomeProgress();
 }

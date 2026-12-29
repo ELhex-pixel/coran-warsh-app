@@ -2294,3 +2294,67 @@ body.nx.dark .nx-game-mushaf-card{background:linear-gradient(180deg,#FFFDF6 0%,#
   .nx-game-mushaf-card,.nx-game-mushaf-card::before,.nx-game-mushaf-line i,.nx-game-sparkle,.nx-game-lantern-badge,.nx-game-aya,.nx-game-aya.is-sel,.nx-game-rep-status,.nx-game-page-step{animation:none}
   .nx-game-aya,.nx-game-tool-btn,.nx-game-rep-chip,.nx-game-btn{transition:none}
 }
+
+/* ---------- v99 : badges de pages + félicitations (galerie, pluie d'étoiles) ---------- */
+.nx-game-badges-btn{font-family:var(--nfont);cursor:pointer;border-color:#EAD9B8;background:var(--ngold-soft);color:#81551E;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
+.nx-game-badges-btn:active{transform:scale(.95)}
+body.nx.dark .nx-game-badges-btn{color:#F0C987;border-color:#54452C}
+.nx-game-badges-hero{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;margin-bottom:12px;background:linear-gradient(135deg,#F6E7C8 0%,#EFD9A7 55%,#E3C078 100%);border:1px solid #EAD9B8;box-shadow:0 8px 24px rgba(140,100,30,.14)}
+.nx-game-traveler.is-badges{width:58px;height:58px;animation:nxGameBob 2s ease-in-out infinite}
+.nx-game-badges-hero-txt{margin:0;font-size:15px;font-weight:800;color:#5B4210;line-height:1.7}
+body.nx.dark .nx-game-badges-hero{background:linear-gradient(135deg,#3A3348 0%,#54452C 100%);border-color:#6B5527}
+body.nx.dark .nx-game-badges-hero-txt{color:#F7E3B0}
+.nx-game-next-badge{margin:10px 2px 6px;font-size:13.5px;font-weight:700;color:var(--nmuted);line-height:1.8;text-align:center}
+.nx-game-next-badge b{color:var(--ngold)}
+.nx-game-next-progress{margin:0 2px 14px}
+.nx-game-badges-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding-bottom:26px}
+.nx-game-badge-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:3px;padding:16px 10px 13px;border-radius:20px;background:var(--ncard);border:1.5px solid #EAD9B8;box-shadow:0 6px 20px rgba(140,100,30,.10);text-align:center;animation:nxGameBadgeIn .55s ease both}
+.nx-game-badge-card.is-on{background:linear-gradient(180deg,#FFFDF6 0%,#FBF3DF 100%)}
+.nx-game-badge-card.is-on::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(247,201,72,.35) 50%,transparent 70%);background-size:240% 100%;animation:nxGameShimmer 3.6s ease-in-out infinite}
+.nx-game-badge-card.is-locked{opacity:.62;filter:grayscale(.85);border-color:var(--nline);box-shadow:none}
+@keyframes nxGameBadgeIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.nx-game-badge-icon{position:relative;font-size:40px;line-height:1.15;filter:drop-shadow(0 4px 8px rgba(212,143,42,.35))}
+.nx-game-badge-card.is-on .nx-game-badge-icon{animation:nxGameBadgeFloat 2.6s ease-in-out infinite}
+@keyframes nxGameBadgeFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+.nx-game-badge-lock{position:absolute;inset-inline-end:-16px;bottom:-2px;font-size:15px;font-style:normal;filter:none}
+.nx-game-badge-name{font-size:15.5px;font-weight:800;color:var(--nink);line-height:1.5}
+.nx-game-badge-desc{font-size:12px;font-weight:600;color:var(--nmuted);line-height:1.65;min-height:2.6em}
+.nx-game-badge-bar{display:block;width:82%;height:7px;border-radius:999px;background:var(--nx-journey-track,#EFEAE2);overflow:hidden;margin-top:5px}
+.nx-game-badge-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F4BA55,#D48F2A);transition:width .6s ease}
+.nx-game-badge-count{font-size:12px;font-weight:800;color:var(--ngold);font-variant-numeric:tabular-nums}
+body.nx.dark .nx-game-badge-card.is-on{background:linear-gradient(180deg,#3A3348 0%,#2E2A3A 100%);border-color:#6B5527}
+body.nx.dark .nx-game-badge-card{border-color:#54452C}
+/* célébration de page enrichie */
+.nx-game-celebrate{position:relative;overflow:hidden}
+.nx-game-star-rain{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.nx-game-star-rain span{position:absolute;top:-34px;font-size:17px;opacity:0;animation:nxGameStarFall linear infinite}
+@keyframes nxGameStarFall{0%{transform:translateY(0) rotate(0deg);opacity:0}12%{opacity:1}82%{opacity:1}100%{transform:translateY(560px) rotate(300deg);opacity:0}}
+.nx-game-celebrate-stage{position:relative;display:grid;place-items:center;margin-top:2px}
+.nx-game-light-ring{position:absolute;width:118px;height:118px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 12%,rgba(247,201,72,.75) 22%,transparent 34%,rgba(127,200,188,.6) 52%,transparent 64%,rgba(247,201,72,.75) 82%,transparent 94%);-webkit-mask:radial-gradient(closest-side,transparent 68%,#000 70%,#000 82%,transparent 84%);mask:radial-gradient(closest-side,transparent 68%,#000 70%,#000 82%,transparent 84%);animation:nxGameRingSpin 7s linear infinite,nxGameRingPulse 2.2s ease-in-out infinite}
+@keyframes nxGameRingSpin{to{transform:rotate(360deg)}}
+@keyframes nxGameRingPulse{0%,100%{scale:1;opacity:.75}50%{scale:1.09;opacity:1}}
+.nx-game-praise-sub{margin:0;font-size:14.5px;font-weight:700;color:var(--ngold);line-height:1.8}
+.nx-game-done-page{margin:7px 0 0;font-size:14px;font-weight:800;color:var(--nmuted)}
+.nx-game-page-stars{display:flex;justify-content:center;gap:8px;font-size:34px;line-height:1.25;margin-top:2px}
+.nx-game-page-star{color:#E3DCCB;animation:nxGameStarPop .55s ease both}
+.nx-game-page-star.on{color:#E8A93D;text-shadow:0 3px 12px rgba(232,169,61,.55)}
+@keyframes nxGameStarPop{0%{transform:scale(.2) rotate(-30deg);opacity:0}60%{transform:scale(1.45) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+body.nx.dark .nx-game-page-star{color:#3E3E46}
+body.nx.dark .nx-game-page-star.on{color:#F0B95A}
+.nx-game-noor-count{color:var(--ngold);font-variant-numeric:tabular-nums}
+.nx-game-new-badge{position:relative;display:flex;align-items:center;gap:13px;margin:14px 0 4px;padding:15px 16px;border-radius:20px;background:linear-gradient(135deg,#FFF6DE 0%,#F7E3B0 100%);border:1.5px solid #E8C97A;box-shadow:0 10px 28px rgba(212,143,42,.30);text-align:start;overflow:hidden;animation:nxGameNewBadgeIn .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes nxGameNewBadgeIn{0%{opacity:0;transform:translateY(18px) scale(.9)}100%{opacity:1;transform:none}}
+.nx-game-new-badge-halo{position:absolute;inset-inline-start:-24px;top:50%;width:110px;height:110px;margin-top:-55px;border-radius:50%;background:radial-gradient(closest-side,rgba(247,201,72,.75),rgba(247,201,72,0) 72%);animation:nxGameGlow 2.2s ease-in-out infinite alternate;pointer-events:none}
+.nx-game-new-badge-icon{position:relative;font-size:46px;line-height:1;animation:nxGameBadgePop .8s cubic-bezier(.2,1.6,.4,1) .15s both;filter:drop-shadow(0 5px 10px rgba(212,143,42,.45))}
+@keyframes nxGameBadgePop{0%{transform:scale(0) rotate(-24deg)}60%{transform:scale(1.3) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+.nx-game-new-badge-txt{position:relative;display:flex;flex-direction:column;gap:1px;min-width:0}
+.nx-game-new-badge-txt b{font-size:16.5px;font-weight:800;color:#5B4210;line-height:1.55}
+.nx-game-new-badge-txt small{font-size:12.5px;font-weight:700;color:#96742F;line-height:1.65}
+body.nx.dark .nx-game-new-badge{background:linear-gradient(135deg,#4A3D22 0%,#54452C 100%);border-color:#8A6D2F}
+body.nx.dark .nx-game-new-badge-txt b{color:#F7E3B0}
+body.nx.dark .nx-game-new-badge-txt small{color:#E8CF9A}
+@media (prefers-reduced-motion: reduce){
+  .nx-game-badges-btn,.nx-game-traveler.is-badges,.nx-game-badge-card,.nx-game-badge-card.is-on::after,.nx-game-badge-card.is-on .nx-game-badge-icon,.nx-game-star-rain span,.nx-game-light-ring,.nx-game-page-star,.nx-game-new-badge,.nx-game-new-badge-halo,.nx-game-new-badge-icon{animation:none}
+  .nx-game-star-rain{display:none}
+  .nx-game-badge-bar i{transition:none}
+}
