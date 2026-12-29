@@ -910,7 +910,7 @@ function nxSetActiveTab(tabKey){
 }
 function nxTabForSection(id){
   if(id === 'homeNew') return 'home';
-  if(id === 'home' || id === 'mushaf' || id === 'warshHome' || id === 'hafsHome') return 'ward';
+  if(id === 'home' || id === 'mushaf' || id === 'warshHome' || id === 'hafsHome' || id === 'journey') return 'ward';
   if(id === 'content') return 'content';
   if(id === 'menu' || id === 'settings' || id === 'quiz') return 'menu';
   if(id === 'prayers') return null;
@@ -2775,6 +2775,99 @@ function nxRequestNotifications(){
 }
 
 /* ---------- Initialisation ---------- */
+
+/* ---------- v96 : رحلة الأجزاء — Voyage des 30 juz ----------
+   Récompense la progression RÉELLE du suivi existant (state.pages : t تلاوة / h حفظ /
+   n مراجعة قريبة / f مراجعة بعيدة, par page 1..604). Aucune donnée inventée :
+   un juz est « terminé » quand toutes ses pages sont marquées حفظ (même règle que
+   le compteur kJuz existant). Étoiles : 1 = تلاوة complète, 2 = حفظ complet,
+   3 = حفظ + مراجعة قريبة وبعيدة complètes. Série de jours : state.activityDays
+   existant (même calcul que calcStreak). Verrouillage visuel uniquement. */
+const NX_JOURNEY_BADGES = [5, 10, 15, 20, 25, 30];
+function nxJourneyStreak(activityDays, todayKey){
+  const days = activityDays || {};
+  const keyOf = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  let d = new Date(todayKey + 'T00:00:00');
+  if(isNaN(d.getTime())) d = new Date();
+  let key = keyOf(d);
+  if(!days[key]){ d.setDate(d.getDate() - 1); key = keyOf(d); }
+  let count = 0;
+  while(days[key]){ count++; d.setDate(d.getDate() - 1); key = keyOf(d); }
+  return count;
+}
+function nxJourneyData(getPageFn, pagesForJuzFn, names, streak){
+  const steps = [];
+  let doneCount = 0, starsTotal = 0, current = 0;
+  for(let j = 1; j <= 30; j++){
+    const r = pagesForJuzFn(j);
+    const total = r.end - r.start + 1;
+    let t = 0, h = 0, near = 0, far = 0;
+    for(let p = r.start; p <= r.end; p++){
+      const s = getPageFn(p) || {};
+      if(s.t) t++; if(s.h) h++; if(s.n) near++; if(s.f) far++;
+    }
+    const done = h === total;
+    const stars = done ? ((near === total && far === total) ? 3 : 2) : (t === total ? 1 : 0);
+    if(done) doneCount++;
+    else if(!current) current = j;
+    starsTotal += stars;
+    steps.push({
+      juz: j, name: (names && names[j - 1]) || '', start: r.start, end: r.end, total,
+      t, h, near, far, done, stars,
+      pct: total ? Math.round(h / total * 100) : 0,
+      started: (t + h + near + far) > 0,
+      badge: NX_JOURNEY_BADGES.includes(j)
+    });
+  }
+  steps.forEach(s => { s.status = s.done ? 'done' : (s.juz === current ? 'current' : 'todo'); });
+  const badges = NX_JOURNEY_BADGES.map(j => ({ juz: j, unlocked: doneCount >= j, khatma: j === 30 }));
+  return { steps, doneCount, starsTotal, current, badges, streak: streak || 0 };
+}
+function nxJourneyStarsHtml(stars){
+  let out = '';
+  for(let i = 1; i <= 3; i++) out += '<span class="nx-journey-star' + (i <= stars ? ' on' : '') + '" aria-hidden="true">★</span>';
+  return '<span class="nx-journey-stars" role="img" aria-label="' + n(stars) + ' من 3 نجوم">' + out + '</span>';
+}
+function nxRenderJourney(){
+  const box = document.getElementById('journeyBody');
+  if(!box) return;
+  const data = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, calcStreak());
+  const summary =
+    '<div class="nx-journey-summary">' +
+      '<div class="nx-journey-stat"><b>' + n(data.doneCount) + '<small>/30</small></b><span>جزءاً محفوظاً</span></div>' +
+      '<div class="nx-journey-stat"><b>' + n(data.starsTotal) + '<small>/90</small></b><span>نجمة</span></div>' +
+      '<div class="nx-journey-stat"><b>' + n(data.streak) + '</b><span>يوم مواظبة</span></div>' +
+    '</div>' +
+    '<div class="nx-journey-badges" aria-label="الأوسمة">' + data.badges.map(b =>
+      '<span class="nx-journey-badge' + (b.unlocked ? ' on' : '') + '" aria-label="وسام ' + (b.khatma ? 'الختمة' : 'الجزء ' + n(b.juz)) + (b.unlocked ? ' — مفتوح' : ' — لم يُفتح بعد') + '">' +
+      '<span aria-hidden="true">' + (b.khatma ? '🏆' : '🏅') + '</span><small>' + (b.khatma ? 'الختمة' : n(b.juz)) + '</small></span>'
+    ).join('') + '</div>';
+  const path = '<div class="nx-journey-path">' + data.steps.map((s, i) => {
+    const side = i % 2 === 0 ? 'side-a' : 'side-b';
+    const statusText = s.done ? 'تم الحفظ ✓' : (s.status === 'current' ? 'أنت هنا — ' + n(s.pct) + '٪' : (s.started ? n(s.pct) + '٪' : 'قادم'));
+    const nodeInner = s.done ? '✓' : n(s.juz);
+    const ring = s.status === 'current' ? ' style="background:conic-gradient(#D48F2A ' + s.pct + '%, var(--nx-journey-track) 0)"' : '';
+    return '<button type="button" class="nx-journey-step ' + side + ' is-' + s.status + (s.badge ? ' is-badge' : '') + '" style="animation-delay:' + Math.min(i * 35, 700) + 'ms" onclick="nxJourneyOpen(' + s.juz + ')" aria-label="الجزء ' + n(s.juz) + ' ' + s.name + ' — ' + statusText + '، افتح المصحف صفحة ' + n(s.start) + '">' +
+      '<span class="nx-journey-node-wrap"><span class="nx-journey-node"' + ring + '><span class="nx-journey-node-core">' + nodeInner + '</span></span>' +
+      (s.badge ? '<span class="nx-journey-node-badge" aria-hidden="true">' + (s.juz === 30 ? '🏆' : '🏅') + '</span>' : '') + '</span>' +
+      '<span class="nx-journey-card">' +
+        '<span class="nx-journey-card-title">الجزء ' + n(s.juz) + ' <small>' + s.name + '</small></span>' +
+        nxJourneyStarsHtml(s.stars) +
+        '<span class="nx-journey-card-sub">' + statusText + ' · صفحة ' + n(s.start) + '–' + n(s.end) + '</span>' +
+      '</span></button>';
+  }).join('') + '</div>';
+  box.innerHTML = summary + path;
+  const cur = box.querySelector('.nx-journey-step.is-current');
+  if(cur && typeof cur.scrollIntoView === 'function'){
+    setTimeout(() => { try{ cur.scrollIntoView({ block: 'center', behavior: 'smooth' }); }catch(e){} }, 350);
+  }
+}
+function nxOpenJourney(){ showTab('journey'); }
+function nxJourneyOpen(juz){
+  const r = pagesForJuz(Math.max(1, Math.min(30, parseInt(juz, 10) || 1)));
+  goPage(r.start);
+}
+
 /* ---------- v59 : carte تقدم الحفظ de l'accueil (anneau doré, 4 barres, pastilles du jour) ---------- */
 function nxRenderHomeProgress(){
   if(!document.getElementById('homeProgCard')) return;
@@ -2796,6 +2889,10 @@ function nxRenderHomeProgress(){
   txt('homeProgTodayN', n(count('n')));
   txt('homeProgTodayF', n(count('f')));
   txt('homeProgStreak', n(calcStreak())+' يوم مواظبة');
+  if(document.getElementById('homeJourneySub')){
+    const jd = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, calcStreak());
+    txt('homeJourneySub', n(jd.doneCount) + '/30 جزءاً محفوظاً · ' + n(jd.starsTotal) + ' نجمة' + (jd.current ? ' · أنت في الجزء ' + n(jd.current) : ' · ختمة كاملة 🏆'));
+  }
 }
 function nxInit(){
   nxNormalizeState(state);

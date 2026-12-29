@@ -2097,3 +2097,48 @@ body.nx.dark .nx-adhkar-cats .nx-chip.active{background:var(--ngreen);border-col
 .nx-dua-title{margin:0 0 8px;padding-inline-start:10px;border-inline-start:3px solid #D9A14B;font-size:16px;line-height:1.75;font-weight:700;color:#1F4A38}
 body.nx.dark .nx-dua-title{color:#7BD3AD}
 
+/* ---------- v96 : رحلة الأجزاء — Voyage des 30 juz (serpentin ardoise/doré) ---------- */
+.nx-journey-head{padding:6px 2px 2px}
+.nx-journey-title{margin:0;font-size:22px;font-weight:700;color:var(--nink);line-height:1.4}
+.nx-journey-rule{margin:2px 0 0;font-size:12px;color:var(--nmuted);line-height:1.7}
+.nx-journey-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 10px}
+.nx-journey-stat{background:var(--ncard);border:1px solid var(--nline);border-radius:18px;padding:12px 6px;text-align:center;box-shadow:0 5px 20px rgba(48,40,29,.045)}
+.nx-journey-stat b{display:block;font-size:21px;font-weight:700;color:var(--nink);line-height:1.2;font-variant-numeric:tabular-nums}
+.nx-journey-stat b small{font-size:12px;color:var(--nmuted);font-weight:600}
+.nx-journey-stat span{font-size:11.5px;color:var(--nmuted)}
+.nx-journey-badges{display:flex;justify-content:center;gap:8px;margin:4px 0 18px}
+.nx-journey-badge{display:flex;flex-direction:column;align-items:center;gap:1px;width:46px;padding:7px 0 5px;border-radius:14px;background:var(--ncard);border:1px solid var(--nline);opacity:.38;filter:grayscale(1);font-size:17px;line-height:1.2}
+.nx-journey-badge small{font-size:10.5px;font-weight:700;color:var(--nmuted);font-variant-numeric:tabular-nums}
+.nx-journey-badge.on{opacity:1;filter:none;border-color:#EAD9B8;background:var(--ngold-soft)}
+.nx-journey-badge.on small{color:#81551E}
+.nx-journey-path{--nx-journey-track:#EFEAE2;position:relative;display:flex;flex-direction:column;gap:14px;padding:6px 0 26px}
+.nx-journey-path::before{content:"";position:absolute;top:10px;bottom:26px;inset-inline-start:50%;width:3px;margin-inline-start:-1.5px;border-radius:3px;background:repeating-linear-gradient(180deg,#DCC79B 0 7px,transparent 7px 14px)}
+.nx-journey-step{position:relative;display:flex;align-items:center;gap:12px;width:86%;min-height:64px;padding:0;border:0;background:none;font-family:var(--nfont);text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:nxJourneyIn .45s ease both}
+.nx-journey-step.side-a{align-self:flex-start;flex-direction:row}
+.nx-journey-step.side-b{align-self:flex-end;flex-direction:row-reverse;text-align:end}
+@keyframes nxJourneyIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.nx-journey-node-wrap{position:relative;flex:none}
+.nx-journey-node{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--nx-journey-track);box-shadow:0 4px 14px rgba(48,40,29,.10)}
+.nx-journey-node-core{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ncard);color:var(--nmuted);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;border:1px solid var(--nline)}
+.nx-journey-step.is-done .nx-journey-node{background:linear-gradient(150deg,#F4BA55,#D48F2A)}
+.nx-journey-step.is-done .nx-journey-node-core{background:linear-gradient(150deg,#F4BA55,#D48F2A);color:#fff;border-color:transparent;font-size:20px}
+.nx-journey-step.is-current .nx-journey-node-core{color:#81551E;border-color:#EAD9B8}
+.nx-journey-step.is-todo{opacity:.72}
+.nx-journey-node-badge{position:absolute;top:-9px;inset-inline-end:-9px;font-size:16px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.nx-journey-card{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;background:var(--ncard);border:1px solid var(--nline);border-radius:18px;padding:10px 14px;box-shadow:0 5px 20px rgba(48,40,29,.045)}
+.nx-journey-step.is-current .nx-journey-card{border-color:#E4C98F;box-shadow:0 8px 24px rgba(212,143,42,.16)}
+.nx-journey-card-title{font-size:15.5px;font-weight:700;color:var(--nink);line-height:1.45}
+.nx-journey-card-title small{font-size:12.5px;font-weight:600;color:var(--ngold)}
+.nx-journey-stars{font-size:13px;letter-spacing:2px;line-height:1.3}
+.nx-journey-star{color:#E3DCCB}
+.nx-journey-star.on{color:#E8A93D}
+.nx-journey-card-sub{font-size:11.5px;color:var(--nmuted);font-variant-numeric:tabular-nums}
+body.nx.dark .nx-journey-path{--nx-journey-track:#34343A}
+body.nx.dark .nx-journey-badge.on{border-color:#54452C}
+body.nx.dark .nx-journey-badge.on small{color:#F0C987}
+body.nx.dark .nx-journey-star{color:#3E3E46}
+body.nx.dark .nx-journey-star.on{color:#F0B95A}
+body.nx.dark .nx-journey-step.is-current .nx-journey-card{border-color:#6B5527}
+@media (prefers-reduced-motion: reduce){
+  .nx-journey-step{animation:none}
+}

@@ -950,6 +950,17 @@
         </div>
       </div>
 
+
+      <!-- v96 : carte d'entrée رحلة الأجزاء (Voyage des 30 juz) -->
+      <button type="button" class="nx-ward-quiz nx-journey-entry" id="homeJourneyEntry" onclick="nxOpenJourney()" aria-label="رحلة الأجزاء — افتح خريطة الأجزاء الثلاثين">
+        <span class="nx-ward-quiz-icon" aria-hidden="true"><span class="ic ic-khatm ic-lg"></span></span>
+        <span class="nx-ward-quiz-copy">
+          <span class="nx-ward-quiz-title">رحلة الأجزاء</span>
+          <span class="nx-ward-quiz-sub" id="homeJourneySub">خريطة الأجزاء الثلاثين — نجوم وأوسمة حسب تقدمك</span>
+        </span>
+        <span class="nx-ward-quiz-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+
       <!-- v59 : bandeau البث المباشر (مكة المكرمة / المدينة المنورة) -->
       <div class="nx-liveband" id="homeLiveBand">
         <div class="nx-liveband-head">
@@ -968,6 +979,16 @@
           </a>
         </div>
       </div>
+    </section>
+
+
+    <!-- ========== v96 : رحلة الأجزاء (Voyage des 30 juz) ========== -->
+    <section class="section" id="journey" aria-label="رحلة الأجزاء">
+      <div class="nx-journey-head">
+        <h2 class="nx-journey-title">رحلة الأجزاء</h2>
+        <p class="nx-journey-rule">★ تلاوة كاملة &nbsp;★★ حفظ كامل &nbsp;★★★ حفظ ومراجعة كاملة</p>
+      </div>
+      <div id="journeyBody"></div>
     </section>
 
     <!-- ========== ÉCRAN الصلاة (مواقيت + القبلة) — plein écran boussole ========== -->
@@ -2131,6 +2152,7 @@ function showTab(id){
     toggleMushafFullscreen(true);
   }
   if(target==='quiz'){ buildQuizJuzSelect(); }
+  if(target==='journey' && typeof nxRenderJourney==='function') nxRenderJourney();
   if(target==='prayers' && typeof nxEnterPrayers==='function') nxEnterPrayers();
   if(typeof nxRefresh==='function') nxRefresh();
   window.scrollTo({top:0,behavior:'smooth'});
@@ -3036,7 +3058,7 @@ async function cacheAllPages(){
 
 function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
 
-const APP_BUILD='quran-program-v95';
+const APP_BUILD='quran-program-v96';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
