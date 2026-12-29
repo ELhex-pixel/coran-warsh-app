@@ -30,9 +30,37 @@ const NX_PRAYERS = [
 const PRAYER_CONFIG = window.PRAYER_METHODS_CONFIG;
 const NX_METHODS = PRAYER_CONFIG.METHODS;
 
-/* Code pays ISO depuis les coordonnées GPS, hors ligne (@rapideditor/country-coder) */
+/* Code pays ISO depuis les coordonnées GPS, hors ligne (@rapideditor/country-coder).
+   v100 : chargé paresseusement (622 Ko) seulement quand GPS/mosquées en ont
+   besoin, plus jamais au démarrage. Le code pays déjà stocké reste utilisé
+   en attendant ; dès le chargement, on complète et on rafraîchit. */
+let nxCountryCoderPromise = null;
+function nxEnsureCountryCoder(){
+  if(window.countryCoder) return Promise.resolve(window.countryCoder);
+  if(nxCountryCoderPromise) return nxCountryCoderPromise;
+  nxCountryCoderPromise = new Promise((resolve)=>{
+    try{
+      const sc = document.createElement('script');
+      sc.src = 'vendor/country-coder.iife.min.js';
+      sc.onload = ()=>{
+        try{
+          if(typeof state !== 'undefined' && state && state.nx && !state.nx.countryCode){
+            const code = nxCountryCode(state.nx.lat, state.nx.lon);
+            if(code){ state.nx.countryCode = code; state.nx.countryName = nxCountryName(code); if(typeof saveState==='function') saveState(); }
+          }
+          if(typeof nxRefresh === 'function') nxRefresh();
+        }catch(e){}
+        resolve(window.countryCoder || null);
+      };
+      sc.onerror = ()=>{ nxCountryCoderPromise = null; resolve(null); };
+      document.head.appendChild(sc);
+    }catch(e){ nxCountryCoderPromise = null; resolve(null); }
+  });
+  return nxCountryCoderPromise;
+}
 function nxCountryCode(lat, lon){
-  if(!window.countryCoder || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  if(!window.countryCoder){ nxEnsureCountryCoder(); return null; }
+  if(!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   try{
     const code = window.countryCoder.iso1A2Code([lon, lat]);
     return typeof code === 'string' && code.length === 2 ? code.toUpperCase() : null;
@@ -182,6 +210,24 @@ function nxAudioLookup(key){
   return null;
 }
 
+/* ---------- v100 : bus audio central — un seul lecteur à la fois ----------
+   Chaque démarrage (contenu, récitateurs, mushaf Warsh/Hafs/image, jeu,
+   adhan) stoppe proprement tous les autres lecteurs. */
+function nxAudioBusStopAll(except){
+  const stop = (name, fn)=>{ if(except !== name && typeof fn === 'function'){ try{ fn(); }catch(e){} } };
+  stop('content', typeof nxStopContentAudio === 'function' ? nxStopContentAudio : null);
+  stop('quran', (typeof nxQCur !== 'undefined' && nxQCur && typeof nxQuranStop === 'function') ? nxQuranStop : null);
+  stop('warsh', (typeof nxWA !== 'undefined' && nxWA.loaded && typeof nxWarshAudioStop === 'function') ? nxWarshAudioStop : null);
+  stop('hafs', (typeof nxHA !== 'undefined' && nxHA.loaded && typeof nxHafsAudioStop === 'function') ? nxHafsAudioStop : null);
+  if(except !== 'asb' && typeof nxAsbStopOf === 'function' && typeof nxAsbStore !== 'undefined'){
+    for(const k of Object.keys(nxAsbStore)){ try{ nxAsbStopOf(k); }catch(e){} }
+    if(typeof nxAsbPaint === 'function'){ try{ nxAsbPaint(); }catch(e){} }
+    if(typeof nxAsbPaintPlayer === 'function'){ try{ nxAsbPaintPlayer(); }catch(e){} }
+  }
+  stop('game', typeof nxGameStopAudio === 'function' ? nxGameStopAudio : null);
+  stop('adhan', typeof nxStopAdhan === 'function' ? nxStopAdhan : null);
+}
+
 /* ---------- v93 : mini-lecteur audio de contenu (curseur + vitesse jusqu'à x2) ---------- */
 const NX_AUDIO_RATES = [1, 1.25, 1.5, 1.75, 2];
 let nxContentScrubbing = false;
@@ -290,6 +336,7 @@ function nxContentPlayPause(){
   const a = nxContentAudio;
   if(!a || !nxContentAudioKey) return;
   if(a.paused || a.ended){
+    nxAudioBusStopAll('content');
     if(a.ended){ try{ a.currentTime = 0; }catch(e){} }
     nxAudioApplyRate(a);
     const p = a.play();
@@ -327,10 +374,8 @@ function nxPlayContentAudio(key){
     return;
   }
   if(nxContentAudioKey !== key){
+    nxAudioBusStopAll('content');
     nxStopContentAudio();
-    if(typeof nxQCur !== 'undefined' && nxQCur && typeof nxQuranStop === 'function') nxQuranStop();
-    if(typeof nxWA !== 'undefined' && nxWA.loaded && typeof nxWarshAudioStop === 'function') nxWarshAudioStop();
-    if(typeof nxHA !== 'undefined' && nxHA.loaded && typeof nxHafsAudioStop === 'function') nxHafsAudioStop();
     const meta = nxContentPlayerTitle(key, rec);
     nxContentTitle = meta.title; nxContentSub = meta.sub;
     // v91 : élément Audio NEUF à chaque fichier (comme les autres lecteurs de
@@ -496,6 +541,10 @@ function nxViewData(view){
 function nxBidiRange(s){
   return String(s).replace(/([0-9٠-٩]+(?:[-–—][0-9٠-٩]+)+)/g, '\u202D$1\u202C');
 }
+function nxSafeHttpsUrl(u){
+  const v = String(u || '').trim();
+  return /^https:\/\/[^\s"'<>]+$/.test(v) ? v : '';
+}
 function nxContentSrc(it){
   if(!it.book) return '';
   const arDig = s => String(s).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -516,12 +565,12 @@ function nxContentNotesBox(view){
     if(!rows.length) continue;
     html += `<div class="nx-unknown-box"><div class="nx-unknown-head"><span class="nx-unknown-icon"><span class="ic ic-hadith-book" aria-hidden="true"></span></span><div><h3>${b.title} (${n(rows.length)})</h3><p>${b.hint}</p></div></div>` +
       rows.map(x=>`<div class="nx-unknown-item">
-        <p class="nx-unknown-text">${x.text}</p>
-        ${x.extra ? `<p class="nx-unknown-extra">${x.extra}</p>` : ''}
-        ${x.note ? `<p class="nx-unknown-note">${x.note}</p>` : ''}
-        <p class="nx-unknown-ref">${nxBidiRange(x.ref)}</p>
-        <div class="nx-dua-meta">${x.sourceUrl ? `<a class="nx-dua-source" href="${x.sourceUrl}" target="_blank" rel="noopener noreferrer"><span class="ic ic-hadith-book" aria-hidden="true"></span>المصدر</a>` : ''}${x.quranUrl ? `<a class="nx-dua-source" href="${x.quranUrl}" target="_blank" rel="noopener noreferrer"><span class="ic ic-quran-ornate" aria-hidden="true"></span>المصحف</a>` : ''}</div>
-        <p class="nx-unknown-why">${x.reason || ''}</p>
+        <p class="nx-unknown-text">${nxEsc(x.text)}</p>
+        ${x.extra ? `<p class="nx-unknown-extra">${nxEsc(x.extra)}</p>` : ''}
+        ${x.note ? `<p class="nx-unknown-note">${nxEsc(x.note)}</p>` : ''}
+        <p class="nx-unknown-ref">${nxEsc(nxBidiRange(x.ref))}</p>
+        <div class="nx-dua-meta">${nxSafeHttpsUrl(x.sourceUrl) ? `<a class="nx-dua-source" href="${nxEsc(nxSafeHttpsUrl(x.sourceUrl))}" target="_blank" rel="noopener noreferrer"><span class="ic ic-hadith-book" aria-hidden="true"></span>المصدر</a>` : ''}${nxSafeHttpsUrl(x.quranUrl) ? `<a class="nx-dua-source" href="${nxEsc(nxSafeHttpsUrl(x.quranUrl))}" target="_blank" rel="noopener noreferrer"><span class="ic ic-quran-ornate" aria-hidden="true"></span>المصحف</a>` : ''}</div>
+        <p class="nx-unknown-why">${nxEsc(x.reason || '')}</p>
       </div>`).join('') + `</div>`;
   }
   return html;
@@ -616,6 +665,23 @@ function nxNum(v, fallback, min, max){
   const x = Number(v);
   return Number.isFinite(x) ? Math.max(min, Math.min(max, x)) : fallback;
 }
+function nxTodayKey(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function nxAdhkarCountKey(id){ return nxTodayKey() + ':' + id; }
+function nxAdhkarCount(id){
+  const counts = (typeof state !== 'undefined' && state && state.nx && state.nx.adhkarCounts) || {};
+  return Math.max(0, Math.floor(Number(counts[nxAdhkarCountKey(id)]) || 0));
+}
+function nxAdhkarSetCount(id, value){
+  if(!state.nx.adhkarCounts || typeof state.nx.adhkarCounts !== 'object') state.nx.adhkarCounts = {};
+  const todayKey = nxTodayKey();
+  for(const k of Object.keys(state.nx.adhkarCounts)){
+    if(!k.startsWith(todayKey + ':')) delete state.nx.adhkarCounts[k];
+  }
+  state.nx.adhkarCounts[nxAdhkarCountKey(id)] = Math.max(0, Math.floor(Number(value) || 0));
+}
 function nxNormalizeState(st){
   if(!st || typeof st !== 'object') return;
   const d = nxDefault();
@@ -675,10 +741,18 @@ function nxNormalizeState(st){
   out.tasbihPhrase = Math.floor(nxNum(nx.tasbihPhrase,0,0,NX_TASBIH_PHRASES.length-1));
   out.contentView = ['adhkar','dua','ruqya','friday','revelation','benefits','tasbih','live','library'].includes(nx.contentView) ? nx.contentView : 'adhkar';
   out.adhkarCat = NX_ADHKAR_CATS.includes(nx.adhkarCat) ? nx.adhkarCat : 'morning';
+  // v100 : compteurs d'adhkar datés (clé jour:id), remise à zéro naturelle
+  // chaque jour. Les anciennes clés sans date sont rattachées à aujourd'hui
+  // (les compteurs du jour en cours sont conservés), les autres jours purgés.
   out.adhkarCounts = {};
   if(nx.adhkarCounts && typeof nx.adhkarCounts === 'object'){
+    const todayKey = nxTodayKey();
     for(const [k,v] of Object.entries(nx.adhkarCounts)){
-      if(/^[a-z]+-\d+$/.test(k) && Number.isFinite(Number(v)) && Number(v) >= 0) out.adhkarCounts[k] = Math.floor(Math.min(1000, Number(v)));
+      if(!Number.isFinite(Number(v)) || Number(v) < 0) continue;
+      const dated = /^(\d{4}-\d{2}-\d{2}):([a-z]+-\d+)$/.exec(k);
+      const legacy = /^[a-z]+-\d+$/.test(k);
+      if(dated && dated[1] === todayKey) out.adhkarCounts[k] = Math.floor(Math.min(1000, Number(v)));
+      else if(legacy) out.adhkarCounts[todayKey + ':' + k] = Math.floor(Math.min(1000, Number(v)));
     }
   }
   out.menuFilter = ['all','quran','worship','media'].includes(nx.menuFilter) ? nx.menuFilter : 'all';
@@ -710,31 +784,6 @@ function nxJulian(date){
   const A = Math.floor(y / 100);
   const B = 2 - A + Math.floor(A / 4);
   return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d0 + B - 1524.5 + ((date.getHours() - date.getTimezoneOffset() / 60) / 24);
-}
-function nxSunPosition(jd){
-  const D = jd - 2451545.0;
-  const g = (357.529 + 0.98560028 * D) % 360;
-  const q = (280.459 + 0.98564736 * D) % 360;
-  const L = (q + 1.915 * Math.sin(g * NX_RAD) + 0.020 * Math.sin(2 * g * NX_RAD)) % 360;
-  const e = 23.439 - 0.00000036 * D;
-  const decl = Math.asin(Math.sin(e * NX_RAD) * Math.sin(L * NX_RAD)) * NX_DEG;
-  const ra = Math.atan2(Math.cos(e * NX_RAD) * Math.sin(L * NX_RAD), Math.cos(L * NX_RAD)) * NX_DEG;
-  let eqt = q / 15 - (ra / 15);
-  eqt = ((eqt + 12) % 24 + 24) % 24 - 12;
-  return { decl, eqt: eqt * 60 }; // eqt en minutes
-}
-function nxSunAngleTime(lat, decl, angle, tz, eqt, lon, afternoon){
-  const cosH = (Math.cos(angle * NX_RAD) - Math.sin(lat * NX_RAD) * Math.sin(decl * NX_RAD)) / (Math.cos(lat * NX_RAD) * Math.cos(decl * NX_RAD));
-  if(cosH < -1 || cosH > 1) return null;
-  const H = Math.acos(cosH) * NX_DEG; // degrés
-  return 12 + tz - lon / 15 - eqt / 60 + (afternoon ? H : -H) / 15;
-}
-function nxMinutesToHM(min){
-  const m = Math.round(min);
-  const day = Math.floor(m / 1440);
-  const norm = ((m % 1440) + 1440) % 1440;
-  const h = Math.floor(norm / 60), mm = norm % 60;
-  return { h, m: mm, day, str: String(h).padStart(2,'0') + ':' + String(mm).padStart(2,'0') };
 }
 /* Calcul avec la bibliothèque `adhan` : fuseau et heure d'été du téléphone
    (les Date retournées sont lues en heure locale), hautes latitudes et cercle
@@ -775,7 +824,7 @@ function nxCalcPrayers(date, nx, opts){
   for(const p of NX_PRAYERS){
     const d = times[p.key];
     if(!(d instanceof Date) || isNaN(d.getTime())){
-      out[p.key] = { h:12, m:0, day:0, str:'12:00', ts:null };
+      out[p.key] = { h:null, m:null, day:0, str:'--:--', ts:null };
       continue;
     }
     let h = d.getHours(), min = d.getMinutes(), day;
@@ -2327,30 +2376,30 @@ function nxRenderContent(force){
 function nxTextCard(it, id, hideCat, view){
   const fav = state.nx.favs.includes(id);
   const rep = it.rep > 1 ? it.rep : 0;
-  const count = rep ? Math.min(rep, state.nx.adhkarCounts[id] || 0) : 0;
+  const count = rep ? Math.min(rep, nxAdhkarCount(id)) : 0;
   const done = rep && count >= rep;
   const tz = it.tz && it.tz.length ? it.tz.join('؛ ') : '';
   const extraLabel = it.cat === 'أسباب النزول' ? 'سبب النزول' : 'شرح';
   const hasFold = !!(it.hukmSrc || tz || it.tzEd || it.tzNote);
-  const search = [it.title, it.text, it.extra, it.note, it.ref, it.cat, it.book, it.author, it.hukm].filter(Boolean).join(' ').replace(/"/g,'&quot;');
-  return `<div class="nx-dua-card${done ? ' done' : ''}" data-id="${id}" data-search="${search}">
-    ${it.cat && !hideCat ? `<span class="nx-dua-cat">${it.cat}</span>` : ''}
-    ${it.title ? `<h3 class="nx-dua-title">${it.title}</h3>` : ''}
-    <p class="nx-dua-text">${it.text}</p>
-    ${it.note ? `<p class="nx-dua-note">${it.note}</p>` : ''}
-    ${it.extra ? `<div class="nx-dua-extra"><span class="nx-dua-extra-label">${extraLabel}</span><p>${it.extra}</p></div>` : ''}
-    ${it.hukm ? `<div class="nx-dua-hukm"><span class="nx-dua-hukm-lbl">الحكم</span><span class="nx-dua-hukm-val">${it.hukm}</span></div>` : ''}
+  const search = [it.title, it.text, it.extra, it.note, it.ref, it.cat, it.book, it.author, it.hukm].filter(Boolean).join(' ');
+  return `<div class="nx-dua-card${done ? ' done' : ''}" data-id="${id}" data-search="${nxEsc(search)}">
+    ${it.cat && !hideCat ? `<span class="nx-dua-cat">${nxEsc(it.cat)}</span>` : ''}
+    ${it.title ? `<h3 class="nx-dua-title">${nxEsc(it.title)}</h3>` : ''}
+    <p class="nx-dua-text">${nxEsc(it.text)}</p>
+    ${it.note ? `<p class="nx-dua-note">${nxEsc(it.note)}</p>` : ''}
+    ${it.extra ? `<div class="nx-dua-extra"><span class="nx-dua-extra-label">${nxEsc(extraLabel)}</span><p>${nxEsc(it.extra)}</p></div>` : ''}
+    ${it.hukm ? `<div class="nx-dua-hukm"><span class="nx-dua-hukm-lbl">الحكم</span><span class="nx-dua-hukm-val">${nxEsc(it.hukm)}</span></div>` : ''}
     <div class="nx-dua-meta">
-      <span class="nx-dua-ref">${nxBidiRange(it.ref)}</span>
-      ${it.sourceUrl ? `<a class="nx-dua-source" href="${it.sourceUrl}" target="_blank" rel="noopener noreferrer"><span class="ic ic-hadith-book" aria-hidden="true"></span>المصدر</a>` : ''}
-      ${it.quranUrl ? `<a class="nx-dua-source" href="${it.quranUrl}" target="_blank" rel="noopener noreferrer"><span class="ic ic-quran-ornate" aria-hidden="true"></span>المصحف</a>` : ''}
+      <span class="nx-dua-ref">${nxEsc(nxBidiRange(it.ref))}</span>
+      ${nxSafeHttpsUrl(it.sourceUrl) ? `<a class="nx-dua-source" href="${nxEsc(nxSafeHttpsUrl(it.sourceUrl))}" target="_blank" rel="noopener noreferrer"><span class="ic ic-hadith-book" aria-hidden="true"></span>المصدر</a>` : ''}
+      ${nxSafeHttpsUrl(it.quranUrl) ? `<a class="nx-dua-source" href="${nxEsc(nxSafeHttpsUrl(it.quranUrl))}" target="_blank" rel="noopener noreferrer"><span class="ic ic-quran-ornate" aria-hidden="true"></span>المصحف</a>` : ''}
     </div>
-    <p class="nx-dua-src">${nxContentSrc(it)}</p>
+    <p class="nx-dua-src">${nxEsc(nxContentSrc(it))}</p>
     ${hasFold ? `<details class="nx-dua-fold"><summary>تفاصيل التوثيق والحكم</summary>
-      ${it.hukmSrc ? `<p><b>الحكم:</b> ${it.hukmSrc}</p>` : ''}
-      ${tz ? `<p><b>التخريج:</b> ${tz}</p>` : ''}
-      ${it.tzEd ? `<p><b>في حاشية الطبعة:</b> ${it.tzEd}</p>` : ''}
-      ${it.tzNote ? `<p><b>ملاحظة:</b> ${it.tzNote}</p>` : ''}
+      ${it.hukmSrc ? `<p><b>الحكم:</b> ${nxEsc(it.hukmSrc)}</p>` : ''}
+      ${tz ? `<p><b>التخريج:</b> ${nxEsc(tz)}</p>` : ''}
+      ${it.tzEd ? `<p><b>في حاشية الطبعة:</b> ${nxEsc(it.tzEd)}</p>` : ''}
+      ${it.tzNote ? `<p><b>ملاحظة:</b> ${nxEsc(it.tzNote)}</p>` : ''}
     </details>` : ''}
     <div class="nx-dua-actions">
       ${rep ? `<button type="button" class="nx-adhkar-count ${done?'done':''}" onclick="nxAdhkarTap('${id}')"><svg class="nx-icon" viewBox="0 0 24 24"><path d="M5 12.5a7 7 0 1 0 2.2-5.1"/><path d="M5 4v4h4"/></svg><span>${done ? 'تمّ ✓' : n(count) + ' / ' + n(rep)}</span></button>` : ''}
@@ -2399,9 +2448,9 @@ function nxCopyText(id){
 function nxAdhkarTap(id){
   const it = nxCurrentItem(id);
   if(!it || !(it.rep > 1)) return;
-  const cur = Math.min(it.rep, state.nx.adhkarCounts[id] || 0);
+  const cur = Math.min(it.rep, nxAdhkarCount(id));
   const next = cur >= it.rep ? 0 : cur + 1;
-  state.nx.adhkarCounts[id] = next;
+  nxAdhkarSetCount(id, next);
   saveState();
   nxUpdateCount(id, next);
   if(typeof navigator.vibrate === 'function') navigator.vibrate(next >= it.rep ? [18,40,18] : 12);
@@ -2410,7 +2459,7 @@ function nxAdhkarTap(id){
 function nxAdhkarReset(id){
   const it = nxCurrentItem(id);
   if(!it) return;
-  state.nx.adhkarCounts[id] = 0; saveState(); nxUpdateCount(id, 0);
+  nxAdhkarSetCount(id, 0); saveState(); nxUpdateCount(id, 0);
 }
 function nxUpdateCount(id, val){
   const it = nxCurrentItem(id);
@@ -2507,6 +2556,7 @@ function nxStopAdhan(){
 }
 function nxPlayAdhan(num, mode){
   const m = mode || 'audio';
+  if(m === 'audio') nxAudioBusStopAll('adhan');
   nxStopAdhan();
   if(m === 'silent') return;
   if(m === 'audio'){
@@ -2868,7 +2918,8 @@ const NX_GAME_BADGES = [
 ];
 function nxGameDefault(){
   return { noor: 0, donePages: {}, chests: {}, questDay: '', questDone: false, muted: false, fontSize: 26, repeat: 3, rate: 1,
-    badgesSeen: {}, badgesInit: false, firstTryCount: 0, questCount: 0, lastPraise: -1 };
+    badgesSeen: {}, badgesUnlocked: {}, badgesInit: false, firstTryCount: 0, questCount: 0, lastPraise: -1,
+    quizDay: '', quizDone: false, quizCount: 0, quizStreak: 0, quizLastDay: '' };
 }
 /* v98 : réglages hifd du mushaf du jeu — répétitions (0 = ∞) et vitesse d'écoute */
 function nxGameNormalizeRepeat(v){
@@ -2937,7 +2988,21 @@ function nxGameNormalize(g){
       if(valid.has(k) && g.badgesSeen[k]) out.badgesSeen[k] = 1;
     }
   }
+  // v100 : badges débloqués pour toujours (jamais re-verrouillés)
+  if(g.badgesUnlocked && typeof g.badgesUnlocked === 'object'){
+    const valid = new Set(NX_GAME_BADGES.map(b => b.id));
+    for(const k of Object.keys(g.badgesUnlocked)){
+      if(valid.has(k) && g.badgesUnlocked[k]) out.badgesUnlocked[k] = 1;
+    }
+  }
+  // migration douce : un badge déjà vu (v99) était forcément débloqué
+  for(const k of Object.keys(out.badgesSeen)) out.badgesUnlocked[k] = 1;
   out.badgesInit = g.badgesInit === true;
+  out.quizDay = typeof g.quizDay === 'string' ? g.quizDay.slice(0, 10) : '';
+  out.quizDone = g.quizDone === true;
+  out.quizCount = Math.max(0, Math.min(100000, Math.floor(Number(g.quizCount) || 0)));
+  out.quizStreak = Math.max(0, Math.min(100000, Math.floor(Number(g.quizStreak) || 0)));
+  out.quizLastDay = typeof g.quizLastDay === 'string' ? g.quizLastDay.slice(0, 10) : '';
   out.firstTryCount = Math.max(0, Math.min(100000, Math.floor(Number(g.firstTryCount) || 0)));
   out.questCount = Math.max(0, Math.min(100000, Math.floor(Number(g.questCount) || 0)));
   const lp = Math.floor(Number(g.lastPraise));
@@ -3077,15 +3142,30 @@ function nxGameBadgeStats(game, getPageFn, juzDone, streak){
     juz: juzDone || 0
   };
 }
-function nxGameBadgesEval(stats){
+function nxGameBadgesEval(stats, game){
   stats = stats || {};
   return NX_GAME_BADGES.map(b => {
     const value = Math.max(0, Math.floor(Number(stats[b.metric]) || 0));
+    // v100 : un badge débloqué le reste pour toujours, même si la série casse
+    // ou si une page حفظ est décochée ensuite.
+    const persisted = !!(game && ((game.badgesUnlocked && game.badgesUnlocked[b.id]) || (game.badgesSeen && game.badgesSeen[b.id])));
+    const unlocked = value >= b.goal || persisted;
     return { id: b.id, icon: b.icon, name: b.name, desc: b.desc, metric: b.metric, goal: b.goal,
-      value, unlocked: value >= b.goal,
-      remaining: Math.max(0, b.goal - value),
-      pct: Math.min(100, Math.round(value / b.goal * 100)) };
+      value, unlocked,
+      remaining: unlocked ? 0 : Math.max(0, b.goal - value),
+      pct: unlocked ? 100 : Math.min(100, Math.round(value / b.goal * 100)) };
   });
+}
+/* Enregistre les badges actuellement mérités comme débloqués définitifs.
+   Retourne true si l'état a changé (à sauvegarder). */
+function nxGameBadgesSync(game, stats){
+  if(!game) return false;
+  if(!game.badgesUnlocked || typeof game.badgesUnlocked !== 'object') game.badgesUnlocked = {};
+  let changed = false;
+  nxGameBadgesEval(stats).forEach(b => {
+    if(b.unlocked && !game.badgesUnlocked[b.id]){ game.badgesUnlocked[b.id] = 1; changed = true; }
+  });
+  return changed;
 }
 /* Première ouverture v99 : les badges déjà mérités par la progression réelle
    sont marqués vus SILENCIEUSEMENT (pas de spam d'animations). */
@@ -3093,7 +3173,8 @@ function nxGameBadgesInitSilent(game, stats){
   if(game.badgesInit) return false;
   game.badgesInit = true;
   if(!game.badgesSeen || typeof game.badgesSeen !== 'object') game.badgesSeen = {};
-  nxGameBadgesEval(stats).forEach(b => { if(b.unlocked) game.badgesSeen[b.id] = 1; });
+  nxGameBadgesSync(game, stats);
+  nxGameBadgesEval(stats, game).forEach(b => { if(b.unlocked) game.badgesSeen[b.id] = 1; });
   return true;
 }
 /* Badges nouvellement franchis (à célébrer) : débloqués et pas encore vus.
@@ -3101,8 +3182,9 @@ function nxGameBadgesInitSilent(game, stats){
 function nxGameBadgesCollect(game, stats){
   if(!game.badgesInit){ nxGameBadgesInitSilent(game, stats); return []; }
   if(!game.badgesSeen || typeof game.badgesSeen !== 'object') game.badgesSeen = {};
-  const fresh = nxGameBadgesEval(stats).filter(b => b.unlocked && !game.badgesSeen[b.id]);
-  fresh.forEach(b => { game.badgesSeen[b.id] = 1; });
+  nxGameBadgesSync(game, stats);
+  const fresh = nxGameBadgesEval(stats, game).filter(b => b.unlocked && !game.badgesSeen[b.id]);
+  fresh.forEach(b => { game.badgesSeen[b.id] = 1; game.badgesUnlocked[b.id] = 1; });
   return fresh;
 }
 /* Prochain badge le plus proche : plus fort pourcentage, puis plus petit reste. */
@@ -3111,6 +3193,323 @@ function nxGameNextBadge(evalList){
   if(!locked.length) return null;
   return locked.slice().sort((a, b) => (b.pct - a.pct) || (a.remaining - b.remaining))[0];
 }
+
+/* ---------- v100 : défi quiz du jour dans le jeu ----------
+   Une question « حديث » par jour, tirée de la banque GENERAL_QUIZ déjà
+   vérifiée de l'app (84 questions sourcées Dalail, dont 24 hadith avec
+   passage, explication et source affichées). Aucun texte ni degré inventé :
+   la source de la banque est montrée telle quelle. Rotation déterministe
+   par jour, sans répétition avant épuisement du set hadith. +10 نور une
+   seule fois par jour (bonne réponse), série de jours de quiz. */
+function nxGameQuizPool(){
+  const bank = (typeof GENERAL_QUIZ !== 'undefined' && Array.isArray(GENERAL_QUIZ)) ? GENERAL_QUIZ : [];
+  return bank.filter(q => q && q.topic === 'hadith' && q.q && Array.isArray(q.options) && q.options.length >= 2 && q.answer && q.source);
+}
+function nxGameQuizIndex(dayKey, poolLength){
+  const len = Math.max(0, Math.floor(Number(poolLength) || 0));
+  if(!len) return -1;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayKey || ''));
+  const dayNum = m ? Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000) : 0;
+  return ((dayNum % len) + len) % len;
+}
+function nxGameQuizOfDay(dayKey){
+  const pool = nxGameQuizPool();
+  const ix = nxGameQuizIndex(dayKey, pool.length);
+  return ix >= 0 ? pool[ix] : null;
+}
+function nxGameQuizDone(game, todayKey){
+  return !!game && game.quizDay === todayKey && game.quizDone === true;
+}
+/* Réponse au quiz du jour : +10 نور une seule fois par jour si correct,
+   série incrémentée si hier (ou premier jour), sinon repart à 1. */
+function nxGameQuizAnswer(game, todayKey, correct){
+  if(!game || nxGameQuizDone(game, todayKey)) return { gained: 0, already: true, streak: (game && game.quizStreak) || 0 };
+  game.quizDay = todayKey;
+  game.quizDone = true;
+  game.quizCount = (game.quizCount || 0) + 1;
+  const yesterday = addDaysStr(todayKey, -1);
+  game.quizStreak = (game.quizLastDay === yesterday) ? (game.quizStreak || 0) + 1 : 1;
+  game.quizLastDay = todayKey;
+  const gained = correct ? 10 : 0;
+  game.noor += gained;
+  return { gained, already: false, streak: game.quizStreak };
+}
+let nxGameQuizPicked = null;
+function nxGameOpenQuizDay(){
+  nxGameStopAudio();
+  nxGameQuizPicked = null;
+  nxJourneyView = { mode: 'quizday', juz: 0, page: 0 };
+  nxGameRenderQuizDay();
+}
+function nxGameQuizDayCardHtml(){
+  const g = nxGameState();
+  const done = nxGameQuizDone(g, todayStr());
+  return '<button type="button" class="nx-game-day-card" onclick="nxGameOpenQuizDay()" aria-label="تحدي حديث اليوم">' +
+    '<span class="nx-game-day-icon" aria-hidden="true">❓</span>' +
+    '<span class="nx-game-day-copy"><b>تحدي حديث اليوم</b><small>' +
+    (done ? 'أنجزتَ تحدي اليوم ✓ — سلسلة ' + n(g.quizStreak) + ' يوم 🔥' : 'سؤال حديث واحد كل يوم · +10 نور ✨') +
+    '</small></span><span class="nx-game-day-go" aria-hidden="true">›</span></button>';
+}
+function nxGameRenderQuizDay(){
+  const box = document.getElementById('journeyBody');
+  if(!box) return;
+  nxJourneyView = { mode: 'quizday', juz: 0, page: 0 };
+  const g = nxGameState();
+  const today = todayStr();
+  const q = nxGameQuizOfDay(today);
+  const done = nxGameQuizDone(g, today);
+  const head =
+    '<div class="nx-game-subhead">' +
+      '<button type="button" class="nx-game-back" onclick="nxGameBackToMap()" aria-label="عودة إلى خريطة الرحلة">› الخريطة</button>' +
+      '<div class="nx-game-subtitle">❓ تحدي حديث اليوم</div>' +
+      '<span class="nx-game-chip is-noor">✨ <b>' + n(g.noor) + '</b> نور</span>' +
+    '</div>';
+  if(!q){
+    box.innerHTML = head + '<p class="nx-game-next-badge">لا سؤال متاحاً اليوم.</p>';
+    return;
+  }
+  const picked = nxGameQuizPicked;
+  const answered = done || picked !== null;
+  const passage = q.passage ? '<p class="nx-game-quiz-passage">قال رسول الله ﷺ: «' + nxEsc(q.passage) + '»</p>' : '';
+  const choices = q.options.map((opt, i) => {
+    let cls = 'nx-game-quiz-choice';
+    if(answered && opt === q.answer) cls += ' is-right';
+    else if(answered && picked === i) cls += ' is-wrong';
+    return '<button type="button" class="' + cls + '" ' + (answered ? 'disabled' : 'onclick="nxGameQuizPick(' + i + ')"') +
+      ' aria-label="اختيار: ' + nxEsc(opt) + '">' + nxEsc(opt) + (answered && opt === q.answer ? ' ✓' : '') + '</button>';
+  }).join('');
+  let feedback = '';
+  if(answered){
+    const wasRight = picked !== null ? q.options[picked] === q.answer : null;
+    feedback =
+      '<div class="nx-game-quiz-feedback">' +
+        '<p class="nx-game-quiz-verdict">' + (wasRight === null ? '✅ أنجزتَ تحدي اليوم' : (wasRight ? '🎉 أحسنت يا بطل! +10 نور ✨' : '🌱 لا بأس، تعلّمتَ اليوم شيئاً جديداً')) + '</p>' +
+        (q.explanation ? '<p class="nx-game-quiz-explain">' + nxEsc(q.explanation) + '</p>' : '') +
+        '<p class="nx-game-quiz-source">📚 المصدر: ' + nxEsc(q.source) +
+          (nxSafeHttpsUrl(q.sourceUrl) ? ' · <a href="' + nxEsc(nxSafeHttpsUrl(q.sourceUrl)) + '" target="_blank" rel="noopener noreferrer">رابط المصدر</a>' : '') + '</p>' +
+        '<p class="nx-game-quiz-streak">🔥 سلسلة التحدي: ' + n(g.quizStreak) + ' يوم · أجبتَ عن ' + n(g.quizCount) + ' تحدياً</p>' +
+        '<button type="button" class="nx-game-quiz-back" onclick="nxGameBackToMap()">عودة إلى الرحلة 🏜️</button>' +
+      '</div>';
+  }
+  box.innerHTML = head +
+    '<div class="nx-game-quiz-card">' + nxGameTravelerSvg('nx-game-traveler is-quiz') +
+      passage +
+      '<p class="nx-game-quiz-q">' + nxEsc(q.q) + '</p>' +
+      '<div class="nx-game-quiz-choices">' + choices + '</div>' +
+      feedback +
+    '</div>';
+}
+function nxGameQuizPick(i){
+  const g = nxGameState();
+  const today = todayStr();
+  if(nxGameQuizDone(g, today) || nxGameQuizPicked !== null) return;
+  const q = nxGameQuizOfDay(today);
+  if(!q || !q.options[i]) return;
+  nxGameQuizPicked = i;
+  const correct = q.options[i] === q.answer;
+  const res = nxGameQuizAnswer(g, today, correct);
+  if(typeof markActivity === 'function') markActivity();
+  saveState();
+  nxGameSound(correct ? 'win' : 'tap');
+  nxGameVibrate(correct ? [25, 50, 25] : 30);
+  if(res.gained) showToast('أحسنت! +' + n(res.gained) + ' نور ✨');
+  nxGameRenderQuizDay();
+}
+
+/* ---------- v100 : statistiques visuelles (données réelles uniquement) ----------
+   Heatmap d'activité depuis activityDays, pages حفظ par semaine depuis les
+   dates de page (champ d) quand elles existent, meilleure série, totaux.
+   Rien n'est fabriqué : une série sans dates reste vide et le dit. */
+function nxStatsBestStreak(activityDays){
+  const days = Object.keys(activityDays || {}).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+  let best = 0, run = 0, prev = null;
+  for(const day of days){
+    run = (prev && addDaysStr(prev, 1) === day) ? run + 1 : 1;
+    if(run > best) best = run;
+    prev = day;
+  }
+  return best;
+}
+function nxStatsHeatmap(activityDays, todayKey, weeks){
+  const totalWeeks = Math.max(1, Math.min(53, Math.floor(Number(weeks) || 26)));
+  const cells = [];
+  const end = new Date(todayKey + 'T00:00:00');
+  const dow = (end.getDay() + 6) % 7; // lundi = 0
+  const start = new Date(end); start.setDate(end.getDate() - dow - (totalWeeks - 1) * 7);
+  for(let i = 0; i < totalWeeks * 7; i++){
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    cells.push({ day: key, active: !!(activityDays && activityDays[key]), future: key > todayKey });
+  }
+  return cells;
+}
+function nxStatsHifzByWeek(pages, todayKey, weeks){
+  const totalWeeks = Math.max(1, Math.min(26, Math.floor(Number(weeks) || 12)));
+  const buckets = new Array(totalWeeks).fill(0);
+  let dated = 0;
+  const end = new Date(todayKey + 'T00:00:00');
+  for(const v of Object.values(pages || {})){
+    if(!v || !v.h || !/^\d{4}-\d{2}-\d{2}$/.test(String(v.d || ''))) continue;
+    dated++;
+    const diffDays = Math.floor((end - new Date(v.d + 'T00:00:00')) / 86400000);
+    const ix = totalWeeks - 1 - Math.floor(diffDays / 7);
+    if(ix >= 0 && ix < totalWeeks) buckets[ix]++;
+  }
+  return { buckets, dated };
+}
+function nxGameOpenStats(){
+  nxGameStopAudio();
+  nxJourneyView = { mode: 'stats', juz: 0, page: 0 };
+  nxGameRenderStats();
+}
+function nxGameRenderStats(){
+  const box = document.getElementById('journeyBody');
+  if(!box) return;
+  nxJourneyView = { mode: 'stats', juz: 0, page: 0 };
+  const g = nxGameState();
+  const today = todayStr();
+  const data = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, calcStreak());
+  let read = 0, hifz = 0, review = 0;
+  for(let p = 1; p <= 604; p++){
+    const s = getPage(p) || {};
+    if(s.t) read++;
+    if(s.h) hifz++;
+    if(s.n && s.f) review++;
+  }
+  const stats = nxGameBadgeStats(g, getPage, data.doneCount, data.streak);
+  const badgesGot = nxGameBadgesEval(stats, g).filter(b => b.unlocked).length;
+  const best = nxStatsBestStreak(state.activityDays);
+  const activeDays = Object.keys(state.activityDays || {}).length;
+  const heat = nxStatsHeatmap(state.activityDays, today, 26);
+  const heatHtml = '<div class="nx-stats-heat" role="img" aria-label="خريطة نشاط آخر ستة أشهر: ' + n(activeDays) + ' يوم نشاط">' +
+    heat.map(c => '<i class="' + (c.future ? 'is-future' : (c.active ? 'is-on' : '')) + '" title="' + c.day + '"></i>').join('') + '</div>';
+  const wk = nxStatsHifzByWeek(state.pages, today, 12);
+  const maxWk = Math.max(1, ...wk.buckets);
+  const barsHtml = wk.dated
+    ? '<div class="nx-stats-bars" role="img" aria-label="صفحات الحفظ في آخر اثني عشر أسبوعاً">' +
+        wk.buckets.map(v => '<span class="nx-stats-bar"><i style="height:' + Math.round(v / maxWk * 100) + '%"></i><small>' + n(v) + '</small></span>').join('') +
+      '</div><p class="nx-stats-note">كل عمود أسبوع، والأخير هو الأسبوع الحالي.</p>'
+    : '<p class="nx-stats-note">ستظهر هنا صفحات حفظك أسبوعاً بعد أسبوع كلما سجّلتَ حفظاً جديداً.</p>';
+  box.innerHTML =
+    '<div class="nx-game-subhead">' +
+      '<button type="button" class="nx-game-back" onclick="nxGameBackToMap()" aria-label="عودة إلى خريطة الرحلة">› الخريطة</button>' +
+      '<div class="nx-game-subtitle">📊 إحصائياتي</div>' +
+      '<span class="nx-game-chip is-noor">✨ <b>' + n(g.noor) + '</b> نور</span>' +
+    '</div>' +
+    '<div class="nx-stats-grid">' +
+      '<div class="nx-stats-card"><b>' + n(read) + '<small>/604</small></b><span>صفحة تلاوة</span></div>' +
+      '<div class="nx-stats-card"><b>' + n(hifz) + '<small>/604</small></b><span>صفحة حفظ 🧠</span></div>' +
+      '<div class="nx-stats-card"><b>' + n(review) + '</b><span>صفحة مراجعة كاملة</span></div>' +
+      '<div class="nx-stats-card"><b>' + n(data.doneCount) + '<small>/30</small></b><span>جزءاً محفوظاً</span></div>' +
+      '<div class="nx-stats-card"><b>🔥 ' + n(data.streak) + '</b><span>سلسلة حالية (يوم)</span></div>' +
+      '<div class="nx-stats-card"><b>🏆 ' + n(best) + '</b><span>أفضل سلسلة (يوم)</span></div>' +
+      '<div class="nx-stats-card"><b>🏅 ' + n(badgesGot) + '<small>/' + n(NX_GAME_BADGES.length) + '</small></b><span>شارة</span></div>' +
+      '<div class="nx-stats-card"><b>❓ ' + n(g.quizCount) + '</b><span>تحدي حديث أُنجز</span></div>' +
+    '</div>' +
+    '<div class="nx-stats-section"><h3>🌴 نشاطي في آخر ستة أشهر</h3>' + heatHtml +
+      '<p class="nx-stats-note">' + n(activeDays) + ' يوم نشاط مسجّل — كل مربع مضيء يوم واظبتَ فيه.</p></div>' +
+    '<div class="nx-stats-section"><h3>🧠 حفظي أسبوعاً بعد أسبوع</h3>' + barsHtml + '</div>';
+}
+
+/* ---------- v100 : gestionnaire hors-ligne léger ----------
+   Liste les caches par catégorie avec tailles approximatives, suppression
+   par catégorie avec confirmation. Ne touche JAMAIS à la progression
+   (localStorage), seulement aux fichiers mis en cache. */
+const NX_OFFLINE_CATS = [
+  { key: 'audio', icon: '🎧', label: 'الصوتيات المحفوظة', hint: 'أذكار ورقية وأدعية استمعتَ إليها', caches: ['quran-content-audio-v2', 'quran-adhan-audio'] },
+  { key: 'pages', icon: '📖', label: 'صفحات المصحف', hint: 'صور الصفحات المحمّلة للتصفح دون اتصال', caches: ['quran-mushaf-pages'] },
+  { key: 'texts', icon: '📚', label: 'نصوص المصاحف وخطوطها', hint: 'بيانات ورش وحفص والأصبهاني والشاطبية', caches: ['quran-warsh-v1', 'quran-hafs-v1', 'quran-asbahani-v2', 'quran-shatibiyya-v1'] },
+  { key: 'app', icon: '📱', label: 'ملفات التطبيق', hint: 'واجهة التطبيق والأيقونات وصور الشيوخ', caches: [], prefix: ['quran-program-', 'quran-islamicons-', 'quran-reciters-'] }
+];
+function nxOfflineCatForCache(name){
+  for(const cat of NX_OFFLINE_CATS){
+    if(cat.caches.includes(name)) return cat.key;
+    if(cat.prefix && cat.prefix.some(p => name.startsWith(p))) return cat.key;
+  }
+  return 'app';
+}
+function nxFmtBytes(bytes){
+  const b = Math.max(0, Number(bytes) || 0);
+  if(b < 1024) return n(Math.round(b)) + ' بايت';
+  if(b < 1024 * 1024) return n(Math.round(b / 1024)) + ' كيلوبايت';
+  return n(Math.round(b / (1024 * 1024) * 10) / 10) + ' ميغابايت';
+}
+async function nxOfflineSizes(){
+  const sizes = {};
+  for(const cat of NX_OFFLINE_CATS) sizes[cat.key] = { bytes: 0, files: 0, names: [] };
+  if(!('caches' in window)) return sizes;
+  const names = await caches.keys();
+  for(const name of names){
+    const cat = sizes[nxOfflineCatForCache(name)];
+    cat.names.push(name);
+    try{
+      const cache = await caches.open(name);
+      const reqs = await cache.keys();
+      cat.files += reqs.length;
+      for(const req of reqs){
+        try{
+          const res = await cache.match(req);
+          if(res){
+            const len = Number(res.headers.get('content-length'));
+            if(Number.isFinite(len) && len > 0) cat.bytes += len;
+            else { const buf = await res.clone().arrayBuffer(); cat.bytes += buf.byteLength; }
+          }
+        }catch(e){}
+      }
+    }catch(e){}
+  }
+  return sizes;
+}
+async function nxRenderOfflineManager(){
+  const box = document.getElementById('nxOfflineManager');
+  if(!box) return;
+  if(!('caches' in window)){
+    box.innerHTML = '<p class="muted">المتصفح لا يدعم التخزين دون إنترنت هنا.</p>';
+    return;
+  }
+  box.innerHTML = '<p class="muted">جاري الحساب…</p>';
+  try{
+    const sizes = await nxOfflineSizes();
+    let total = 0;
+    for(const cat of NX_OFFLINE_CATS) total += sizes[cat.key].bytes;
+    let estimate = '';
+    try{
+      if(navigator.storage && navigator.storage.estimate){
+        const est = await navigator.storage.estimate();
+        if(est && Number.isFinite(est.usage)) estimate = '<p class="muted">المساحة المستعملة تقريباً: <b>' + nxFmtBytes(est.usage) + '</b></p>';
+      }
+    }catch(e){}
+    box.innerHTML = estimate +
+      NX_OFFLINE_CATS.map(cat => {
+        const s = sizes[cat.key];
+        return '<div class="nx-offline-row">' +
+          '<span class="nx-offline-icon" aria-hidden="true">' + cat.icon + '</span>' +
+          '<span class="nx-offline-copy"><b>' + cat.label + '</b><small>' + cat.hint + '</small>' +
+          '<small class="nx-offline-size">' + (s.files ? nxFmtBytes(s.bytes) + ' · ' + n(s.files) + ' ملفاً' : 'لا شيء محفوظ بعد') + '</small></span>' +
+          (s.files ? '<button type="button" class="nx-offline-del" onclick="nxOfflineDelete(\'' + cat.key + '\')" aria-label="حذف ' + cat.label + '">حذف</button>' : '') +
+        '</div>';
+      }).join('') +
+      '<p class="muted">المجموع التقريبي: <b>' + nxFmtBytes(total) + '</b> — تقدّمك وبياناتك لا تُمسّ أبداً.</p>';
+  }catch(e){
+    box.innerHTML = '<p class="muted">تعذّر حساب المساحة الآن.</p>';
+  }
+}
+async function nxOfflineDelete(key){
+  const cat = NX_OFFLINE_CATS.find(c => c.key === key);
+  if(!cat || !('caches' in window)) return;
+  if(!confirm('حذف «' + cat.label + '» من هذا الجهاز؟\nلن يتأثر تقدّمك، وسيُعاد تحميل ما تحتاجه عند الاتصال.')) return;
+  try{
+    const names = await caches.keys();
+    for(const name of names){
+      if(nxOfflineCatForCache(name) === key) await caches.delete(name);
+    }
+    showToast('تم الحذف ✓');
+  }catch(e){
+    showToast('تعذّر الحذف الآن');
+  }
+  nxRenderOfflineManager();
+}
+
 /* Félicitations variées, adaptées au contexte, jamais deux fois la même de
    suite (lastIx mémorisé dans l'état du jeu). */
 const NX_GAME_PRAISES = {
@@ -3252,7 +3651,7 @@ function nxGameHudHtml(data){
   const g = nxGameState();
   const quest = nxGameQuestDone(g, todayStr());
   const stats = nxGameBadgeStats(g, getPage, data.doneCount, data.streak);
-  const got = nxGameBadgesEval(stats).filter(b => b.unlocked).length;
+  const got = nxGameBadgesEval(stats, g).filter(b => b.unlocked).length;
   return '<div class="nx-game-hud">' +
     '<span class="nx-game-chip is-noor" aria-label="نقاط النور">✨ <b>' + n(g.noor) + '</b> نور</span>' +
     '<span class="nx-game-chip is-streak" aria-label="أيام المواظبة">🔥 <b>' + n(data.streak) + '</b> يوم</span>' +
@@ -3277,12 +3676,16 @@ function nxRenderJourney(){
   const box = document.getElementById('journeyBody');
   if(!box) return;
   if(nxJourneyView.mode === 'badges') return nxGameRenderBadges();
+  if(nxJourneyView.mode === 'quizday') return nxGameRenderQuizDay();
+  if(nxJourneyView.mode === 'stats') return nxGameRenderStats();
   if(nxJourneyView.mode === 'juz') return nxGameRenderJuz(nxJourneyView.juz);
   if(nxJourneyView.mode === 'lesson' && nxGameLesson) return nxGameRenderLesson();
   const data = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, calcStreak());
   const g = nxGameState();
   // v99 : première ouverture, badges déjà mérités marqués vus en silence
-  if(nxGameBadgesInitSilent(g, nxGameBadgeStats(g, getPage, data.doneCount, data.streak))) saveState();
+  // v100 : les badges mérités sont enregistrés débloqués pour toujours
+  const badgeStats = nxGameBadgeStats(g, getPage, data.doneCount, data.streak);
+  if(nxGameBadgesInitSilent(g, badgeStats) || nxGameBadgesSync(g, badgeStats)) saveState();
   const hero =
     '<div class="nx-game-hero">' + nxGameDesertSvg() +
       '<div class="nx-game-hero-copy">' +
@@ -3323,7 +3726,12 @@ function nxRenderJourney(){
         '<span class="nx-journey-card-sub">' + statusText + ' · صفحة ' + n(s.start) + '–' + n(s.end) + (chestReady ? ' · 🎁 صندوق ينتظرك' : '') + '</span>' +
       '</span></button></div>';
   }).join('') + '</div>';
-  box.innerHTML = hero + summary + path;
+  const dayCards = '<div class="nx-game-day-cards">' + nxGameQuizDayCardHtml() +
+    '<button type="button" class="nx-game-day-card" onclick="nxGameOpenStats()" aria-label="افتح إحصائياتي">' +
+    '<span class="nx-game-day-icon" aria-hidden="true">📊</span>' +
+    '<span class="nx-game-day-copy"><b>إحصائياتي</b><small>نشاطك وحفظك وسلاسلك في لمحة 🌴</small></span>' +
+    '<span class="nx-game-day-go" aria-hidden="true">›</span></button></div>';
+  box.innerHTML = hero + summary + dayCards + path;
   const cur = box.querySelector('.nx-journey-step.is-current');
   if(cur && typeof cur.scrollIntoView === 'function'){
     setTimeout(() => { try{ cur.scrollIntoView({ block: 'center', behavior: 'smooth' }); }catch(e){} }, 350);
@@ -3365,8 +3773,8 @@ function nxGameRenderBadges(){
   const data = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, calcStreak());
   const g = nxGameState();
   const stats = nxGameBadgeStats(g, getPage, data.doneCount, data.streak);
-  if(nxGameBadgesInitSilent(g, stats)) saveState();
-  const list = nxGameBadgesEval(stats);
+  if(nxGameBadgesInitSilent(g, stats) || nxGameBadgesSync(g, stats)) saveState();
+  const list = nxGameBadgesEval(stats, g);
   const got = list.filter(b => b.unlocked).length;
   const next = nxGameNextBadge(list);
   const head =
@@ -3582,6 +3990,7 @@ function nxGameAudioTick(){
 }
 function nxGameStartPlay(mode, segs){
   if(!segs || !segs.length) return;
+  nxAudioBusStopAll('game');
   if(nxGamePlay && nxGamePlay.timer) clearTimeout(nxGamePlay.timer);
   const g = nxGameState();
   nxGamePlay = { mode, segs, segIx: 0, left: mode === 'sura' ? 1 : nxGameNormalizeRepeat(g.repeat), timer: null };
@@ -4001,7 +4410,7 @@ function nxGameFinish(hifz){
   g.lastPraise = praise.ix;
   L.result = Object.assign({}, result, {
     newBadges,
-    nextBadge: nxGameNextBadge(nxGameBadgesEval(statsAfter)),
+    nextBadge: nxGameNextBadge(nxGameBadgesEval(statsAfter, g)),
     praise,
     pageStars: nxGamePageStars(getPage(L.page)),
     noorFrom, noorTo: g.noor
@@ -4331,8 +4740,7 @@ function nxPlaySurah(idx, surah, listKey){
   if(!r) return;
   if(navigator.onLine === false){ showToast('التلاوة تحتاج اتصالاً بالإنترنت'); return; }
   const a = nxQEnsureAudio();
-  nxStopContentAudio();
-  if(typeof nxAsbPause === 'function') nxAsbPause();
+  nxAudioBusStopAll('quran');
   nxQCur = {idx: idx, surah: surah, list: list, listKey: listKey || ''};
   nxQSetLoading(true);
   try{ a.pause(); }catch(e){}
@@ -4353,6 +4761,7 @@ function nxQuranPlayPause(force){
   if(!nxQCur || !nxQAudio) return;
   const want = typeof force === 'boolean' ? force : nxQAudio.paused;
   if(want){
+    nxAudioBusStopAll('quran');
     const p = nxQAudio.play();
     if(p && typeof p.catch === 'function') p.catch(()=>{ nxQPaintState(); showToast('تعذر تشغيل التلاوة — تحقق من اتصالك بالإنترنت'); });
   } else {
@@ -5087,9 +5496,7 @@ function nxWarshAudioLoad(readId, surah, autoplay, startAya){
     nxAsbLoadKind('asbahani').then(()=>{ nxWarshAudioLoad(readId, surah, autoplay, startAya); }).catch(()=>showToast('تعذّر تحميل تلاوة ' + r.name));
     return true;
   }
-  if(nxQCur) nxQuranStop();
-  if(nxHA.loaded) nxHafsAudioStop();
-  nxStopContentAudio();
+  nxAudioBusStopAll('warsh');
   const a = nxWarshAudioEl();
   nxWA.read = r.id; nxWA.surah = no; nxWA.loaded = true; nxWA.loading = true; nxWA.timing = null; nxWA.pendingSeek = null;
   nxWA.startAya = Number(startAya) > 0 ? Number(startAya) : 0;
@@ -5143,6 +5550,7 @@ function nxWarshAudioToggle(){
     return;
   }
   if(a.paused || a.ended){
+    nxAudioBusStopAll('warsh');
     if(a.ended) nxWarshAudioSeekTo(0);
     nxWarshHifzPlay();
     nxWarshAudioResume();
@@ -6172,9 +6580,7 @@ function nxHafsAudioLoad(readId, surah, autoplay, startAya){
   if(!r) return false;
   if(!nxHafsReadHasSurah(r, no)){ showToast('سورة ' + nxHafsSuraName(no) + ' غير متوفرة لدى ' + r.name); return false; }
   if(navigator.onLine === false){ showToast('التلاوة تحتاج اتصالاً بالإنترنت'); return false; }
-  if(nxQCur) nxQuranStop();
-  if(nxWA.loaded) nxWarshAudioStop();
-  nxStopContentAudio();
+  nxAudioBusStopAll('hafs');
   const a = nxHafsAudioEl();
   nxHA.read = r.id; nxHA.surah = no; nxHA.loaded = true; nxHA.loading = true; nxHA.timing = null; nxHA.pendingSeek = null;
   nxHA.startAya = Number(startAya) > 0 ? Number(startAya) : 0;
@@ -6224,6 +6630,7 @@ function nxHafsAudioToggle(){
     return;
   }
   if(a.paused || a.ended){
+    nxAudioBusStopAll('hafs');
     if(a.ended) nxHafsAudioSeekTo(0);
     nxHafsHifzPlay();
     nxHafsAudioResume();
@@ -7028,8 +7435,7 @@ function nxAsbPlayAyah(s, a, autoplay){
   if(play && navigator.onLine === false){ showToast('التلاوة تحتاج اتصالاً بالإنترنت'); return; }
   const st = nxAsbStore[k].st;
   if(!st.rec) st.rec = k === 'asbahani' ? 'khouzai' : nxAsbDefaultAz();
-  if(nxQCur && typeof nxQuranStop === 'function') nxQuranStop();
-  if(nxWA.loaded && typeof nxWarshAudioStop === 'function') nxWarshAudioStop();
+  if(play) nxAudioBusStopAll('asb');
   nxAsbSetCur(s, a);
   if(k === 'asbahani' && st.rec === 'haddad') nxAsbHaddadStart(s, a, play);
   else nxAsbKhStart(s, a, play);
@@ -7178,6 +7584,7 @@ function nxAsbToggle(){
     if(st.audioSura !== st.cur[0]){ nxAsbPlayAyah(st.cur[0], st.cur[1], true); return; }
     if(hit && (aEl.currentTime < hit.s * scl - 0.4 || aEl.currentTime > hit.e * scl + 0.4)){ try{ aEl.currentTime = hit.s * scl; }catch(e){} }
   }
+  nxAudioBusStopAll('asb');
   st.loading = true;
   nxAsbPaintPlayer();
   nxAsbPlay();

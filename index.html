@@ -14,8 +14,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icons/qurani-mushaf-180-v40.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root{
       --bg:#f2f2f1;
@@ -1587,6 +1586,12 @@
       </div>
 
       <div class="card">
+        <h2>التخزين بدون إنترنت</h2>
+        <p class="muted" style="margin-top:0">ما حُفظ على جهازك للعمل دون اتصال. حذف أي قسم لا يمسّ تقدّمك ولا بياناتك أبداً.</p>
+        <div id="nxOfflineManager"><p class="muted">جاري الحساب…</p></div>
+      </div>
+
+      <div class="card">
         <h2>إعادة الضبط</h2>
         <p class="muted" style="margin-top:0">يمسح التقدم من هذا الجهاز فقط.</p>
         <button class="danger-link" onclick="resetAll()">مسح كل البيانات</button>
@@ -1953,7 +1958,6 @@
   </div>
 
 <script src="vendor/adhan.umd.min.js"></script>
-<script src="vendor/country-coder.iife.min.js"></script>
 <script src="prayer-methods-config.js"></script>
 <script src="interaction-logic.js"></script>
 <script src="app-new.js"></script>
@@ -2022,7 +2026,8 @@ function boundedInt(value, fallback, min, max){
 }
 
 const STORE_KEY='quran_program_v4';
-const CACHE_NAME='quran-program-v14';
+const STORE_BACKUP_KEY='quran_program_v4_backup';
+const STORE_CORRUPT_KEY='quran_program_v4_corrupt';
 const PAGES_CACHE='quran-mushaf-pages';
 let state = loadState();
 let currentPage = 1;
@@ -2052,31 +2057,74 @@ function normalizeBookmarks(value){
   if(!Array.isArray(value)) return [];
   return [...new Set(value.map(Number).filter(page=>Number.isInteger(page)&&page>=1&&page<=604))].sort((a,b)=>a-b);
 }
+function normalizePages(value){
+  const out={};
+  if(!isRecord(value)) return out;
+  for(const [key,v] of Object.entries(value)){
+    const page=Number(key);
+    if(!Number.isInteger(page)||page<1||page>604||!isRecord(v)) continue;
+    out[String(page)]={t:v.t?1:0,h:v.h?1:0,n:(v.n!==undefined?v.n:v.m)?1:0,f:(v.f!==undefined?v.f:v.m)?1:0,d:typeof v.d==='string'?v.d.slice(0,10):''};
+  }
+  return out;
+}
+function normalizeActivityDays(value){
+  const out={};
+  if(!isRecord(value)) return out;
+  for(const [day,active] of Object.entries(value)){
+    if(/^\d{4}-\d{2}-\d{2}$/.test(day) && active) out[day]=true;
+  }
+  return out;
+}
+function normalizeLoadedState(st){
+  if(!isRecord(st)) throw new Error('invalid state');
+  if(!isRecord(st.pages)) st.pages={};
+  if(!isRecord(st.settings)) st.settings={};
+  const d=defaultState(); st.settings={...d.settings,...st.settings};
+  st.settings.dailyHifdh=boundedInt(st.settings.dailyHifdh,1,1,20);
+  st.settings.dailyNear=boundedInt(st.settings.dailyNear,2,0,40);
+  st.settings.dailyFar=boundedInt(st.settings.dailyFar,2,0,40);
+  st.settings.startPage=boundedInt(st.settings.startPage,1,1,604);
+  const validMushafs=['asbahani','tajwid','shatibiyya'];
+  st.settings.mushaf=(st.settings.mushaf==='noor'?'shatibiyya':(validMushafs.includes(st.settings.mushaf)?st.settings.mushaf:'asbahani'));
+  st.settings.theme=st.settings.theme==='dark'?'dark':'light';
+  st.lastPage=boundedInt(st.lastPage,1,1,604);
+  st.currentPage=boundedInt(st.currentPage,st.lastPage,1,604);
+  st.pages=normalizePages(st.pages);
+  st.activityDays=normalizeActivityDays(st.activityDays);
+  st.bookmarks=normalizeBookmarks(st.bookmarks);
+  if(st.settings.dailyMuraja!==undefined && st.settings.dailyNear===undefined){ st.settings.dailyNear=st.settings.dailyMuraja; st.settings.dailyFar=st.settings.dailyMuraja; }
+  if(st.settings.showMuraja!==undefined && st.settings.showNear===undefined){ st.settings.showNear=!!st.settings.showMuraja; st.settings.showFar=!!st.settings.showMuraja; }
+  st.reviewMeta = normalizeReviewMeta(st.reviewMeta);
+  const labels={t:'تلاوة',h:'حفظ',n:'مراجعة قريبة',f:'مراجعة بعيدة'};
+  st.planDay = isRecord(st.planDay) ? {date:(typeof st.planDay.date==='string'?st.planDay.date:todayStr()), items:normalizePlanItems(st.planDay.items,labels)} : {date:todayStr(),items:[]};
+  st.reviewPlanDay = isRecord(st.reviewPlanDay) ? {date:(typeof st.reviewPlanDay.date==='string'?st.reviewPlanDay.date:todayStr()), items:normalizePlanItems(st.reviewPlanDay.items,{n:'مراجعة قريبة',f:'مراجعة بعيدة'})} : {date:todayStr(),items:[]};
+  if(typeof nxNormalizeState==='function') nxNormalizeState(st);
+  return st;
+}
 function loadState(){
+  let raw=null;
+  try{ raw=localStorage.getItem(STORE_KEY); }catch(e){}
+  if(!raw){
+    try{ return migrateOld() || defaultState(); }catch(e){ return defaultState(); }
+  }
   try{
-    const raw=localStorage.getItem(STORE_KEY); if(!raw) return migrateOld() || defaultState();
-    const st=JSON.parse(raw); if(!st.pages) st.pages={}; if(!st.settings) st.settings={};
-    const d=defaultState(); st.settings={...d.settings,...st.settings};
-    st.settings.dailyHifdh=boundedInt(st.settings.dailyHifdh,1,1,20);
-    st.settings.dailyNear=boundedInt(st.settings.dailyNear,2,0,40);
-    st.settings.dailyFar=boundedInt(st.settings.dailyFar,2,0,40);
-    st.settings.startPage=boundedInt(st.settings.startPage,1,1,604);
-    const validMushafs=['asbahani','tajwid','shatibiyya'];
-    st.settings.mushaf=(st.settings.mushaf==='noor'?'shatibiyya':(validMushafs.includes(st.settings.mushaf)?st.settings.mushaf:'asbahani'));
-    st.settings.theme=st.settings.theme==='dark'?'dark':'light';
-    st.lastPage=boundedInt(st.lastPage,1,1,604);
-    st.currentPage=boundedInt(st.currentPage,st.lastPage,1,604);
-    if(!st.activityDays) st.activityDays={};
-    st.bookmarks=normalizeBookmarks(st.bookmarks);
-    if(st.settings.dailyMuraja!==undefined && st.settings.dailyNear===undefined){ st.settings.dailyNear=st.settings.dailyMuraja; st.settings.dailyFar=st.settings.dailyMuraja; }
-    if(st.settings.showMuraja!==undefined && st.settings.showNear===undefined){ st.settings.showNear=!!st.settings.showMuraja; st.settings.showFar=!!st.settings.showMuraja; }
-    st.reviewMeta = normalizeReviewMeta(st.reviewMeta);
-    const labels={t:'تلاوة',h:'حفظ',n:'مراجعة قريبة',f:'مراجعة بعيدة'};
-    st.planDay = isRecord(st.planDay) ? {date:(typeof st.planDay.date==='string'?st.planDay.date:todayStr()), items:normalizePlanItems(st.planDay.items,labels)} : {date:todayStr(),items:[]};
-    st.reviewPlanDay = isRecord(st.reviewPlanDay) ? {date:(typeof st.reviewPlanDay.date==='string'?st.reviewPlanDay.date:todayStr()), items:normalizePlanItems(st.reviewPlanDay.items,{n:'مراجعة قريبة',f:'مراجعة بعيدة'})} : {date:todayStr(),items:[]};
-    if(typeof nxNormalizeState==='function') nxNormalizeState(st);
-    return st;
-  }catch(e){ return defaultState(); }
+    return normalizeLoadedState(JSON.parse(raw));
+  }catch(error){
+    // v100 : ne jamais écraser silencieusement un état illisible.
+    // L'original est conservé, et on restaure la copie de secours si elle existe.
+    try{ localStorage.setItem(STORE_CORRUPT_KEY, raw); }catch(e){}
+    try{
+      const backup=localStorage.getItem(STORE_BACKUP_KEY);
+      if(backup){
+        const restored=normalizeLoadedState(JSON.parse(backup));
+        try{ localStorage.setItem(STORE_KEY, backup); }catch(e){}
+        console.error('État illisible, copie de secours restaurée:', error);
+        return restored;
+      }
+    }catch(e){}
+    console.error('État illisible conservé sous '+STORE_CORRUPT_KEY+':', error);
+    return defaultState();
+  }
 }
 function migrateOld(){
   try{
@@ -2094,7 +2142,11 @@ function migrateOld(){
 }
 let saveTimer=null;
 function saveState(){
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  try{
+    const serialized=JSON.stringify(state);
+    localStorage.setItem(STORE_KEY, serialized);
+    try{ localStorage.setItem(STORE_BACKUP_KEY, serialized); }catch(e){ /* la copie de secours ne doit jamais bloquer la sauvegarde principale */ }
+  }
   catch(error){
     const el=document.getElementById('saveInd');
     el.textContent='تعذر الحفظ';
@@ -2157,6 +2209,7 @@ function showTab(id){
     toggleMushafFullscreen(true);
   }
   if(target==='quiz'){ buildQuizJuzSelect(); }
+  if(target==='settings' && typeof nxRenderOfflineManager==='function') nxRenderOfflineManager();
   if(target==='journey' && typeof nxRenderJourney==='function') nxRenderJourney();
   if(target==='prayers' && typeof nxEnterPrayers==='function') nxEnterPrayers();
   if(typeof nxRefresh==='function') nxRefresh();
@@ -3012,14 +3065,17 @@ function normalizeBackup(data){
   if(isRecord(data.reviewPlanDay)){
     normalized.reviewPlanDay={date:(typeof data.reviewPlanDay.date==='string'?data.reviewPlanDay.date:todayStr()), items:normalizePlanItems(data.reviewPlanDay.items,reviewLabels)};
   }
-  if(isRecord(data.activityDays)){
-    for(const [day,active] of Object.entries(data.activityDays)){
-      if(/^\d{4}-\d{2}-\d{2}$/.test(day) && active) normalized.activityDays[day]=true;
-    }
-  }
+  normalized.activityDays=normalizeActivityDays(data.activityDays);
   if(isRecord(data.nx)) normalized.nx = data.nx;
   if(typeof nxNormalizeState==='function') nxNormalizeState(normalized);
   return normalized;
+}
+function backupSummary(st){
+  const pages=Object.values((st&&st.pages)||{});
+  const hifz=pages.filter(v=>v&&v.h).length;
+  const read=pages.filter(v=>v&&v.t).length;
+  const days=Object.keys((st&&st.activityDays)||{}).length;
+  return 'صفحات مقروءة: '+n(read)+' — صفحات محفوظة: '+n(hifz)+' — أيام نشاط: '+n(days);
 }
 function importData(ev){
   const input=ev.target; const file=input.files[0]; if(!file) return;
@@ -3028,6 +3084,9 @@ function importData(ev){
     let imported;
     try{ imported=normalizeBackup(JSON.parse(reader.result)); }
     catch(error){ alert('ملف غير صالح أو تالف.'); return; }
+    const ok=confirm('استرجاع هذه النسخة؟\n\nالنسخة الجديدة: '+backupSummary(imported)+'\nبياناتك الحالية: '+backupSummary(state)+'\n\nسيُحفظ تقدّمك الحالي تلقائياً قبل الاستبدال.');
+    if(!ok){ showToast('أُلغي الاسترجاع'); return; }
+    try{ localStorage.setItem(STORE_BACKUP_KEY, JSON.stringify(state)); }catch(e){}
     const previous=state; state=imported;
     if(!saveState()){ state=previous; refreshAll(); return; }
     refreshAll(); showToast('تم استرجاع النسخة ✓');
@@ -3061,9 +3120,14 @@ async function cacheAllPages(){
   }
 }
 
-function resetAll(){ if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز. هل تريد المتابعة؟')) return; state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح'); }
+function resetAll(){
+  if(confirm('قبل المسح، هل تريد حفظ نسخة من تقدّمك الحالي في ملف؟')) exportData();
+  if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز ('+backupSummary(state)+'). هل تريد المتابعة؟')) return;
+  try{ localStorage.setItem(STORE_BACKUP_KEY, JSON.stringify(state)); }catch(e){}
+  state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
+}
 
-const APP_BUILD='quran-program-v99';
+const APP_BUILD='quran-program-v100';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

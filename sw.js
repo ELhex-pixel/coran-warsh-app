@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quran-program-v99';
+﻿const CACHE_NAME = 'quran-program-v100';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2'; // v89 : purge le cache v1, qui pouvait contenir des plages partielles
@@ -8,6 +8,8 @@ const HAFS_CACHE = 'quran-hafs-v1';
 const ASBAHANI_CACHE = 'quran-asbahani-v2';
 const SHATIBIYYA_CACHE = 'quran-shatibiyya-v1';
 const RECITERS_CACHE = 'quran-reciters-v1';
+const FONTS_CACHE = 'quran-fonts-v1';
+const CONTENT_AUDIO_MAX_BYTES = 200 * 1024 * 1024; // v100 : plafond du cache audio (ruqya ~109 Mo incluse)
 const CORE_ICONS = [
   './icons/islamicons/adhan.svg',
   './icons/islamicons/adhan-off.svg',
@@ -45,276 +47,6 @@ const CORE_ICONS = [
   './icons/islamicons/tilawa.svg',
   './icons/islamicons/user-beard.svg',
   './icons/islamicons/wird.svg'
-];
-const ICON_ASSETS = [
-  './icons/islamicons.css',
-  // BEGIN_ISLAMICONS
-  './icons/islamicons/adhan.svg',
-  './icons/islamicons/adhan-off.svg',
-  './icons/islamicons/adhkar-drink.svg',
-  './icons/islamicons/adhkar-drink-arc.svg',
-  './icons/islamicons/adhkar-evening.svg',
-  './icons/islamicons/adhkar-evening-arc.svg',
-  './icons/islamicons/adhkar-food.svg',
-  './icons/islamicons/adhkar-food-arc.svg',
-  './icons/islamicons/adhkar-morning.svg',
-  './icons/islamicons/adhkar-morning-arc.svg',
-  './icons/islamicons/adhkar-prayer.svg',
-  './icons/islamicons/adhkar-prayer-arc.svg',
-  './icons/islamicons/adhkar-sleep.svg',
-  './icons/islamicons/adhkar-sleep-arc.svg',
-  './icons/islamicons/adhkar-travel.svg',
-  './icons/islamicons/adhkar-travel-arc.svg',
-  './icons/islamicons/adhkar-waking.svg',
-  './icons/islamicons/adhkar-waking-arc.svg',
-  './icons/islamicons/ahkam.svg',
-  './icons/islamicons/al-aqsa-mosque.svg',
-  './icons/islamicons/al-aqsa-mosque-dome.svg',
-  './icons/islamicons/al-aqsa-mosque-filled.svg',
-  './icons/islamicons/al-kahf.svg',
-  './icons/islamicons/alcohol-bottle-off.svg',
-  './icons/islamicons/alcohol-off.svg',
-  './icons/islamicons/allah.svg',
-  './icons/islamicons/aqidah.svg',
-  './icons/islamicons/aqidah-heart.svg',
-  './icons/islamicons/arafat.svg',
-  './icons/islamicons/asbab-al-nuzul.svg',
-  './icons/islamicons/asr.svg',
-  './icons/islamicons/ayah.svg',
-  './icons/islamicons/ayah-book.svg',
-  './icons/islamicons/ayah-meaning.svg',
-  './icons/islamicons/ayah-repeat.svg',
-  './icons/islamicons/ayah-search.svg',
-  './icons/islamicons/ayah-translation.svg',
-  './icons/islamicons/ayyam-al-bid.svg',
-  './icons/islamicons/ayyam-al-bid-calendar.svg',
-  './icons/islamicons/biographies.svg',
-  './icons/islamicons/biographies-wide.svg',
-  './icons/islamicons/books.svg',
-  './icons/islamicons/books-stack.svg',
-  './icons/islamicons/camel.svg',
-  './icons/islamicons/crescent.svg',
-  './icons/islamicons/date-bunch.svg',
-  './icons/islamicons/date-palm.svg',
-  './icons/islamicons/dates.svg',
-  './icons/islamicons/dhuhr.svg',
-  './icons/islamicons/diacritics.svg',
-  './icons/islamicons/diacritics-off.svg',
-  './icons/islamicons/dictionary.svg',
-  './icons/islamicons/dictionary-tabs.svg',
-  './icons/islamicons/dome.svg',
-  './icons/islamicons/dome-of-the-rock.svg',
-  './icons/islamicons/drink-off.svg',
-  './icons/islamicons/dua.svg',
-  './icons/islamicons/dua-palms.svg',
-  './icons/islamicons/dua-sitting.svg',
-  './icons/islamicons/duha.svg',
-  './icons/islamicons/eid-decorations.svg',
-  './icons/islamicons/eidi.svg',
-  './icons/islamicons/end-of-ayah.svg',
-  './icons/islamicons/ewer.svg',
-  './icons/islamicons/fajr.svg',
-  './icons/islamicons/family.svg',
-  './icons/islamicons/fatwa.svg',
-  './icons/islamicons/fatwas.svg',
-  './icons/islamicons/fidyah.svg',
-  './icons/islamicons/fiqh.svg',
-  './icons/islamicons/fiqh-book.svg',
-  './icons/islamicons/first-third-of-the-night.svg',
-  './icons/islamicons/five-pointed-star.svg',
-  './icons/islamicons/font-decrease.svg',
-  './icons/islamicons/font-decrease-arrow.svg',
-  './icons/islamicons/font-increase.svg',
-  './icons/islamicons/font-increase-arrow.svg',
-  './icons/islamicons/font-size.svg',
-  './icons/islamicons/font-size-arrows.svg',
-  './icons/islamicons/food-off.svg',
-  './icons/islamicons/funeral-prayer.svg',
-  './icons/islamicons/genealogy.svg',
-  './icons/islamicons/gharib.svg',
-  './icons/islamicons/ghusl.svg',
-  './icons/islamicons/grammar.svg',
-  './icons/islamicons/grammar-sukun.svg',
-  './icons/islamicons/hadith.svg',
-  './icons/islamicons/hadith-book.svg',
-  './icons/islamicons/hadith-books.svg',
-  './icons/islamicons/hajj.svg',
-  './icons/islamicons/halal.svg',
-  './icons/islamicons/halal-scan.svg',
-  './icons/islamicons/halaqah.svg',
-  './icons/islamicons/halq.svg',
-  './icons/islamicons/halq-filled.svg',
-  './icons/islamicons/halq-razor.svg',
-  './icons/islamicons/halq-wide.svg',
-  './icons/islamicons/halq-wide-filled.svg',
-  './icons/islamicons/hand-giving.svg',
-  './icons/islamicons/handshake.svg',
-  './icons/islamicons/haram.svg',
-  './icons/islamicons/hashiya.svg',
-  './icons/islamicons/hashiya-footnote.svg',
-  './icons/islamicons/hifz.svg',
-  './icons/islamicons/hifz-brain.svg',
-  './icons/islamicons/hijab.svg',
-  './icons/islamicons/hijri-calendar.svg',
-  './icons/islamicons/iftar.svg',
-  './icons/islamicons/ihram.svg',
-  './icons/islamicons/ihram-filled.svg',
-  './icons/islamicons/ihram-wide.svg',
-  './icons/islamicons/ihram-wide-filled.svg',
-  './icons/islamicons/inheritance.svg',
-  './icons/islamicons/iqama.svg',
-  './icons/islamicons/isha.svg',
-  './icons/islamicons/islamic-history.svg',
-  './icons/islamicons/islamic-history-outline.svg',
-  './icons/islamicons/islamic-library.svg',
-  './icons/islamicons/islamic-library-upright.svg',
-  './icons/islamicons/isnad.svg',
-  './icons/islamicons/itikaf.svg',
-  './icons/islamicons/jamarat.svg',
-  './icons/islamicons/jumaa.svg',
-  './icons/islamicons/juz.svg',
-  './icons/islamicons/juz-ayah.svg',
-  './icons/islamicons/juz-ring.svg',
-  './icons/islamicons/kaaba.svg',
-  './icons/islamicons/khatm.svg',
-  './icons/islamicons/khatm-ayah.svg',
-  './icons/islamicons/khutbah.svg',
-  './icons/islamicons/lailat-ul-qadr.svg',
-  './icons/islamicons/lantern.svg',
-  './icons/islamicons/last-ten-nights.svg',
-  './icons/islamicons/last-third-of-the-night.svg',
-  './icons/islamicons/lawh.svg',
-  './icons/islamicons/listening.svg',
-  './icons/islamicons/listening-ayah.svg',
-  './icons/islamicons/maghrib.svg',
-  './icons/islamicons/manuscript.svg',
-  './icons/islamicons/manuscript-scroll.svg',
-  './icons/islamicons/map-pin-kaaba.svg',
-  './icons/islamicons/map-pin-mosque.svg',
-  './icons/islamicons/masjid-al-haram.svg',
-  './icons/islamicons/matn.svg',
-  './icons/islamicons/midnight.svg',
-  './icons/islamicons/mihrab.svg',
-  './icons/islamicons/mina-tents.svg',
-  './icons/islamicons/minaret.svg',
-  './icons/islamicons/minbar.svg',
-  './icons/islamicons/miswak.svg',
-  './icons/islamicons/moon-sighting.svg',
-  './icons/islamicons/moon-sighting-telescope.svg',
-  './icons/islamicons/mosque.svg',
-  './icons/islamicons/mosque-minaret-left.svg',
-  './icons/islamicons/mosque-minaret-right.svg',
-  './icons/islamicons/muhammad.svg',
-  './icons/islamicons/mushbooh.svg',
-  './icons/islamicons/narrator-evaluation.svg',
-  './icons/islamicons/nikah.svg',
-  './icons/islamicons/niqab.svg',
-  './icons/islamicons/ornate-parenthesis-left.svg',
-  './icons/islamicons/ornate-parenthesis-right.svg',
-  './icons/islamicons/orphan-sponsorship.svg',
-  './icons/islamicons/pig-off.svg',
-  './icons/islamicons/pillars-of-iman.svg',
-  './icons/islamicons/pillars-of-iman-gem.svg',
-  './icons/islamicons/pillars-of-islam.svg',
-  './icons/islamicons/place-of-sajdah.svg',
-  './icons/islamicons/poetry.svg',
-  './icons/islamicons/pork-off.svg',
-  './icons/islamicons/prayer-beads.svg',
-  './icons/islamicons/prayer-mat.svg',
-  './icons/islamicons/prayer-mat-rolled.svg',
-  './icons/islamicons/prayer-times.svg',
-  './icons/islamicons/prayer-times-mihrab.svg',
-  './icons/islamicons/prayer-tracker.svg',
-  './icons/islamicons/prayer-tracker-check.svg',
-  './icons/islamicons/prophets-mosque.svg',
-  './icons/islamicons/prophets-mosque-filled.svg',
-  './icons/islamicons/prophets-mosque-simple-filled.svg',
-  './icons/islamicons/qada-fast.svg',
-  './icons/islamicons/qada-prayer.svg',
-  './icons/islamicons/qari.svg',
-  './icons/islamicons/qari-wide.svg',
-  './icons/islamicons/qibla-arrow.svg',
-  './icons/islamicons/qibla-compass.svg',
-  './icons/islamicons/qiyam.svg',
-  './icons/islamicons/quran.svg',
-  './icons/islamicons/quran-bookmark.svg',
-  './icons/islamicons/quran-crescent.svg',
-  './icons/islamicons/quran-open.svg',
-  './icons/islamicons/quran-ornate.svg',
-  './icons/islamicons/quran-ornate-simple.svg',
-  './icons/islamicons/quran-search.svg',
-  './icons/islamicons/quran-search-open.svg',
-  './icons/islamicons/ramadan.svg',
-  './icons/islamicons/ramadan-quran.svg',
-  './icons/islamicons/rehal.svg',
-  './icons/islamicons/riba.svg',
-  './icons/islamicons/riba-off.svg',
-  './icons/islamicons/rub-el-hizb.svg',
-  './icons/islamicons/rub-el-hizb-star.svg',
-  './icons/islamicons/ruku.svg',
-  './icons/islamicons/ruqyah.svg',
-  './icons/islamicons/ruqyah-book.svg',
-  './icons/islamicons/sadaqah-box.svg',
-  './icons/islamicons/sadaqah-box-note.svg',
-  './icons/islamicons/sadaqah-jariyah.svg',
-  './icons/islamicons/sadaqah-jariyah-sprout.svg',
-  './icons/islamicons/sai.svg',
-  './icons/islamicons/salawat.svg',
-  './icons/islamicons/scholar.svg',
-  './icons/islamicons/scholar-round.svg',
-  './icons/islamicons/scholar-round-wide.svg',
-  './icons/islamicons/scholar-wide.svg',
-  './icons/islamicons/seerah.svg',
-  './icons/islamicons/sharh.svg',
-  './icons/islamicons/star-and-crescent.svg',
-  './icons/islamicons/suhur.svg',
-  './icons/islamicons/suhur-alarm.svg',
-  './icons/islamicons/sujud.svg',
-  './icons/islamicons/sujud-detailed.svg',
-  './icons/islamicons/sunrise.svg',
-  './icons/islamicons/surah.svg',
-  './icons/islamicons/surah-book.svg',
-  './icons/islamicons/surah-page.svg',
-  './icons/islamicons/tafsir.svg',
-  './icons/islamicons/tajweed.svg',
-  './icons/islamicons/takbir.svg',
-  './icons/islamicons/talbiyah.svg',
-  './icons/islamicons/talbiyah-filled.svg',
-  './icons/islamicons/talbiyah-wide.svg',
-  './icons/islamicons/talbiyah-wide-filled.svg',
-  './icons/islamicons/tarawih.svg',
-  './icons/islamicons/tasbih-counter.svg',
-  './icons/islamicons/tashahhud.svg',
-  './icons/islamicons/taslim.svg',
-  './icons/islamicons/tawaf.svg',
-  './icons/islamicons/tawhid.svg',
-  './icons/islamicons/tawhid-side.svg',
-  './icons/islamicons/tayammum.svg',
-  './icons/islamicons/tayammum-ground.svg',
-  './icons/islamicons/tazkiyah.svg',
-  './icons/islamicons/tazkiyah-of-the-heart.svg',
-  './icons/islamicons/telescope.svg',
-  './icons/islamicons/tilawa.svg',
-  './icons/islamicons/udhiyah.svg',
-  './icons/islamicons/umrah.svg',
-  './icons/islamicons/user-beard.svg',
-  './icons/islamicons/user-beard-filled.svg',
-  './icons/islamicons/user-beard-wide.svg',
-  './icons/islamicons/user-beard-wide-filled.svg',
-  './icons/islamicons/user-hijab.svg',
-  './icons/islamicons/usul.svg',
-  './icons/islamicons/waqf.svg',
-  './icons/islamicons/water-well.svg',
-  './icons/islamicons/wird.svg',
-  './icons/islamicons/wudu.svg',
-  './icons/islamicons/wudu-hand.svg',
-  './icons/islamicons/wudu-hand-tap.svg',
-  './icons/islamicons/zakat.svg',
-  './icons/islamicons/zakat-al-fitr.svg',
-  './icons/islamicons/zakat-calculator.svg',
-  './icons/islamicons/zamzam.svg',
-
-  // END_ISLAMICONS
 ];
 const RECITER_PHOTOS = [
   './reciters/abdelaziz-sheim.jpg',
@@ -382,8 +114,11 @@ const ASSETS = [
 const DEFAULT_ADHAN = './Adhan%20mp3/azan1.mp3';
 
 self.addEventListener('install', (event) => {
-  // Activer dès que l'installation aboutit : pas de version bloquée en attente
-  self.skipWaiting();
+  // v100 : PAS de skipWaiting ici. La nouvelle version attend le clic de
+  // l'utilisateur sur « تحديث التطبيق » (message SKIP_WAITING ci-dessous),
+  // puis l'app se recharge proprement : jamais de versions mélangées
+  // (ancienne page en mémoire + nouveaux assets). Première installation :
+  // aucun contrôleur existant, l'activation est immédiate par défaut.
   event.waitUntil(Promise.all([
     // Pré-cache tolérant : un fichier qui échoue ne bloque jamais la mise à jour
     caches.open(CACHE_NAME).then(async (cache) => {
@@ -441,6 +176,53 @@ async function networkFirst(request) {
   }
 }
 
+/* v100 : plafond du cache audio. Avant chaque ajout, on évince les entrées
+   les plus anciennes (ordre d'insertion Cache Storage) jusqu'à repasser sous
+   le plafond, sans jamais toucher à la progression (localStorage). Les
+   échecs sont journalisés, jamais silencieux, et ne cassent pas la lecture. */
+async function trimContentAudioCache(cache, incomingBytes) {
+  try {
+    const reqs = await cache.keys();
+    let total = 0;
+    const sized = [];
+    for (const req of reqs) {
+      let size = 0;
+      try {
+        const res = await cache.match(req);
+        const len = res ? Number(res.headers.get('content-length')) : 0;
+        size = Number.isFinite(len) && len > 0 ? len : 0;
+      } catch (e) {}
+      sized.push({ req, size });
+      total += size;
+    }
+    let i = 0;
+    while (total + (incomingBytes || 0) > CONTENT_AUDIO_MAX_BYTES && i < sized.length) {
+      await cache.delete(sized[i].req);
+      total -= sized[i].size;
+      i++;
+    }
+    if (i > 0) console.warn('[sw] cache audio : ' + i + ' entrée(s) ancienne(s) évincée(s) pour respecter le plafond');
+  } catch (e) {
+    console.warn('[sw] trim cache audio impossible', e);
+  }
+}
+async function putContentAudio(cache, request, response) {
+  const len = Number(response.headers.get('content-length'));
+  await trimContentAudioCache(cache, Number.isFinite(len) ? len : 0);
+  try {
+    await cache.put(request, response);
+  } catch (e) {
+    console.warn('[sw] cache audio plein, éviction puis nouvel essai', e);
+    try {
+      const reqs = await cache.keys();
+      for (const req of reqs.slice(0, Math.ceil(reqs.length / 2))) await cache.delete(req);
+      await cache.put(request, response.clone ? response : response);
+    } catch (e2) {
+      console.warn('[sw] audio non mis en cache (lecture en streaming seulement)', e2);
+    }
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
@@ -457,7 +239,26 @@ self.addEventListener('fetch', (event) => {
     url.hostname === 'raw.githubusercontent.com' ||
     url.hostname === 'archive.org' || url.hostname.endsWith('.archive.org')
   ) && /\.(mp3|m4a)$/i.test(url.pathname));
-  if (url.origin !== self.location.origin && !isContentAudio) return;
+  const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+  if (url.origin !== self.location.origin && !isContentAudio && !isFont) return;
+
+  if (isFont) {
+    event.respondWith((async () => {
+      const fontCache = await caches.open(FONTS_CACHE);
+      const saved = await fontCache.match(event.request);
+      if (saved) return saved;
+      try {
+        const response = await fetch(event.request);
+        if (response && (response.status === 200 || response.type === 'opaque')) {
+          try { await fontCache.put(event.request, response.clone()); } catch (e) { console.warn('[sw] police non mise en cache', e); }
+        }
+        return response;
+      } catch (error) {
+        return saved || new Response('', { status: 504 });
+      }
+    })());
+    return;
+  }
 
   if (isContentAudio) {
     // waitUntil enregistré de façon synchrone : le SW reste vivant jusqu'à la fin
@@ -517,7 +318,7 @@ self.addEventListener('fetch', (event) => {
           }
         }
         if (toCache) {
-          finishCache(audioCache.put(new Request(url.href, { mode: 'cors' }), toCache).catch(() => {}));
+          finishCache(putContentAudio(audioCache, new Request(url.href, { mode: 'cors' }), toCache));
         } else finishCache();
         return response;
 

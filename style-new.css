@@ -2358,3 +2358,66 @@ body.nx.dark .nx-game-new-badge-txt small{color:#E8CF9A}
   .nx-game-star-rain{display:none}
   .nx-game-badge-bar i{transition:none}
 }
+
+/* ---------- v100 : défi quiz du jour, statistiques, hors-ligne ---------- */
+.nx-game-day-cards{display:grid;gap:10px;margin:12px 0 4px}
+.nx-game-day-card{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,#FFF6DE 0%,#F7E3B0 100%);border:1.5px solid #E8C97A;box-shadow:0 8px 24px rgba(212,143,42,.20);cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent;animation:nxGameBadgeIn .55s ease both}
+.nx-game-day-card:active{transform:scale(.985)}
+.nx-game-day-icon{font-size:30px;line-height:1}
+.nx-game-day-copy{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.nx-game-day-copy b{font-size:16px;font-weight:800;color:#5B4210}
+.nx-game-day-copy small{font-size:12.5px;font-weight:700;color:#96742F;line-height:1.65}
+.nx-game-day-go{font-size:24px;font-weight:800;color:#B98A2E}
+body.nx.dark .nx-game-day-card{background:linear-gradient(135deg,#4A3D22 0%,#54452C 100%);border-color:#8A6D2F}
+body.nx.dark .nx-game-day-copy b{color:#F7E3B0}
+body.nx.dark .nx-game-day-copy small{color:#E8CF9A}
+.nx-game-quiz-card{position:relative;padding:20px 16px 16px;border-radius:24px;background:linear-gradient(180deg,#FFFDF6 0%,#FBF3DF 100%);border:1.5px solid #EAD9B8;box-shadow:0 10px 28px rgba(140,100,30,.14);animation:nxGameBadgeIn .55s ease both}
+.nx-game-traveler.is-quiz{width:58px;height:58px;display:block;margin:0 auto 6px;animation:nxGameBob 2s ease-in-out infinite}
+.nx-game-quiz-passage{margin:6px 0 10px;padding:14px;border-radius:16px;background:var(--ngold-soft,#F7EDDF);font-size:17px;font-weight:700;line-height:2;color:var(--nink);text-align:center}
+.nx-game-quiz-q{margin:8px 0 14px;font-size:18px;font-weight:800;line-height:1.8;color:var(--nink);text-align:center}
+.nx-game-quiz-choices{display:grid;gap:10px}
+.nx-game-quiz-choice{padding:14px;border-radius:16px;border:1.5px solid var(--nline);background:var(--ncard);font:inherit;font-size:15.5px;font-weight:700;color:var(--nink);cursor:pointer;min-height:52px;-webkit-tap-highlight-color:transparent}
+.nx-game-quiz-choice:active{transform:scale(.985)}
+.nx-game-quiz-choice.is-right{background:#EAF7F1;border-color:#2E9E6B;color:#16543F}
+.nx-game-quiz-choice.is-wrong{background:#FDECEC;border-color:#D66;color:#7A2222}
+.nx-game-quiz-choice:disabled{opacity:1;cursor:default}
+.nx-game-quiz-feedback{margin-top:16px;padding:14px;border-radius:16px;background:var(--ngold-soft,#F7EDDF);text-align:center;animation:nxGameBadgeIn .5s ease both}
+.nx-game-quiz-verdict{margin:0 0 6px;font-size:17px;font-weight:800;color:#5B4210}
+.nx-game-quiz-explain{margin:0 0 8px;font-size:14.5px;font-weight:600;line-height:1.9;color:var(--nink)}
+.nx-game-quiz-source{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--nmuted);line-height:1.8}
+.nx-game-quiz-source a{color:var(--ngold);font-weight:800}
+.nx-game-quiz-streak{margin:0 0 12px;font-size:13.5px;font-weight:800;color:var(--ngold)}
+.nx-game-quiz-back{padding:12px 22px;border-radius:999px;border:0;background:linear-gradient(135deg,#E8A93D,#D48F2A);color:#FFF8E8;font:inherit;font-size:15px;font-weight:800;cursor:pointer;min-height:48px}
+body.nx.dark .nx-game-quiz-card{background:linear-gradient(180deg,#3A3348 0%,#2E2A3A 100%);border-color:#6B5527}
+body.nx.dark .nx-game-quiz-verdict{color:#F7E3B0}
+.nx-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
+.nx-stats-card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 10px;border-radius:20px;background:var(--ncard);border:1.5px solid #EAD9B8;box-shadow:0 6px 20px rgba(140,100,30,.10);animation:nxGameBadgeIn .55s ease both}
+.nx-stats-card b{font-size:24px;font-weight:800;color:var(--nink);font-variant-numeric:tabular-nums}
+.nx-stats-card b small{font-size:14px;color:var(--nmuted)}
+.nx-stats-card span{font-size:13px;font-weight:700;color:var(--nmuted)}
+body.nx.dark .nx-stats-card{border-color:#54452C}
+.nx-stats-section{padding:16px;border-radius:20px;background:var(--ncard);border:1.5px solid #EAD9B8;margin-bottom:14px}
+body.nx.dark .nx-stats-section{border-color:#54452C}
+.nx-stats-section h3{margin:0 0 12px;font-size:16px;font-weight:800;color:var(--nink)}
+.nx-stats-heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;overflow-x:auto;padding-bottom:4px}
+.nx-stats-heat i{width:11px;height:11px;border-radius:3px;background:var(--nx-journey-track,#EFEAE2)}
+.nx-stats-heat i.is-on{background:linear-gradient(135deg,#F4BA55,#D48F2A);box-shadow:0 0 4px rgba(212,143,42,.55)}
+.nx-stats-heat i.is-future{opacity:.25}
+body.nx.dark .nx-stats-heat i{background:#3E3E46}
+.nx-stats-bars{display:flex;align-items:flex-end;gap:6px;height:110px}
+.nx-stats-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.nx-stats-bar i{display:block;width:100%;max-width:26px;min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#F4BA55,#D48F2A)}
+.nx-stats-bar small{font-size:11px;font-weight:800;color:var(--nmuted);font-variant-numeric:tabular-nums}
+.nx-stats-note{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--nmuted);line-height:1.8}
+.nx-offline-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border-light,#EFEAE2)}
+.nx-offline-row:last-of-type{border-bottom:0}
+.nx-offline-icon{font-size:26px;line-height:1}
+.nx-offline-copy{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.nx-offline-copy b{font-size:15px;font-weight:800}
+.nx-offline-copy small{font-size:12.5px;font-weight:600;color:var(--muted,#747982);line-height:1.65}
+.nx-offline-size{font-variant-numeric:tabular-nums}
+.nx-offline-del{padding:10px 18px;border-radius:999px;border:1.5px solid #D66;background:transparent;color:#C0392B;font:inherit;font-size:14px;font-weight:800;cursor:pointer;min-height:44px}
+@media (prefers-reduced-motion: reduce){
+  .nx-game-day-card,.nx-game-quiz-card,.nx-game-traveler.is-quiz,.nx-game-quiz-feedback,.nx-stats-card{animation:none}
+  .nx-game-day-card:active,.nx-game-quiz-choice:active{transform:none}
+}
