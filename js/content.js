@@ -1,0 +1,575 @@
+/* ==========================================================================
+   js/content.js — المحتوى : الأذكار، الأدعية، الرقية، الجمعة، السبحة، المكتبة, filtres du menu, الأذان (choix par prière, pont natif Capacitor).
+   v101 : module extrait d'app-new.js (découpage par domaine, ordre de
+   chargement inchangé : voir index.html). Scripts classiques, portée
+   globale partagée entre modules comme avant le découpage.
+   ========================================================================== */
+'use strict';
+
+/* ---------- المحتوى : الأذكار، الأدعية، الرقية، الجمعة، السبحة، البث، المكتبة ---------- */
+const NX_CONTENT_VIEWS = [
+  { key:'adhkar', label:'الأذكار', icon:'dua-palms' },
+  { key:'dua', label:'الأدعية', icon:'dua' }, { key:'ruqya', label:'الرقية', icon:'ruqyah' },
+  { key:'friday', label:'الجمعة', icon:'jumaa' }, { key:'revelation', label:'أسباب النزول', icon:'asbab-al-nuzul' },
+  { key:'benefits', label:'فوائد قرآنية', icon:'quran-ornate' },
+  { key:'tasbih', label:'السبحة', icon:'prayer-beads' }, { key:'live', label:'البث المباشر', icon:'' },
+  { key:'library', label:'المكتبة', icon:'islamic-library' }
+];
+const NX_LIVE_ICON = '<svg class="nx-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12.8 8.8a4.5 4.5 0 0 1 0 6.4"/><path d="M16 6.2a8.2 8.2 0 0 1 0 11.6"/><path d="M6 8.8a4.5 4.5 0 0 0 0 6.4" opacity=".55"/></svg>';
+function nxContentHead(view){
+  const v = NX_CONTENT_VIEWS.find(x=>x.key===view);
+  const icon = v && v.icon ? `<span class="ic ic-${v.icon}" aria-hidden="true"></span>` : NX_LIVE_ICON;
+  return `<div class="nx-content-head"><span class="nx-content-head-icon">${icon}</span><h2>${v?v.label:''}</h2></div>`;
+}
+let nxRenderedView = null;
+function nxRenderContent(force){
+  const chips = document.getElementById('nxContentChips');
+  const body = document.getElementById('nxContentBody');
+  if(!chips || !body) return;
+  const view = state.nx.contentView;
+  if(!force && nxRenderedView === view) return;
+  nxRenderedView = view;
+  chips.innerHTML = NX_CONTENT_VIEWS.map(v=>`<button type="button" class="nx-chip ${v.key===view?'active':''}" onclick="nxContentView('${v.key}')">${v.label}</button>`).join('');
+  if(view === 'tasbih'){ nxRenderTasbih(body); return; }
+  if(['adhkar','dua','ruqya','friday','revelation','benefits'].includes(view)){
+    if(!NX_CONTENT){
+      if(!NX_CONTENT_ERROR) nxLoadContent();
+      if(!NX_AUDIO && !NX_AUDIO_ERROR) nxLoadAudioManifest();
+      body.innerHTML = nxContentHead(view) + (NX_CONTENT_ERROR
+        ? `<div class="nx-content-load"><p>تعذّر تحميل المحتوى.</p><button type="button" class="nx-btn-ghost" onclick="nxContentRetry()">إعادة المحاولة</button></div>`
+        : `<div class="nx-content-load"><p>جارٍ تحميل المحتوى…</p></div>`);
+      return;
+    }
+    if(!NX_AUDIO && !NX_AUDIO_ERROR) nxLoadAudioManifest();
+    let items = nxViewData(view) || [];
+    if(typeof nxFavFirst === 'function') items = nxFavFirst(items.slice(), it=>it.id); // v101 : المفضلة أولاً
+    if(view === 'dua' && NX_AUDIO && state.nx.duaVoice && state.nx.duaVoice !== 'all'){
+      items = items.filter(it=>{ const rec = NX_AUDIO.items[it.id]; return rec && nxAudioVoiceName(rec) === state.nx.duaVoice; });
+    }
+    const sourceNote = view==='revelation'
+      ? 'الآيات من المصحف الشريف، وأسباب النزول منقولة حرفياً من كتب التفسير أو الحديث، وكل نص مرفق بمصدره ورابط التحقق.'
+      : 'جميع النصوص منقولة من القرآن الكريم أو كتب السنة حرفياً عبر دلائل، ومع كل نص حكمه ومصدره وجزؤه وصفحته. لا يوجد نص مؤلَّف أو مجهول المصدر.';
+    const cats = view === 'adhkar' && NX_CONTENT.sections && NX_CONTENT.sections.adhkar ? NX_CONTENT.sections.adhkar.categories : null;
+    const activeCat = cats ? (cats.find(c=>c.key===state.nx.adhkarCat) || cats[0]) : null;
+    const catBar = cats
+      ? `<div class="nx-adhkar-cats" role="tablist">${cats.map(c=>`<button type="button" role="tab" aria-selected="${c.key===state.nx.adhkarCat}" class="nx-chip ${c.key===state.nx.adhkarCat?'active':''}" onclick="nxAdhkarCat('${c.key}')">${c.label}<small>${n(c.items.length)}</small></button>`).join('')}</div>`
+      : '';
+    const audioControls = view === 'adhkar' ? nxAudioContinuousHtml(activeCat && activeCat.key)
+      : view === 'ruqya' ? nxAudioRuqyaHtml()
+      : view === 'dua' ? nxAudioDuaHtml() : '';
+    body.innerHTML = nxContentHead(view) + catBar + nxAudioStatus(view) + audioControls
+      + `<div class="nx-content-search"><span class="ic ic-ayah-search" aria-hidden="true"></span><input type="text" id="nxContentSearch" placeholder="ابحث في النصوص..." oninput="nxFilterContent()" /></div>
+      <div id="nxContentItems">${items.map(it=>nxTextCard(it, it.id, activeCat && it.cat === activeCat.label, view)).join('')}</div>
+      ${nxContentNotesBox(view)}
+      <p class="nx-source-box">${sourceNote}</p>`;
+    return;
+  }
+  if(view === 'live'){
+    body.innerHTML = nxContentHead(view) + `<p class="nx-muted" style="margin:0 0 12px">مكة المكرمة والمدينة المنورة — مصادر رسمية (تتطلب اتصالاً بالإنترنت):</p>` +
+      `<div class="nx-live-grid">${nxLiveCardsHtml()}</div>` +
+      nxOwnChannelsHtml() +
+      `<p class="nx-source-box">التطبيق لا يستضيف بثاً مباشراً ولا يضمن استمرار الروابط الخارجية؛ تُفتح المصادر الرسمية في المتصفح.</p>`;
+    nxRenderLiveStatus();
+    return;
+  }
+  body.innerHTML = nxContentHead(view) + `
+    <div class="nx-menu-intro">
+      <div><h2>مكتبتك وأدواتك</h2><p>كل ما تحتاجه للقراءة والمتابعة في مكان واحد.</p></div>
+      <span class="nx-menu-intro-icon"><span class="ic ic-islamic-library" aria-hidden="true"></span></span>
+    </div>
+    <div class="nx-menu-grid">
+      <button type="button" class="nx-menu-card tall" onclick="nxGo('mushaf')">
+        <span class="nx-menu-icon"><span class="ic ic-rehal ic-lg" aria-hidden="true"></span></span>
+        <div><h3>المصحف الشريف</h3><p>ثلاث نسخ برواية ورش، 604 صفحة، متاح دون إنترنت.</p></div>
+        <span class="nx-menu-foot">متابعة القراءة <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+      <button type="button" class="nx-menu-card" onclick="nxWarshOpen()">
+        <span class="nx-menu-icon"><span class="ic ic-quran-ornate" aria-hidden="true"></span></span>
+        <div><h3>المصحف النصي (ورش)</h3><p>اقرأ السور بخط مجمع الملك فهد — 114 سورة، 6214 آية.</p></div>
+        <span class="nx-menu-foot">فتح المصحف <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+      <button type="button" class="nx-menu-card" onclick="nxGo('warshHome')">
+        <span class="nx-menu-icon"><span class="ic ic-qari" aria-hidden="true"></span></span>
+        <div><h3>ورش عن نافع</h3><p>المصحف النصي وتلاوات الشيوخ برواية ورش — 17 قارئاً.</p></div>
+        <span class="nx-menu-foot">فتح القسم <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+      <button type="button" class="nx-menu-card" onclick="nxHafsOpen()">
+        <span class="nx-menu-icon"><span class="ic ic-quran-ornate" aria-hidden="true"></span></span>
+        <div><h3>المصحف النصي (حفص)</h3><p>اقرأ السور بخط مجمع الملك فهد — 114 سورة، 6236 آية.</p></div>
+        <span class="nx-menu-foot">فتح المصحف <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+      <button type="button" class="nx-menu-card" onclick="nxGo('hafsHome')">
+        <span class="nx-menu-icon"><span class="ic ic-qari" aria-hidden="true"></span></span>
+        <div><h3>حفص عن عاصم</h3><p>المصحف النصي وتلاوات الشيوخ برواية حفص — 24 قارئاً.</p></div>
+        <span class="nx-menu-foot">فتح القسم <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+      <button type="button" class="nx-menu-card" onclick="nxGo('settings')">
+        <span class="nx-menu-icon"><span class="ic ic-wird" aria-hidden="true"></span></span>
+        <div><h3>الحفظ والمراجعة</h3><p>اضبط أهداف وردك اليومي.</p></div>
+        <span class="nx-menu-foot">إعداد الخطة <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+      <button type="button" class="nx-menu-card" onclick="showTab('quiz')">
+        <span class="nx-menu-icon"><span class="ic ic-hifz" aria-hidden="true"></span></span>
+        <div><h3>اختبار الحفظ</h3><p>اختبر معلوماتك بأسئلة من القرآن والحديث.</p></div>
+        <span class="nx-menu-foot">ابدأ الاختبار <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+      <button type="button" class="nx-menu-card wide" onclick="nxGo('settings')">
+        <span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M3 12h3m12 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/><circle cx="12" cy="12" r="4"/></svg></span>
+        <div class="nx-menu-copy"><h3>النسخ الاحتياطي والإعدادات</h3><p>إدارة التفضيلات وحفظ نسخة من بياناتك.</p></div>
+        <svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+    <p class="nx-source-box">المكتبة تجمع أدوات المتابعة الموجودة في التطبيق دون إضافة أي محتوى غير موثّق.</p>`;
+}
+function nxTextCard(it, id, hideCat, view){
+  const fav = state.nx.favs.includes(id);
+  const rep = it.rep > 1 ? it.rep : 0;
+  const count = rep ? Math.min(rep, nxAdhkarCount(id)) : 0;
+  const done = rep && count >= rep;
+  const tz = it.tz && it.tz.length ? it.tz.join('؛ ') : '';
+  const extraLabel = it.cat === 'أسباب النزول' ? 'سبب النزول' : 'شرح';
+  const hasFold = !!(it.hukmSrc || tz || it.tzEd || it.tzNote);
+  const search = [it.title, it.text, it.extra, it.note, it.ref, it.cat, it.book, it.author, it.hukm].filter(Boolean).join(' ');
+  return `<div class="nx-dua-card${done ? ' done' : ''}" data-id="${id}" data-search="${nxEsc(search)}">
+    ${it.cat && !hideCat ? `<span class="nx-dua-cat">${nxEsc(it.cat)}</span>` : ''}
+    ${it.title ? `<h3 class="nx-dua-title">${nxEsc(it.title)}</h3>` : ''}
+    <p class="nx-dua-text">${nxEsc(it.text)}</p>
+    ${it.note ? `<p class="nx-dua-note">${nxEsc(it.note)}</p>` : ''}
+    ${it.extra ? `<div class="nx-dua-extra"><span class="nx-dua-extra-label">${nxEsc(extraLabel)}</span><p>${nxEsc(it.extra)}</p></div>` : ''}
+    ${it.hukm ? `<div class="nx-dua-hukm"><span class="nx-dua-hukm-lbl">الحكم</span><span class="nx-dua-hukm-val">${nxEsc(it.hukm)}</span></div>` : ''}
+    <div class="nx-dua-meta">
+      <span class="nx-dua-ref">${nxEsc(nxBidiRange(it.ref))}</span>
+      ${nxSafeHttpsUrl(it.sourceUrl) ? `<a class="nx-dua-source" href="${nxEsc(nxSafeHttpsUrl(it.sourceUrl))}" target="_blank" rel="noopener noreferrer"><span class="ic ic-hadith-book" aria-hidden="true"></span>المصدر</a>` : ''}
+      ${nxSafeHttpsUrl(it.quranUrl) ? `<a class="nx-dua-source" href="${nxEsc(nxSafeHttpsUrl(it.quranUrl))}" target="_blank" rel="noopener noreferrer"><span class="ic ic-quran-ornate" aria-hidden="true"></span>المصحف</a>` : ''}
+    </div>
+    <p class="nx-dua-src">${nxEsc(nxContentSrc(it))}</p>
+    ${hasFold ? `<details class="nx-dua-fold"><summary>تفاصيل التوثيق والحكم</summary>
+      ${it.hukmSrc ? `<p><b>الحكم:</b> ${nxEsc(it.hukmSrc)}</p>` : ''}
+      ${tz ? `<p><b>التخريج:</b> ${nxEsc(tz)}</p>` : ''}
+      ${it.tzEd ? `<p><b>في حاشية الطبعة:</b> ${nxEsc(it.tzEd)}</p>` : ''}
+      ${it.tzNote ? `<p><b>ملاحظة:</b> ${nxEsc(it.tzNote)}</p>` : ''}
+    </details>` : ''}
+    <div class="nx-dua-actions">
+      ${rep ? `<button type="button" class="nx-adhkar-count ${done?'done':''}" onclick="nxAdhkarTap('${id}')"><svg class="nx-icon" viewBox="0 0 24 24"><path d="M5 12.5a7 7 0 1 0 2.2-5.1"/><path d="M5 4v4h4"/></svg><span>${done ? 'تمّ ✓' : n(count) + ' / ' + n(rep)}</span></button>` : ''}
+      ${rep ? `<button type="button" class="nx-adhkar-reset ${count ? '' : 'nx-hidden'}" onclick="nxAdhkarReset('${id}')"><span>تصفير</span></button>` : ''}
+      <button type="button" class="${fav?'fav':''}" onclick="nxToggleFav('${id}')"><svg class="nx-icon" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span>${fav?'في المفضلة':'حفظ'}</span></button>
+      <button type="button" onclick="nxCopyText('${id}')"><svg class="nx-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>نسخ</span></button>
+      ${nxAudioButton(id, view)}
+    </div>
+  </div>`;
+}
+function nxCurrentItem(id){
+  return NX_CONTENT_INDEX[id] || null;
+}
+function nxContentView(view){
+  if(!NX_CONTENT_VIEWS.some(v=>v.key===view)) return;
+  // v93 : le mini-lecteur reste visible et la lecture continue quand on change de vue
+  state.nx.contentView = view;
+  saveState(); nxRenderContent(true);
+}
+function nxFilterContent(){
+  const bare = s => s.replace(/[\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g,'');
+  const q = bare((document.getElementById('nxContentSearch')?.value || '').trim());
+  document.querySelectorAll('#nxContentItems .nx-dua-card').forEach(c=>{
+    c.classList.toggle('nx-hidden', q && !bare(c.dataset.search).includes(q));
+  });
+}
+function nxToggleFav(id){
+  if(typeof nxFavToggle === 'function'){ nxFavToggle(id); return; } // v101 : favoris unifiés
+  const i = state.nx.favs.indexOf(id);
+  if(i >= 0) state.nx.favs.splice(i,1); else state.nx.favs.push(id);
+  saveState(); nxRenderContent(true);
+  showToast(i >= 0 ? 'تمت الإزالة من المفضلة' : 'تم الحفظ في المفضلة');
+}
+function nxCopyText(id){
+  const it = nxCurrentItem(id);
+  if(!it) return;
+  const lines = it.title ? [it.title, it.text] : [it.text];
+  if(it.extra) lines.push(it.extra);
+  if(it.note) lines.push(it.note);
+  if(it.hukm) lines.push('الحكم: ' + it.hukm);
+  const src = nxContentSrc(it);
+  lines.push('(' + [it.ref, src].filter(Boolean).join(' • ') + ')');
+  const text = lines.join('\n');
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(()=>showToast('تم النسخ ✓')).catch(()=>nxFallbackCopy(text));
+  else nxFallbackCopy(text);
+}
+function nxAdhkarTap(id){
+  const it = nxCurrentItem(id);
+  if(!it || !(it.rep > 1)) return;
+  const cur = Math.min(it.rep, nxAdhkarCount(id));
+  const next = cur >= it.rep ? 0 : cur + 1;
+  nxAdhkarSetCount(id, next);
+  saveState();
+  nxUpdateCount(id, next);
+  if(typeof navigator.vibrate === 'function') navigator.vibrate(next >= it.rep ? [18,40,18] : 12);
+  if(next >= it.rep) showToast('تمّ ✓ ' + (it.repLabel || (n(it.rep) + ' مرات')));
+}
+function nxAdhkarReset(id){
+  const it = nxCurrentItem(id);
+  if(!it) return;
+  nxAdhkarSetCount(id, 0); saveState(); nxUpdateCount(id, 0);
+}
+function nxUpdateCount(id, val){
+  const it = nxCurrentItem(id);
+  if(!it || !(it.rep > 1)) return;
+  const card = document.querySelector('#nxContentItems .nx-dua-card[data-id="' + id + '"]');
+  if(!card) return;
+  const done = val >= it.rep;
+  card.classList.toggle('done', done);
+  const btn = card.querySelector('.nx-adhkar-count');
+  if(btn){ btn.classList.toggle('done', done); const lbl = btn.querySelector('span'); if(lbl) lbl.textContent = done ? 'تمّ ✓' : n(val) + ' / ' + n(it.rep); }
+  const reset = card.querySelector('.nx-adhkar-reset');
+  if(reset) reset.classList.toggle('nx-hidden', !val);
+}
+function nxFallbackCopy(text){
+  const ta = document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); showToast('تم النسخ ✓'); }catch(e){ showToast('تعذر النسخ'); }
+  ta.remove();
+}
+function nxRenderTasbih(body){
+  const phrase = NX_TASBIH_PHRASES[state.nx.tasbihPhrase] || NX_TASBIH_PHRASES[0];
+  body.innerHTML = nxContentHead('tasbih') + `
+    <div class="nx-tasbih-counter">
+      <div class="nx-tasbih-icon"><span class="ic ic-prayer-beads ic-lg" aria-hidden="true"></span></div>
+      <div class="nx-tasbih-num" id="nxTasbihNum">${n(state.nx.tasbihCount)}</div>
+      <p class="nx-tasbih-label">${phrase}</p>
+      <button type="button" class="nx-tasbih-btn" onclick="nxTasbihTap()">اضغط للتسبيح</button>
+    </div>
+    <div class="nx-card"><div class="nx-field" style="margin:0"><label>اختر الذكر</label>
+      <select onchange="nxTasbihPhrase(this.value)">${NX_TASBIH_PHRASES.map((p,i)=>`<option value="${i}" ${i===state.nx.tasbihPhrase?'selected':''}>${p}</option>`).join('')}</select>
+    </div>
+    <button type="button" class="nx-btn-ghost" style="width:100%;margin-top:12px" onclick="nxTasbihReset()">تصفير العدّاد</button></div>
+    <p class="nx-source-box">الأذكار مأخوذة من الأحاديث الصحيحة؛ العدّاد للاستعانة على الذكر ولا يُغني عن النية والخشوع.</p>`;
+}
+function nxTasbihTap(){
+  state.nx.tasbihCount++;
+  saveState();
+  const el = document.getElementById('nxTasbihNum'); if(el) el.textContent = n(state.nx.tasbihCount);
+  if(typeof navigator.vibrate === 'function') navigator.vibrate(12);
+}
+function nxTasbihPhrase(i){ state.nx.tasbihPhrase = Math.max(0, Math.min(NX_TASBIH_PHRASES.length-1, parseInt(i,10)||0)); saveState(); nxRenderTasbih(document.getElementById('nxContentBody')); }
+function nxTasbihReset(){ state.nx.tasbihCount=0; saveState(); nxRenderTasbih(document.getElementById('nxContentBody')); showToast('تم تصفير العدّاد'); }
+
+/* ---------- القائمة : filtres ---------- */
+function nxMenuFilter(cat){
+  state.nx.menuFilter = cat;
+  saveState();
+  document.querySelectorAll('#nxMenuChips .nx-chip').forEach(c=>c.classList.toggle('active', c.dataset.filter===cat));
+  document.querySelectorAll('#nxMenuGrid .nx-menu-card').forEach(c=>c.classList.toggle('nx-hidden', cat!=='all' && c.dataset.cat!==cat));
+}
+
+/* ---------- الأذان : 15 مقطعاً + اختيار صوت / اهتزاز / صامت لكل صلاة ---------- */
+let nxAdhanAudio = null;
+let nxAudioCtx = null;
+let nxAudioUnlocked = false;
+function nxUnlockAudio(){
+  if(nxAudioUnlocked) return;
+  nxAudioUnlocked = true;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(AC){
+      nxAudioCtx = nxAudioCtx || new AC();
+      if(nxAudioCtx.state === 'suspended') nxAudioCtx.resume().catch(()=>{});
+    }
+    const a = new Audio();
+    a.muted = true;
+    a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';
+    const p = a.play();
+    if(p && typeof p.then === 'function') p.then(()=>{ try{ a.pause(); }catch(e){} }).catch(()=>{});
+  }catch(e){}
+}
+const NX_MODES = [
+  { key:'audio',   label:'صوت واهتزاز', icon:'adhan' },
+  { key:'vibrate', label:'اهتزاز فقط', icon:'' },
+  { key:'silent',  label:'صامت',       icon:'adhan-off' }
+];
+function nxModeLabel(mode){ const m = NX_MODES.find(x=>x.key===mode); return m ? m.label : 'صوت واهتزاز'; }
+function nxModeIcon(m){
+  if(m.icon) return `<span class="ic ic-${m.icon} ic-sm"></span>`;
+  return '<svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4 9v6M20 9v6"/></svg>';
+}
+function nxPrayerAdhan(key){
+  const v = state.nx.adhans && state.nx.adhans[key];
+  return (v === undefined || v === null) ? state.nx.adhan : v;
+}
+function nxAdhanName(idx){ return idx > 0 ? `الأذان ${n(idx)}` : 'بدون صوت'; }
+function nxWarmAdhan(i){
+  if(i > 0 && 'caches' in window){
+    const url = nxAdhanUrl(i);
+    fetch(url).then(r=>{ if(r.ok) return caches.open('quran-adhan-audio').then(c=>c.put(url, r.clone())); }).catch(()=>{});
+  }
+}
+function nxStopAdhan(){
+  if(nxAdhanAudio){ try{ nxAdhanAudio.pause(); nxAdhanAudio.currentTime = 0; }catch(e){} }
+}
+function nxPlayAdhan(num, mode){
+  const m = mode || 'audio';
+  if(m === 'audio') nxAudioBusStopAll('adhan');
+  nxStopAdhan();
+  if(m === 'silent') return;
+  if(m === 'audio'){
+    const idx = (num === undefined) ? state.nx.adhan : num;
+    if(idx > 0){
+      try{
+        nxAdhanAudio = new Audio(nxAdhanUrl(idx));
+        nxAdhanAudio.preload = 'auto';
+        try{ if(nxAudioCtx && nxAudioCtx.state === 'suspended') nxAudioCtx.resume().catch(()=>{}); }catch(e){}
+        const p = nxAdhanAudio.play();
+        if(p && typeof p.catch === 'function') p.catch(()=>showToast('تعذر تشغيل الأذان. تحقق من إعدادات الصوت أو اتصالك بالإنترنت.'));
+      }catch(error){
+        console.error('تعذر تشغيل الأذان:',error);
+        showToast('تعذر تشغيل الأذان في هذا المتصفح.');
+      }
+    }
+  }
+  if(navigator.vibrate) navigator.vibrate([300,150,300]);
+}
+function nxPreviewAdhan(i){
+  if(i < 1 || i > NX_ADHAN_COUNT) return;
+  nxWarmAdhan(i);
+  nxPlayAdhan(i, 'audio');
+  showToast(`الأذان ${n(i)}`);
+}
+function nxUpdateAdhanLabel(){
+  const el = document.getElementById('nxAdhanLabel');
+  if(el) el.textContent = nxAdhanName(state.nx.adhan);
+}
+function nxAdhanRows(cur, clickAttr){
+  let rows = `<button type="button" class="nx-list-btn ${cur===0?'active':''}" onclick="${clickAttr(0)}"><span>بدون صوت</span><span class="nx-muted">${cur===0?'مختار':''}</span></button>`;
+  for(let i=1;i<=NX_ADHAN_COUNT;i++){
+    rows += `<div class="nx-adhan-row ${cur===i?'active':''}">
+      <button type="button" class="nx-list-btn ${cur===i?'active':''}" onclick="${clickAttr(i)}" style="flex:1;border:0;background:transparent"><span>الأذان ${n(i)}</span><span class="nx-muted">${cur===i?'مختار':'اختيار'}</span></button>
+      <button type="button" class="nx-adhan-play" onclick="nxPreviewAdhan(${i})" aria-label="استماع الأذان ${n(i)}"><span class="ic ic-adhan ic-sm" aria-hidden="true"></span></button>
+    </div>`;
+  }
+  return rows;
+}
+/* الأذان الافتراضي لجميع الصلوات التي لم تُخصَّص */
+function nxOpenAdhan(){
+  const rows = nxAdhanRows(state.nx.adhan, i => `nxChooseAdhan(${i})`)
+    + `<p class="nx-source-box">هذا هو الأذان الافتراضي. لتخصيص صوت أو اهتزاز أو صمت لكل صلاة على حدة، افتح « تنبيهات كل صلاة ».</p>`;
+  nxShowSheet('الأذان الافتراضي', rows);
+}
+function nxChooseAdhan(i){
+  state.nx.adhan = Math.max(0, Math.min(NX_ADHAN_COUNT, parseInt(i,10)||0));
+  saveState(); nxUpdateAdhanLabel(); nxCloseSheet(); nxWarmAdhan(state.nx.adhan);
+  showToast(state.nx.adhan > 0 ? `الأذان الافتراضي: ${nxAdhanName(state.nx.adhan)} ✓` : 'تم إيقاف صوت الأذان الافتراضي');
+}
+
+/* ---------- v49 : pont natif Capacitor (planification de l'adhan en arrière-plan) ---------- */
+let nxNativeLastSig = '';
+function nxNativePlugin(){
+  try{
+    const C = window.Capacitor;
+    if(!C) return null;
+    const platform = typeof C.getPlatform === 'function' ? C.getPlatform() : C.platform;
+    const isNative = platform === 'android' || platform === 'ios' || (typeof C.isNativePlatform === 'function' && C.isNativePlatform());
+    if(!isNative) return null;
+    if(C.Plugins && C.Plugins.AdhanScheduler) return C.Plugins.AdhanScheduler;
+    if(typeof C.registerPlugin === 'function') return C.registerPlugin('AdhanScheduler');
+  }catch(e){}
+  return null;
+}
+function nxBuildNativeSchedule(now, days){
+  const nx = state.nx;
+  return QuranInteraction.buildAdhanSchedule({
+    now: now || new Date(),
+    days: days || 8,
+    prayers: NX_PRAYERS,
+    calcDay: (day)=> nxCalcPrayers(day, nx, { calendarDate:true }),
+    enabled: (key)=> !!nx.alerts[key],
+    mode: (key)=> nx.modes[key] || 'silent',
+    track: (key)=> nxPrayerAdhan(key)
+  });
+}
+function nxSyncNativeSchedule(force){
+  const plugin = nxNativePlugin();
+  if(!plugin || !state.nx) return;
+  try{
+    const items = nxBuildNativeSchedule(new Date(), 8);
+    const sig = JSON.stringify(items);
+    if(!force && sig === nxNativeLastSig) return;
+    nxNativeLastSig = sig;
+    Promise.resolve(plugin.schedule({ items })).catch(()=>{});
+  }catch(e){}
+}
+function nxEnsureNativePermissions(){
+  const plugin = nxNativePlugin();
+  if(!plugin) return;
+  Promise.resolve(plugin.ensurePermissions()).catch(()=>{});
+}
+function nxRequestNativePermissions(){
+  const plugin = nxNativePlugin();
+  if(!plugin) return;
+  Promise.resolve(plugin.requestPermissions()).then(()=>{
+    showToast('تم تحديث أذونات الأذان ✓');
+    nxSyncNativeSchedule(true);
+  }).catch(()=>{});
+}
+function nxTestNativeAdhan(){
+  const plugin = nxNativePlugin();
+  if(!plugin) return;
+  Promise.resolve(plugin.testAdhan({})).catch(()=>{});
+  nxCloseSheet();
+  showToast('سيُشغَّل الأذان التجريبي');
+}
+function nxOpenNativeAlerts(){
+  const plugin = nxNativePlugin();
+  if(!plugin){ showToast('هذه الميزة متاحة في تطبيق أندرويد'); return; }
+  Promise.resolve(plugin.getStatus()).then(st=>{
+    const s = st || {};
+    const mark = (v)=> v ? '<span class="nx-muted">مفعّل ✓</span>' : '<span class="nx-muted">غير مفعّل</span>';
+    const html = `
+      <div class="nx-source-box" style="margin-bottom:12px;line-height:2">
+        <div><strong>الإشعارات:</strong> ${mark(s.notifications === 'granted')}</div>
+        <div><strong>المنبّه الدقيق (Alarme exacte):</strong> ${mark(!!s.exactAlarm)}</div>
+        <div><strong>شاشة كاملة عند الأذان:</strong> ${mark(!!s.fullScreen)}</div>
+        <div><strong>عدم تقييد البطارية:</strong> ${mark(!!s.batteryUnrestricted)}</div>
+      </div>
+      <button type="button" class="nx-btn-green" style="width:100%;margin-bottom:8px" onclick="nxRequestNativePermissions()">منح الأذونات المطلوبة</button>
+      <button type="button" class="nx-btn-ghost" style="width:100%;margin-bottom:12px" onclick="nxTestNativeAdhan()">تجربة الأذان الآن</button>
+      <p class="nx-source-box">ليعمل الأذان والتطبيق مغلق، يحتاج أندرويد إلى إذن الإشعارات والمنبّه الدقيق والشاشة الكاملة. يُجدوَل الأذان 8 أيام قادمة محلياً، ويُعاد ضبطه تلقائياً عند فتح التطبيق أو تغيير المدينة أو الطريقة أو إعدادات الصلوات.</p>`;
+    nxShowSheet('الأذان والتطبيق مغلق', html, nxOpenPrayerMenu);
+  }).catch(()=>{ showToast('تعذر قراءة حالة الأذونات'); });
+}
+function nxOpenPrayerMenu(){
+  const native = !!nxNativePlugin();
+  const arrow = '<svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>';
+  const row = (fn, label)=>`<button type="button" class="nx-list-btn" onclick="${fn}"><span>${label}</span>${arrow}</button>`;
+  const mosqueLabel = state.nx.mosque ? state.nx.mosque.name : 'اختيار مسجد قريب';
+  const html = `
+    <div class="nx-field" style="margin-bottom:12px">
+      ${row('nxOpenMosques()', `المسجد والمواقيت — ${nxEsc(mosqueLabel)}`)}
+      ${row('nxOpenSettings()', 'الموقع والطريقة وإقامة الصلاة وتصحيح الدقائق')}
+      ${row('nxOpenCity()', 'تغيير المدينة')}
+      ${row('nxOpenAdhan()', `الأذان الافتراضي — ${nxAdhanName(state.nx.adhan)}`)}
+      ${row('nxOpenPrayerAlerts()', 'تنبيهات كل صلاة (صوت / اهتزاز / صامت)')}
+      ${native ? row('nxOpenNativeAlerts()', 'الأذان والتطبيق مغلق (أذونات النظام)') : ''}
+    </div>
+    <p class="nx-source-box">${native ? 'يعمل الأذان في الخلفية عبر خدمة أصلية في تطبيق أندرويد: صوت كامل، اهتزاز، إشعار وشاشة كاملة.' : 'في المتصفح يعمل الأذان والتطبيق مفتوح فقط. لتشغيله والتطبيق مغلق استعمل تطبيق أندرويد.'}</p>`;
+  nxShowSheet('إعدادات الصلاة والقبلة', html, null);
+}
+
+/* إعدادات كل صلاة على حدة : تفعيل + صوت/اهتزاز/صامت + اختيار المقطع */
+function nxOpenPrayerAlerts(focusKey){
+  const detailKey = (focusKey && NX_PRAYERS.some(p=>p.key===focusKey)) ? focusKey : null;
+  if(detailKey){
+    const p = NX_PRAYERS.find(x=>x.key===detailKey);
+    const nx = state.nx;
+    const mode = nx.modes[p.key] || 'silent';
+    const track = nxPrayerAdhan(p.key);
+    const inherited = nx.adhans[p.key] === undefined;
+    const modesHtml = NX_MODES.map(m=>`<button type="button" class="nx-mode-btn ${mode===m.key?'active':''}" onclick="nxSetPrayerMode('${p.key}','${m.key}')">${nxModeIcon(m)}<span>${m.label}</span></button>`).join('');
+    let tracks = `<button type="button" class="nx-list-btn ${inherited?'active':''}" onclick="nxSetPrayerAdhan('${p.key}','default')"><span>الافتراضي (${nxAdhanName(nx.adhan)})</span><span class="nx-muted">${inherited?'مختار':''}</span></button>`;
+    tracks += nxAdhanRows(inherited ? -1 : track, i => `nxSetPrayerAdhan('${p.key}',${i})`);
+    const trackPicker = mode === 'audio' ? `<div class="nx-field"><label>مقطع الأذان لهذه الصلاة</label>${tracks}</div>` : '';
+    const html = `
+      <div class="nx-alert-card" style="margin-bottom:14px">
+        <div class="nx-alert-card-head">
+          <strong>${p.name}</strong>
+          <button type="button" class="nx-bell-toggle ${nx.alerts[p.key]?'on':''}" onclick="nxToggleAlert('${p.key}')" aria-label="تفعيل تنبيه ${p.name}" aria-pressed="${!!nx.alerts[p.key]}"><span class="ic ic-${nx.alerts[p.key]?'adhan':'adhan-off'}" aria-hidden="true"></span></button>
+        </div>
+        <p class="nx-muted" style="margin:4px 0 0;font-size:12.5px">${nx.alerts[p.key]?'التنبيه مفعّل':'التنبيه متوقف — لا صوت ولا اهتزاز'}</p>
+        <div class="nx-field" style="margin:12px 0 4px"><label>طريقة التنبيه</label><div class="nx-mode-row">${modesHtml}</div></div>
+      </div>
+      ${trackPicker}
+      <button type="button" class="nx-btn-ghost" style="width:100%;margin-bottom:10px" onclick="nxApplyPrayerToAll('${p.key}')">تطبيق إعدادات ${p.name} على جميع الصلوات</button>
+      <p class="nx-source-box">« صوت واهتزاز » يشغّل المقطع المختار مع اهتزاز، « اهتزاز فقط » يكتفي بالاهتزاز، و« صامت » يكتفي بإشعار مرئي بلا صوت ولا اهتزاز.</p>`;
+    nxShowSheet(`إعدادات ${p.name}`, html, nxOpenPrayerAlerts);
+    nxSheetDetailKey = p.key;
+    return;
+  }
+  const nx = state.nx;
+  const prayers = nxCalcPrayers(new Date(), nx);
+  const cards = NX_PRAYERS.map(p=>{
+    const on = !!nx.alerts[p.key];
+    const mode = nx.modes[p.key] || 'silent';
+    const track = nxPrayerAdhan(p.key);
+    const modeSummary = mode === 'audio' ? `${nxModeLabel(mode)} • ${nxAdhanName(track)}` : nxModeLabel(mode);
+    return `<div class="nx-alert-card">
+      <div class="nx-alert-card-head">
+        <strong>${p.name}</strong><span class="nx-muted">${n(prayers[p.key].str)}</span>
+        <button type="button" class="nx-bell-toggle ${on?'on':''}" onclick="nxToggleAlert('${p.key}')" aria-label="تفعيل تنبيه ${p.name}" aria-pressed="${on}"><span class="ic ic-${on?'adhan':'adhan-off'}" aria-hidden="true"></span></button>
+      </div>
+      <div class="nx-alert-line">
+        <span>${on ? modeSummary : 'التنبيه متوقف'}</span>
+        <button type="button" onclick="nxOpenPrayerAlerts('${p.key}')">تخصيص ←</button>
+      </div>
+    </div>`;
+  }).join('');
+  nxShowSheet('تنبيهات كل صلاة', cards + `<p class="nx-source-box">اختر لكل صلاة: صوت الأذان المناسب، أو اهتزاز فقط، أو صامت مع إشعار مرئي. تُحفظ اختياراتك على جهازك.</p>`, null);
+}
+function nxSetPrayerMode(key, mode){
+  if(!['audio','vibrate','silent'].includes(mode)) return;
+  state.nx.modes[key] = mode;
+  saveState();
+  nxRefresh();
+  nxOpenPrayerAlerts(key);
+  showToast(`${NX_PRAYERS.find(p=>p.key===key).name}: ${nxModeLabel(mode)}`);
+}
+function nxSetPrayerAdhan(key, val){
+  if(val === 'default'){
+    delete state.nx.adhans[key];
+    nxWarmAdhan(state.nx.adhan);
+    showToast('تم استخدام الأذان الافتراضي');
+  } else {
+    const num = Math.max(0, Math.min(NX_ADHAN_COUNT, parseInt(val,10)||0));
+    state.nx.adhans[key] = num;
+    nxWarmAdhan(num);
+    showToast(num > 0 ? `تم اختيار ${nxAdhanName(num)} ✓` : 'بدون صوت لهذه الصلاة');
+  }
+  saveState();
+  nxRefresh();
+  nxOpenPrayerAlerts(key);
+}
+function nxApplyPrayerToAll(key){
+  const mode = state.nx.modes[key] || 'silent';
+  const track = nxPrayerAdhan(key);
+  state.nx.adhan = track;
+  state.nx.adhans = {};
+  for(const p of NX_PRAYERS) state.nx.modes[p.key] = mode;
+  saveState();
+  nxUpdateAdhanLabel();
+  nxWarmAdhan(track);
+  nxRefresh();
+  nxOpenPrayerAlerts();
+  showToast('تم تطبيق الإعداد على جميع الصلوات ✓');
+}
+function nxCheckPrayerAlerts(){
+  if(!state.nx) return;
+  const nx = state.nx;
+  const now = new Date();
+  const today = todayStr();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const prayers = nxCalcPrayers(now, nx);
+  for(const p of NX_PRAYERS){
+    if(!nx.alerts[p.key]) continue;
+    const t = prayers[p.key];
+    const due = Number.isFinite(t.ts)
+      ? (now.getTime() >= t.ts && now.getTime() <= t.ts + 2 * 60000)
+      : (nowMin >= t.h * 60 + t.m + (t.day || 0) * 1440 && nowMin <= t.h * 60 + t.m + (t.day || 0) * 1440 + 2);
+    const key = today + ':' + p.key;
+    if(nx.fired[key] || !due) continue;
+    nx.fired[key] = true;
+    if(Object.keys(nx.fired).length > 40) nx.fired = { [key]: true };
+    saveState();
+    const msg = `حان وقت صلاة ${p.name} — ${nxPlaceLabel(nx).main}`;
+    // En natif Android, le service d'arrière-plan gère seul l'adhan, la vibration et l'écran complet.
+    if(nxNativePlugin()){
+      nxSyncNativeSchedule(true);
+      continue;
+    }
+    if('Notification' in window && Notification.permission === 'granted'){
+      try{ navigator.serviceWorker.ready.then(reg=>reg.showNotification('مواقيت الصلاة', { body:msg, icon:'icons/qurani-mushaf-192-v40.png', badge:'icons/qurani-mushaf-192-v40.png', dir:'rtl', lang:'ar' })).catch(()=>new Notification('مواقيت الصلاة',{body:msg})); }
+      catch(e){ try{ new Notification('مواقيت الصلاة',{body:msg}); }catch(_){} }
+    }
+    const mode = nx.modes[p.key] || 'silent';
+    nxPlayAdhan(nxPrayerAdhan(p.key), mode);
+    showToast(msg);
+  }
+}
+function nxRequestNotifications(){
+  if(!('Notification' in window) || Notification.permission === 'granted') return;
+  Notification.requestPermission().catch(()=>{});
+}

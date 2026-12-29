@@ -5,7 +5,7 @@ Met à jour les trois endroits qui portent la version, en une seule commande,
 pour ne plus jamais les désynchroniser à la main :
   - version.json            {"version":"quran-program-vNN"}
   - sw.js                   const CACHE_NAME = 'quran-program-vNN'
-  - index.html              const APP_BUILD='quran-program-vNN'
+  - js/app-core.js          const APP_BUILD='quran-program-vNN'
 
 Usage : python3 scripts/bump-version.py 100
         python3 scripts/bump-version.py v100
@@ -23,7 +23,7 @@ version = f"quran-program-v{int(arg)}"
 targets = [
     ("version.json", r'"version"\s*:\s*"quran-program-v\d+"', f'"version":"{version}"'),
     ("sw.js", r"const CACHE_NAME = 'quran-program-v\d+'", f"const CACHE_NAME = '{version}'"),
-    ("index.html", r"const APP_BUILD='quran-program-v\d+'", f"const APP_BUILD='{version}'"),
+    ("js/app-core.js", r"const APP_BUILD='quran-program-v\d+'", f"const APP_BUILD='{version}'"),
 ]
 for name, pattern, replacement in targets:
     path = root / name

@@ -9,6 +9,7 @@ Application web installable (PWA) pour le suivi du Coran (Warsh) :
 - Fonctionne hors ligne après la première visite; les pages du mushaf doivent être téléchargées dans les paramètres (cache persistant conservé lors des mises à jour)
 - Signale une seule fois chaque nouvelle version en ligne et n'installe la mise à jour qu'après un clic sur « تحديث التطبيق » (le service worker attend ce clic, jamais de versions mélangées)
 - Jeu رحلة الأجزاء : carte du désert, pages-étapes, mushaf intégré au jeu, mini-défis, points نور, coffres, 20 badges, défi quiz du jour et statistiques
+- Navigation 5 onglets (الرئيسية / المصحف / الرحلة / الصلاة / المزيد), recherche globale (sourates, récitateurs, أذكار/أدعية, mot dans le texte ورش, tolérante aux diacritiques), favoris ⭐ (sourates, récitateurs, textes — épinglés en haut de leurs sections et sur l'accueil), réglages par rubriques repliables
 - Progression protégée : copie de secours automatique, restauration si les données sont illisibles, import/reset avec aperçu et sauvegarde préalable
 
 - Journal détaillé des versions : voir [CHANGELOG.md](CHANGELOG.md)
@@ -40,7 +41,7 @@ Après le téléchargement, ouvrir le fichier APK depuis la notification de tél
 - **Nouveau package `io.github.elhex_pixel.qurani` et nouvelle signature (v49)** : l'APK n'est plus une Trusted Web Activity. Il faut **désinstaller l'ancienne application** avant d'installer cette version (données locales de l'ancienne app non transférées : réglages et progression à refaire).
 - L'APK est une coque Capacitor 9 qui charge le site publié `https://elhex-pixel.github.io/coran-warsh-app/` dans une WebView (plus besoin d'assetlinks.json). Le code Android est dans `android/` (Capacitor 9.2.1, Gradle 9.8.2, AGP 9.4.1, compileSdk 37, minSdk 26, Java 25 / JBR d'Android Studio).
 - Les 15 adhans sont embarqués dans l'APK (`assets/adhan/azanN.mp3`) au build par la tâche Gradle `syncAdhanAssets` depuis le dossier `Adhan mp3/`.
-- Code natif de l'adhan : `android/app/src/main/java/io/github/elhex_pixel/qurani/` — `AdhanSchedulerPlugin.java` (pont JS `AdhanScheduler`), `AdhanScheduler.java` (planification AlarmManager + persistance), `AdhanAlarmReceiver.java`, `AdhanService.java` (lecture MediaPlayer + vibration en service de premier plan), `AdhanAlertActivity.java` (écran plein écran type réveil), `BootReceiver.java` (replanification). Côté web, `app-new.js` construit le planning via `buildAdhanSchedule` (`interaction-logic.js`) et synchronise chaque changement de réglage.
+- Code natif de l'adhan : `android/app/src/main/java/io/github/elhex_pixel/qurani/` — `AdhanSchedulerPlugin.java` (pont JS `AdhanScheduler`), `AdhanScheduler.java` (planification AlarmManager + persistance), `AdhanAlarmReceiver.java`, `AdhanService.java` (lecture MediaPlayer + vibration en service de premier plan), `AdhanAlertActivity.java` (écran plein écran type réveil), `BootReceiver.java` (replanification). Côté web, `js/content.js` construit le planning via `buildAdhanSchedule` (`interaction-logic.js`) et synchronise chaque changement de réglage.
 
 ### Construire l'APK
 Dans le dossier `android/` :
@@ -57,7 +58,23 @@ La PWA publiée sur GitHub Pages reste utilisable sur iPhone et Android via « A
 ## Développement
 
 - Lancement local : servir le dossier par un serveur statique (ex. `python3 -m http.server`) puis ouvrir `index.html`. Le service worker exige http(s) ou localhost.
-- Tests : `npm test` (suite `tests/app-interaction.test.cjs`, Node). Certains tests exigent les dossiers de pages mushaf complets (clone non sparse).
-- Bump de version : `python3 scripts/bump-version.py <numero>` — met à jour `version.json`, `sw.js` (CACHE_NAME) et `index.html` (APP_BUILD) en une fois. Ajouter ensuite l'entrée dans `CHANGELOG.md`.
+- Tests : `npm test` (suites par domaine dans `tests/*.test.cjs` : app, prayer, readers, content, game, screens ; helpers partagés `tests/helpers.cjs`). Certains tests exigent les dossiers de pages mushaf complets (clone non sparse).
+- Bump de version : `python3 scripts/bump-version.py <numero>` — met à jour `version.json`, `sw.js` (CACHE_NAME) et `js/app-core.js` (APP_BUILD) en une fois. Ajouter ensuite l'entrée dans `CHANGELOG.md`.
+
+### Architecture du code (v101)
+Scripts classiques chargés dans cet ordre par `index.html` (pas de bundler, portée globale partagée, tout est précaché par `sw.js`) :
+- `vendor/adhan.umd.min.js`, `prayer-methods-config.js`, `interaction-logic.js` : bibliothèques et logique pure testée.
+- `js/core.js` : constantes, villes/pays, contenu Dalail, bus audio central, mini-lecteur de contenu, normalisation de `state.nx`.
+- `js/prayer.js` : horaires, القبلة, navigation, en-tête/hero, écran الصلاة, GPS, mosquées, panneaux, profil.
+- `js/content.js` : الأذكار/الأدعية/الرقية/السبحة/المكتبة, menu, الأذان et pont natif.
+- `js/game.js` : رحلة الأجزاء (jeu, badges, quiz du jour), statistiques, gestionnaire hors-ligne.
+- `js/home.js` : carte تقدم الحفظ de l'accueil et initialisation `nxInit`.
+- `js/reciters.js` : listes de récitateurs par mushaf et mini-lecteur تلاوات الشيوخ.
+- `js/readers.js` : lecteur de texte UNIQUE `nxMakeTextReader(cfg)` instancié pour ورش (profils الأصبهاني/الشاطبية/التجويد) et حفص ; anciens noms `nxWarsh*`/`nxHafs*` en alias fins. Une correction audio/texte se fait à un seul endroit.
+- `js/reader-image.js` : lecteur des مصاحف en images (surlignage des آيات, تلاوة suivie), déjà paramétré par mushaf.
+- `js/screens.js` : recherche globale et favoris.
+- `js/app-core.js` : script historique (وردي, suivi, mushaf images, quiz, réglages, `init()`), chargé en dernier.
+
+Ajouter une fonctionnalité : choisir le module du domaine (ou en créer un chargé avant `js/app-core.js` + l'ajouter aux `ASSETS` de `sw.js` et à `APP_MODULES` de `tests/helpers.cjs`), garder les données sous `state.nx` avec normalisation dans `js/core.js`, ajouter un test dans la suite du domaine, bumper la version.
 - Déploiement : push sur `master` (GitHub Pages sert le site) ; la branche `elhex-pixel-modernisation-app-islamique` reçoit les mêmes changements.
 - Mise à jour côté utilisateur : la nouvelle version attend le clic sur « تحديث التطبيق » avant de s'activer, puis l'app se recharge proprement.

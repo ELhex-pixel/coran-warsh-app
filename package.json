@@ -10,7 +10,7 @@
   "name": "coran-warsh-app",
   "private": true,
   "scripts": {
-    "test": "node --test tests/app-interaction.test.cjs",
+    "test": "node --test tests/*.test.cjs",
     "bump": "python3 scripts/bump-version.py"
   }
 }

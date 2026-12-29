@@ -2421,3 +2421,45 @@ body.nx.dark .nx-stats-heat i{background:#3E3E46}
   .nx-game-day-card,.nx-game-quiz-card,.nx-game-traveler.is-quiz,.nx-game-quiz-feedback,.nx-stats-card{animation:none}
   .nx-game-day-card:active,.nx-game-quiz-choice:active{transform:none}
 }
+
+/* ---------- v101 : organisation des écrans (recherche, favoris, cartes, réglages) ---------- */
+body.nx .tab{min-width:0}
+body.nx .tab-label{white-space:nowrap}
+.nx-home-search{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0 0 14px;padding:12px 16px;border:0;border-radius:999px;background:var(--ncard);color:var(--nmuted);font:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(10,18,34,.08);text-align:start}
+.nx-home-search .ic{width:22px;height:22px;flex:none;color:var(--ngold)}
+.nx-home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.nx-home-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:104px;padding:16px;border:0;border-radius:22px;background:var(--ncard);color:inherit;font:inherit;text-align:start;cursor:pointer;box-shadow:0 6px 18px rgba(10,18,34,.08)}
+.nx-home-card:active{transform:scale(.98)}
+.nx-home-card-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--ngold-soft);color:var(--ngold);margin-bottom:4px}
+.nx-home-card-title{font-size:17px;font-weight:800}
+.nx-home-card-sub{font-size:12.5px;color:var(--nmuted);line-height:1.5}
+.nx-home-favs{margin:14px 0;padding:14px 16px;border-radius:22px;background:var(--ncard);box-shadow:0 6px 18px rgba(10,18,34,.08)}
+.nx-fav-head h2{margin:0 0 8px;font-size:17px}
+.nx-fav-row{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid rgba(127,127,127,.14)}
+.nx-fav-row:last-child{border-bottom:0}
+.nx-fav-main{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:48px;padding:8px 4px;border:0;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.nx-fav-ic{font-size:20px;flex:none}
+.nx-fav-copy{display:flex;flex-direction:column;min-width:0}
+.nx-fav-title{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-fav-sub{font-size:12.5px;color:var(--nmuted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-fav-star{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--nmuted);cursor:pointer}
+.nx-fav-star svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.nx-fav-star.is-on{color:#D48F2A}
+.nx-fav-star.is-on svg{fill:#F4BA55;stroke:#D48F2A}
+.nx-reader-fav svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.nx-reader-fav.is-on{color:#D48F2A}
+.nx-reader-fav.is-on svg{fill:#F4BA55;stroke:#D48F2A}
+.nx-global-search{margin-bottom:14px}
+.nx-search-group{margin:18px 0 6px;font-size:16px}
+.nx-search-hint{color:var(--nmuted);line-height:1.7;padding:8px 2px}
+.nx-search-flash{outline:2px solid #F4BA55;outline-offset:2px}
+.nx-set-group{margin:0 0 12px;border-radius:22px;background:var(--ncard);box-shadow:0 6px 18px rgba(10,18,34,.06);overflow:hidden}
+.nx-set-group>summary{min-height:56px;display:flex;align-items:center;padding:14px 18px;font-size:16px;font-weight:800;cursor:pointer;list-style:none}
+.nx-set-group>summary::-webkit-details-marker{display:none}
+.nx-set-group>summary::after{content:'›';margin-inline-start:auto;font-size:22px;color:var(--nmuted);transition:transform .2s}
+.nx-set-group[open]>summary::after{transform:rotate(-90deg)}
+.nx-set-group .card{box-shadow:none;margin:0 6px 6px}
+@media (prefers-reduced-motion: reduce){
+  .nx-home-card:active{transform:none}
+  .nx-set-group>summary::after{transition:none}
+}

@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quran-program-v100';
+﻿const CACHE_NAME = 'quran-program-v101';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2'; // v89 : purge le cache v1, qui pouvait contenir des plages partielles
@@ -99,7 +99,16 @@ const ASSETS = [
   './index.html',
   './style-new.css',
   './interaction-logic.js',
-  './app-new.js',
+  './js/core.js',
+  './js/prayer.js',
+  './js/content.js',
+  './js/game.js',
+  './js/home.js',
+  './js/reciters.js',
+  './js/readers.js',
+  './js/reader-image.js',
+  './js/screens.js',
+  './js/app-core.js',
   './prayer-methods-config.js',
   './vendor/adhan.umd.min.js',
   './vendor/country-coder.iife.min.js',
