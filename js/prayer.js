@@ -191,12 +191,12 @@ function nxSetActiveTab(tabKey){
   });
 }
 function nxTabForSection(id){
-  // v101 : الرئيسية / المصحف / الرحلة / الصلاة / المزيد
+  // v103 : الرئيسية / وردي / الرحلة / المحتوى / القائمة
   if(id === 'homeNew') return 'home';
-  if(id === 'mushaf' || id === 'warshHome' || id === 'hafsHome') return 'mushaf';
+  if(id === 'home') return 'ward';
   if(id === 'journey') return 'journey';
-  if(id === 'prayers') return 'prayers';
-  return 'menu'; // وردي، المحتوى، الاختبار، الإعدادات، البحث…
+  if(id === 'content') return 'content';
+  return 'menu'; // المصحف، الصلاة، الاختبار، الإعدادات، البحث…
 }
 
 /* Libellé du lieu : ville si disponible, pays et méthode utilisée */

@@ -83,7 +83,7 @@ test('home shows five shortcuts, the daily wird card, the progress bento (v59) a
   const cardPos = home.indexOf('id="wardWarsh"');
   const progPos = home.indexOf('id="homeProgCard"');
   const livePos = home.indexOf('id="homeLiveBand"');
-  assert.ok(wirdPos > 0 && cardPos > wirdPos && progPos > cardPos && livePos > progPos, 'home order wird -> carte المصحف -> progress -> live: ' + [wirdPos, cardPos, progPos, livePos].join(','));
+  assert.ok(wirdPos > 0 && cardPos > wirdPos && progPos > livePos && livePos > cardPos, 'home order wird -> carte المصحف -> live -> progress (v103 tout en bas): ' + [wirdPos, cardPos, progPos, livePos].join(','));
   assert.match(home, /<div class="nx-prog-card" id="homeProgCard" role="button" tabindex="0" onclick="showTab\('home'\)"/);
   assert.match(home, /<h2 class="nx-prog-title">تقدم الحفظ<\/h2>/);
   assert.match(home, /<span id="homeProgStreak">0 يوم مواظبة<\/span>/);
@@ -207,7 +207,7 @@ test('the اختبار card opens the quiz screen while keeping the وردي tab
   assert.match(html, /<button type="button" class="nx-ward-quiz" id="wardQuiz" onclick="nxOpenQuiz\(\)">/);
   assert.match(html, /<span class="nx-ward-quiz-title">الاختبار<\/span>/);
   assert.match(html, /<span class="nx-ward-quiz-sub">اختبر حفظك ومراجعتك: ورد اليوم، جزء كامل، أو ثقافة قرآنية وحديثية<\/span>/);
-  assert.match(app, /function nxOpenQuiz\(\)\{\s*showTab\('quiz'\);\s*nxSetActiveTab\('menu'\);\s*\}/); // v101 : الاختبار sous المزيد
+  assert.match(app, /function nxOpenQuiz\(\)\{\s*showTab\('quiz'\);\s*nxSetActiveTab\('menu'\);\s*\}/); // v103 : الاختبار sous القائمة
   assert.match(css, /\.nx-ward-quiz\{/);
   assert.match(css, /\.nx-ward-quiz-icon\{/);
 });
@@ -220,7 +220,7 @@ test('v100 : sauvegarde/restauration état, bus audio, badges persistants, quiz 
 
   // version unique et cohérente (bump par script)
   const published = JSON.parse(fs.readFileSync(require.resolve('../version.json'), 'utf8')).version;
-  assert.equal(published, 'quran-program-v102');
+  assert.equal(published, 'quran-program-v103');
   assert.ok(sw.includes(`const CACHE_NAME = '${published}'`));
   assert.ok(html.includes(`const APP_BUILD='${published}';`));
   assert.ok(!html.includes("CACHE_NAME='quran-program-v14'"), 'CACHE_NAME mort supprimé');
@@ -347,7 +347,7 @@ test('v100 : sauvegarde/restauration état, bus audio, badges persistants, quiz 
   assert.equal(ctx.__offlineCat('quran-content-audio-v2'), 'audio');
   assert.equal(ctx.__offlineCat('quran-mushaf-pages'), 'pages');
   assert.equal(ctx.__offlineCat('quran-warsh-v1'), 'texts');
-  assert.equal(ctx.__offlineCat('quran-program-v102'), 'app');
+  assert.equal(ctx.__offlineCat('quran-program-v103'), 'app');
   assert.ok(html.includes('id="nxOfflineManager"'));
   assert.match(app, /function nxRenderOfflineManager\(\)/);
   assert.match(app, /async function nxOfflineDelete\(key\)/);

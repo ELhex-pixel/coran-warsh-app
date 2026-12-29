@@ -802,21 +802,21 @@
       <span class="tab-icon"><span class="ic ic-mosque" aria-hidden="true"></span></span>
       <span class="tab-label">الرئيسية</span>
     </button>
-    <button class="tab" data-tab="mushaf">
-      <span class="tab-icon"><span class="ic ic-rehal" aria-hidden="true"></span></span>
-      <span class="tab-label">المصحف</span>
+    <button class="tab" data-tab="ward">
+      <span class="tab-icon"><span class="ic ic-wird" aria-hidden="true"></span></span>
+      <span class="tab-label">وردي</span>
     </button>
     <button class="tab" data-tab="journey">
       <span class="tab-icon"><span class="ic ic-khatm" aria-hidden="true"></span></span>
       <span class="tab-label">الرحلة</span>
     </button>
-    <button class="tab" data-tab="prayers">
-      <span class="tab-icon"><span class="ic ic-prayer-mat" aria-hidden="true"></span></span>
-      <span class="tab-label">الصلاة</span>
+    <button class="tab" data-tab="content">
+      <span class="tab-icon"><span class="ic ic-quran-open" aria-hidden="true"></span></span>
+      <span class="tab-label">المحتوى</span>
     </button>
     <button class="tab" data-tab="menu">
       <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span>
-      <span class="tab-label">المزيد</span>
+      <span class="tab-label">القائمة</span>
     </button>
   </nav>
 
@@ -915,6 +915,73 @@
         <span class="nx-ward-quiz-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
       </button>
 
+
+
+      <!-- v96/v97 : carte d'entrée رحلة الأجزاء (jeu du désert, Voyage des 30 juz) -->
+      <button type="button" class="nx-ward-quiz nx-journey-entry" id="homeJourneyEntry" onclick="nxOpenJourney()" aria-label="رحلة الأجزاء — افتح خريطة الأجزاء الثلاثين">
+        <span class="nx-ward-quiz-icon" aria-hidden="true"><span class="ic ic-khatm ic-lg"></span></span>
+        <span class="nx-ward-quiz-copy">
+          <span class="nx-ward-quiz-title">رحلة الأجزاء</span>
+          <span class="nx-ward-quiz-sub" id="homeJourneySub">🏜️ لعبة الحفظ — صفحات ونجوم وصناديق نور</span>
+          <span class="nx-journey-entry-chips">
+            <span class="nx-journey-entry-chip" id="homeJourneyNoor">✨ 0 نور</span>
+            <span class="nx-journey-entry-chip" id="homeJourneyStreak">🔥 0 يوم</span>
+            <span class="nx-journey-entry-chip" id="homeJourneyQuest">🎯 أكمل صفحة اليوم +15</span>
+          </span>
+        </span>
+        <span class="nx-ward-quiz-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+
+      <!-- v101 : favoris épinglés (sourates, récitateurs, textes) -->
+      <div class="nx-home-favs hidden" id="homeFavs"></div>
+
+      <!-- v101 : grandes cartes d'accès aux sections -->
+      <div class="nx-home-grid" role="navigation" aria-label="أقسام التطبيق">
+        <button type="button" class="nx-home-card" onclick="nxGo('mushaf')"></span>
+          <span class="nx-home-card-title">المصحف</span>
+          <span class="nx-home-card-sub">صفحات المصحف وتلاوات الشيوخ</span>
+        </button>
+        <button type="button" class="nx-home-card" onclick="nxOpenJourney()"></span>
+          <span class="nx-home-card-title">رحلة الأجزاء</span>
+          <span class="nx-home-card-sub">لعبة الحفظ عبر الصحراء</span>
+        </button>
+        <button type="button" class="nx-home-card" onclick="nxGo('prayers')"></span>
+          <span class="nx-home-card-title">الصلاة</span>
+          <span class="nx-home-card-sub">المواقيت والقبلة</span>
+        </button>
+        <button type="button" class="nx-home-card" onclick="nxGo('content',{view:'adhkar'})"></span>
+          <span class="nx-home-card-title">الأذكار</span>
+          <span class="nx-home-card-sub">الصباح والمساء والأدعية</span>
+        </button>
+        <button type="button" class="nx-home-card" onclick="showTab('home')"></span>
+          <span class="nx-home-card-title">وردي</span>
+          <span class="nx-home-card-sub">خطة الحفظ والمراجعة اليومية</span>
+        </button>
+        <button type="button" class="nx-home-card" onclick="nxOpenQuiz()"></span>
+          <span class="nx-home-card-title">الاختبار</span>
+          <span class="nx-home-card-sub">أسئلة من القرآن والحديث</span>
+        </button>
+      </div>
+
+      <!-- v59 : bandeau البث المباشر (مكة المكرمة / المدينة المنورة) -->
+      <div class="nx-liveband" id="homeLiveBand">
+        <div class="nx-liveband-head">
+          <span class="nx-liveband-live" aria-hidden="true"><i></i>LIVE</span>
+          <h2 class="nx-liveband-title">البث المباشر</h2>
+        </div>
+        <p class="nx-liveband-sub" data-live-status="home">بث مباشر عبر يوتيوب (رابط خارجي)</p>
+        <div class="nx-liveband-seg">
+          <a class="nx-liveband-btn" href="https://www.youtube.com/watch?v=IsJTAdC3-Jw" target="_blank" rel="noopener noreferrer" aria-label="مكة المكرمة — البث المباشر على يوتيوب (قناة القرآن الكريم)">
+            <span class="nx-liveband-ic" aria-hidden="true"><span class="ic ic-kaaba"></span></span>
+            <span class="nx-liveband-copy"><strong>مكة المكرمة</strong><small>المسجد الحرام</small></span>
+          </a>
+          <a class="nx-liveband-btn" href="https://www.youtube.com/watch?v=N49rpEA5DiQ" target="_blank" rel="noopener noreferrer" aria-label="المدينة المنورة — البث المباشر على يوتيوب (قناة السنة النبوية)">
+            <span class="nx-liveband-ic" aria-hidden="true"><span class="ic ic-mosque"></span></span>
+            <span class="nx-liveband-copy"><strong>المدينة المنورة</strong><small>المسجد النبوي</small></span>
+          </a>
+        </div>
+      </div>
+
       <!-- v59 : carte تقدم الحفظ (anneau doré + 4 barres + pastilles du jour) -->
       <div class="nx-prog-card" id="homeProgCard" role="button" tabindex="0" onclick="showTab('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showTab('home');}" aria-label="تقدم الحفظ — افتح وردي">
         <div class="nx-prog-head">
@@ -954,78 +1021,6 @@
           <span class="nx-prog-chip">حفظ <b id="homeProgTodayH">0</b></span>
           <span class="nx-prog-chip">مراجعة قريبة <b id="homeProgTodayN">0</b></span>
           <span class="nx-prog-chip">مراجعة بعيدة <b id="homeProgTodayF">0</b></span>
-        </div>
-      </div>
-
-
-      <!-- v96/v97 : carte d'entrée رحلة الأجزاء (jeu du désert, Voyage des 30 juz) -->
-      <button type="button" class="nx-ward-quiz nx-journey-entry" id="homeJourneyEntry" onclick="nxOpenJourney()" aria-label="رحلة الأجزاء — افتح خريطة الأجزاء الثلاثين">
-        <span class="nx-ward-quiz-icon" aria-hidden="true"><span class="ic ic-khatm ic-lg"></span></span>
-        <span class="nx-ward-quiz-copy">
-          <span class="nx-ward-quiz-title">رحلة الأجزاء</span>
-          <span class="nx-ward-quiz-sub" id="homeJourneySub">🏜️ لعبة الحفظ — صفحات ونجوم وصناديق نور</span>
-          <span class="nx-journey-entry-chips">
-            <span class="nx-journey-entry-chip" id="homeJourneyNoor">✨ 0 نور</span>
-            <span class="nx-journey-entry-chip" id="homeJourneyStreak">🔥 0 يوم</span>
-            <span class="nx-journey-entry-chip" id="homeJourneyQuest">🎯 أكمل صفحة اليوم +15</span>
-          </span>
-        </span>
-        <span class="nx-ward-quiz-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
-      </button>
-
-      <!-- v101 : favoris épinglés (sourates, récitateurs, textes) -->
-      <div class="nx-home-favs hidden" id="homeFavs"></div>
-
-      <!-- v101 : grandes cartes d'accès aux sections -->
-      <div class="nx-home-grid" role="navigation" aria-label="أقسام التطبيق">
-        <button type="button" class="nx-home-card" onclick="nxGo('mushaf')">
-          <span class="nx-home-card-ic"><span class="ic ic-rehal ic-lg" aria-hidden="true"></span></span>
-          <span class="nx-home-card-title">المصحف</span>
-          <span class="nx-home-card-sub">صفحات المصحف وتلاوات الشيوخ</span>
-        </button>
-        <button type="button" class="nx-home-card" onclick="nxOpenJourney()">
-          <span class="nx-home-card-ic"><span class="ic ic-khatm ic-lg" aria-hidden="true"></span></span>
-          <span class="nx-home-card-title">رحلة الأجزاء</span>
-          <span class="nx-home-card-sub">لعبة الحفظ عبر الصحراء</span>
-        </button>
-        <button type="button" class="nx-home-card" onclick="nxGo('prayers')">
-          <span class="nx-home-card-ic"><span class="ic ic-prayer-mat ic-lg" aria-hidden="true"></span></span>
-          <span class="nx-home-card-title">الصلاة</span>
-          <span class="nx-home-card-sub">المواقيت والقبلة</span>
-        </button>
-        <button type="button" class="nx-home-card" onclick="nxGo('content',{view:'adhkar'})">
-          <span class="nx-home-card-ic"><span class="ic ic-dua-palms ic-lg" aria-hidden="true"></span></span>
-          <span class="nx-home-card-title">الأذكار</span>
-          <span class="nx-home-card-sub">الصباح والمساء والأدعية</span>
-        </button>
-        <button type="button" class="nx-home-card" onclick="showTab('home')">
-          <span class="nx-home-card-ic"><span class="ic ic-wird ic-lg" aria-hidden="true"></span></span>
-          <span class="nx-home-card-title">وردي</span>
-          <span class="nx-home-card-sub">خطة الحفظ والمراجعة اليومية</span>
-        </button>
-        <button type="button" class="nx-home-card" onclick="nxOpenQuiz()">
-          <span class="nx-home-card-ic"><span class="ic ic-hifz ic-lg" aria-hidden="true"></span></span>
-          <span class="nx-home-card-title">الاختبار</span>
-          <span class="nx-home-card-sub">أسئلة من القرآن والحديث</span>
-        </button>
-      </div>
-
-      <!-- v59 : bandeau البث المباشر (مكة المكرمة / المدينة المنورة) -->
-      <div class="nx-liveband" id="homeLiveBand">
-        <div class="nx-liveband-head">
-          <span class="nx-liveband-live" aria-hidden="true"><i></i>LIVE</span>
-          <h2 class="nx-liveband-title">البث المباشر</h2>
-        </div>
-        <p class="nx-liveband-sub" data-live-status="home">بث مباشر عبر يوتيوب (رابط خارجي)</p>
-        <div class="nx-liveband-seg">
-          <a class="nx-liveband-btn" href="https://www.youtube.com/watch?v=IsJTAdC3-Jw" target="_blank" rel="noopener noreferrer" aria-label="مكة المكرمة — البث المباشر على يوتيوب (قناة القرآن الكريم)">
-            <span class="nx-liveband-ic" aria-hidden="true"><span class="ic ic-kaaba"></span></span>
-            <span class="nx-liveband-copy"><strong>مكة المكرمة</strong><small>المسجد الحرام</small></span>
-          </a>
-          <a class="nx-liveband-btn" href="https://www.youtube.com/watch?v=N49rpEA5DiQ" target="_blank" rel="noopener noreferrer" aria-label="المدينة المنورة — البث المباشر على يوتيوب (قناة السنة النبوية)">
-            <span class="nx-liveband-ic" aria-hidden="true"><span class="ic ic-mosque"></span></span>
-            <span class="nx-liveband-copy"><strong>المدينة المنورة</strong><small>المسجد النبوي</small></span>
-          </a>
         </div>
       </div>
     </section>
@@ -1109,7 +1104,7 @@
 
     <!-- ========== ÉCRAN القائمة ========== -->
     <section class="section" id="menu">
-      <div class="nx-content-head"><span class="nx-content-head-icon"><span class="ic ic-islamic-library" aria-hidden="true"></span></span><h2>المزيد</h2></div>
+      <div class="nx-content-head"><span class="nx-content-head-icon"><span class="ic ic-islamic-library" aria-hidden="true"></span></span><h2>القائمة</h2></div>
       <div class="nx-chips" id="nxMenuChips">
         <button type="button" class="nx-chip active" data-filter="all" onclick="nxMenuFilter('all')">الكل</button>
         <button type="button" class="nx-chip" data-filter="quran" onclick="nxMenuFilter('quran')">القرآن</button>

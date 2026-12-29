@@ -58,13 +58,13 @@ test('v101: lecteur texte unique factorisé, alias Warsh/Hafs conservés', () =>
   assert.equal(vm.runInContext('nxHafsTimingAyah([{a:1,s:0,e:5},{a:2,s:5,e:9}],6)', context), 2);
 });
 
-test('v101: barre de navigation 5 onglets الرئيسية/المصحف/الرحلة/الصلاة/المزيد', () => {
+test('v103: barre de navigation 5 onglets الرئيسية/وردي/الرحلة/المحتوى/القائمة', () => {
   const html = readPageSource();
   const app = readAppSource();
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
   const tabs = [...html.matchAll(/<button class="tab[^"]*" data-tab="([a-z]+)"/g)].map(m=>m[1]);
-  assert.deepEqual(tabs, ['home','mushaf','journey','prayers','menu']);
-  for(const label of ['الرئيسية','المصحف','الرحلة','الصلاة','المزيد']){
+  assert.deepEqual(tabs, ['home','ward','journey','content','menu']);
+  for(const label of ['الرئيسية','وردي','الرحلة','المحتوى','القائمة']){
     assert.ok(html.includes('<span class="tab-label">' + label + '</span>'), label);
   }
   assert.match(css, /body\.nx \.tab\{[^}]*min-height:64px/); // ≥ 44px
@@ -73,8 +73,8 @@ test('v101: barre de navigation 5 onglets الرئيسية/المصحف/الرح
   assert.match(css, /\.nx-qp\{[^}]*bottom:calc\(100px \+ env\(safe-area-inset-bottom\)\)/); // mini-lecteur au-dessus
   const { context } = loadScreensContext();
   assert.equal(vm.runInContext("[nxTabForSection('homeNew'),nxTabForSection('mushaf'),nxTabForSection('warshHome'),nxTabForSection('journey'),nxTabForSection('prayers'),nxTabForSection('home'),nxTabForSection('content'),nxTabForSection('quiz'),nxTabForSection('settings'),nxTabForSection('search')].join('/')", context),
-    'home/mushaf/mushaf/journey/prayers/menu/menu/menu/menu/menu');
-  assert.ok(app.includes("if(id === 'prayers') return 'prayers';"));
+    'home/menu/menu/journey/menu/ward/content/menu/menu/menu');
+  assert.ok(app.includes("if(id === 'home') return 'ward';"));
 });
 
 test('v101: accueil avec recherche, favoris et grandes cartes, aucune section perdue', () => {
@@ -85,8 +85,10 @@ test('v101: accueil avec recherche, favoris et grandes cartes, aucune section pe
     'id="homeProgCard"', 'id="homeJourneyEntry"', 'id="homeLiveBand"']){
     assert.ok(html.includes(marker), marker);
   }
-  // المزيد regroupe les sections restantes
-  for(const marker of ['<h2>المزيد</h2>', '<h3>وردي</h3>', '<h3>رحلة الأجزاء</h3>', '<h3>الاختبار</h3>', '<h3>البحث</h3>', '<h3>المحتوى</h3>', '<h3>الأذكار</h3>', '<h3>السبحة</h3>', '<h3>البث المباشر</h3>']){
+  assert.ok(!html.includes('nx-home-card-ic'), 'v103 : pas d\'icônes sur les grandes cartes');
+  assert.ok(html.indexOf('id="homeProgCard"') > html.indexOf('id="homeLiveBand"'), 'تقدم الحفظ tout en bas de l\'accueil');
+  // القائمة regroupe les sections restantes (الصلاة et المصحف inclus)
+  for(const marker of ['<h2>القائمة</h2>', '<h3>وردي</h3>', '<h3>رحلة الأجزاء</h3>', '<h3>الاختبار</h3>', '<h3>البحث</h3>', '<h3>المحتوى</h3>', '<h3>الأذكار</h3>', '<h3>السبحة</h3>', '<h3>البث المباشر</h3>']){
     assert.ok(html.includes(marker), marker);
   }
 });

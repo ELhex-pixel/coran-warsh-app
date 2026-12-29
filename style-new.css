@@ -2428,9 +2428,8 @@ body.nx .tab-label{white-space:nowrap}
 .nx-home-search{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0 0 14px;padding:12px 16px;border:0;border-radius:999px;background:var(--ncard);color:var(--nmuted);font:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(10,18,34,.08);text-align:start}
 .nx-home-search .ic{width:22px;height:22px;flex:none;color:var(--ngold)}
 .nx-home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
-.nx-home-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:104px;padding:16px;border:0;border-radius:22px;background:var(--ncard);color:inherit;font:inherit;text-align:start;cursor:pointer;box-shadow:0 6px 18px rgba(10,18,34,.08)}
+.nx-home-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-height:84px;padding:18px 16px;border:0;border-radius:22px;background:var(--ncard);color:inherit;font:inherit;text-align:start;cursor:pointer;box-shadow:0 6px 18px rgba(10,18,34,.08)}
 .nx-home-card:active{transform:scale(.98)}
-.nx-home-card-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--ngold-soft);color:var(--ngold);margin-bottom:4px}
 .nx-home-card-title{font-size:17px;font-weight:800}
 .nx-home-card-sub{font-size:12.5px;color:var(--nmuted);line-height:1.5}
 .nx-home-favs{margin:14px 0;padding:14px 16px;border-radius:22px;background:var(--ncard);box-shadow:0 6px 18px rgba(10,18,34,.08)}

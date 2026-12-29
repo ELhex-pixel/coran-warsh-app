@@ -2,6 +2,11 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v103 — navigation demandée par YASS + تقدم الحفظ en bas
+- Barre du bas : الرئيسية / وردي / الرحلة / المحتوى / القائمة (وردي et المحتوى de retour en accès direct comme avant la v101, الرحلة conservée, القائمة au lieu de المزيد ; المصحف et الصلاة hors barre mais accessibles depuis l'accueil et القائمة, aucune section inaccessible). État actif correct pour وردي/المحتوى, icônes d'origine.
+- Carte تقدم الحفظ déplacée tout en bas de l'accueil, contenu et clic vers وردي inchangés.
+- Android : versionCode/versionName 103 (alignés sur la v103 web) pour la mise à jour signée par-dessus l'APK actuel.
+
 ## v102 — remarques de YASS (lecteur Android, notifications, quiz)
 - Lecteur visible « en haut » : Media Session centralisée pour tous les lecteurs (contenu adhkar/ruqya/douas, récitateurs, mushafs ورش/حفص/images, jeu, adhan) — métadonnées réelles (sourate/contenu, récitateur, album قرآني, icône), contrôles play/pause/stop/seek ±10 s/seekto/précédent/suivant, état et position. Sur Android natif, nouveau plugin Capacitor `QuranMedia` + service `MediaPlaybackService` (premier plan mediaPlayback, MediaSession système) : vraie notification média avec contrôles en notification et écran verrouillé, actions renvoyées au JavaScript.
 - Jeu : « إخفاء النص » devient « إخفاء الصفحة » (et « إظهار الصفحة »).
