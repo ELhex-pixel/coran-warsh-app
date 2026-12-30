@@ -779,6 +779,8 @@ function nxLiveCardsHtml(){
   </div>`).join('');
 }
 function nxRenderLiveStatus(){
+  const homeChannels = document.getElementById('homeChannels');
+  if(homeChannels && !homeChannels.innerHTML && typeof nxOwnChannelsHtml === 'function') homeChannels.innerHTML = nxOwnChannelsHtml();
   const offline = navigator.onLine === false;
   document.querySelectorAll('[data-live-status]').forEach(el=>{
     el.textContent = offline ? 'أنت دون إنترنت — لا يوجد بث مباشر' : NX_NO_LIVE_MSG;
@@ -793,20 +795,30 @@ function nxRenderLiveStatus(){
   });
 }
 
-/* قناتنا — روابط قناتي صاحب التطبيق (دون معاملات التتبع) */
+/* قنواتنا — منصات صاحب التطبيق: يوتيوب، تيك توك، إنستغرام */
 const NX_OWN_CHANNELS = {
+  youtube:'https://www.youtube.com/@quran.abdelhafid',
   tiktok:'https://www.tiktok.com/@quran.abdelhafid',
-  youtube:'https://www.youtube.com/channel/UCDqijfXNTBlQmB-wLOoExAg'
+  instagram:'https://www.instagram.com/quran.abdelhafid/'
+};
+const NX_CHANNEL_ICONS = {
+  youtube:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 12s0-3.85-.46-5.58a2.9 2.9 0 0 0-2.05-2.05C18.6 4 12 4 12 4s-6.6 0-8.49.37A2.9 2.9 0 0 0 1.46 6.42C1 8.15 1 12 1 12s0 3.85.46 5.58a2.9 2.9 0 0 0 2.05 2.05C5.4 20 12 20 12 20s6.6 0 8.49-.37a2.9 2.9 0 0 0 2.05-2.05C23 15.85 23 12 23 12ZM9.75 15.5v-7L15.5 12l-5.75 3.5Z"/></svg>',
+  tiktok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.3-.05.58-.05.85 0V9.4a6.33 6.33 0 0 0-1-.05A6.34 6.34 0 1 0 15.82 15.67V8.75a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.18Z"/></svg>',
+  instagram:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.16c3.2 0 3.58.01 4.85.07 3.25.15 4.73 1.69 4.88 4.88.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.18-1.63 4.73-4.88 4.88-1.27.06-1.64.07-4.85.07s-3.58-.01-4.85-.07c-3.26-.15-4.73-1.7-4.88-4.88C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85C2.42 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16ZM12 0C8.74 0 8.33.01 7.05.07 2.7.27.27 2.69.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.2 4.36 2.62 6.78 6.98 6.98C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95C23.73 2.7 21.31.27 16.95.07 15.67.01 15.26 0 12 0Zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84Zm0 10.15A4 4 0 1 1 16 12a4 4 0 0 1-4 3.99Zm7.85-10.4a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0Z"/></svg>'
 };
 function nxOwnChannelsHtml(){
   const channels = [
-    { key:'tiktok', label:'تيك توك' },
-    { key:'youtube', label:'يوتيوب' }
+    { key:'youtube', label:'يوتيوب', sub:'فيديوهات وشورتس' },
+    { key:'tiktok', label:'تيك توك', sub:'شورتس قرآنية' },
+    { key:'instagram', label:'إنستغرام', sub:'ريلز قرآنية' }
   ].filter(c => /^https:\/\//.test(NX_OWN_CHANNELS[c.key] || ''));
   if(!channels.length) return '';
-  return `<div class="nx-live-card" style="margin-top:12px">
-    <div class="nx-live-card-top"><span class="nx-live-icon" aria-hidden="true">${NX_LIVE_ICON}</span><span><strong>قناتنا</strong><small>تابعنا على منصاتنا</small></span></div>
-    <div class="nx-live-actions">${channels.map(c=>`<a class="nx-live-link primary" href="${NX_OWN_CHANNELS[c.key]}" target="_blank" rel="noopener noreferrer">${c.label}</a>`).join('')}</div>
+  return `<div class="nx-channels-card">
+    <div class="nx-channels-head">
+      <span class="nx-channels-logo" aria-hidden="true"><span class="ic ic-quran-ornate"></span></span>
+      <span><strong>قنواتنا</strong><small dir="ltr">Quran // عبد الحفيظ · @quran.abdelhafid</small></span>
+    </div>
+    <div class="nx-channels-row">${channels.map(c=>`<a class="nx-channel-btn ${c.key}" href="${NX_OWN_CHANNELS[c.key]}" target="_blank" rel="noopener noreferrer" aria-label="${c.label} — Quran // عبد الحفيظ">${NX_CHANNEL_ICONS[c.key]}<span><strong>${c.label}</strong><small>${c.sub}</small></span></a>`).join('')}</div>
   </div>`;
 }
 

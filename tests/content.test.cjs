@@ -219,20 +219,23 @@ test('evening adhkar categories, revelation causes, Quran benefits and unknown/w
   assert.deepEqual({ ...fallback.nx.adhkarCounts }, {});
 });
 
-test('own TikTok and YouTube channels are linked without tracking parameters', () => {
+test('own YouTube, TikTok and Instagram channels are linked without tracking parameters (v104)', () => {
   const app = readAppSource();
   const sandbox = {};
   vm.createContext(sandbox);
   vm.runInContext(app.match(/const NX_LIVE_ICON = [^\n]+;/)[0] +
     app.match(/const NX_OWN_CHANNELS = \{[\s\S]*?\};/)[0] +
+    app.match(/const NX_CHANNEL_ICONS = \{[\s\S]*?\n\};/)[0] +
     app.match(/function nxOwnChannelsHtml\(\)\{[\s\S]*?\n\}/)[0] +
     '\nthis.NX_OWN_CHANNELS = NX_OWN_CHANNELS; this.nxOwnChannelsHtml = nxOwnChannelsHtml;', sandbox);
   assert.equal(sandbox.NX_OWN_CHANNELS.tiktok, 'https://www.tiktok.com/@quran.abdelhafid');
-  assert.equal(sandbox.NX_OWN_CHANNELS.youtube, 'https://www.youtube.com/channel/UCDqijfXNTBlQmB-wLOoExAg');
+  assert.equal(sandbox.NX_OWN_CHANNELS.youtube, 'https://www.youtube.com/@quran.abdelhafid');
+  assert.equal(sandbox.NX_OWN_CHANNELS.instagram, 'https://www.instagram.com/quran.abdelhafid/');
   const html = sandbox.nxOwnChannelsHtml();
-  assert.match(html, /قناتنا/);
+  assert.match(html, /قنواتنا/);
   assert.match(html, /href="https:\/\/www\.tiktok\.com\/@quran\.abdelhafid"/);
-  assert.match(html, /href="https:\/\/www\.youtube\.com\/channel\/UCDqijfXNTBlQmB-wLOoExAg"/);
+  assert.match(html, /href="https:\/\/www\.youtube\.com\/@quran\.abdelhafid"/);
+  assert.match(html, /href="https:\/\/www\.instagram\.com\/quran\.abdelhafid\/"/);
   assert.doesNotMatch(html, /_t=|_r=/);
 });
 
@@ -394,9 +397,9 @@ test('v89: shaykh-filtered audio for adhkar, douas and ruqya, without missing-fi
   assert.ok(sw.includes("const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2';"), 'offline audio cache');
   assert.ok(sw.includes('const isContentAudio ='), 'content audio interception');
   assert.ok(sw.includes("'./content/data/audio-manifest-v1.json'"), 'manifest precached');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v103'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v103'"));
-  assert.ok(readPageSource().includes("const APP_BUILD='quran-program-v103';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v104'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v104'"));
+  assert.ok(readPageSource().includes("const APP_BUILD='quran-program-v104';"));
 });
 
 test('Adhkar continu archive.org lisible iOS, ruqya locale 3 shaykhs (v92)', () => {
@@ -431,9 +434,9 @@ test('Adhkar continu archive.org lisible iOS, ruqya locale 3 shaykhs (v92)', () 
   assert.ok(app.includes('function nxAudioRuqyaHtml()') && app.includes('nx-audio-filter'), 'ruqya shaykh filter chips');
   assert.ok(app.includes('function nxAudioDuaHtml()'), 'dua voice filter');
   assert.ok(!app.includes('الصوت الموثّق:') && !app.includes('ملف غير متوفر'), 'no missing-file counter');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v103'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v103'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v103';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v104'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v104'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v104';"));
 });
 
 test('v92: ruqya 3 originaux dans le dépôt, sha vérifiés, SW même origine', () => {
@@ -462,8 +465,8 @@ test('v92: ruqya 3 originaux dans le dépôt, sha vérifiés, SW même origine',
   assert.ok(sw.includes('isLocalRuqya'), 'SW intercepts same-origin ruqya for offline cache');
   assert.ok(sw.includes('audio\\/ruqya\\/ruqyah-(ghamdi|qatami|dosari)'), 'SW ruqya path pattern');
   assert.ok(!app.includes('على iPhone قد يتعذّر'), 'no iPhone failure note');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v103'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v103'"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v104'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v104'"));
 });
 
 test('v93: mini-lecteur contenu curseur + vitesse x2, vitesse sur tous les lecteurs', () => {
@@ -550,5 +553,5 @@ test('v93: mini-lecteur contenu curseur + vitesse x2, vitesse sur tous les lecte
   context.__stop();
   st = context.__get();
   assert.equal(st.key, '', 'lecteur fermé après stop');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v103'));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v104'));
 });

@@ -220,7 +220,7 @@ test('v100 : sauvegarde/restauration état, bus audio, badges persistants, quiz 
 
   // version unique et cohérente (bump par script)
   const published = JSON.parse(fs.readFileSync(require.resolve('../version.json'), 'utf8')).version;
-  assert.equal(published, 'quran-program-v103');
+  assert.equal(published, 'quran-program-v104');
   assert.ok(sw.includes(`const CACHE_NAME = '${published}'`));
   assert.ok(html.includes(`const APP_BUILD='${published}';`));
   assert.ok(!html.includes("CACHE_NAME='quran-program-v14'"), 'CACHE_NAME mort supprimé');
@@ -347,7 +347,7 @@ test('v100 : sauvegarde/restauration état, bus audio, badges persistants, quiz 
   assert.equal(ctx.__offlineCat('quran-content-audio-v2'), 'audio');
   assert.equal(ctx.__offlineCat('quran-mushaf-pages'), 'pages');
   assert.equal(ctx.__offlineCat('quran-warsh-v1'), 'texts');
-  assert.equal(ctx.__offlineCat('quran-program-v103'), 'app');
+  assert.equal(ctx.__offlineCat('quran-program-v104'), 'app');
   assert.ok(html.includes('id="nxOfflineManager"'));
   assert.match(app, /function nxRenderOfflineManager\(\)/);
   assert.match(app, /async function nxOfflineDelete\(key\)/);

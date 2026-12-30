@@ -379,6 +379,35 @@ body.nx .section.active{animation:none}
   .nx-live-grid{grid-template-columns:1fr}
 }
 
+/* ---------- v104 : قنواتنا (يوتيوب / تيك توك / إنستغرام) ---------- */
+.nx-channels-card{
+  margin:12px 0;padding:14px;border-radius:20px;color:#F5E9CF;
+  background:linear-gradient(135deg,#0A1B38,#10294F 55%,#0A1B38);
+  border:1px solid rgba(212,175,55,.45);box-shadow:0 6px 20px rgba(10,27,56,.25);
+}
+.nx-channels-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.nx-channels-logo{
+  width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;
+  border:1.5px solid #D4AF37;color:#E8C96A;background:rgba(212,175,55,.12);
+}
+.nx-channels-logo .ic{width:22px;height:22px}
+.nx-channels-head strong{display:block;font-size:15px;font-weight:800;color:#F0D98C;line-height:1.3}
+.nx-channels-head small{display:block;font-size:11px;color:#C9D4E8;margin-top:2px}
+.nx-channels-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nx-channel-btn{
+  display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+  padding:12px 6px;border-radius:16px;text-decoration:none;color:#fff;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+  transition:transform .15s ease,background .15s ease;
+}
+.nx-channel-btn:active{transform:scale(.97)}
+.nx-channel-btn svg{width:26px;height:26px}
+.nx-channel-btn.youtube svg{color:#FF4E45}
+.nx-channel-btn.tiktok svg{color:#fff;filter:drop-shadow(1.5px 0 0 rgba(37,244,238,.85)) drop-shadow(-1.5px 0 0 rgba(254,44,85,.85))}
+.nx-channel-btn.instagram svg{color:#F77737}
+.nx-channel-btn strong{display:block;font-size:13px;font-weight:700;line-height:1.3}
+.nx-channel-btn small{display:block;font-size:10.5px;color:#C9D4E8;line-height:1.4;margin-top:2px}
+
 /* ---------- Home : résumé du suivi (données existantes) ---------- */
 .nx-progress-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .nx-progress-bar{height:8px;border-radius:999px;background:#EDF0EE;overflow:hidden}
