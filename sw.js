@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quran-program-v104';
+﻿const CACHE_NAME = 'quran-program-v105';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2'; // v89 : purge le cache v1, qui pouvait contenir des plages partielles
@@ -116,9 +116,9 @@ const ASSETS = [
   './content/data/content_v84.json',
   './content/data/audio-manifest-v1.json',
   './content/data/audio-report-v1.md',
-  './icons/qurani-mushaf-180-v40.png',
-  './icons/qurani-mushaf-192-v40.png',
-  './icons/qurani-mushaf-512-v40.png'
+  './icons/qurani-logo-180-v105.png',
+  './icons/qurani-logo-192-v105.png',
+  './icons/qurani-logo-512-v105.png'
 ];
 const DEFAULT_ADHAN = './Adhan%20mp3/azan1.mp3';
 

@@ -2,6 +2,10 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v105 — icône de l'app = logo officiel Quran // عبد الحفيظ
+- Le logo bleu nuit/doré (Coran ouvert, croissant, ornements) devient l'icône de l'app partout : iPhone/PWA (apple-touch 180, manifest 192/512 maskable, favicon, logo dans l'app, icônes de notification) et Android (adaptive icon fond bleu nuit #061228, mipmaps legacy + round mdpi→xxxhdpi). Demandé par YASS le 2026-12-30 pour avoir la même photo que TikTok/Instagram/YouTube.
+- Android : versionCode/versionName 105 ; nouvel APK signé à reconstruire sur le PC de YASS pour l'icône Android (l'icône native ne se met pas à jour par le web). Sur iPhone, retirer puis rajouter l'app à l'écran d'accueil si l'ancienne icône reste.
+
 ## v104 — قنواتنا dans l'app (YouTube, TikTok, Instagram)
 - Nouvelle carte « قنواتنا — Quran // عبد الحفيظ · @quran.abdelhafid » bleu nuit/dorée sur l'accueil (après le bandeau البث المباشر, تقدم الحفظ reste tout en bas) et dans la page البث المباشر : 3 boutons يوتيوب / تيك توك / إنستغرام avec icônes des plateformes, ouvrant les comptes officiels @quran.abdelhafid.
 - Lien YouTube passé de l'URL de chaîne à https://www.youtube.com/@quran.abdelhafid ; Instagram ajouté (compte créé le 2026-12-30).

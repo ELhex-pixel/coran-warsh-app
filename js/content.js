@@ -625,7 +625,7 @@ function nxApplyPrayerToAll(key){
 }
 function nxShowWebNotification(title, body){
   if(!('Notification' in window) || Notification.permission !== 'granted') return;
-  const opts = { body, icon: 'icons/qurani-mushaf-192-v40.png', badge: 'icons/qurani-mushaf-192-v40.png', dir: 'rtl', lang: 'ar' };
+  const opts = { body, icon: 'icons/qurani-logo-192-v105.png', badge: 'icons/qurani-logo-192-v105.png', dir: 'rtl', lang: 'ar' };
   try{
     navigator.serviceWorker.ready.then(reg=>reg.showNotification(title, opts)).catch(()=>new Notification(title, opts));
   }catch(e){ try{ new Notification(title, opts); }catch(_){} }
@@ -727,7 +727,7 @@ function nxCheckPrayerAlerts(){
       continue;
     }
     if('Notification' in window && Notification.permission === 'granted'){
-      try{ navigator.serviceWorker.ready.then(reg=>reg.showNotification('مواقيت الصلاة', { body:msg, icon:'icons/qurani-mushaf-192-v40.png', badge:'icons/qurani-mushaf-192-v40.png', dir:'rtl', lang:'ar' })).catch(()=>new Notification('مواقيت الصلاة',{body:msg})); }
+      try{ navigator.serviceWorker.ready.then(reg=>reg.showNotification('مواقيت الصلاة', { body:msg, icon:'icons/qurani-logo-192-v105.png', badge:'icons/qurani-logo-192-v105.png', dir:'rtl', lang:'ar' })).catch(()=>new Notification('مواقيت الصلاة',{body:msg})); }
       catch(e){ try{ new Notification('مواقيت الصلاة',{body:msg}); }catch(_){} }
     }
     const mode = nx.modes[p.key] || 'silent';

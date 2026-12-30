@@ -1067,7 +1067,7 @@ function checkReminder(){
     st.lastReminderDay=today; saveState();
     const msg='حان وقت ورد القرآن 🌿';
     if('Notification' in window && Notification.permission==='granted'){
-      try{ navigator.serviceWorker.ready.then(reg=>{ reg.showNotification('قرآني', {body:msg, icon:'icons/qurani-mushaf-192-v40.png', badge:'icons/qurani-mushaf-192-v40.png', dir:'rtl', lang:'ar'}); }).catch(()=>new Notification('قرآني',{body:msg})); }catch(e){ try{ new Notification('قرآني',{body:msg}); }catch(_){} }
+      try{ navigator.serviceWorker.ready.then(reg=>{ reg.showNotification('قرآني', {body:msg, icon:'icons/qurani-logo-192-v105.png', badge:'icons/qurani-logo-192-v105.png', dir:'rtl', lang:'ar'}); }).catch(()=>new Notification('قرآني',{body:msg})); }catch(e){ try{ new Notification('قرآني',{body:msg}); }catch(_){} }
     }
     showToast(msg);
   }
@@ -1175,7 +1175,7 @@ function resetAll(){
   state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
 }
 
-const APP_BUILD='quran-program-v104';
+const APP_BUILD='quran-program-v105';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

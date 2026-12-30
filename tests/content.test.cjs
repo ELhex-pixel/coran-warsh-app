@@ -397,9 +397,9 @@ test('v89: shaykh-filtered audio for adhkar, douas and ruqya, without missing-fi
   assert.ok(sw.includes("const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2';"), 'offline audio cache');
   assert.ok(sw.includes('const isContentAudio ='), 'content audio interception');
   assert.ok(sw.includes("'./content/data/audio-manifest-v1.json'"), 'manifest precached');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v104'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v104'"));
-  assert.ok(readPageSource().includes("const APP_BUILD='quran-program-v104';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v105'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v105'"));
+  assert.ok(readPageSource().includes("const APP_BUILD='quran-program-v105';"));
 });
 
 test('Adhkar continu archive.org lisible iOS, ruqya locale 3 shaykhs (v92)', () => {
@@ -434,9 +434,9 @@ test('Adhkar continu archive.org lisible iOS, ruqya locale 3 shaykhs (v92)', () 
   assert.ok(app.includes('function nxAudioRuqyaHtml()') && app.includes('nx-audio-filter'), 'ruqya shaykh filter chips');
   assert.ok(app.includes('function nxAudioDuaHtml()'), 'dua voice filter');
   assert.ok(!app.includes('الصوت الموثّق:') && !app.includes('ملف غير متوفر'), 'no missing-file counter');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v104'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v104'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v104';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v105'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v105'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v105';"));
 });
 
 test('v92: ruqya 3 originaux dans le dépôt, sha vérifiés, SW même origine', () => {
@@ -465,8 +465,8 @@ test('v92: ruqya 3 originaux dans le dépôt, sha vérifiés, SW même origine',
   assert.ok(sw.includes('isLocalRuqya'), 'SW intercepts same-origin ruqya for offline cache');
   assert.ok(sw.includes('audio\\/ruqya\\/ruqyah-(ghamdi|qatami|dosari)'), 'SW ruqya path pattern');
   assert.ok(!app.includes('على iPhone قد يتعذّر'), 'no iPhone failure note');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v104'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v104'"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v105'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v105'"));
 });
 
 test('v93: mini-lecteur contenu curseur + vitesse x2, vitesse sur tous les lecteurs', () => {
@@ -553,5 +553,5 @@ test('v93: mini-lecteur contenu curseur + vitesse x2, vitesse sur tous les lecte
   context.__stop();
   st = context.__get();
   assert.equal(st.key, '', 'lecteur fermé après stop');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v104'));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v105'));
 });

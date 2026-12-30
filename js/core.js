@@ -239,8 +239,8 @@ function nxAudioBusStopAll(except){
    notification média avec contrôles (service mediaPlayback) et renvoie les
    actions ici ; sur le web/iPhone, navigator.mediaSession suffit. */
 const NX_MEDIA_ARTWORK = [
-  { src: 'icons/qurani-mushaf-192-v40.png', sizes: '192x192', type: 'image/png' },
-  { src: 'icons/qurani-mushaf-512-v40.png', sizes: '512x512', type: 'image/png' }
+  { src: 'icons/qurani-logo-192-v105.png', sizes: '192x192', type: 'image/png' },
+  { src: 'icons/qurani-logo-512-v105.png', sizes: '512x512', type: 'image/png' }
 ];
 let nxMediaOwner = '';
 let nxMediaHandlers = null;

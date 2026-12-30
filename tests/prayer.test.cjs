@@ -66,7 +66,7 @@ test('collapsing the header keeps the app mark, date, profile, and fixed menu vi
   const html = readPageSource();
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
   assert.match(html, /class="nx-logo"/);
-  assert.match(html, /<img src="icons\/qurani-mushaf-192-v40\.png" alt="" \/>/);
+  assert.match(html, /<img src="icons\/qurani-logo-192-v105\.png" alt="" \/>/);
   assert.match(html, /id="nxHeadDate"/);
   assert.match(html, /id="nxCompactProfileBtn"/);
   assert.match(html, /<nav class="tabs"/);
@@ -468,9 +468,9 @@ test('v94: GPS haute précision multi-lectures, transparence, horaires de réfé
   const app = readAppSource();
   const cfgSrc = fs.readFileSync(require.resolve('../prayer-methods-config.js'), 'utf8');
   const sw = fs.readFileSync(require.resolve('../sw.js'), 'utf8');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v104'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v104'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v104';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v105'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v105'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v105';"));
   // UI v95 : écran الصلاة épuré, détection + précision dans la feuille des réglages
   assert.ok(!html.includes('id="nxGpsLine"'));
   assert.ok(!html.includes('id="nxCitySub"'));
@@ -580,7 +580,7 @@ test('v95: écran الصلاة épuré, détection GPS précise dans la feuille 
   const html = readPageSource();
   const app = readAppSource();
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v104'));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v105'));
   const section = html.match(/<section class="section" id="prayers">[\s\S]*?<\/section>/)[0];
   // les 3 éléments retirés de l'écran principal (demande YASS sur capture)
   assert.doesNotMatch(section, /nxCitySub|nxGpsLine|nx-gps-update/);
