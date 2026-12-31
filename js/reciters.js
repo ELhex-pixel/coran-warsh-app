@@ -303,7 +303,7 @@ function nxQuranNext(){ nxQuranStep(1); }
 function nxQOnEnded(){
   if(!nxQCur) return;
   const nb = nxQNeighbors();
-  if(nb.next) nxPlaySurah(nxQCur.idx, nb.next);
+  if(nb.next) nxPlaySurah(nxQCur.idx, nb.next, nxQCur.listKey);
   else nxQPaintState();
 }
 function nxQuranSeek(value){

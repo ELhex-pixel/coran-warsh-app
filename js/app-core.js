@@ -1171,10 +1171,12 @@ function resetAll(){
   if(confirm('قبل المسح، هل تريد حفظ نسخة من تقدّمك الحالي في ملف؟')) exportData();
   if(!confirm('سيتم مسح جميع البيانات من هذا الجهاز ('+backupSummary(state)+'). هل تريد المتابعة؟')) return;
   try{ localStorage.setItem(STORE_BACKUP_KEY, JSON.stringify(state)); }catch(e){}
-  state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
+  state=defaultState(); if(typeof nxNormalizeState==='function') nxNormalizeState(state);
+  try{ localStorage.removeItem('qurani_push_v1'); localStorage.removeItem('qurani_notif_panel_dismissed'); }catch(e){}
+  saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
 }
 
-const APP_BUILD='quran-program-v128';
+const APP_BUILD='quran-program-v130';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
@@ -1487,13 +1489,14 @@ function startQuiz(){
         const juzPool = Array.from(new Set(pool.map(x=>`الجزء ${juzForPage(x)}`)));
         const allJuz = Array.from({length:30},(_,k)=>`الجزء ${k+1}`);
         options = shuffle([answer, ...pickDifferent(answer, juzPool.length>=4?juzPool:allJuz, 3)]);
-      } else if(type==='next'){
-        const ans = Math.min(604,p+1); q=`ما رقم الصفحة التي تأتي مباشرة بعد صفحة ${p}؟`; answer=String(ans);
-        const nums=[ans, p+2, Math.max(1,p-1), p+5].filter(n=>n>=1&&n<=604);
+      } else if(type==='next' && p<604){
+        const ans = p+1; q=`ما رقم الصفحة التي تأتي مباشرة بعد صفحة ${p}؟`; answer=String(ans);
+        const nums=[ans, p+2, p-1, p+5, p-3, p+10, p-7].filter(n=>n>=1&&n<=604);
         options = shuffle([answer, ...pickDifferent(answer, nums.map(String), 3)]);
       } else {
-        const ans = Math.max(1,p-1); q=`ما رقم الصفحة التي تأتي مباشرة قبل صفحة ${p}؟`; answer=String(ans);
-        const nums=[ans, p+1, p-2, p+10].filter(n=>n>=1&&n<=604);
+        const pp = p>1 ? p : 2;
+        const ans = pp-1; q=`ما رقم الصفحة التي تأتي مباشرة قبل صفحة ${pp}؟`; answer=String(ans);
+        const nums=[ans, pp+1, pp-2, pp+10, pp+3, pp-5, pp+7].filter(n=>n>=1&&n<=604);
         options = shuffle([answer, ...pickDifferent(answer, nums.map(String), 3)]);
       }
       questions.push({p,q,options,answer,showImage});

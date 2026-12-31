@@ -316,7 +316,9 @@ function nxWarmAdhan(i){
     fetch(url).then(r=>{ if(r.ok) return caches.open('quran-adhan-audio').then(c=>c.put(url, r.clone())); }).catch(()=>{});
   }
 }
+let nxAdhanIsPreview = false;
 function nxStopAdhan(){
+  nxAdhanIsPreview = false;
   if(nxAdhanAudio){ try{ nxAdhanAudio.pause(); nxAdhanAudio.currentTime = 0; }catch(e){} }
   nxMediaSessionClear('adhan');
 }
@@ -353,6 +355,7 @@ function nxPreviewAdhan(i){
   if(i < 1 || i > NX_ADHAN_COUNT) return;
   nxWarmAdhan(i);
   nxPlayAdhan(i, 'audio');
+  nxAdhanIsPreview = true;
   showToast(`الأذان ${n(i)}`);
 }
 function nxUpdateAdhanLabel(){
@@ -591,7 +594,7 @@ function nxPushDebug(stage, form, err, deps){
       stage: stage, form: form || '',
       name: err ? String(err.name || 'Error').slice(0, 64) : '',
       message: err ? String(err.message || '').slice(0, 200) : '',
-      appVersion: 'quran-program-v128',
+      appVersion: (typeof APP_BUILD !== 'undefined' ? APP_BUILD : ''),
       standalone: !!env.standalone,
       permission: env.permission || '',
       hasPushManager: (typeof window !== 'undefined' && 'PushManager' in window),
@@ -1459,6 +1462,12 @@ function nxActivateNotificationsFromGesture(){
     return;
   }
   const subscriptionPromise = nxPushStartSubscribe({ permission: 'granted' });
+  if(!subscriptionPromise && typeof nxEnableNotifications === 'function'){
+    // Navigateur non installé : pas de push fermé, mais la fenêtre
+    // native d'autorisation doit quand même s'afficher (notifications locales).
+    nxEnableNotifications().then(()=>nxRefreshNotifStatus()).catch(()=>{});
+    return;
+  }
   nxSyncSchedules(true, { allowCreate: true, subscriptionPromise }).catch(()=>{}).then(()=>{
     nxRefreshNotifStatus();
     const perm = ('Notification' in window) ? Notification.permission : '';

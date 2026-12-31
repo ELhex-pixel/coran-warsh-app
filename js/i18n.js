@@ -417,6 +417,10 @@ const NX_I18N = {
 "fr": "Aide",
 "en": "Help"
 },
+"إشعارات التطبيق المغلق لم تُفعَّل بعد — أعد المحاولة": {
+"fr": "Notifications app fermée pas encore activées — réessaie",
+"en": "Closed-app notifications not activated yet — try again"
+},
 "مشاركة التطبيق": {
 "fr": "Partager l'application",
 "en": "Share the app"
@@ -6005,7 +6009,9 @@ const NX_I18N_SKIP = 'script,style,textarea,[lang="ar"],[data-no-i18n],' +
   '.quiz-passage,.quiz-opt,.nx-warsh-sura,.nx-ayah,' +
   '.nx-dua-text,.nx-dua-note,.nx-dua-extra p,.nx-dua-ref,.nx-dua-src,.nx-dua-hukm-val,.nx-dua-title,.nx-dua-cat,' +
   '.nx-game-page-text,.nx-game-challenge-text,.nx-game-choice,.nx-game-aya,' +
-  '.nx-game-quiz-q,.nx-game-quiz-passage,.nx-game-quiz-choice,.nx-game-quiz-explain';
+  '.nx-game-quiz-q,.nx-game-quiz-passage,.nx-game-quiz-choice,.nx-game-quiz-explain,.nx-game-quiz-source,' +
+  '.nx-unknown-text,.nx-unknown-extra,.nx-unknown-note,.nx-unknown-ref,.nx-unknown-why,.nx-dua-fold p,' +
+  '.nx-fav-title,.nx-fav-sub,#quizFeedback,.quiz-source';
 let nxI18nKeys = null;
 const nxI18nCache = new Map();
 function nxI18nSortedKeys(){
@@ -6074,7 +6080,12 @@ function nxTranslateString(str){
     if (key.length < 3) continue;
     if (out.includes(key)){
       const tr = NX_I18N[key][nxLang];
-      if (tr){ out = out.split(key).join(tr); changed = true; }
+      if (tr){
+        const esc = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp('(?<![\\u0600-\\u06FF])' + esc + '(?![\\u0600-\\u06FF])', 'g');
+        const next = out.replace(re, tr);
+        if (next !== out){ out = next; changed = true; }
+      }
     }
   }
   const res = nxI18nCleanup(changed ? out : str);

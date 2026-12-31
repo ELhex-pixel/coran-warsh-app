@@ -595,7 +595,7 @@ function nxAudioButton(id, view){
   const key = 'item:' + id;
   const rec = NX_AUDIO.items[id];
   if(!rec) return ''; // v89 : aucun badge sur les cartes sans audio
-  const active = nxContentAudioKey === key;
+  const active = nxContentAudioKey === key && !!(nxContentAudio && !nxContentAudio.paused && !nxContentAudio.ended);
   return `<button type="button" class="nx-audio-btn${active ? ' playing' : ''}" data-audio-key="${key}" aria-pressed="${active ? 'true' : 'false'}" onclick="nxPlayContentAudio('${key}')"><span class="nx-audio-ic">${active ? NX_AUDIO_STOP_ICON : NX_AUDIO_ICON}</span><span class="nx-audio-lbl">${active ? 'إيقاف' : 'استمع'}</span></button>`;
 }
 function nxAudioStatus(view){
@@ -617,7 +617,7 @@ function nxAudioContinuousHtml(cat){
   const c = NX_AUDIO.continuous.find(x=>x.id === id);
   if(!c) return '';
   const key = 'continuous:' + c.id;
-  const active = nxContentAudioKey === key;
+  const active = nxContentAudioKey === key && !!(nxContentAudio && !nxContentAudio.paused && !nxContentAudio.ended);
   return `<div class="nx-audio-block">
     <div class="nx-audio-block-head"><h3>الاستماع المتواصل</h3><a class="nx-dua-source" href="${NX_AUDIO.sources.continuous}" target="_blank" rel="noopener noreferrer">المصدر</a></div>
     <p class="nx-audio-hint">${cat === 'morning' ? 'أذكار الصباح' : 'أذكار المساء'} كاملة بصوت فارس عباد — يُحمّل الملف عند الطلب ويُحفظ للعمل دون اتصال.</p>
@@ -644,7 +644,7 @@ function nxAudioRuqyaHtml(){
   if(!list.length) return '';
   const sel = list.find(r=>r.file === state.nx.ruqyaShaykh) || list[0];
   const key = 'ruqya:' + sel.file;
-  const active = nxContentAudioKey === key;
+  const active = nxContentAudioKey === key && !!(nxContentAudio && !nxContentAudio.paused && !nxContentAudio.ended);
   const chipLabel = r => r.title.replace(/^الشيخ\s+/, '').replace(/\s+1442$/, '');
   return `<div class="nx-audio-block">
     <div class="nx-audio-block-head"><h3>شيوخ الرقية (${n(list.length)})</h3><a class="nx-dua-source" href="${NX_AUDIO.sources.ruqya}" target="_blank" rel="noopener noreferrer">المصدر</a></div>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quran-program-v129';
+const CACHE_NAME = 'quran-program-v130';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2'; // v89 : purge le cache v1, qui pouvait contenir des plages partielles
@@ -98,6 +98,7 @@ const ASSETS = [
   './',
   './index.html',
   './style-new.css',
+  './icons/islamicons.css',
   './interaction-logic.js',
   './js/i18n.js',
   './js/core.js',
@@ -228,6 +229,7 @@ async function trimContentAudioCache(cache, incomingBytes) {
 async function putContentAudio(cache, request, response) {
   const len = Number(response.headers.get('content-length'));
   await trimContentAudioCache(cache, Number.isFinite(len) ? len : 0);
+  const retry = response.clone();
   try {
     await cache.put(request, response);
   } catch (e) {
@@ -235,7 +237,7 @@ async function putContentAudio(cache, request, response) {
     try {
       const reqs = await cache.keys();
       for (const req of reqs.slice(0, Math.ceil(reqs.length / 2))) await cache.delete(req);
-      await cache.put(request, response.clone ? response : response);
+      await cache.put(request, retry);
     } catch (e2) {
       console.warn('[sw] audio non mis en cache (lecture en streaming seulement)', e2);
     }
@@ -254,7 +256,8 @@ self.addEventListener('fetch', (event) => {
     /\/audio\/ruqya\/ruqyah-(ghamdi|qatami|dosari)\.mp3$/.test(url.pathname);
   const isContentAudio = isLocalRuqya || (url.protocol.startsWith('http') && (
     url.hostname === 'www.hisnmuslim.com' ||
-    url.hostname === 'server8.mp3quran.net' ||
+    url.hostname === 'cdn.mp3quran.net' ||
+    url.hostname === 'media.way2quran.com' ||
     url.hostname === 'raw.githubusercontent.com' ||
     url.hostname === 'archive.org' || url.hostname.endsWith('.archive.org')
   ) && /\.(mp3|m4a)$/i.test(url.pathname));

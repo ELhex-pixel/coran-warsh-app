@@ -257,8 +257,11 @@ function nxGameChallenge(ayat, seed){
   }
   if(pool.length < 3) return null;
   const distractors = [];
+  const usedIdx = new Set();
   let idx = Math.floor(h / 32) % pool.length;
   while(distractors.length < 3){
+    while(usedIdx.has(idx % pool.length)) idx += 1;
+    usedIdx.add(idx % pool.length);
     distractors.push(pool[idx % pool.length]);
     idx += 7;
   }
@@ -1120,6 +1123,7 @@ function nxGamePlaySeg(){
   if(!a){ nxGameStopAudio(); return; }
   const startAt = Math.max(0, Number(seg.start) || 0);
   const go = () => {
+    if(nxGamePlay !== P) return;
     try{ a.currentTime = startAt; }catch(e){}
     a.playbackRate = nxGameNormalizeRate(nxGameState().rate);
     a.play().catch(() => { showToast('تعذّر تشغيل الصوت — تحقق من الاتصال'); nxGameStopAudio(); });

@@ -2,6 +2,19 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v130 — audit complet : bugs corrigés, aucune nouvelle fonction
+- Boucle « mise à jour disponible » permanente (APP_BUILD v128 vs version v129) corrigée, versions resynchronisées.
+- « مسح كل البيانات » plantait en pleine exécution (state sans nx) ; reset nettoie aussi l'inscription push locale.
+- Quiz صفحات : réponses fausses aux pages 1/604 et options manquantes corrigées.
+- Jeu : distracteurs en double dans أكمل الآية ; audio qui repartait après stop (métadonnées tardives).
+- Récitateurs mushaf : l'auto-suivant changeait de récitateur (listKey perdu).
+- Notifications : interrupteurs verts sans fenêtre native hors app installée.
+- Boutons audio contenu : état إيقاف affiché en pause après re-rendu.
+- Fermer une feuille ne coupe plus l'adhan de l'heure (seulement l'aperçu).
+- i18n : textes religieux (hadiths non jugés, documentation adhkar, source/feedback quiz, favoris/recherche) plus jamais fragment-traduits ; substitution avec frontières de mot ; règle du voyage traduite ; toast push fr/en.
+- Mode sombre : boutons de liste lisibles ; toast au-dessus des lecteurs plein écran, direction selon la langue.
+- Hors-ligne : icons/islamicons.css précaché ; audio récitateurs cdn.mp3quran/way2quran mis en cache après écoute ; retry cache audio réparé.
+
 ## v129 — bouton partage sans « صدقة جارية »
 - Demande YASS : enlever « صدقة جارية » du bouton مشاركة التطبيق du القائمة.
 - Le bouton dit seulement « مشاركة التطبيق — شاركها مع أهلك وأصدقائك » (fr/en équivalents, sans sadaqa).

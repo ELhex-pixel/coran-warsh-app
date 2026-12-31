@@ -1425,7 +1425,7 @@ function nxCloseSheet(){
   nxSheetDetailKey = null;
   const back = document.getElementById('nxSheetBack');
   if(back) back.classList.add('hidden');
-  nxStopAdhan();
+  if(typeof nxAdhanIsPreview !== 'undefined' && nxAdhanIsPreview) nxStopAdhan();
 }
 document.addEventListener('keydown', e=>{ if(e.key === 'Escape') nxCloseSheet(); });
 document.getElementById('nxSheet').addEventListener('click', e=>{ if(e.target.id === 'nxSheet') nxCloseSheet(); });
@@ -1474,11 +1474,11 @@ const NX_INFO = {
 function nxOpenInfo(key){
   const info = NX_INFO[key];
   if(!info) return;
-  nxShowSheet(info.title, `<p style="white-space:pre-line;font-size:14px;line-height:1.9;color:#44544D">${info.body}</p>`);
+  nxShowSheet(info.title, `<p style="white-space:pre-line;font-size:14px;line-height:1.9;color:inherit">${info.body}</p>`);
 }
 function nxLogout(){
   nxShowSheet('تسجيل الخروج', `
-    <p style="font-size:14px;line-height:1.9;color:#44544D">لا يتطلب التطبيق حساباً أو تسجيل دخول. «تسجيل الخروج» يمسح الصورة الشخصية والموقع المحفوظ من هذا الجهاز فقط، ويُبقي تقدمك في حفظ القرآن.</p>
+    <p style="font-size:14px;line-height:1.9;color:inherit">لا يتطلب التطبيق حساباً أو تسجيل دخول. «تسجيل الخروج» يمسح الصورة الشخصية والموقع المحفوظ من هذا الجهاز فقط، ويُبقي تقدمك في حفظ القرآن.</p>
     <button type="button" class="nx-btn-green" style="width:100%" onclick="nxClearProfile()">مسح الملف الشخصي والموقع</button>
   `);
 }

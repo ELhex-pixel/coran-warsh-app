@@ -2849,3 +2849,9 @@ body.nx.dark #menu .nx-setting-row{background:#222326;border-color:#3A3B3E;color
 #menu .nx-share-copy small{font-size:11.5px;color:rgba(255,255,255,.82);line-height:1.45}
 #menu .nx-share-row .nx-arrow{color:#e8c766;flex:0 0 auto}
 body.nx.dark #menu .nx-share-row{background:linear-gradient(135deg,#12294d,#1d3a68);border-color:rgba(232,199,102,.55);color:#fff}
+
+/* v130 audit : mode sombre — boutons de liste lisibles (fond sombre, texte clair) */
+body.nx.dark .nx-list-btn,body.nx.dark .nx-mode-btn,body.nx.dark .nx-adjust-row,
+body.nx.dark .nx-alert-card,body.nx.dark .nx-adhan-row{background:#26272A;color:#F0EEE9;border-color:#3A3B3E}
+body.nx.dark .nx-list-btn.active,body.nx.dark .nx-mode-btn.active{background:#333438;color:#E8D1AE}
+body.nx.dark .nx-dua-ref{color:#E8D1AE}
