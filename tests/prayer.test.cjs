@@ -376,7 +376,7 @@ test('compass calibration is requested only for low or invalid accuracy', () => 
   assert.equal(compassNeedsCalibration(undefined), false);
 });
 
-test('the Qibla compass starts automatically on the prayer hero without any tap', () => {
+test('v120: no automatic motion permission on home, explicit Qibla gesture only', () => {
   const html = readPageSource();
   const app = readAppSource();
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
@@ -384,7 +384,11 @@ test('the Qibla compass starts automatically on the prayer hero without any tap'
   assert.doesNotMatch(html, /nxHeroTap|nxSetHeroQibla|aria-pressed="false" aria-label="تفعيل وضع القبلة على القوس"/);
   assert.doesNotMatch(app, /nxHeroTap|nxSetHeroQibla|nxHeroQiblaHint/);
   assert.match(app, /function nxHeroAutoQibla\(\)\{\s*if\(nxCompassHandler \|\| !nxCompassSupported\(\)\) return;\s*if\(!nxCompassNeedsPermission\(\)\)\{ nxCompassStart\(true\); return; \}/);
-  assert.match(app, /document\.addEventListener\('pointerdown', ask, \{ capture:true, once:true \}\);\s*document\.addEventListener\('touchend', ask, \{ capture:true, once:true \}\);/);
+  // v120 : aucun requestPermission automatique (accueil/premier toucher), un seul appel dans le geste explicite
+  assert.doesNotMatch(app, /addEventListener\('pointerdown', ask/);
+  assert.equal((app.match(/DeviceOrientationEvent\.requestPermission\(\)/g) || []).length, 1);
+  assert.match(app, /function nxEnableCompass\(\)\{[\s\S]*?DeviceOrientationEvent\.requestPermission\(\)/);
+  assert.match(app, /qurani_compass_choice/);
   assert.match(app, /nxMaybeStartLocationWatch\(\);\s*nxHeroAutoQibla\(\);\s*nxSyncSchedules\(true\);/);
   assert.match(app, /if\(!document\.hidden\)\{ nxRefresh\(\); nxCheckPrayerAlerts\(\); nxMaybeStartLocationWatch\(\); nxHeroAutoQibla\(\); \}/);
   assert.match(html, /syncMushafUI\(\); if\(typeof nxHeroAutoQibla==='function'\) nxHeroAutoQibla\(\); \}/);

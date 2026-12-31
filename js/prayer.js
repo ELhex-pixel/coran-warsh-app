@@ -390,24 +390,13 @@ function nxHeroCompassLive(){
   if(!nxHeroQibla) nxHeroQiblaShow(true);
   else nxHeroQiblaPaint();
 }
-let nxHeroQiblaBind = false;
+/* v120 : jamais de demande mouvement/orientation automatique (fenêtre iOS).
+   Accueil = direction Qibla calculée statique. L'autorisation Apple n'est
+   demandée que sur le geste explicite « تفعيل بوصلة الجهاز » (nxEnableCompass). */
 function nxHeroAutoQibla(){
   if(nxCompassHandler || !nxCompassSupported()) return;
   if(!nxCompassNeedsPermission()){ nxCompassStart(true); return; }
-  const ask = ()=>{
-    if(nxCompassHandler || nxHeroCompassPending) return;
-    nxHeroCompassPending = true;
-    DeviceOrientationEvent.requestPermission().then(res=>{
-      nxHeroCompassPending = false;
-      if(res === 'granted') nxCompassStart(true);
-    }).catch(()=>{ nxHeroCompassPending = false; });
-  };
-  if(!nxHeroQiblaBind){
-    nxHeroQiblaBind = true;
-    document.addEventListener('pointerdown', ask, { capture:true, once:true });
-    document.addEventListener('touchend', ask, { capture:true, once:true });
-  }
-  ask();
+  if(nxHeroQibla) nxHeroQiblaPaint();
 }
 /* En-tête fixe : réduit au défilement sur l'accueil, replié en haut sur les autres pages et déployé au glissement */
 let nxHeaderSec = '';
@@ -1353,6 +1342,15 @@ function nxCompassStart(silent){
   if(!silent) showToast('تم تفعيل بوصلة الجهاز ✓');
   return true;
 }
+function nxCompassSessionChoice(){
+  try{ return sessionStorage.getItem('qurani_compass_choice') || ''; }catch(e){ return ''; }
+}
+function nxCompassRememberChoice(v){
+  try{ sessionStorage.setItem('qurani_compass_choice', v); }catch(e){}
+}
+/* Geste explicite uniquement (bouton القبلة / تفعيل بوصلة الجهاز) :
+   une demande par geste, choix mémorisé pour la session, refus = direction
+   statique + bouton visible pour réessayer, sans harcèlement. */
 function nxEnableCompass(){
   if(nxCompassHandler || nxCompassPermPending) return;
   if(nxCompassNeedsPermission()){
@@ -1360,29 +1358,28 @@ function nxEnableCompass(){
     DeviceOrientationEvent.requestPermission().then(res=>{
       nxCompassPermPending = false;
       if(res === 'granted'){
+        nxCompassRememberChoice('granted');
         nxCompassStart(false);
       } else {
+        nxCompassRememberChoice('denied');
         showToast('يرجى السماح بالوصول إلى الاتجاه');
         nxUpdateCompassVisibility();
       }
     }).catch(()=>{
       nxCompassPermPending = false;
+      nxCompassRememberChoice('denied');
       showToast('تعذر تفعيل البوصلة');
+      nxUpdateCompassVisibility();
     });
     return;
   }
   nxCompassStart(false);
 }
-/* Activation automatique à l'entrée sur l'écran الصلاة (iOS : 1er toucher) */
+/* Entrée écran الصلاة : aucune demande automatique, bouton explicite seulement */
 function nxAutoCompass(){
   if(nxCompassHandler || !nxCompassSupported()) return;
   if(!nxCompassNeedsPermission()){ nxCompassStart(true); return; }
   nxUpdateCompassVisibility();
-  if(!nxCompassTapBound){
-    nxCompassTapBound = true;
-    const sec = document.getElementById('prayers');
-    if(sec) sec.addEventListener('pointerdown', ()=>{ if(!nxCompassHandler) nxEnableCompass(); }, { capture:true, once:true });
-  }
 }
 function nxSetQiblaVibrate(enabled){
   if(enabled && typeof navigator.vibrate !== 'function'){
