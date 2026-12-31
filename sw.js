@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quran-program-v106';
+﻿const CACHE_NAME = 'quran-program-v107';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2'; // v89 : purge le cache v1, qui pouvait contenir des plages partielles

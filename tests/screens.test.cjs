@@ -79,8 +79,7 @@ test('v103: barre de navigation 5 onglets الرئيسية/وردي/الرحلة
 
 test('v101: accueil avec recherche, favoris et grandes cartes, aucune section perdue', () => {
   const html = readPageSource();
-  for(const marker of ['class="nx-home-search" onclick="nxOpenSearch()"', 'id="homeFavs"', 'class="nx-home-grid"',
-    "onclick=\"nxGo('mushaf')\"", 'onclick="nxOpenJourney()"', "onclick=\"nxGo('prayers')\"",
+  for(const marker of ['class="nx-home-search" onclick="nxOpenSearch()"', 'id="homeFavs"',     "onclick=\"nxGo('mushaf')\"", 'onclick="nxOpenJourney()"', "onclick=\"nxGo('prayers')\"",
     "onclick=\"nxGo('content',{view:'adhkar'})\"", "onclick=\"showTab('home')\"", 'onclick="nxOpenQuiz()"',
     'id="homeProgCard"', 'id="homeJourneyEntry"', 'id="homeLiveBand"']){
     assert.ok(html.includes(marker), marker);

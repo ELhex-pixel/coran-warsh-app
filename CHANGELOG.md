@@ -2,6 +2,9 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v107 — grandes cartes retirées de l'accueil
+- Les 6 grandes cartes (المصحف / رحلة الأجزاء / الصلاة / الأذكار / وردي / الاختبار) sont retirées de l'accueil à la demande de YASS le 2026-12-31. Les sections restent accessibles par la barre du bas et القائمة, rien n'est supprimé.
+
 ## v106 — البث المباشر officiel Makkah / Madinah 24/24 dans l'app
 - Vraies chaînes officielles vérifiées (هيئة الإذاعة والتلفزيون السعودية) : Makkah = قناة القرآن الكريم @SaudiQuranTv, Madinah = قناة السنة النبوية @SaudiSunnahTv. L'ancien lien vidéo Madinah était mort.
 - Page البث المباشر : bouton « ▶ تشغيل البث هنا » qui charge le direct en cours de la chaîne (embed live_stream par channelId, donc toujours le flux actuel, 24h/24 et 7j/7) dans l'app, plus « فتح في يوتيوب » vers @chaîne/live. Bandeau accueil mis à jour. Demandé par YASS le 2026-12-31.
