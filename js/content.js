@@ -590,7 +590,7 @@ function nxPushDebug(stage, form, err, deps){
       stage: stage, form: form || '',
       name: err ? String(err.name || 'Error').slice(0, 64) : '',
       message: err ? String(err.message || '').slice(0, 200) : '',
-      appVersion: 'quran-program-v124',
+      appVersion: 'quran-program-v125',
       standalone: !!env.standalone,
       permission: env.permission || '',
       hasPushManager: (typeof window !== 'undefined' && 'PushManager' in window),
@@ -711,7 +711,12 @@ function nxPushEnv(deps){
     supported: deps.supported !== undefined ? !!deps.supported : nxPushSupported(),
     permission: deps.permission !== undefined ? deps.permission
       : ((typeof window !== 'undefined' && 'Notification' in window) ? Notification.permission : ''),
-    fetchFn: deps.fetchFn || (typeof fetch === 'function' ? fetch : null),
+    /* v125 : fetch DOIT rester lié à window. Extrait tel quel puis
+       appelé env.fetchFn(...), Safari lève « Can only call
+       Window.fetch on instances of Window » (capture YASS 17:44) :
+       subscribe réussissait, le sync serveur mourait, D1 restait à 0. */
+    fetchFn: deps.fetchFn || ((typeof window !== 'undefined' && typeof window.fetch === 'function')
+      ? window.fetch.bind(window) : null),
     storage: deps.storage !== undefined ? deps.storage : nxPushDefaultStorage(),
     getRegistration: deps.getRegistration || nxPushDefaultRegistration,
     registration: deps.registration || null,
@@ -1470,7 +1475,7 @@ const NX_NOTIF_PANEL_KEY = 'qurani_notif_panel_dismissed';
 function nxNotifPanelShouldShow(env){
   env = env || {};
   if(env.native || !env.standalone || !env.supported || !env.base) return false;
-  if(env.active || env.permission === 'denied' || env.dismissed) return false;
+  if(env.active || env.hasSubscription || env.permission === 'denied' || env.dismissed) return false;
   return env.permission === 'default' || !!env.prefsOn;
 }
 function nxMaybeShowNotifPanel(){
@@ -1486,6 +1491,28 @@ function nxMaybeShowNotifPanel(){
       dismissed: !!(nxPushDefaultStorage() && nxPushDefaultStorage().getItem(NX_NOTIF_PANEL_KEY))
     });
     if(!show) return;
+    /* v125 réparation automatique : permission accordée + interrupteurs
+       verts + abonnement navigateur déjà créé (cas YASS après le bug
+       fetch) = sync serveur tout seul, aucun panneau, aucun appui.
+       Le panneau ne sert que s'il n'y a pas encore d'abonnement. */
+    if((prefs.preAdhan || prefs.dua)
+        && ('Notification' in window) && Notification.permission === 'granted'
+        && !nxPushIsActive()){
+      nxPushDefaultRegistration()
+        .then(reg=> (reg && reg.pushManager) ? reg.pushManager.getSubscription() : null)
+        .then(sub=>{
+          if(sub){ nxSyncSchedules(true).catch(()=>{}); return; }
+          nxShowNotifPanelNow();
+        })
+        .catch(()=>nxShowNotifPanelNow());
+      return;
+    }
+    nxShowNotifPanelNow();
+  }catch(e){}
+}
+function nxShowNotifPanelNow(){
+  try{
+    if(typeof document === 'undefined' || document.getElementById('nxNotifPanel')) return;
     nxPushWarmRegistration();
     const panel = document.createElement('div');
     panel.id = 'nxNotifPanel';

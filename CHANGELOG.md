@@ -2,6 +2,12 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v125 — notifications app fermée : fetch lié à window (cause enfin prouvée)
+- Capture YASS 17h44 : « TypeError: Can only call Window.fetch on instances of Window ». Le code push extrayait fetch sans liaison (nxPushEnv) puis l'appelait env.fetchFn(...) : Safari refuse. subscribe() réussissait, le sync serveur mourait avant l'envoi, base D1 à 0 abonnement — et le diagnostic /debug souffrait du même bug (aucune ligne reçue, confirmé en base).
+- Correction : window.fetch.bind(window). Audit complet : aucun autre fetch ni méthode Window extraite non liée dans l'app.
+- Réparation automatique à l'ouverture : permission accordée + interrupteurs verts + abonnement navigateur existant = sync serveur sans appui ni panneau (/sync 404 -> /subscribe). Panneau seulement sans abonnement navigateur.
+- Test Safari strict (this !== window => TypeError) : sync, diagnostic et bouton test passent ; réparation auto sans geste vérifiée.
+
 ## v124 — notifications app fermée : diagnostic réel + toutes les formes de clé WebKit
 - Échec réel n°3 (capture YASS 17h23, toast sans détail, base serveur toujours 0 abonnement) : le toast et le statut affichent maintenant le nom + message exacts de l'erreur, et un diagnostic sans données personnelles (étape, erreur, booléens de contexte, longueur/1er octet de la clé) part vers le serveur gratuit (POST /debug, table debug_events purgée 30 j/500 lignes) pour lire la cause en base sans capture.
 - Faille v122 corrigée : si subscribe() lève SYNCHRONEMENT sur la forme de clé (TypeError WebIDL), le repli chaîné en .catch() ne partait jamais. Chaque tentative est en try/catch synchrone + asynchrone, formes enchaînées dans le geste : chaîne base64url, Uint8Array, ArrayBuffer, window.pushManager déclaratif iOS 18.4+ (Uint8Array puis chaîne). InvalidStateError (ancienne clé) : désabonnement puis réessai.

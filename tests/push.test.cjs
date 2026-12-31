@@ -511,3 +511,37 @@ test('v124 push: InvalidStateError ancienne clé -> unsubscribe puis réessai', 
   assert.equal(sub.endpoint, 'https://push.example/fresh');
   assert.equal(stale.unsubscribeCalls, 1);
 });
+
+test('v125 push: fetch Safari strict lié à window (cause capture 17:44) + réparation auto', async () => {
+  const ctx = loadPushContext();
+  const calls = [];
+  /* Safari : Window.fetch appelé avec un autre this lève TypeError. */
+  ctx.window.fetch = function(url, opts){
+    if (this !== ctx.window) {
+      const e = new Error('Can only call Window.fetch on instances of Window');
+      e.name = 'TypeError'; throw e;
+    }
+    calls.push(url);
+    if (url.endsWith('/sync')) return Promise.resolve({ ok:false, status:404, json: async () => ({}) });
+    return Promise.resolve({ ok:true, status:200, json: async () => ({}) });
+  };
+  /* Cas YASS : abonnement navigateur déjà créé, jamais envoyé au serveur,
+     aucun geste (allowCreate false) -> sync auto, /sync 404 puis /subscribe. */
+  const reg = fakeRegistration(fakeSubscription('https://push.example/yass'));
+  const d = deps({ fetchFn: undefined, allowCreate: false, getRegistration: async () => reg });
+  const r = await ctx.__push.nxPushSyncNow(d);
+  assert.equal(r.status, 'active', 'réparation automatique sans appui');
+  assert.ok(calls.some(u => u.endsWith('/subscribe')), 'subscribe après 404 sync');
+  assert.ok(calls.some(u => u.endsWith('/debug')), 'diagnostic sync-ok envoyé (fetch lié)');
+  /* Bouton test : même fetch lié. */
+  assert.equal(await ctx.__push.nxPushSendTest(d), true);
+  assert.ok(calls.some(u => u.endsWith('/test')));
+  /* Panneau seulement sans abonnement navigateur. */
+  vm.runInContext('globalThis.__panel = nxNotifPanelShouldShow;', ctx);
+  const base = { native:false, standalone:true, supported:true, base:'https://x', active:false, permission:'granted', prefsOn:true, dismissed:false };
+  assert.equal(ctx.__panel({ ...base, hasSubscription:true }), false, 'abonnement existant = réparation auto, pas de panneau');
+  assert.equal(ctx.__panel({ ...base, hasSubscription:false }), true, 'pas d’abonnement = panneau');
+  const content = fs.readFileSync(path.join(__dirname, '..', 'js/content.js'), 'utf8');
+  assert.match(content, /window\.fetch\.bind\(window\)/);
+  assert.ok(!/typeof fetch === 'function' \? fetch/.test(content), 'plus aucun fetch extrait non lié');
+});
