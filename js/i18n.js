@@ -5853,6 +5853,22 @@ const NX_I18N = {
 "fr": "Activer les notifications",
 "en": "Turn on notifications"
 },
+"تفعيل الإشعارات؟": {
+"fr": "Activer les notifications ?",
+"en": "Enable notifications?"
+},
+"منبّه قبل الأذان ودعاء بعد كل صلاة، حتى والتطبيق مغلق.": {
+"fr": "Rappel avant l'adhan et doua après chaque prière, même app fermée.",
+"en": "Reminder before adhan and dua after each prayer, even with the app closed."
+},
+"لاحقاً": {
+"fr": "Plus tard",
+"en": "Later"
+},
+"تم إيقاف هذه الإشعارات": {
+"fr": "Ces notifications sont désactivées",
+"en": "These notifications are turned off"
+},
 "إرسال إشعار تجريبي": {
 "fr": "Envoyer une notification de test",
 "en": "Send a test notification"

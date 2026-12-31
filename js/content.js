@@ -1318,6 +1318,109 @@ async function nxSendTestNotification(){
   showToast(serverFailed ? 'تعذّر الإرسال عبر الخادم — أُرسل إشعار محلي بدلاً منه' : 'تم إرسال الإشعار التجريبي ✓');
   if(serverFailed) nxRefreshNotifStatus();
 }
+/* v123 : les interrupteurs verts SONT l'activation (demande YASS).
+   Allumer منبّه قبل الأذان / دعاء بعد كل صلاة = autorisation +
+   abonnement app fermée + sync, immédiatement dans le geste, sans
+   bouton valider. Éteindre les deux = désabonnement. */
+function nxNotifToggleChanged(){
+  if(!state.nx) return;
+  const pre = document.getElementById('nxNotifPreAdhan');
+  const dua = document.getElementById('nxNotifDua');
+  state.nx.notifs = { preAdhan: !!(pre && pre.checked), dua: !!(dua && dua.checked) };
+  saveState();
+  const enabling = state.nx.notifs.preAdhan || state.nx.notifs.dua;
+  if(!enabling){
+    nxSyncSchedules(true, { allowCreate: false }).catch(()=>{});
+    showToast('تم إيقاف هذه الإشعارات');
+    nxRefreshNotifStatus();
+    return;
+  }
+  nxActivateNotificationsFromGesture();
+}
+/* Activation complète dans le geste courant : subscribe() synchrone
+   d'abord (il demande la permission lui-même), puis sync serveur. */
+function nxActivateNotificationsFromGesture(){
+  const plugin = nxNativePlugin();
+  if(plugin){
+    if(typeof plugin.requestNotificationPermission === 'function'){
+      Promise.resolve(plugin.requestNotificationPermission()).catch(()=>{});
+    }
+    nxSyncSchedules(true);
+    setTimeout(()=>nxRefreshNotifStatus(), 600);
+    showToast('تم تفعيل الإشعارات ✓');
+    return;
+  }
+  const kind = nxNotifStatusKind(nxNotifEnv());
+  if(kind === 'ios-safari' || kind === 'unsupported' || kind === 'denied'){
+    nxRefreshNotifStatus();
+    showToast(NX_NOTIF_STATUS[kind]);
+    return;
+  }
+  const subscriptionPromise = nxPushStartSubscribe({ permission: 'granted' });
+  nxSyncSchedules(true, { allowCreate: true, subscriptionPromise }).catch(()=>{}).then(()=>{
+    nxRefreshNotifStatus();
+    const perm = ('Notification' in window) ? Notification.permission : '';
+    showToast(perm === 'granted' && nxPushIsActive() ? 'تم تفعيل الإشعارات ✓'
+      : perm === 'denied' ? 'الإشعارات مرفوضة — فعّلها من إعدادات الهاتف > الإشعارات > قرآني'
+      : 'إشعارات التطبيق المغلق لم تُفعَّل بعد — أعد المحاولة');
+  });
+}
+/* v123 : panneau d'accueil comme les vraies apps. Première ouverture
+   installée, ou réparation (interrupteurs verts + permission accordée
+   mais abonnement absent, cas YASS) : un seul appui تفعيل et c'est bon.
+   لاحقاً mémorisé, jamais de harcèlement ; jamais en Safari non
+   installé, ni natif Android, ni si déjà abonné/refusé. */
+const NX_NOTIF_PANEL_KEY = 'qurani_notif_panel_dismissed';
+function nxNotifPanelShouldShow(env){
+  env = env || {};
+  if(env.native || !env.standalone || !env.supported || !env.base) return false;
+  if(env.active || env.permission === 'denied' || env.dismissed) return false;
+  return env.permission === 'default' || !!env.prefsOn;
+}
+function nxMaybeShowNotifPanel(){
+  try{
+    if(typeof document === 'undefined' || document.getElementById('nxNotifPanel')) return;
+    const prefs = nxPushPrefs();
+    const show = nxNotifPanelShouldShow({
+      native: !!nxNativePlugin(), standalone: nxNotifStandalone(),
+      supported: nxPushSupported(), base: nxPushBase(),
+      active: nxPushIsActive(),
+      permission: ('Notification' in window) ? Notification.permission : '',
+      prefsOn: prefs.preAdhan || prefs.dua,
+      dismissed: !!(nxPushDefaultStorage() && nxPushDefaultStorage().getItem(NX_NOTIF_PANEL_KEY))
+    });
+    if(!show) return;
+    nxPushWarmRegistration();
+    const panel = document.createElement('div');
+    panel.id = 'nxNotifPanel';
+    panel.className = 'nx-notif-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.innerHTML = '<div class="nx-notif-panel-card">'
+      + '<div class="nx-notif-panel-title">تفعيل الإشعارات؟</div>'
+      + '<p class="nx-notif-panel-text">منبّه قبل الأذان ودعاء بعد كل صلاة، حتى والتطبيق مغلق.</p>'
+      + '<div class="nx-notif-panel-actions">'
+      + '<button type="button" class="nx-notif-panel-later" onclick="nxDismissNotifPanel()">لاحقاً</button>'
+      + '<button type="button" class="nx-notif-panel-enable" onclick="nxAcceptNotifPanel()">تفعيل الإشعارات</button>'
+      + '</div></div>';
+    document.body.appendChild(panel);
+    if(typeof nxI18nTranslateNode === 'function') nxI18nTranslateNode(panel);
+  }catch(e){}
+}
+function nxDismissNotifPanel(){
+  try{ const st = nxPushDefaultStorage(); if(st) st.setItem(NX_NOTIF_PANEL_KEY, '1'); }catch(e){}
+  const panel = document.getElementById('nxNotifPanel');
+  if(panel) panel.remove();
+}
+function nxAcceptNotifPanel(){
+  const panel = document.getElementById('nxNotifPanel');
+  if(panel) panel.remove();
+  if(!state.nx) return;
+  state.nx.notifs = { preAdhan: true, dua: true };
+  saveState();
+  const pre = document.getElementById('nxNotifPreAdhan'); if(pre) pre.checked = true;
+  const dua = document.getElementById('nxNotifDua'); if(dua) dua.checked = true;
+  nxActivateNotificationsFromGesture();
+}
 async function nxSaveNotifSettings(){
   if(!state.nx) return;
   const pre = document.getElementById('nxNotifPreAdhan');

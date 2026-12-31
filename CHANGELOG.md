@@ -2,6 +2,10 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v123 — notifications : les interrupteurs verts activent directement + panneau d'accueil
+- Demande YASS : allumer منبّه قبل الأذان / دعاء بعد كل صلاة autorise et abonne immédiatement dans le même geste (subscribe synchrone + sync), sans bouton valider ; bouton حفظ إعدادات الإشعارات retiré, تفعيل الإشعارات reste en secours discret. Éteindre les deux désabonne.
+- Panneau d'accueil comme les vraies apps à la première ouverture installée (ou réparation : interrupteurs verts + permission accordée mais abonnement absent) : « تفعيل الإشعارات؟ » تفعيل / لاحقاً, لاحقاً mémorisé sans harcèlement, jamais en Safari non installé ni natif Android ni si déjà abonné.
+
 ## v122 — clé VAPID en base64url pour WebKit (TypeError iPhone réel) + erreur détaillée
 - L'appui تفعيل الإشعارات sur l'iPhone réel échouait en TypeError : applicationServerKey envoyée en chaîne base64url (forme native Apple/WebKit), repli Uint8Array si refus de format.
 - Le statut d'erreur affiche maintenant le nom et le message exacts (tronqués) pour diagnostiquer sans deviner.

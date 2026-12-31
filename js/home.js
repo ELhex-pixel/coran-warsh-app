@@ -50,6 +50,7 @@ function nxInit(){
   nxMaybeStartLocationWatch();
   nxHeroAutoQibla();
   nxSyncSchedules(true);
+  if(typeof nxMaybeShowNotifPanel==='function') setTimeout(nxMaybeShowNotifPanel, 1400);
   nxRecitersRender();
   nxHafsRecitersRender();
   nxMushafRecitersRender();

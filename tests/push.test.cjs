@@ -417,3 +417,27 @@ test('v122 push: repli Uint8Array si WebKit refuse la clé base64url (TypeError)
   assert.equal(calls, 2, 'string refusée puis Uint8Array');
   assert.equal(reg.subscribeOpts.applicationServerKey.length, 65);
 });
+
+
+test('v123 push: panneau accueil + interrupteurs = activation directe', () => {
+  const ctx = loadPushContext();
+  vm.runInContext('globalThis.__panel = nxNotifPanelShouldShow;', ctx);
+  const base = { native:false, standalone:true, supported:true, base:'https://x', active:false, permission:'default', prefsOn:false, dismissed:false };
+  assert.equal(ctx.__panel(base), true, 'première ouverture installée');
+  assert.equal(ctx.__panel({ ...base, permission:'granted', prefsOn:true }), true, 'réparation cas YASS');
+  assert.equal(ctx.__panel({ ...base, permission:'granted', prefsOn:false }), false, 'rien demandé');
+  assert.equal(ctx.__panel({ ...base, standalone:false }), false, 'Safari non installé');
+  assert.equal(ctx.__panel({ ...base, native:true }), false, 'APK natif');
+  assert.equal(ctx.__panel({ ...base, active:true, prefsOn:true }), false, 'déjà abonné');
+  assert.equal(ctx.__panel({ ...base, dismissed:true }), false, 'لاحقاً mémorisé');
+  assert.equal(ctx.__panel({ ...base, permission:'denied', prefsOn:true }), false, 'refusé');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('id="nxNotifPreAdhan" onchange="nxNotifToggleChanged()"'));
+  assert.ok(html.includes('id="nxNotifDua" onchange="nxNotifToggleChanged()"'));
+  assert.ok(!html.includes('nxSaveNotifSettings()'), 'plus de bouton valider');
+  const content = fs.readFileSync(path.join(__dirname, '..', 'js/content.js'), 'utf8');
+  assert.match(content, /function nxNotifToggleChanged\(\)[\s\S]*?nxActivateNotificationsFromGesture\(\)/);
+  assert.match(content, /function nxAcceptNotifPanel\(\)[\s\S]*?nxActivateNotificationsFromGesture\(\)/);
+  const i18n = fs.readFileSync(path.join(__dirname, '..', 'js/i18n.js'), 'utf8');
+  for (const k of ['تفعيل الإشعارات؟','لاحقاً']) assert.ok(i18n.includes('"' + k + '"'), k);
+});
