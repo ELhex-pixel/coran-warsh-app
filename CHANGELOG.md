@@ -2,6 +2,11 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v111 — écritures FR/EN organisées (captures de YASS) + bouton mise à jour en coin
+- Libellés courts : nav du bas (Accueil / Mon wird / Voyage / Contenu / Menu), accès rapides (Mushaf / Horaires / Adhkar / Qibla / Tasbih), anneau تقدم الحفظ (« Mémorisation »), CSS anti-chevauchement (ellipsis, min-width:0, hauteurs alignées).
+- Motifs dynamiques corrigés : « Reste 2 min 38 s », « Verset 7 sur 7 », heure « Asr 14:47 » FR / « Asr 2:47 PM » EN, date « 1448 H » FR / « 1448 AH » EN, plus aucun و/من/م/ص/هـ restant dans l'interface traduite (noms propres de mosquées et références de sources restent en arabe).
+- Bouton de mise à jour petit en coin haut (droite en FR/EN, gauche en arabe, avant la photo de profil), libellé court « Mettre à jour / Update / تحديث », visible seulement quand une mise à jour est disponible, comportement inchangé.
+
 ## v110 — notifications : statut visible et activation explicite
 - Dans الإعدادات > ⏰ التذكير اليومي > إشعارات الأذان والدعاء : ligne de statut réelle (mفعّلة / لم تُطلب بعد / مرفوضة / غير متاحة ici), bouton « تفعيل الإشعارات » qui demande la permission au geste, bouton « إرسال إشعار تجريبي » quand c'est autorisé (vraie notification via service worker ; adhan de test en natif Android).
 - iPhone : message honnête si l'app est ouverte dans Safari (ajouter à l'écran d'accueil puis rouvrir depuis l'icône) ; قرآني n'apparaît dans Réglages > Notifications qu'après cette première demande depuis l'app installée. Plus aucun toast « activées » sans permission réelle. Libellés traduits fr/en.

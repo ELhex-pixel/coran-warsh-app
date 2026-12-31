@@ -103,3 +103,34 @@ test('v110 : statut notifications honnête (iPhone Safari/standalone, refus, And
   const save = content.slice(content.indexOf('function nxSaveNotifSettings'), content.indexOf('function nxCheckPrayerAlerts'));
   assert.ok(save.includes("kind === 'granted'"), 'toast activées seulement si granted');
 });
+
+test('v111 : libellés courts, motifs dynamiques sans reste arabe, bouton mise à jour en coin', () => {
+  const fr = loadI18n('fr');
+  assert.equal(fr.api.t('وردي'), 'Mon wird');
+  assert.equal(fr.api.t('الرحلة'), 'Voyage');
+  assert.equal(fr.api.t('الحفظ'), 'Mémorisation');
+  assert.equal(fr.api.t('المصحف'), 'Mushaf');
+  assert.equal(fr.api.t('المواقيت'), 'Horaires');
+  assert.equal(fr.api.t('الأذكار'), 'Adhkar');
+  assert.equal(fr.api.t('القبلة'), 'Qibla');
+  assert.equal(fr.api.t('السبحة'), 'Tasbih');
+  assert.equal(fr.api.t('تبقى 2 دقيقة و 38 ثانية'), 'Reste 2 min 38 s');
+  assert.equal(fr.api.t('تبقى 1 دقيقة و 7 ثانية'), 'Reste 1 min 07 s');
+  assert.equal(fr.api.t('غداً، تبقى 3 ساعة و 5 دقيقة'), 'Demain, Reste 3 h 5 min');
+  assert.equal(fr.api.t('الآية 7 من 7 في الصفحة'), 'Verset 7 sur 7');
+  assert.equal(fr.api.t('العصر 2:47 م'), 'Asr 14:47');
+  assert.equal(fr.api.t('22 رجب 1448 هـ'), '22 Rajab 1448 H');
+  const en = loadI18n('en');
+  assert.equal(en.api.t('وردي'), 'My wird');
+  assert.equal(en.api.t('تبقى 2 دقيقة و 38 ثانية'), '2 min 38 s left');
+  assert.equal(en.api.t('الآية 7 من 7 في الصفحة'), 'Verse 7 of 7');
+  assert.equal(en.api.t('العصر 2:47 م'), 'Asr 2:47 PM');
+  assert.equal(en.api.t('22 رجب 1448 هـ'), '22 Rajab 1448 AH');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const inner = html.slice(html.indexOf('nx-head-inner'), html.indexOf('nx-head-status'));
+  assert.ok(inner.includes('id="updateAppBtn"'), 'bouton mise à jour dans en-tête, coin inline-end');
+  assert.ok(inner.includes('تحديث</button>'), 'libellé court تحديث');
+  const css = fs.readFileSync(path.join(root, 'style-new.css'), 'utf8');
+  assert.match(css, /\.nx-head-inner>\.update-btn\{[^}]*inset-inline-end/);
+  assert.match(css, /body\.nx \.tab-label\{[^}]*text-overflow:ellipsis/);
+});

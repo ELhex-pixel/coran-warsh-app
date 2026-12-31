@@ -26,8 +26,8 @@ const NX_I18N = {
 "en": "Offline"
 },
 "تحديث التطبيق": {
-"fr": "Mettre à jour l'app",
-"en": "Update the app"
+"fr": "Mettre à jour",
+"en": "Update"
 },
 "الجزائر": {
 "fr": "Alger",
@@ -38,8 +38,8 @@ const NX_I18N = {
 "en": "Remaining --"
 },
 "الفجر": {
-"fr": "Fajr (aube)",
-"en": "Fajr (dawn)"
+"fr": "Fajr",
+"en": "Fajr"
 },
 "التنقل الرئيسي": {
 "fr": "Navigation principale",
@@ -50,11 +50,11 @@ const NX_I18N = {
 "en": "Home"
 },
 "وردي": {
-"fr": "Mon wird (lecture du jour)",
-"en": "My wird (daily portion)"
+"fr": "Mon wird",
+"en": "My wird"
 },
 "الرحلة": {
-"fr": "Le voyage",
+"fr": "Voyage",
 "en": "Journey"
 },
 "المحتوى": {
@@ -118,24 +118,24 @@ const NX_I18N = {
 "en": "Quick shortcuts"
 },
 "المصحف": {
-"fr": "Le mushaf (Coran)",
-"en": "Mushaf (Quran)"
+"fr": "Mushaf",
+"en": "Mushaf"
 },
 "المواقيت": {
-"fr": "Horaires (de prière)",
-"en": "Prayer times"
+"fr": "Horaires",
+"en": "Times"
 },
 "الأذكار": {
-"fr": "Adhkar (invocations)",
-"en": "Adhkar (remembrances)"
+"fr": "Adhkar",
+"en": "Adhkar"
 },
 "القبلة": {
-"fr": "Qibla (direction de La Mecque)",
-"en": "Qibla (direction to Makkah)"
+"fr": "Qibla",
+"en": "Qibla"
 },
 "السبحة": {
-"fr": "Tasbih (chapelet électronique)",
-"en": "Tasbih (digital counter)"
+"fr": "Tasbih",
+"en": "Tasbih"
 },
 "خطة اليوم": {
 "fr": "Plan du jour",
@@ -234,8 +234,8 @@ const NX_I18N = {
 "en": "0-day streak"
 },
 "الحفظ": {
-"fr": "Mémorisation (hifdh)",
-"en": "Memorization (hifdh)"
+"fr": "Mémorisation",
+"en": "Memorization"
 },
 "التلاوة": {
 "fr": "Récitation (tilawa)",
@@ -5908,6 +5908,10 @@ const NX_I18N = {
 "تم حفظ إعدادات الإشعارات ✓": {
 "fr": "Réglages de notifications enregistrés ✓",
 "en": "Notification settings saved ✓"
+},
+"تحديث": {
+"fr": "Mettre à jour",
+"en": "Update"
 }
 };
 const NX_LANG_KEY = 'qurani_lang';
@@ -5930,12 +5934,55 @@ function nxI18nSortedKeys(){
   if (!nxI18nKeys) nxI18nKeys = Object.keys(NX_I18N).sort((a,b)=>b.length-a.length);
   return nxI18nKeys;
 }
+
+function nxI18nDynamic(t){
+  const fr = nxLang === 'fr';
+  let m;
+  if ((m = t.match(/^(غداً، )?تبقى (\d+) ساعة و (\d+) دقيقة$/)))
+    return (m[1] ? (fr ? 'Demain, ' : 'Tomorrow, ') : '') + (fr ? `Reste ${m[2]} h ${m[3]} min` : `${m[2]} h ${m[3]} min left`);
+  if ((m = t.match(/^(غداً، )?تبقى (\d+) ساعة$/)))
+    return (m[1] ? (fr ? 'Demain, ' : 'Tomorrow, ') : '') + (fr ? `Reste ${m[2]} h` : `${m[2]} h left`);
+  if ((m = t.match(/^(غداً، )?تبقى (\d+) دقيقة و (\d+) ثانية$/)))
+    return (m[1] ? (fr ? 'Demain, ' : 'Tomorrow, ') : '') + (fr ? `Reste ${m[2]} min ${String(m[3]).padStart(2,'0')} s` : `${m[2]} min ${String(m[3]).padStart(2,'0')} s left`);
+  if ((m = t.match(/^(غداً، )?تبقى (\d+) دقيقة$/)))
+    return (m[1] ? (fr ? 'Demain, ' : 'Tomorrow, ') : '') + (fr ? `Reste ${m[2]} min` : `${m[2]} min left`);
+  if ((m = t.match(/^(غداً، )?تبقى (\d+) ثانية$/)))
+    return (m[1] ? (fr ? 'Demain, ' : 'Tomorrow, ') : '') + (fr ? `Reste ${m[2]} s` : `${m[2]} s left`);
+  if ((m = t.match(/^الآية (\d+) من (\d+) في الصفحة$/)))
+    return fr ? `Verset ${m[1]} sur ${m[2]}` : `Verse ${m[1]} of ${m[2]}`;
+  if ((m = t.match(/^(\d+) آية في الصفحة • صفحة (\d+) • رواية ورش$/)))
+    return fr ? `${m[1]} versets • page ${m[2]} • Warsh` : `${m[1]} verses • page ${m[2]} • Warsh`;
+  return null;
+}
+function nxI18nCleanup(out){
+  const fr = nxLang === 'fr';
+  /* Heure 12 h : « 2:47 م » -> FR 14:47 / EN 2:47 PM ; « 5:10 ص » -> FR 5:10 / EN 5:10 AM */
+  out = out.replace(/(\d{1,2}):(\d{2})\s*م/g, (all,h,min)=> fr ? `${(Number(h)%12)+12}:${min}` : `${h}:${min} PM`);
+  out = out.replace(/(\d{1,2}):(\d{2})\s*ص/g, (all,h,min)=> fr ? `${Number(h)%12 === 0 ? 12 : Number(h)%12}:${min}` : `${h}:${min} AM`);
+  /* Date hégirienne : « 1448 هـ » -> 1448 H / 1448 AH */
+  out = out.replace(/(\d+)\s*هـ/g, fr ? '$1 H' : '$1 AH');
+  /* Distances : « 12 كم » / « 300 م » */
+  out = out.replace(/(\d+)\s*كم/g, '$1 km');
+  out = out.replace(/(\d+)\s*م(?=\s|$|•|\)|,)/g, '$1 m');
+  /* Petits mots restants entre libellés traduits */
+  out = out.replace(/\s+و\s+/g, fr ? ' et ' : ' and ');
+  out = out.replace(/\s+من\s+/g, fr ? ' sur ' : ' of ');
+  out = out.replace(/\s+في\s+/g, fr ? ' dans ' : ' in ');
+  out = out.replace(/\s+إلى\s+/g, fr ? ' à ' : ' to ');
+  return out;
+}
+
 function nxTranslateString(str){
   if (nxLang === 'ar' || !str) return str;
   const trimmed = str.trim();
   if (!trimmed) return str;
   const exact = NX_I18N[trimmed];
   if (exact && exact[nxLang]) return str.replace(trimmed, exact[nxLang]);
+  /* v111 : motifs dynamiques (compte à rebours, heure ص/م, date هـ,
+     verset من) — les petits mots arabes و/من/م/ص/هـ restaient et
+     inversaient l'ordre bidi en français/anglais. */
+  const dyn = nxI18nDynamic(trimmed);
+  if (dyn) return str.replace(trimmed, dyn);
   /* Chaînes composées (libellé + nombre/nom) : remplacement des fragments
      connus, du plus long au plus court, seulement si le fragment est un
      libellé d'interface du dictionnaire. */
@@ -5952,7 +5999,7 @@ function nxTranslateString(str){
       if (tr){ out = out.split(key).join(tr); changed = true; }
     }
   }
-  const res = changed ? out : str;
+  const res = nxI18nCleanup(changed ? out : str);
   if (nxI18nCache.size > 4000) nxI18nCache.clear();
   nxI18nCache.set(cacheKey, res);
   return res;

@@ -5,8 +5,8 @@ test('v96: رحلة الأجزاء — voyage des 30 juz dérivé de la progress
   const html = readPageSource();
   const app = readAppSource();
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v110'));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v110';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v111'));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v111';"));
   // écran + carte d'entrée accueil, barre basse inchangée (4 onglets)
   assert.match(html, /<section class="section" id="journey" aria-label="رحلة الأجزاء">/);
   assert.match(html, /id="homeJourneyEntry" onclick="nxOpenJourney\(\)"/);
@@ -74,8 +74,8 @@ test('v97: رحلة الأجزاء — jeu du désert (pages, mini-défi, نور
   const html = readPageSource();
   const app = readAppSource();
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v110'));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v110';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v111'));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v111';"));
   // carte désert / voyageur / HUD / leçon dans le jeu, AUCUNE redirection mushaf
   assert.match(app, /nxGameDesertSvg/);
   assert.match(app, /nxGameTravelerSvg/);
@@ -226,7 +226,7 @@ test('v99: badges de pages + félicitations (galerie, déblocage, compteurs honn
   const app = readAppSource();
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
   const journeyBlock = app.slice(app.indexOf('v96/v97 : رحلة الأجزاء'), app.indexOf('v59 : carte تقدم الحفظ'));
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v110'));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v111'));
   // toujours aucune redirection vers les mushafs existants
   assert.ok(!journeyBlock.includes('goPage('), 'le jeu ne redirige pas vers le mushaf images');
   assert.ok(!journeyBlock.includes('nxWarshOpen('), 'le jeu ne redirige pas vers le mushaf textuel');

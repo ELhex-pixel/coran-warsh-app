@@ -1175,7 +1175,7 @@ function resetAll(){
   state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
 }
 
-const APP_BUILD='quran-program-v110';
+const APP_BUILD='quran-program-v111';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
@@ -1270,7 +1270,7 @@ async function updateApp(){
   if(appUpdateInProgress) return;
   appUpdateInProgress=true;
   const btn = document.getElementById('updateAppBtn');
-  if(btn){ btn.disabled = true; btn.textContent = '... جاري التحديث'; }
+  if(btn){ btn.disabled = true; btn.textContent = '…'; }
   setTimeout(()=>{ if(appUpdateInProgress) reloadApp(); }, 6000);
   try{
     let worker=null;
@@ -1292,7 +1292,7 @@ async function updateApp(){
     reloadApp();
   }catch(error){
     appUpdateInProgress=false;
-    if(btn){ btn.disabled=false; btn.textContent='تحديث التطبيق'; }
+    if(btn){ btn.disabled=false; btn.textContent='↻ تحديث'; }
     console.error('تعذر تحديث التطبيق:',error);
     showToast('تعذر تحديث التطبيق. تحقق من الاتصال ثم أعد المحاولة.');
   }
