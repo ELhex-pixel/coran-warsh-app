@@ -220,7 +220,7 @@ test('v100 : sauvegarde/restauration état, bus audio, badges persistants, quiz 
 
   // version unique et cohérente (bump par script)
   const published = JSON.parse(fs.readFileSync(require.resolve('../version.json'), 'utf8')).version;
-  assert.equal(published, 'quran-program-v115');
+  assert.equal(published, 'quran-program-v117');
   assert.ok(sw.includes(`const CACHE_NAME = '${published}'`));
   assert.ok(html.includes(`const APP_BUILD='${published}';`));
   assert.ok(!html.includes("CACHE_NAME='quran-program-v14'"), 'CACHE_NAME mort supprimé');
@@ -254,9 +254,9 @@ test('v100 : sauvegarde/restauration état, bus audio, badges persistants, quiz 
   assert.match(html, /سيُحفظ تقدّمك الحالي تلقائياً قبل الاستبدال/);
   assert.match(html, /function resetAll\(\)\{\s*\n\s*if\(confirm\('قبل المسح/);
 
-  // service worker : attend le clic, cache audio plafonné, polices cachées, code mort retiré
+  // service worker v117 : activation immédiate (skipWaiting), cache audio plafonné, polices cachées, code mort retiré
   const installBlock = sw.slice(sw.indexOf("addEventListener('install'"), sw.indexOf("addEventListener('activate'"));
-  assert.ok(!installBlock.includes('self.skipWaiting()'), 'pas de skipWaiting à l\u2019install');
+  assert.ok(installBlock.includes('self.skipWaiting()'), 'v117 : skipWaiting à l\u2019install, mise à jour automatique');
   assert.ok(sw.includes("event.data.type === 'SKIP_WAITING'"));
   assert.ok(sw.includes('CONTENT_AUDIO_MAX_BYTES'));
   assert.ok(sw.includes('trimContentAudioCache'));

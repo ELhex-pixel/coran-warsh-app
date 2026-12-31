@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quran-program-v116';
+﻿const CACHE_NAME = 'quran-program-v117';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2'; // v89 : purge le cache v1, qui pouvait contenir des plages partielles
@@ -124,15 +124,24 @@ const ASSETS = [
 const DEFAULT_ADHAN = './Adhan%20mp3/azan1.mp3';
 
 self.addEventListener('install', (event) => {
-  // v100 : PAS de skipWaiting ici. La nouvelle version attend le clic de
-  // l'utilisateur sur « تحديث التطبيق » (message SKIP_WAITING ci-dessous),
-  // puis l'app se recharge proprement : jamais de versions mélangées
-  // (ancienne page en mémoire + nouveaux assets). Première installation :
-  // aucun contrôleur existant, l'activation est immédiate par défaut.
+  // v117 : activation IMMÉDIATE (skipWaiting + clients.claim à
+  // l'activate, purge des anciens caches quran-program-*). Avant, la
+  // nouvelle version attendait un clic sur « تحديث » : sur iPhone
+  // standalone, l'ancien service worker servait l'ancien js/i18n.js en
+  // cache-first pendant que index.html (network-first) était déjà le
+  // nouveau — versions mélangées, correctifs annoncés jamais reçus
+  // (bug langue YASS). L'app recharge une fois sur controllerchange
+  // (app-core) : jamais de mélange durable, données locales intactes.
+  self.skipWaiting();
   event.waitUntil(Promise.all([
-    // Pré-cache tolérant : un fichier qui échoue ne bloque jamais la mise à jour
+    // Pré-cache tolérant : un fichier qui échoue ne bloque jamais la mise
+    // à jour. cache:'reload' contourne le cache HTTP (GitHub Pages
+    // max-age=600) pour ne jamais précacher un ancien fichier.
     caches.open(CACHE_NAME).then(async (cache) => {
-      await Promise.all(ASSETS.map((asset) => cache.add(asset).catch(() => {})));
+      await Promise.all(ASSETS.map(async (asset) => {
+        try { await cache.add(new Request(asset, { cache: 'reload' })); }
+        catch (e) { try { await cache.add(asset); } catch (_) {} }
+      }));
     }),
     caches.open(ICONS_CACHE).then(async (cache) => {
       const missing = [];
@@ -346,11 +355,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // v117 : tout le CODE en network-first (repli cache hors ligne) :
+  // index, JS, CSS, JSON. Le cache-first sur js/css servait l'ancien
+  // code sous l'ancien service worker malgré version.json à jour.
   const isPage = event.request.mode === 'navigate' ||
     url.pathname.endsWith('/') ||
-    url.pathname.endsWith('/index.html') ||
-    url.pathname.endsWith('/manifest.json') ||
-    url.pathname.endsWith('/sw.js');
+    /\.(?:html|js|css|json)$/.test(url.pathname);
 
   if (isPage) {
     event.respondWith(networkFirst(event.request));

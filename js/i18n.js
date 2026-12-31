@@ -6139,13 +6139,44 @@ function nxI18nWatch(){
   });
   nxI18nObserver.observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['aria-label','title','placeholder','alt'] });
 }
+/* v117 : changement de langue = rechargement contrôlé. La restauration
+   DOM en place est structurellement fragile : tout nœud recréé pendant
+   que l'interface est en français/anglais (re-rendu innerHTML, clone,
+   écran dynamique généré après traduction) naît avec le texte traduit,
+   qui est alors capturé comme « original » et ne peut plus jamais
+   redevenir arabe (bug réel iPhone YASS, v116 : menu/cartes restés en
+   anglais en RTL, réinstallation forcée). En rechargeant, le DOM repart
+   des gabarits arabes d'origine : arabe = 100 % arabe RTL, fr/en =
+   traduction unique depuis l'arabe vrai. Progression, réglages et
+   abonnement push sont persistés (localStorage) et inchangés ; l'écran
+   courant et le défilement sont restaurés après rechargement, et la
+   synchronisation des notifications repart au démarrage (nxInit). */
+const NX_LANG_RESTORE_KEY = 'qurani_lang_restore';
 function nxSetLang(lang){
   if (!['ar','fr','en'].includes(lang)) return;
+  const changed = lang !== nxLang;
   nxLang = lang;
   try { localStorage.setItem(NX_LANG_KEY, lang); } catch (e) {}
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  document.body.classList.toggle('nx-ltr', lang !== 'ar');
+  if (document.body) document.body.classList.toggle('nx-ltr', lang !== 'ar');
+  if (changed){
+    try {
+      const active = document.querySelector ? document.querySelector('.section.active') : null;
+      sessionStorage.setItem(NX_LANG_RESTORE_KEY, JSON.stringify({
+        tab: active && active.id ? active.id : '',
+        scrollY: (typeof window !== 'undefined' && window.scrollY) || 0,
+        lang, ts: Date.now()
+      }));
+    } catch (e) {}
+    if (typeof window !== 'undefined' && window.location &&
+        typeof window.location.reload === 'function'){
+      window.location.reload();
+      return;
+    }
+    /* Repli sans rechargement possible (tests, contexte exotique) :
+       ancienne restauration en place, au mieux. */
+  }
   nxI18nApply(document.body);
   nxI18nWatch();
   document.querySelectorAll('[data-nx-lang-btn]').forEach(b=>{
@@ -6153,8 +6184,6 @@ function nxSetLang(lang){
     b.classList.toggle('active', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-  /* v116 : feuille اللغة ouverte : son titre/note sont générés dans la
-     langue courante, on la régénère pour qu'elle suive le changement. */
   const sheet = document.getElementById && document.getElementById('nxSheet');
   if (sheet && sheet.classList && sheet.classList.contains('show') &&
       sheet.querySelector && sheet.querySelector('.nx-lang-picker')) nxOpenLangPicker();
@@ -6162,7 +6191,8 @@ function nxSetLang(lang){
     showToast(lang === 'fr' ? 'Langue : français ✓' : lang === 'en' ? 'Language: English ✓' : 'اللغة: العربية ✓');
   }
   /* La langue fait partie de la signature push : re-synchroniser le
-     planning (natif Android ou Web Push selon le contexte). */
+     planning (natif Android ou Web Push selon le contexte). Après un
+     rechargement, nxInit() s'en charge au démarrage. */
   if (typeof nxSyncSchedules === 'function') nxSyncSchedules(true);
 }
 function nxOpenLangPicker(){
@@ -6189,6 +6219,24 @@ document.addEventListener('DOMContentLoaded', ()=>{
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
   nxI18nWatch();
+  /* v117 : retour au même écran après le rechargement de changement de
+     langue (consommé une seule fois, jamais de boucle). */
+  try {
+    const raw = sessionStorage.getItem(NX_LANG_RESTORE_KEY);
+    if (raw){
+      sessionStorage.removeItem(NX_LANG_RESTORE_KEY);
+      const r = JSON.parse(raw);
+      if (r && Date.now() - (r.ts || 0) < 60000){
+        if (r.tab && typeof showTab === 'function' &&
+            document.getElementById && document.getElementById(r.tab)) showTab(r.tab);
+        if (r.scrollY) setTimeout(()=>{ try { window.scrollTo(0, r.scrollY); } catch (e) {} }, 400);
+        if (typeof showToast === 'function'){
+          showToast(nxLang === 'fr' ? 'Langue : français ✓'
+            : nxLang === 'en' ? 'Language: English ✓' : 'اللغة: العربية ✓');
+        }
+      }
+    }
+  } catch (e) {}
 });
 /* v109 : confirm()/alert() natifs — message d'interface traduit. */
 ['confirm','alert'].forEach(name=>{

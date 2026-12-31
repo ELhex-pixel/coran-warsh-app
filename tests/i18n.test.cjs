@@ -214,3 +214,70 @@ test('v116 : aller-retour langue restaure l’arabe (bug captures YASS fr→ar)'
   assert.equal(dyn.nodeValue, 'تبقى 2 دقيقة و 38 ثانية', 'retour arabe du compteur réécrit');
   assert.equal(store.qurani_lang, 'ar', 'choix persisté sans réinstallation');
 });
+
+test('v117 : changement de langue = rechargement contrôlé (bug YASS en→ar, écrans dynamiques)', () => {
+  /* Cause prouvée : un nœud recréé pendant la langue traduite naît avec
+     le texte traduit, capturé comme « original », irrécupérable en
+     place. Le correctif recharge : DOM neuf depuis les gabarits arabes. */
+  function boot(savedLang) {
+    const store = { qurani_lang: savedLang };
+    const session = {};
+    let reloads = 0;
+    const context = {
+      console, setTimeout,
+      localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } },
+      sessionStorage: { getItem: k => session[k] ?? null, setItem: (k, v) => { session[k] = String(v); }, removeItem: k => { delete session[k]; } },
+      NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
+      MutationObserver: class { observe() {} disconnect() {} },
+      document: {
+        documentElement: {}, title: '',
+        body: { classList: { toggle() {} } },
+        addEventListener() {}, querySelectorAll: () => [], getElementById: () => null,
+        querySelector: () => ({ id: 'menu' }),
+        createTreeWalker: () => ({ nextNode: () => null })
+      }
+    };
+    context.window = context;
+    context.scrollY = 320;
+    context.location = { reload: () => { reloads++; } };
+    vm.createContext(context);
+    const src = fs.readFileSync(path.join(root, 'js/i18n.js'), 'utf8');
+    vm.runInContext(src + '\nglobalThis.__api={get lang(){return nxLang},set:nxSetLang,t:nxTranslateString};', context);
+    return { api: context.__api, store, session, reloads: () => reloads };
+  }
+  /* Démarrage avec anglais persisté, puis retour arabe (capture YASS) */
+  const en = boot('en');
+  assert.equal(en.api.lang, 'en');
+  en.api.set('ar');
+  assert.equal(en.store.qurani_lang, 'ar', 'choix persisté avant rechargement');
+  assert.equal(en.reloads(), 1, 'un rechargement contrôlé, pas de restauration DOM fragile');
+  const restore = JSON.parse(en.session.qurani_lang_restore);
+  assert.equal(restore.tab, 'menu', 'retour au même écran');
+  assert.equal(restore.scrollY, 320, 'défilement restauré');
+  assert.equal(restore.lang, 'ar');
+  /* Tous les sens rechargent une fois ; même langue = aucun rechargement */
+  for (const [from, to] of [['ar','fr'],['ar','en'],['fr','ar'],['en','ar'],['fr','en'],['en','fr']]) {
+    const b = boot(from);
+    b.api.set(to);
+    assert.equal(b.reloads(), 1, from + '→' + to + ' recharge');
+    assert.equal(b.store.qurani_lang, to);
+    const again = boot(to); /* après rechargement, langue relue */
+    assert.equal(again.api.lang, to, 'langue relue au démarrage');
+    again.api.set(to);
+    assert.equal(again.reloads(), 0, 'même langue : pas de boucle de rechargement');
+  }
+  /* Après rechargement en arabe, les libellés sont les gabarits arabes */
+  const ar = boot('ar');
+  assert.equal(ar.api.t('الإعدادات'), 'الإعدادات');
+  /* Service worker : activation immédiate + code network-first, pour que
+     le correctif arrive réellement sur iPhone standalone */
+  const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  assert.match(sw, /self\.skipWaiting\(\)/, 'skipWaiting à l’install');
+  assert.match(sw, /cache: 'reload'/, 'précache hors cache HTTP');
+  assert.match(sw, /\\\.\(\?:html\|js\|css\|json\)\$/, 'code network-first');
+  assert.match(sw, /clients\.claim\(\)/, 'prise de contrôle immédiate');
+  assert.match(sw, /key\.startsWith\('quran-program-'\) && key !== CACHE_NAME/, 'purge anciens caches');
+  const core = fs.readFileSync(path.join(root, 'js/app-core.js'), 'utf8');
+  assert.match(core, /hadController/, 'rechargement seulement si ancien contrôleur');
+  assert.match(core, /qurani_sw_reload_ts/, 'garde anti-boucle rechargement SW');
+});

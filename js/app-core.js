@@ -1174,7 +1174,7 @@ function resetAll(){
   state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
 }
 
-const APP_BUILD='quran-program-v116';
+const APP_BUILD='quran-program-v117';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
@@ -1259,8 +1259,21 @@ function wakeAppUpdateCheck(){
 let swControllerReloaded=false;
 function watchSwController(){
   if(!('serviceWorker' in navigator) || swControllerReloaded) return;
+  /* v117 : le nouveau service worker s'active tout seul (skipWaiting).
+     On recharge UNE fois quand il prend le contrôle d'une page déjà
+     contrôlée par l'ancien, pour ne jamais mélanger ancien code en
+     mémoire et nouveaux fichiers. Première installation (aucun
+     contrôleur au départ) : pas de rechargement. Garde anti-boucle
+     15 s en sessionStorage. */
+  let hadController=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!hadController){ hadController=true; return; }
     if(swControllerReloaded) return;
+    try{
+      const last=Number(sessionStorage.getItem('qurani_sw_reload_ts')||0);
+      if(Date.now()-last<15000) return;
+      sessionStorage.setItem('qurani_sw_reload_ts',String(Date.now()));
+    }catch(e){}
     swControllerReloaded=true;
     if(navigator.serviceWorker.controller) reloadApp();
   });
