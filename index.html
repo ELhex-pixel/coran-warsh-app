@@ -270,35 +270,6 @@
     .hero-secondary:hover{background:rgba(255,255,255,.18); color:#fff}
     .hero-last{margin:14px 0 0; color:#cfe5d9; font-size:13px; position:relative}
 
-    /* Quick link card */
-    .home-quick-card{padding:14px 18px}
-    .home-quick-row{display:flex; gap:10px; align-items:center}
-    .quick-link{
-      display:flex; align-items:center; gap:14px;
-      padding:10px 4px;
-      text-decoration:none; color:inherit;
-      width:100%;
-    }
-    .quick-link-icon{
-      width:46px; height:46px; flex:0 0 46px;
-      border-radius:14px;
-      background:var(--green-soft); color:var(--green);
-      display:flex; align-items:center; justify-content:center;
-    }
-    .quick-link-title{display:block; font-size:15px; font-weight:800; color:#1e3b2f}
-    .quick-link-sub{display:block; font-size:12px; color:var(--muted); margin-top:2px}
-    .install-help{
-      margin-top:8px; border-top:1px solid var(--border-light); padding-top:10px;
-    }
-    .install-help summary{
-      cursor:pointer; color:var(--green); font-weight:800; font-size:14px;
-      padding:6px 0; list-style:none;
-    }
-    .install-help summary::-webkit-details-marker{display:none}
-    .install-help summary::before{content:"\FF0B "; font-weight:900}
-    .install-help[open] summary::before{content:"\FF0D "}
-    .install-help-body{padding:8px 0 4px; color:var(--muted); font-size:13px; line-height:1.9}
-    .install-help-body p{margin:0}
 
     /* ===== Buttons ===== */
     .btn{
@@ -642,7 +613,6 @@
     body.dark .btn.light{background:#1a332b; color:#bfe6d3; border-color:#2f4a40}
     body.dark input[type="number"],body.dark input[type="text"],body.dark input[type="time"],body.dark select{background:#182220; border-color:#3a4a44; color:var(--ink)}
     body.dark .home-hero{box-shadow:0 14px 36px rgba(0,0,0,.25)}
-    body.dark .home-quick-card{background:var(--card)}
     body.dark .mushaf-wrap{background:#18201d; border-color:#33423c}
     body.dark .bookmark-item{background:#1a2320}
     body.dark .seg-card,
@@ -682,7 +652,6 @@
     body.dark .quality-title{color:#f2deb0}
     body.dark .quality-sub{color:#d8ccb2}
     body.dark .hint{background:#2a271f; border-color:#4a4228; color:#e8ddb8}
-    body.dark .install-help{border-top-color:#33423c}
     body.dark .check-chip{background:#1c2522; border-color:#3a4a44; color:#d8e7df}
     body.dark .check-chip.done{background:#1a332b; border-color:#3f7a63; color:#bfe6d3}
     body.dark .wird-done-anim{border-color:#3f7a63}
@@ -1285,29 +1254,6 @@
         <p class="muted hero-last" id="lastPageText"></p>
       </div>
 
-      <div class="card home-quick-card">
-        <div class="home-quick-row">
-          <button type="button" class="btn light block hidden" id="installAppBtn" onclick="installApp()">تثبيت التطبيق على الشاشة الرئيسية</button>
-        </div>
-        <div class="home-quick-row">
-          <a class="quick-link" href="downloads/coran-warsh.apk" download>
-            <span class="quick-link-icon">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 19h14"/></svg>
-            </span>
-            <span class="quick-link-body">
-              <span class="quick-link-title">تحميل تطبيق الأندرويد (APK)</span>
-              <span class="quick-link-sub">للتثبيت على هاتفك</span>
-            </span>
-          </a>
-        </div>
-        <details class="install-help">
-          <summary>كيفية التثبيت على الهاتف</summary>
-          <div class="install-help-body">
-            <p><b>أندرويد:</b> بعد تنزيل الملف APK، افتحه من الإشعارات أو من مجلد Downloads في هاتفك ثم أكد التثبيت. فتح رابط APK داخل Google قد لا يبدأ التثبيت (قد يظهر "بلا معاينة" من طرف الملف).</p>
-            <p style="margin:8px 0 0"><b>آيفون (iPhone):</b> افتح الموقع في متصفح <b>Safari</b>، ثم اضغط زر المشاركة واختر <b>إضافة إلى الشاشة الرئيسية</b> (Add to Home Screen).</p>
-          </div>
-        </details>
-      </div>
       <div class="card">
         <h2>التقدم</h2>
         <div class="grid" id="kpiGrid">

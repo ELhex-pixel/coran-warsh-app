@@ -2,6 +2,10 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v120 — retrait carte APK + كيفية التثبيت (demande YASS : « enleve le de l'app c moche », « Enlève même كيفية »)
+- Toute la carte blanche de l'accueil disparaît : plus aucun affichage/téléchargement APK ni bloc « كيفية التثبيت على الهاتف » dans l'interface ar/fr/en (carte, CSS et libellés i18n retirés).
+- Le fichier downloads/coran-warsh.apk et le code Android natif restent dans le dépôt, inchangés pour ceux qui ont déjà l'APK. Push, jeu, langues et textes religieux inchangés.
+
 ## v119 — قنواتنا petit et intégré au direct (demande YASS : « petit en bas du direct », « intégrer »)
 - La grande carte قنواتنا autonome disparaît : rangée fine en pied de la carte البث المباشر, séparateur doré léger, « قنواتنا · @quran.abdelhafid » en petit + 3 icônes rondes YouTube/TikTok/Instagram cliquables (44 px), sans gros boutons ni sous-titres. Même intégration sur l'accueil et dans la page du direct (grille Makkah/Madinah + pied قنواتنا dans une seule carte bleu nuit/doré).
 - Liens @quran.abdelhafid inchangés, carte تقدم الحفظ v118 inchangée tout en bas. Clair/sombre, ar/fr/en RTL/LTR, 320-430 px. Push, jeu, langues et textes religieux inchangés.

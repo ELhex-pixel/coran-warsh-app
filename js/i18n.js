@@ -533,46 +533,6 @@ const NX_I18N = {
 "fr": "Revenir à la dernière page",
 "en": "Back to last page"
 },
-"تثبيت التطبيق على الشاشة الرئيسية": {
-"fr": "Installer l'app sur l'écran d'accueil",
-"en": "Install the app on the home screen"
-},
-"تحميل تطبيق الأندرويد (APK)": {
-"fr": "Télécharger l'app Android (APK)",
-"en": "Download the Android app (APK)"
-},
-"للتثبيت على هاتفك": {
-"fr": "À installer sur ton téléphone",
-"en": "To install on your phone"
-},
-"كيفية التثبيت على الهاتف": {
-"fr": "Comment installer sur le téléphone",
-"en": "How to install on your phone"
-},
-"أندرويد:": {
-"fr": "Android :",
-"en": "Android:"
-},
-"بعد تنزيل الملف APK، افتحه من الإشعارات أو من مجلد Downloads في هاتفك ثم أكد التثبيت. فتح رابط APK داخل Google قد لا يبدأ التثبيت (قد يظهر \"بلا معاينة\" من طرف الملف).": {
-"fr": "Après avoir téléchargé le fichier APK, ouvre-le depuis les notifications ou le dossier Downloads de ton téléphone, puis confirme l'installation. Ouvrir le lien APK dans Google peut ne pas lancer l'installation (un message « Aucun aperçu » peut s'afficher).",
-"en": "After downloading the APK file, open it from notifications or your phone's Downloads folder, then confirm installation. Opening the APK link inside Google may not start installation (a \"No preview\" message may appear)."
-},
-"آيفون (iPhone):": {
-"fr": "iPhone :",
-"en": "iPhone:"
-},
-"افتح الموقع في متصفح": {
-"fr": "Ouvre le site dans le navigateur",
-"en": "Open the site in the browser"
-},
-"، ثم اضغط زر المشاركة واختر": {
-"fr": ", puis appuie sur le bouton Partager et choisis",
-"en": ", then tap the Share button and choose"
-},
-"إضافة إلى الشاشة الرئيسية": {
-"fr": "Ajouter à l'écran d'accueil",
-"en": "Add to Home Screen"
-},
 "التقدم": {
 "fr": "Progression",
 "en": "Progress"
