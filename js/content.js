@@ -549,7 +549,8 @@ function nxPushPrefs(){
 function nxPushSupported(){
   try{
     return typeof navigator !== 'undefined' && 'serviceWorker' in navigator
-      && typeof window !== 'undefined' && 'PushManager' in window && 'Notification' in window;
+      && typeof window !== 'undefined' && 'Notification' in window
+      && ('PushManager' in window || !!window.pushManager);
   }catch(e){ return false; }
 }
 function nxPushDefaultStorage(){
@@ -567,51 +568,137 @@ function nxPushDefaultRegistration(){
    Retourne une promesse d'abonnement, ou null si le contexte ne s'y
    prête pas. Un ancien abonnement lié à une autre clé VAPID
    (InvalidStateError) est coupé puis recréé une fois. */
+
+/* v124 : diagnostic SANS données personnelles envoyé au serveur gratuit
+   (POST /debug) : étape, nom + message exacts de l'erreur navigateur,
+   booléens de contexte. Trois échecs réels sur iPhone sans qu'on voie
+   l'erreur : fini de deviner, on la lira en base. Aucun endpoint, aucun
+   secret, aucune coordonnée, aucun titre. Fire-and-forget. */
+function nxPushErrorDetail(e){
+  if(!e) return '';
+  return ((e.name || 'Error') + (e.status ? ' HTTP ' + e.status : '')
+    + (e.message ? ': ' + String(e.message).slice(0, 90) : ''));
+}
+function nxPushDebug(stage, form, err, deps){
+  try{
+    const env = nxPushEnv(deps);
+    if(!env.base || !env.fetchFn) return;
+    let keyBytes = null;
+    try{ keyBytes = nxPushUrlBase64ToUint8Array(NX_PUSH_VAPID_PUBLIC_KEY); }catch(e){}
+    const reg = nxPushRegistration;
+    const body = {
+      stage: stage, form: form || '',
+      name: err ? String(err.name || 'Error').slice(0, 64) : '',
+      message: err ? String(err.message || '').slice(0, 200) : '',
+      appVersion: 'quran-program-v124',
+      standalone: !!env.standalone,
+      permission: env.permission || '',
+      hasPushManager: (typeof window !== 'undefined' && 'PushManager' in window),
+      hasWindowPushManager: (typeof window !== 'undefined' && !!window.pushManager),
+      regActive: !!(reg && reg.active),
+      regWaiting: !!(reg && reg.waiting),
+      hasController: (typeof navigator !== 'undefined' && 'serviceWorker' in navigator
+        && !!navigator.serviceWorker.controller),
+      keyLen: keyBytes ? keyBytes.length : 0,
+      keyFirstByte: keyBytes && keyBytes.length ? keyBytes[0] : 0
+    };
+    Promise.resolve(env.fetchFn(env.base + '/debug', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    })).catch(()=>{});
+  }catch(e){}
+}
 function nxPushWarmRegistration(){
   /* Pré-charge la registration dès l'ouverture / l'affichage des réglages,
      pour que le clic تفعيل الإشعارات puisse appeler subscribe()
      SYNCHRONEMENT, sans aucun await avant (WebKit iOS refuse sinon). */
-  try{ nxPushDefaultRegistration().catch(()=>{}); }catch(e){}
+  try{
+    nxPushDefaultRegistration().then(reg=>{
+      if(reg && reg.waiting){ try{ reg.waiting.postMessage({ type: 'SKIP_WAITING' }); }catch(e){} }
+    }).catch(()=>{});
+  }catch(e){}
 }
 function nxPushStartSubscribe(deps){
   const env = nxPushEnv(deps);
   if(env.native || !env.base || !env.supported || !env.standalone || env.permission !== 'granted') return null;
   const prefs = nxPushPrefs();
   if(!prefs.preAdhan && !prefs.dua) return null;
-  /* v122 : clé en chaîne base64url d'abord (forme native WebKit/Apple,
-     l'iPhone réel rejetait en TypeError), repli Uint8Array si refus de
-     format. Les deux formes désignent la même clé publique. */
-  const subscribe = (reg)=>{
-    if(!reg || !reg.pushManager) throw new Error('pushManager indisponible');
-    return Promise.resolve(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: NX_PUSH_VAPID_PUBLIC_KEY }))
-      .catch((e)=>{
-        if(e && (e.name === 'TypeError' || e.name === 'InvalidAccessError' || e.name === 'InvalidCharacterError')){
-          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: nxPushUrlBase64ToUint8Array(NX_PUSH_VAPID_PUBLIC_KEY) });
-        }
-        throw e;
-      });
+  /* v124 : toutes les formes acceptées par WebKit, initiées dans le geste.
+     Leçon v122 : si subscribe() REJETTE la forme de clé en levant
+     SYNCHRONEMENT (TypeError WebIDL), un .catch() chaîné après
+     Promise.resolve(...) ne voit jamais l'erreur et le repli ne part
+     pas. Ici chaque tentative est dans un try/catch synchrone + catch
+     asynchrone, et on enchaîne la forme suivante immédiatement.
+     Ordre : chaîne base64url, Uint8Array, ArrayBuffer, puis
+     window.pushManager déclaratif (iOS 18.4+) en Uint8Array puis chaîne.
+     On ne continue que sur erreur de format/service (TypeError,
+     InvalidAccessError, InvalidCharacterError, NotSupportedError,
+     AbortError) ; NotAllowedError (refus) arrête tout. */
+  const keyBytes = nxPushUrlBase64ToUint8Array(NX_PUSH_VAPID_PUBLIC_KEY);
+  const attemptsFor = (reg)=>{
+    const list = [];
+    if(reg && reg.pushManager){
+      list.push({ form: 'reg-string', pm: reg.pushManager, key: NX_PUSH_VAPID_PUBLIC_KEY });
+      list.push({ form: 'reg-uint8', pm: reg.pushManager, key: keyBytes });
+      list.push({ form: 'reg-buffer', pm: reg.pushManager, key: keyBytes.buffer.slice(0) });
+    }
+    const wpm = (typeof window !== 'undefined') ? window.pushManager : null;
+    if(wpm && typeof wpm.subscribe === 'function' && (!reg || wpm !== reg.pushManager)){
+      list.push({ form: 'window-uint8', pm: wpm, key: keyBytes });
+      list.push({ form: 'window-string', pm: wpm, key: NX_PUSH_VAPID_PUBLIC_KEY });
+    }
+    return list;
   };
-  /* v121 : registration déjà en mémoire -> subscribe() appelé tout de
-     suite, dans le geste, sans getSubscription() ni serviceWorker.ready
-     avant. subscribe() retourne l'abonnement existant si la clé est la
-     même. C'est ce chaînon asynchrone qui faisait échouer l'inscription
-     sur l'iPhone réel (base serveur restée à 0 abonnement). */
+  const retryable = (e)=> !!e && ['TypeError', 'InvalidAccessError',
+    'InvalidCharacterError', 'NotSupportedError', 'AbortError'].includes(e.name);
+  const runAttempts = (reg, index, firstError)=>{
+    const attempts = attemptsFor(reg);
+    if(index >= attempts.length){
+      nxPushDebug('subscribe-error', attempts.length ? attempts[attempts.length - 1].form : 'none', firstError, deps);
+      return Promise.reject(firstError || new Error('pushManager indisponible'));
+    }
+    const att = attempts[index];
+    let result;
+    try{
+      result = att.pm.subscribe({ userVisibleOnly: true, applicationServerKey: att.key });
+    }catch(e){
+      /* Levée synchrone (format refusé) : forme suivante tout de suite,
+         toujours dans le geste. */
+      if(retryable(e)) return runAttempts(reg, index + 1, firstError || e);
+      nxPushDebug('subscribe-error', att.form, e, deps);
+      return Promise.reject(e);
+    }
+    return Promise.resolve(result).then(sub=>{
+      nxPushDebug('subscribe-ok', att.form, null, deps);
+      return sub;
+    }).catch(e=>{
+      if(e && e.name === 'InvalidStateError' && reg && reg.pushManager){
+        /* Ancien abonnement lié à une autre clé : le couper, réessayer. */
+        return reg.pushManager.getSubscription().then(stale=>{
+          nxPushDebug('unsubscribe-stale', att.form, e, deps);
+          return stale ? stale.unsubscribe() : true;
+        }).then(()=>runAttempts(reg, 0, null));
+      }
+      if(retryable(e)) return runAttempts(reg, index + 1, firstError || e);
+      nxPushDebug('subscribe-error', att.form, e, deps);
+      throw e;
+    });
+  };
   const cached = env.registration || nxPushRegistration;
-  if(cached && cached.pushManager){
-    try{ return subscribe(cached); }
-    catch(e){ return Promise.reject(e); }
+  if(cached && (cached.pushManager || (typeof window !== 'undefined' && window.pushManager))){
+    return runAttempts(cached, 0, null);
+  }
+  if(typeof window !== 'undefined' && window.pushManager){
+    return runAttempts(null, 0, null);
   }
   nxPushWarmRegistration();
-  return env.getRegistration().then(async (reg)=>{
-    try{ return await subscribe(reg); }
-    catch(e){
-      if(e && e.name === 'InvalidStateError'){
-        const stale = await reg.pushManager.getSubscription();
-        if(stale) await stale.unsubscribe();
-        return subscribe(reg);
-      }
+  return env.getRegistration().then(reg=>{
+    if(!reg || !reg.pushManager){
+      const e = new Error('pushManager indisponible');
+      nxPushDebug('no-registration', 'none', e, deps);
       throw e;
     }
+    return runAttempts(reg, 0, null);
   });
 }
 /* deps injectables pour les tests ; en production tout vient de l'app. */
@@ -781,7 +868,14 @@ async function nxPushSyncNow(deps){
   if(!env.supported || !env.standalone || env.permission !== 'granted'){
     return { status: 'unavailable' };
   }
-  if(nxPushInFlight) return nxPushInFlight;
+  if(nxPushInFlight){
+    /* v124 : un sync de démarrage (sans création) en vol ne doit pas
+       avaler le geste d'activation : on enchaîne après lui. */
+    if(env.subscriptionPromise || env.allowCreate){
+      return nxPushInFlight.catch(()=>{}).then(()=>nxPushSyncNow(deps));
+    }
+    return nxPushInFlight;
+  }
   /* Throttle des refresh (30 s) : sauf si les entrées du planning ont
      changé (ville, méthode, langue…) — un changement part tout de suite. */
   if(!env.force && nxPushLastAttemptAt && (env.now - nxPushLastAttemptAt) < 30 * 60000){
@@ -866,10 +960,12 @@ async function nxPushSyncNow(deps){
       nxPushLastSig = creds.sig;
       nxPushLastError = false;
       nxPushLastErrorCode = '';
+      nxPushDebug('sync-ok', created ? 'subscribe' : 'sync', null, deps);
       return { status: 'active' };
     }catch(e){
       nxPushLastError = true;
-      nxPushLastErrorCode = e ? ((e.name || 'Error') + (e.status ? ' HTTP ' + e.status : '') + (e.message ? ': ' + String(e.message).slice(0, 90) : '')) : '';
+      nxPushLastErrorCode = nxPushErrorDetail(e);
+      nxPushDebug('sync-error', '', e, deps);
       return { status: 'error', code: nxPushLastErrorCode };
     }finally{
       nxPushInFlight = null;
@@ -1275,7 +1371,7 @@ async function nxEnableNotifications(){
   const pushPartial = perm === 'granted' && (prefs.preAdhan || prefs.dua)
     && !!nxPushBase() && !nxPushIsActive();
   showToast(perm === 'granted'
-    ? (pushPartial ? 'إشعارات التطبيق المغلق لم تُفعَّل بعد — اضغط «تفعيل الإشعارات» مرة أخرى' : 'تم تفعيل الإشعارات ✓')
+    ? (pushPartial ? 'إشعارات التطبيق المغلق لم تُفعَّل بعد — أعد المحاولة' + (nxPushLastErrorCode ? ' (' + nxPushLastErrorCode + ')' : '') : 'تم تفعيل الإشعارات ✓')
     : perm === 'denied' ? 'الإشعارات مرفوضة — فعّلها من إعدادات الهاتف > الإشعارات > قرآني'
     : 'لم تُفعَّل الإشعارات بعد');
 }
@@ -1299,7 +1395,7 @@ async function nxSendTestNotification(){
     await nxSyncSchedules(true, { allowCreate: true, subscriptionPromise }).catch(()=>{});
     nxRefreshNotifStatus();
     if(!nxPushIsActive()){
-      showToast('إشعارات التطبيق المغلق لم تُفعَّل بعد — اضغط «تفعيل الإشعارات» ثم أعد المحاولة');
+      showToast('إشعارات التطبيق المغلق لم تُفعَّل بعد — أعد المحاولة' + (nxPushLastErrorCode ? ' (' + nxPushLastErrorCode + ')' : ''));
       return;
     }
   }
@@ -1362,7 +1458,7 @@ function nxActivateNotificationsFromGesture(){
     const perm = ('Notification' in window) ? Notification.permission : '';
     showToast(perm === 'granted' && nxPushIsActive() ? 'تم تفعيل الإشعارات ✓'
       : perm === 'denied' ? 'الإشعارات مرفوضة — فعّلها من إعدادات الهاتف > الإشعارات > قرآني'
-      : 'إشعارات التطبيق المغلق لم تُفعَّل بعد — أعد المحاولة');
+      : 'إشعارات التطبيق المغلق لم تُفعَّل بعد — أعد المحاولة' + (nxPushLastErrorCode ? ' (' + nxPushLastErrorCode + ')' : ''));
   });
 }
 /* v123 : panneau d'accueil comme les vraies apps. Première ouverture

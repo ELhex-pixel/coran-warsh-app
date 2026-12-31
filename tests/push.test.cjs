@@ -164,8 +164,9 @@ test('push: abonnement sur geste + contrat serveur (vapid, subscribe, Bearer, co
   assert.equal(reg.subscribeOpts.userVisibleOnly, true);
   assert.ok(reg.subscribeOpts.applicationServerKey.length === 65 || reg.subscribeOpts.applicationServerKey.length === 87, 'clé VAPID bytes ou base64url');
   /* v116 : clé VAPID embarquée, aucun fetch avant subscribe() (geste iOS) */
-  assert.equal(d.fetchFn.calls.length, 1);
-  const post = d.fetchFn.calls[0];
+  const apiCalls = d.fetchFn.calls.filter(c => !c.url.endsWith('/debug'));
+  assert.equal(apiCalls.length, 1, 'un seul appel API (hors diagnostic /debug)');
+  const post = apiCalls[0];
   assert.equal(post.url, 'https://push.example.workers.dev/subscribe');
   const body = JSON.parse(post.opts.body);
   assert.match(body.id, /^[0-9a-f]{32}$/);
@@ -200,18 +201,19 @@ test('push: throttle signature+horizon (pas de sync à chaque ouverture)', async
   const reg = fakeRegistration(null);
   const d = deps({ getRegistration: async () => reg });
   assert.equal((await ctx.__push.nxPushSyncNow(d)).status, 'active');
-  const afterFirst = d.fetchFn.calls.length;
+  const apiCount = () => d.fetchFn.calls.filter(c => !c.url.endsWith('/debug')).length;
+  const afterFirst = apiCount();
   // réouverture 1 jour plus tard, rien n'a changé, horizon restant > 48 h
   const again = await ctx.__push.nxPushSyncNow(Object.assign({}, d, { now: T0 + 86400000 }));
   assert.equal(again.status, 'active');
   assert.equal(again.skipped, true);
-  assert.equal(d.fetchFn.calls.length, afterFirst, 'aucun POST superflu');
+  assert.equal(apiCount(), afterFirst, 'aucun POST superflu');
   // changement de ville : signature différente -> sync immédiat
   ctx.state.nx.lat += 2;
   const moved = await ctx.__push.nxPushSyncNow(Object.assign({}, d, { now: T0 + 86400000 }));
   assert.equal(moved.status, 'active');
-  assert.equal(d.fetchFn.calls.length, afterFirst + 1);
-  assert.ok(d.fetchFn.calls[d.fetchFn.calls.length - 1].url.endsWith('/sync'));
+  assert.equal(apiCount(), afterFirst + 1);
+  assert.ok(d.fetchFn.calls.filter(c => !c.url.endsWith('/debug')).pop().url.endsWith('/sync'));
   // horizon restant < 48 h (dernier sync à T0+1j, fin ~T0+8,8j) -> resync
   const late = await ctx.__push.nxPushSyncNow(Object.assign({}, d, { now: T0 + 7.5 * 86400000 }));
   assert.equal(late.status, 'active');
@@ -371,8 +373,8 @@ test('v116 push: subscribe démarre dans le geste, sans fetch préalable (bug iP
   const res = await ctx.__push.nxPushSyncNow(Object.assign({}, d, { subscriptionPromise: subPromise }));
   assert.equal(res.status, 'active');
   assert.ok([65,87].includes(reg.subscribeOpts.applicationServerKey.length));
-  assert.equal(d.fetchFn.calls.length, 1, 'seul le POST /subscribe');
-  assert.ok(d.fetchFn.calls[0].url.endsWith('/subscribe'));
+  const subCalls = d.fetchFn.calls.filter(c => c.url.endsWith('/subscribe'));
+  assert.equal(subCalls.length, 1, 'un seul POST /subscribe (hors diagnostic /debug)');
   /* Contexte non prêt : pas d’abonnement, pas d’erreur */
   assert.equal(ctx.__push.nxPushStartSubscribe(deps({ permission: 'default' })), null);
   assert.equal(ctx.__push.nxPushStartSubscribe(deps({ standalone: false })), null);
@@ -440,4 +442,72 @@ test('v123 push: panneau accueil + interrupteurs = activation directe', () => {
   assert.match(content, /function nxAcceptNotifPanel\(\)[\s\S]*?nxActivateNotificationsFromGesture\(\)/);
   const i18n = fs.readFileSync(path.join(__dirname, '..', 'js/i18n.js'), 'utf8');
   for (const k of ['تفعيل الإشعارات؟','لاحقاً']) assert.ok(i18n.includes('"' + k + '"'), k);
+});
+
+
+test('v124 push: levée SYNCHRONE Safari sur la forme de clé -> repli immédiat', async () => {
+  const ctx = loadPushContext();
+  const reg = fakeRegistration(null);
+  const forms = [];
+  reg.pushManager.subscribe = (opts) => {
+    const k = opts.applicationServerKey;
+    forms.push(typeof k === 'string' ? 'string' : (k instanceof ArrayBuffer ? 'buffer' : 'uint8'));
+    if (typeof k === 'string') { const e = new Error('The provided value is not of type BufferSource'); e.name = 'TypeError'; throw e; }
+    reg.sub = fakeSubscription('https://push.example/sub-sync');
+    return Promise.resolve(reg.sub);
+  };
+  const d = deps({ registration: reg, getRegistration: async () => reg });
+  const sub = await ctx.__push.nxPushStartSubscribe(d);
+  assert.equal(sub.endpoint, 'https://push.example/sub-sync');
+  assert.deepEqual(forms, ['string', 'uint8'], 'string levée synchrone puis Uint8Array dans le geste');
+});
+
+test('v124 push: toutes formes refusées -> erreur exacte + diagnostic /debug', async () => {
+  const ctx = loadPushContext();
+  const reg = fakeRegistration(null);
+  let calls = 0;
+  reg.pushManager.subscribe = (opts) => {
+    calls++;
+    const e = new Error('Registration failed - permission denied'); e.name = 'AbortError';
+    return Promise.reject(e);
+  };
+  const d = deps({ registration: reg, getRegistration: async () => reg });
+  await assert.rejects(ctx.__push.nxPushStartSubscribe(d), /permission denied/);
+  assert.equal(calls, 3, 'string + uint8 + buffer essayées');
+  const dbg = d.fetchFn.calls.filter(c => c.url.endsWith('/debug'));
+  assert.equal(dbg.length, 1, 'un diagnostic envoyé');
+  const body = JSON.parse(dbg[0].opts.body);
+  assert.equal(body.stage, 'subscribe-error');
+  assert.equal(body.name, 'AbortError');
+  assert.match(body.message, /permission denied/);
+  assert.equal(body.keyLen, 65);
+  assert.equal(body.keyFirstByte, 4);
+  assert.equal(body.endpoint, undefined, 'aucune donnée perso');
+});
+
+test('v124 push: NotAllowedError arrête tout (pas de re-prompt)', async () => {
+  const ctx = loadPushContext();
+  const reg = fakeRegistration(null);
+  let calls = 0;
+  reg.pushManager.subscribe = () => { calls++; const e = new Error('denied'); e.name = 'NotAllowedError'; return Promise.reject(e); };
+  const d = deps({ registration: reg, getRegistration: async () => reg });
+  await assert.rejects(ctx.__push.nxPushStartSubscribe(d), /denied/);
+  assert.equal(calls, 1);
+});
+
+test('v124 push: InvalidStateError ancienne clé -> unsubscribe puis réessai', async () => {
+  const ctx = loadPushContext();
+  const stale = fakeSubscription('https://push.example/stale');
+  const reg = fakeRegistration(stale);
+  let calls = 0;
+  reg.pushManager.subscribe = async () => {
+    calls++;
+    if (calls === 1) { const e = new Error('different applicationServerKey'); e.name = 'InvalidStateError'; throw e; }
+    reg.sub = fakeSubscription('https://push.example/fresh');
+    return reg.sub;
+  };
+  const d = deps({ registration: reg, getRegistration: async () => reg });
+  const sub = await ctx.__push.nxPushStartSubscribe(d);
+  assert.equal(sub.endpoint, 'https://push.example/fresh');
+  assert.equal(stale.unsubscribeCalls, 1);
 });

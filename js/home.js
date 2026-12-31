@@ -49,6 +49,7 @@ function nxInit(){
   nxCheckPrayerAlerts();
   nxMaybeStartLocationWatch();
   nxHeroAutoQibla();
+  if(typeof nxPushWarmRegistration==='function') nxPushWarmRegistration();
   nxSyncSchedules(true);
   if(typeof nxMaybeShowNotifPanel==='function') setTimeout(nxMaybeShowNotifPanel, 1400);
   nxRecitersRender();

@@ -2,6 +2,12 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v124 — notifications app fermée : diagnostic réel + toutes les formes de clé WebKit
+- Échec réel n°3 (capture YASS 17h23, toast sans détail, base serveur toujours 0 abonnement) : le toast et le statut affichent maintenant le nom + message exacts de l'erreur, et un diagnostic sans données personnelles (étape, erreur, booléens de contexte, longueur/1er octet de la clé) part vers le serveur gratuit (POST /debug, table debug_events purgée 30 j/500 lignes) pour lire la cause en base sans capture.
+- Faille v122 corrigée : si subscribe() lève SYNCHRONEMENT sur la forme de clé (TypeError WebIDL), le repli chaîné en .catch() ne partait jamais. Chaque tentative est en try/catch synchrone + asynchrone, formes enchaînées dans le geste : chaîne base64url, Uint8Array, ArrayBuffer, window.pushManager déclaratif iOS 18.4+ (Uint8Array puis chaîne). InvalidStateError (ancienne clé) : désabonnement puis réessai.
+- Registration pré-chargée dès l'ouverture (pas seulement panneau/réglages), SW waiting réveillé (SKIP_WAITING) ; un sync de démarrage en vol n'avale plus le geste d'activation.
+- Clé VAPID vérifiée : 65 octets, 0x04, point P-256 sur courbe, identique client/serveur ; CORS préflight vérifié ; manifest/SW (push + notificationclick, skipWaiting/clients.claim) vérifiés.
+
 ## v123 — notifications : les interrupteurs verts activent directement + panneau d'accueil
 - Demande YASS : allumer منبّه قبل الأذان / دعاء بعد كل صلاة autorise et abonne immédiatement dans le même geste (subscribe synchrone + sync), sans bouton valider ; bouton حفظ إعدادات الإشعارات retiré, تفعيل الإشعارات reste en secours discret. Éteindre les deux désabonne.
 - Panneau d'accueil comme les vraies apps à la première ouverture installée (ou réparation : interrupteurs verts + permission accordée mais abonnement absent) : « تفعيل الإشعارات؟ » تفعيل / لاحقاً, لاحقاً mémorisé sans harcèlement, jamais en Safari non installé ni natif Android ni si déjà abonné.
