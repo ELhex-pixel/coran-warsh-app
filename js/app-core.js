@@ -1174,7 +1174,7 @@ function resetAll(){
   state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
 }
 
-const APP_BUILD='quran-program-v120';
+const APP_BUILD='quran-program-v121';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

@@ -2,6 +2,13 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v121 — notifications app fermée : inscription réparée (test réel YASS 17h00, base serveur à 0 abonnement)
+- Cause prouvée : serveur et cron sains, mais aucun abonnement jamais créé depuis l'iPhone ; subscribe() attendait encore serviceWorker.ready + getSubscription() après l'appui, chaînon asynchrone que WebKit refuse.
+- Registration pré-chargée dès l'ouverture/réglages ; subscribe() appelé synchronement dans le geste تفعيل الإشعارات / حفظ / إرسال إشعار تجريبي, sans aucun await avant.
+- Bouton إرسال إشعار تجريبي : crée l'abonnement d'abord si absent, synchronise le planning, puis envoie le test par le serveur (preuve app fermée) au lieu d'un test local trompeur.
+- Réparation automatique à l'ouverture si un abonnement navigateur existe déjà ; messages d'état clairs en arabe simple avec l'action à faire.
+- Android, jeu, langues, dark et textes religieux inchangés.
+
 ## v120 — retrait carte APK + كيفية التثبيت (demande YASS : « enleve le de l'app c moche », « Enlève même كيفية »)
 - Toute la carte blanche de l'accueil disparaît : plus aucun affichage/téléchargement APK ni bloc « كيفية التثبيت على الهاتف » dans l'interface ar/fr/en (carte, CSS et libellés i18n retirés).
 - Installation Android façon Google : bandeau bleu nuit/doré « تثبيت التطبيق » (Installer / Plus tard, ar/fr/en) seulement sur Android Chrome non installé, après quelques secondes, déclenchant le prompt natif Chrome ; refus mémorisé 14 jours, masqué après installation, jamais sur iPhone ni dans l'APK natif. Manifest vérifié installable (icônes 192/512 maskable, standalone, service worker).

@@ -567,6 +567,12 @@ function nxPushDefaultRegistration(){
    Retourne une promesse d'abonnement, ou null si le contexte ne s'y
    prête pas. Un ancien abonnement lié à une autre clé VAPID
    (InvalidStateError) est coupé puis recréé une fois. */
+function nxPushWarmRegistration(){
+  /* Pré-charge la registration dès l'ouverture / l'affichage des réglages,
+     pour que le clic تفعيل الإشعارات puisse appeler subscribe()
+     SYNCHRONEMENT, sans aucun await avant (WebKit iOS refuse sinon). */
+  try{ nxPushDefaultRegistration().catch(()=>{}); }catch(e){}
+}
 function nxPushStartSubscribe(deps){
   const env = nxPushEnv(deps);
   if(env.native || !env.base || !env.supported || !env.standalone || env.permission !== 'granted') return null;
@@ -574,9 +580,18 @@ function nxPushStartSubscribe(deps){
   if(!prefs.preAdhan && !prefs.dua) return null;
   const key = nxPushUrlBase64ToUint8Array(NX_PUSH_VAPID_PUBLIC_KEY);
   const subscribe = (reg)=>reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  /* v121 : registration déjà en mémoire -> subscribe() appelé tout de
+     suite, dans le geste, sans getSubscription() ni serviceWorker.ready
+     avant. subscribe() retourne l'abonnement existant si la clé est la
+     même. C'est ce chaînon asynchrone qui faisait échouer l'inscription
+     sur l'iPhone réel (base serveur restée à 0 abonnement). */
+  const cached = env.registration || nxPushRegistration;
+  if(cached && cached.pushManager){
+    try{ return Promise.resolve(subscribe(cached)); }
+    catch(e){ return Promise.reject(e); }
+  }
+  nxPushWarmRegistration();
   return env.getRegistration().then(async (reg)=>{
-    const existing = await reg.pushManager.getSubscription();
-    if(existing) return existing;
     try{ return await subscribe(reg); }
     catch(e){
       if(e && e.name === 'InvalidStateError'){
@@ -601,6 +616,7 @@ function nxPushEnv(deps){
     fetchFn: deps.fetchFn || (typeof fetch === 'function' ? fetch : null),
     storage: deps.storage !== undefined ? deps.storage : nxPushDefaultStorage(),
     getRegistration: deps.getRegistration || nxPushDefaultRegistration,
+    registration: deps.registration || null,
     cryptoObj: deps.cryptoObj || (typeof crypto !== 'undefined' ? crypto : null),
     allowCreate: deps.allowCreate === true,
     subscriptionPromise: deps.subscriptionPromise || null,
@@ -720,10 +736,10 @@ function nxPushIsActive(deps){
 const NX_PUSH_STATUS = {
   'active': 'إشعارات التطبيق المغلق: مفعّلة ✓ (تصل حتى والتطبيق مغلق)',
   'pending-server': 'إشعارات التطبيق المغلق: غير مفعّلة بعد — تعمل الإشعارات الآن والتطبيق مفتوح فقط',
-  'waiting': 'إشعارات التطبيق المغلق: بانتظار التفعيل — اضغط «تفعيل الإشعارات»',
+  'waiting': 'إشعارات التطبيق المغلق: لم تُفعَّل بعد — اضغط «تفعيل الإشعارات» مرة واحدة',
   'off': 'إشعارات التطبيق المغلق: متوقفة — فعّل منبّه قبل الأذان أو دعاء بعد كل صلاة ثم احفظ',
   'unavailable': 'إشعارات التطبيق المغلق: غير متاحة هنا — تعمل الإشعارات والتطبيق مفتوح فقط',
-  'error': 'تعذّر تفعيل إشعارات التطبيق المغلق — تحقق من الاتصال ثم أعد المحاولة'
+  'error': 'إشعارات التطبيق المغلق: لم تُفعَّل بعد — اضغط «تفعيل الإشعارات» مرة واحدة'
 };
 function nxPushStatusKind(env){
   env = env || {};
@@ -759,7 +775,7 @@ async function nxPushSyncNow(deps){
      changé (ville, méthode, langue…) — un changement part tout de suite. */
   if(!env.force && nxPushLastAttemptAt && (env.now - nxPushLastAttemptAt) < 30 * 60000){
     const creds0 = nxPushLoadCreds(env.storage);
-    if(!creds0 || creds0.sig === nxPushInputSig(creds0.endpoint || '')){
+    if(creds0 && creds0.active === true && creds0.sig === nxPushInputSig(creds0.endpoint || '')){
       return { status: 'skipped' };
     }
   }
@@ -1165,6 +1181,7 @@ const NX_NOTIF_STATUS = {
   'native-prompt': 'حالة الإشعارات: لم تُفعَّل بعد في تطبيق أندرويد — اضغط «تفعيل الإشعارات»'
 };
 function nxRefreshNotifStatus(nativePermission){
+  nxPushWarmRegistration();
   const statusEl = document.getElementById('nxNotifStatus');
   const testBtn = document.getElementById('nxNotifTestBtn');
   const helpEl = document.getElementById('nxNotifHelp');
@@ -1227,23 +1244,27 @@ async function nxEnableNotifications(){
     showToast('الإشعارات مرفوضة — فعّلها من إعدادات الهاتف > الإشعارات > قرآني');
     return;
   }
-  let perm = Notification.permission;
-  if(perm === 'default'){
-    try{ perm = await Notification.requestPermission(); }catch(e){}
-  }
-  /* Geste explicite : créer l'abonnement push si le serveur est configuré.
-     Un échec push ne bloque jamais les notifications locales app ouverte. */
+  /* v121 : subscribe() part EN PREMIER, synchronement dans le geste.
+     Il demande lui-même la permission si elle n'est pas encore donnée ;
+     appeler requestPermission() avant consommait l'activation WebKit et
+     faisait échouer l'inscription app fermée. */
   const prefs = nxPushPrefs();
-  if(perm === 'granted' && (prefs.preAdhan || prefs.dua)){
-    /* v116 : subscribe() démarre dans le geste, avant tout réseau. */
-    const subscriptionPromise = nxPushStartSubscribe();
+  let subscriptionPromise = null;
+  if(prefs.preAdhan || prefs.dua){
+    subscriptionPromise = nxPushStartSubscribe({ permission: 'granted' });
+  }
+  let perm = Notification.permission;
+  if(subscriptionPromise){
     await nxSyncSchedules(true, { allowCreate: true, subscriptionPromise }).catch(()=>{});
+    perm = Notification.permission;
+  }else if(perm === 'default'){
+    try{ perm = await Notification.requestPermission(); }catch(e){}
   }
   nxRefreshNotifStatus();
   const pushPartial = perm === 'granted' && (prefs.preAdhan || prefs.dua)
     && !!nxPushBase() && !nxPushIsActive();
   showToast(perm === 'granted'
-    ? (pushPartial ? 'تم تفعيل الإشعارات والتطبيق مفتوح — تعذّر تفعيل إشعارات التطبيق المغلق' : 'تم تفعيل الإشعارات ✓')
+    ? (pushPartial ? 'إشعارات التطبيق المغلق لم تُفعَّل بعد — اضغط «تفعيل الإشعارات» مرة أخرى' : 'تم تفعيل الإشعارات ✓')
     : perm === 'denied' ? 'الإشعارات مرفوضة — فعّلها من إعدادات الهاتف > الإشعارات > قرآني'
     : 'لم تُفعَّل الإشعارات بعد');
 }
@@ -1258,8 +1279,19 @@ async function nxSendTestNotification(){
     showToast('لم تُفعَّل الإشعارات بعد');
     return;
   }
-  /* Push serveur actif : le test passe par le serveur (preuve app fermée).
-     Échec serveur : repli local honnête, jamais un faux « envoyé ». */
+  /* v121 : si l'abonnement app fermée n'existe pas encore, ce bouton le
+     crée d'abord (subscribe synchrone dans le geste) puis envoie le test
+     par le serveur : c'est la preuve app fermée, pas un test local. */
+  const prefs = nxPushPrefs();
+  if(!nxPushIsActive() && (prefs.preAdhan || prefs.dua) && nxPushBase()){
+    const subscriptionPromise = nxPushStartSubscribe();
+    await nxSyncSchedules(true, { allowCreate: true, subscriptionPromise }).catch(()=>{});
+    nxRefreshNotifStatus();
+    if(!nxPushIsActive()){
+      showToast('إشعارات التطبيق المغلق لم تُفعَّل بعد — اضغط «تفعيل الإشعارات» ثم أعد المحاولة');
+      return;
+    }
+  }
   let serverFailed = false;
   if(nxPushIsActive()){
     if(await nxPushSendTest()){ showToast('تم إرسال الإشعار التجريبي ✓'); nxRefreshNotifStatus(); return; }
@@ -1311,7 +1343,7 @@ async function nxSaveNotifSettings(){
     await syncPromise.catch(()=>{});
     nxRefreshNotifStatus();
     showToast(!!nxPushBase() && !nxPushIsActive()
-      ? 'تم تفعيل الإشعارات والتطبيق مفتوح — تعذّر تفعيل إشعارات التطبيق المغلق'
+      ? 'إشعارات التطبيق المغلق لم تُفعَّل بعد — اضغط «تفعيل الإشعارات» مرة أخرى'
       : 'تم تفعيل الإشعارات ✓');
     return;
   }

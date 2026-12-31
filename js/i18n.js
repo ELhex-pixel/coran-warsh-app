@@ -5929,6 +5929,18 @@ const NX_I18N = {
 "fr": "Impossible d’activer les notifications app fermée — vérifie ta connexion puis réessaie",
 "en": "Could not turn on closed-app notifications — check your connection and try again"
 },
+"إشعارات التطبيق المغلق: لم تُفعَّل بعد — اضغط «تفعيل الإشعارات» مرة واحدة": {
+"fr": "Notifications app fermée : pas encore activées — appuie une fois sur « Activer les notifications »",
+"en": "Closed-app notifications: not on yet — tap “Turn on notifications” once"
+},
+"إشعارات التطبيق المغلق لم تُفعَّل بعد — اضغط «تفعيل الإشعارات» مرة أخرى": {
+"fr": "Notifications app fermée pas encore activées — appuie encore une fois sur « Activer les notifications »",
+"en": "Closed-app notifications not on yet — tap “Turn on notifications” once more"
+},
+"إشعارات التطبيق المغلق لم تُفعَّل بعد — اضغط «تفعيل الإشعارات» ثم أعد المحاولة": {
+"fr": "Notifications app fermée pas encore activées — appuie sur « Activer les notifications » puis réessaie",
+"en": "Closed-app notifications not on yet — tap “Turn on notifications”, then try again"
+},
 "تم تفعيل الإشعارات والتطبيق مفتوح — تعذّر تفعيل إشعارات التطبيق المغلق": {
 "fr": "Notifications activées app ouverte — impossible d’activer les notifications app fermée",
 "en": "Notifications turned on while the app is open — could not turn on closed-app notifications"

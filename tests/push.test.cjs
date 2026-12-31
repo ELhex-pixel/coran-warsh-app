@@ -382,3 +382,19 @@ test('v116 push: subscribe démarre dans le geste, sans fetch préalable (bug iP
   assert.ok(!html.includes('في المتصفح وآيفون تظهر والتطبيق مفتوح فقط'), 'ancien texte enlevé');
   assert.ok(html.includes('تصل الإشعارات والتطبيق مغلق أيضاً'), 'texte actuel app fermée');
 });
+
+
+test('v121 push: subscribe synchrone dans le geste si registration en mémoire', async () => {
+  const ctx = loadPushContext();
+  const reg = fakeRegistration(null);
+  let subscribeCalled = false;
+  const orig = reg.pushManager.subscribe.bind(reg.pushManager);
+  reg.pushManager.subscribe = (opts) => { subscribeCalled = true; return orig(opts); };
+  const d = deps({ registration: reg, getRegistration: async () => { throw new Error('ne doit pas être attendu'); } });
+  const subPromise = ctx.__push.nxPushStartSubscribe(d);
+  assert.equal(subscribeCalled, true, 'subscribe() appelé synchronement, sans await avant');
+  assert.equal(reg.getSubscriptionCalls, 0, 'aucun getSubscription() avant subscribe()');
+  const res = await ctx.__push.nxPushSyncNow(Object.assign({}, d, { subscriptionPromise: subPromise, getRegistration: async () => reg }));
+  assert.equal(res.status, 'active');
+  assert.match(ctx.__push.NX_PUSH_STATUS.error, /تفعيل الإشعارات/);
+});
