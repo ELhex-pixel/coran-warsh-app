@@ -1155,7 +1155,7 @@
         </button>
       </div>
       <div class="nx-settings-list">
-        <button type="button" class="nx-setting-row" onclick="nxOpenLangPicker()"><span class="nx-setting-left"><span class="ic ic-ayah-translation" aria-hidden="true"></span><span>اللغة</span></span><svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button type="button" class="nx-setting-row" onclick="nxOpenLangPicker()"><span class="nx-setting-left"><span class="ic ic-ayah-translation" aria-hidden="true"></span><span data-no-i18n>اللغة · Langue · Language</span></span><svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
         <button type="button" class="nx-setting-row" onclick="nxGo('settings')"><span class="nx-setting-left"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-2 2-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21h-2.8v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1-2-2 .1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3v-2.8h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1 2-2 .1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3h2.8v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1 2 2-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21v2.8h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg><span>الإعدادات</span></span><svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
         <button type="button" class="nx-setting-row" onclick="nxOpenInfo('help')"><span class="nx-setting-left"><span class="ic ic-scholar" aria-hidden="true"></span><span>المساعدة</span></span><svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
         <button type="button" class="nx-setting-row" onclick="nxOpenInfo('terms')"><span class="nx-setting-left"><span class="ic ic-fiqh-book" aria-hidden="true"></span><span>الشروط</span></span><svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
@@ -1566,6 +1566,17 @@
 
     <section class="section" id="settings">
       <div class="nx-content-head"><span class="nx-content-head-icon"><span class="ic ic-wird" aria-hidden="true"></span></span><h2>الإعدادات</h2></div>
+      <details class="nx-set-group" open>
+        <summary data-no-i18n>🌐 اللغة · Langue · Language</summary>
+        <div class="card" data-no-i18n>
+          <div class="nx-lang-picker" role="group" aria-label="اللغة · Langue · Language">
+            <button type="button" class="nx-lang-btn" data-nx-lang-btn="ar" aria-pressed="true" onclick="nxSetLang('ar')">العربية</button>
+            <button type="button" class="nx-lang-btn" data-nx-lang-btn="fr" aria-pressed="false" onclick="nxSetLang('fr')">Français</button>
+            <button type="button" class="nx-lang-btn" data-nx-lang-btn="en" aria-pressed="false" onclick="nxSetLang('en')">English</button>
+          </div>
+          <p class="nx-lang-note">العربية هي اللغة الافتراضية. نصّ القرآن والأذكار والأدعية يبقى بالعربية كما هو.<br>Le français et l'anglais traduisent l'interface ; le Coran, les adhkar et les douas restent en arabe.<br>French and English translate the interface; the Quran, adhkar and duas stay in Arabic.</p>
+        </div>
+      </details>
       <details class="nx-set-group" open>
         <summary>🎯 الهدف والمتابعة</summary>
       <div class="card">

@@ -2,6 +2,11 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v109 — langue : sélecteur dans les paramètres + couverture renforcée
+- Sélecteur العربية / Français / English aussi dans الإعدادات (premier groupe, arabe en premier, libellé trilingue « اللغة · Langue · Language » dans القائمة pour être trouvable sans lire l'arabe). Arabe toujours par défaut, aucun choix forcé, aucune détection automatique.
+- Dictionnaire porté à plus de 1 460 libellés (méthodes de calcul, récitateurs et noms de sourates translittérés en libellés), attributs alt inclus, aria-label dynamiques suivis, confirm()/alert() traduits.
+- Zones de contenu religieux explicitement exclues de la traduction (mushaf, adhkar/douas texte+note+référence, options et question du quiz, page/défi/choix du jeu, extrait de verset en recherche) : les textes religieux restent en arabe, inchangés.
+
 ## v108 — interface en arabe, français et anglais
 - Sélecteur de langue dans القائمة ← اللغة : العربية / Français / English, choix mémorisé, appliqué immédiatement, LTR pour français/anglais et RTL pour l'arabe, arabe par défaut à la première ouverture. Demandé par YASS le 2026-12-31 pour les gens qui ne comprennent pas l'arabe.
 - Nouveau module `js/i18n.js` : dictionnaire de plus de 1 100 libellés d'interface traduits fr/en (navigation, accueil, mushaf, jeu, prière, adhkar/douas/ruqya titres et boutons, quiz interface, البث المباشر, قنواتنا, réglages, notifications, messages), traduction du DOM et des écrans dynamiques (MutationObserver), attributs aria-label/title/placeholder inclus, précaché hors ligne.

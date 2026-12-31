@@ -4648,6 +4648,1206 @@ const NX_I18N = {
 "عدد مرات التكرار": {
 "fr": "Nombre de répétitions",
 "en": "Number of repetitions"
+},
+"و": {
+"fr": "et",
+"en": "and"
+},
+"كم": {
+"fr": "km",
+"en": "km"
+},
+"م": {
+"fr": "m",
+"en": "m"
+},
+"ص": {
+"fr": "p.",
+"en": "p."
+},
+"حُدّد في": {
+"fr": "Déterminée à",
+"en": "Determined at"
+},
+"اتحاد المنظمات الإسلامية في فرنسا (12° / 12°)": {
+"fr": "Union des organisations islamiques de France (12° / 12°)",
+"en": "Union of Islamic Organisations of France (12° / 12°)"
+},
+"الجزائر (18° / 17°)": {
+"fr": "Algérie (18° / 17°)",
+"en": "Algeria (18° / 17°)"
+},
+"وزارة الشؤون الدينية الجزائرية (18° / 17°)": {
+"fr": "Ministère algérien des Affaires religieuses (18° / 17°)",
+"en": "Algerian Ministry of Religious Affairs (18° / 17°)"
+},
+"تونس (18° / 18°)": {
+"fr": "Tunisie (18° / 18°)",
+"en": "Tunisia (18° / 18°)"
+},
+"المفتيّة التونسية (18° / 18°)": {
+"fr": "Mufti de Tunisie (18° / 18°)",
+"en": "Mufti of Tunisia (18° / 18°)"
+},
+"المغرب (19° / 17°)": {
+"fr": "Maroc (19° / 17°)",
+"en": "Morocco (19° / 17°)"
+},
+"وزارة الأوقاف والشؤون الإسلامية بالمغرب (19° / 17°)": {
+"fr": "Ministère marocain des Habous et des Affaires islamiques (19° / 17°)",
+"en": "Moroccan Ministry of Habous and Islamic Affairs (19° / 17°)"
+},
+"أم القرى": {
+"fr": "Umm al-Qura",
+"en": "Umm al-Qura"
+},
+"جامعة أم القرى بمكة (18.5° / 90 دقيقة)": {
+"fr": "Université Umm al-Qura à La Mecque (18,5° / 90 minutes)",
+"en": "Umm al-Qura University in Makkah (18.5° / 90 minutes)"
+},
+"الهيئة المصرية": {
+"fr": "Autorité égyptienne",
+"en": "Egyptian Authority"
+},
+"الهيئة المصرية العامة للمساحة (19.5° / 17.5°)": {
+"fr": "Autorité égyptienne générale de l'arpentage (19,5° / 17,5°)",
+"en": "Egyptian General Survey Authority (19.5° / 17.5°)"
+},
+"دبي": {
+"fr": "Dubaï",
+"en": "Dubai"
+},
+"دائرة الشؤون الإسلامية بدبي (18.2° / 18.2°)": {
+"fr": "Département des affaires islamiques de Dubaï (18,2° / 18,2°)",
+"en": "Dubai Department of Islamic Affairs (18.2° / 18.2°)"
+},
+"قطر": {
+"fr": "Qatar",
+"en": "Qatar"
+},
+"وزارة الأوقاف القطرية (18° / 90 دقيقة)": {
+"fr": "Ministère qatari des Awqaf (18° / 90 minutes)",
+"en": "Qatari Ministry of Awqaf (18° / 90 minutes)"
+},
+"الكويت": {
+"fr": "Koweït",
+"en": "Kuwait"
+},
+"وزارة الأوقاف الكويتية (18° / 17.5°)": {
+"fr": "Ministère koweïtien des Awqaf (18° / 17,5°)",
+"en": "Kuwaiti Ministry of Awqaf (18° / 17.5°)"
+},
+"تركيا (ديانت)": {
+"fr": "Turquie (Diyanet)",
+"en": "Turkey (Diyanet)"
+},
+"رئاسة الشؤون الدينية التركية (18° / 17°)": {
+"fr": "Présidence turque des affaires religieuses (18° / 17°)",
+"en": "Turkish Presidency of Religious Affairs (18° / 17°)"
+},
+"طهران": {
+"fr": "Téhéran",
+"en": "Tehran"
+},
+"معهد الجيوفيزياء بجامعة طهران (17.7° / 14°)": {
+"fr": "Institut de géophysique de l'université de Téhéran (17,7° / 14°)",
+"en": "Institute of Geophysics, University of Tehran (17.7° / 14°)"
+},
+"جامعة كراتشي": {
+"fr": "Université de Karachi",
+"en": "University of Karachi"
+},
+"جامعة العلوم الإسلامية بكراتشي (18° / 18°)": {
+"fr": "Université des sciences islamiques de Karachi (18° / 18°)",
+"en": "University of Islamic Sciences, Karachi (18° / 18°)"
+},
+"أمريكا الشمالية (ISNA)": {
+"fr": "Amérique du Nord (ISNA)",
+"en": "North America (ISNA)"
+},
+"الجمعية الإسلامية بأمريكا الشمالية (15° / 15°)": {
+"fr": "Société islamique d'Amérique du Nord (15° / 15°)",
+"en": "Islamic Society of North America (15° / 15°)"
+},
+"سنغافورة": {
+"fr": "Singapour",
+"en": "Singapore"
+},
+"مجلس الشؤون الإسلامية بسنغافورة (20° / 18°)": {
+"fr": "Conseil des affaires islamiques de Singapour (20° / 18°)",
+"en": "Islamic Religious Council of Singapore (20° / 18°)"
+},
+"رابطة العالم الإسلامي": {
+"fr": "Ligue islamique mondiale",
+"en": "Muslim World League"
+},
+"رابطة العالم الإسلامي (18° / 17°)": {
+"fr": "Ligue islamique mondiale (18° / 17°)",
+"en": "Muslim World League (18° / 17°)"
+},
+"استماع الأذان": {
+"fr": "Écouter l'adhan",
+"en": "Listen to adhan"
+},
+"تم اختيار": {
+"fr": "Sélectionné :",
+"en": "Selected:"
+},
+"تفعيل تنبيه": {
+"fr": "Activer l'alerte de",
+"en": "Enable alert for"
+},
+"تطبيق إعدادات": {
+"fr": "Appliquer les réglages de",
+"en": "Apply settings of"
+},
+"على جميع الصلوات": {
+"fr": "à toutes les prières",
+"en": "to all prayers"
+},
+"إعدادات": {
+"fr": "Réglages de",
+"en": "Settings for"
+},
+"اقترب وقت صلاة": {
+"fr": "L'heure de la prière approche :",
+"en": "Prayer time is approaching:"
+},
+"بقيت ٥ دقائق على أذان": {
+"fr": "Il reste 5 minutes avant l'adhan de",
+"en": "5 minutes left until the adhan of"
+},
+"— استعدّ للصلاة": {
+"fr": "— prépare-toi à la prière",
+"en": "— get ready for prayer"
+},
+"حان وقت صلاة": {
+"fr": "C'est l'heure de la prière",
+"en": "It's time for the prayer"
+},
+"عبد الحفيظ": {
+"fr": "Abdelhafid",
+"en": "Abdelhafid"
+},
+"واجهة التطبيق بالعربية أو الفرنسية أو الإنجليزية (القائمة ← اللغة). نصوص القرآن والأذكار والأدعية محفوظة بلغتها الأصلية مع ذكر المصدر.": {
+"fr": "Interface de l'application en arabe, en français ou en anglais (Menu ← Langue). Les textes du Coran, des adhkar et des invocations sont conservés dans leur langue d'origine, avec mention de la source.",
+"en": "App interface in Arabic, French or English (Menu ← Language). Quran, adhkar and dua texts are kept in their original language, with the source stated."
+},
+"المصحف —": {
+"fr": "Mushaf —",
+"en": "Mushaf —"
+},
+"سورة •": {
+"fr": "sourate(s) •",
+"en": "surah(s) •"
+},
+"آية •": {
+"fr": "verset(s) •",
+"en": "ayah(s) •"
+},
+"• الآية": {
+"fr": "• verset",
+"en": "• ayah"
+},
+"• آية": {
+"fr": "• verset",
+"en": "• ayah"
+},
+"— آية": {
+"fr": "— verset",
+"en": "— ayah"
+},
+"صفحات": {
+"fr": "pages",
+"en": "pages"
+},
+"الصفحة": {
+"fr": "Page",
+"en": "Page"
+},
+"الحزب": {
+"fr": "Hizb",
+"en": "Hizb"
+},
+"غير متوفرة لدى": {
+"fr": "n'est pas disponible chez",
+"en": "is not available from"
+},
+"تعذّر تحميل تلاوة": {
+"fr": "Impossible de charger la récitation de",
+"en": "Could not load the recitation by"
+},
+"تلاوات": {
+"fr": "Récitations de",
+"en": "Recitations by"
+},
+"• بدون توقيت الآيات": {
+"fr": "• sans minutage des versets",
+"en": "• no ayah timing"
+},
+"• مع توقيت الآيات": {
+"fr": "• avec minutage des versets",
+"en": "• with ayah timing"
+},
+"• توقيت الآيات لـ": {
+"fr": "• minutage des versets pour",
+"en": "• ayah timing for"
+},
+"منهم": {
+"fr": "d'entre eux",
+"en": "of them"
+},
+"التكرار جارٍ: من الآية": {
+"fr": "Répétition en cours : du verset",
+"en": "Repeat in progress: from ayah"
+},
+"إلى": {
+"fr": "au",
+"en": "to"
+},
+"يُعاد المقطع": {
+"fr": "Le passage est répété",
+"en": "The passage is repeated"
+},
+"مرة ثم تستمر التلاوة": {
+"fr": "fois, puis la récitation continue",
+"en": "times, then the recitation continues"
+},
+"— التكرار": {
+"fr": "— répétition",
+"en": "— repeat"
+},
+"— توقف": {
+"fr": "— pause de",
+"en": "— pause"
+},
+"تُعاد كل آية": {
+"fr": "Chaque verset est répété",
+"en": "Each ayah is repeated"
+},
+"مع توقف": {
+"fr": "avec une pause de",
+"en": "with a pause of"
+},
+"ثانية قبل الانتقال إلى الآية التالية": {
+"fr": "seconde(s) avant de passer au verset suivant",
+"en": "second(s) before moving to the next ayah"
+},
+"رشيد إفراد": {
+"fr": "Rachid Ifrad",
+"en": "Rachid Ifrad"
+},
+"رشيد بلعالية": {
+"fr": "Rachid Belalia",
+"en": "Rachid Belalia"
+},
+"عبدالباسط عبدالصمد": {
+"fr": "Abdulbasit Abdulsamad",
+"en": "Abdulbasit Abdulsamad"
+},
+"عمر القزابري": {
+"fr": "Omar Kazabri",
+"en": "Omar Kazabri"
+},
+"محمد الأيراوي": {
+"fr": "Muhammad Al-Iraoui",
+"en": "Muhammad Al-Iraoui"
+},
+"محمود خليل الحصري": {
+"fr": "Mahmoud Khalil Al-Husary",
+"en": "Mahmoud Khalil Al-Husary"
+},
+"إبراهيم الدوسري": {
+"fr": "Ibrahim Al-Dosari",
+"en": "Ibrahim Al-Dosari"
+},
+"محمد عبدالكريم": {
+"fr": "Muhammad Abdulkarim",
+"en": "Muhammad Abdulkarim"
+},
+"يونس اسويلص": {
+"fr": "Younes Souilass",
+"en": "Younes Souilass"
+},
+"أحمد ديبان": {
+"fr": "Ahmad Deeban",
+"en": "Ahmad Deeban"
+},
+"هشام الهراز": {
+"fr": "Hicham Lharraz",
+"en": "Hicham Lharraz"
+},
+"عبد المجيب بنكيران": {
+"fr": "Abdelmoujib Benkirane",
+"en": "Abdelmoujib Benkirane"
+},
+"مصطفى غربي": {
+"fr": "Mustapha Gharbi",
+"en": "Mustapha Gharbi"
+},
+"مشاري العفاسي": {
+"fr": "Mishary Alafasy",
+"en": "Mishary Alafasy"
+},
+"عبدالرحمن السديس": {
+"fr": "Abdulrahman Al-Sudais",
+"en": "Abdulrahman Al-Sudais"
+},
+"سعود الشريم": {
+"fr": "Saud Al-Shuraim",
+"en": "Saud Al-Shuraim"
+},
+"ماهر المعيقلي": {
+"fr": "Maher Al-Muaiqly",
+"en": "Maher Al-Muaiqly"
+},
+"محمد صديق المنشاوي": {
+"fr": "Muhammad Siddiq Al-Minshawi",
+"en": "Muhammad Siddiq Al-Minshawi"
+},
+"أحمد بن علي العجمي": {
+"fr": "Ahmad ibn Ali Al-Ajmi",
+"en": "Ahmad ibn Ali Al-Ajmi"
+},
+"سعد الغامدي": {
+"fr": "Saad Al-Ghamdi",
+"en": "Saad Al-Ghamdi"
+},
+"عبدالله عواد الجهني": {
+"fr": "Abdullah Awad Al-Juhani",
+"en": "Abdullah Awad Al-Juhani"
+},
+"ياسر الدوسري": {
+"fr": "Yasser Al-Dosari",
+"en": "Yasser Al-Dosari"
+},
+"علي بن عبدالرحمن الحذيفي": {
+"fr": "Ali ibn Abdulrahman Al-Hudhaifi",
+"en": "Ali ibn Abdulrahman Al-Hudhaifi"
+},
+"صلاح البدير": {
+"fr": "Salah Al-Budair",
+"en": "Salah Al-Budair"
+},
+"خالد الجليل": {
+"fr": "Khalid Al-Jalil",
+"en": "Khalid Al-Jalil"
+},
+"شيخ أبو بكر الشاطري": {
+"fr": "Cheikh Abou Bakr ach-Chatri",
+"en": "Sheikh Abu Bakr al-Shatri"
+},
+"إدريس أبكر": {
+"fr": "Idris Abkar",
+"en": "Idris Abkar"
+},
+"علي جابر": {
+"fr": "Ali Jaber",
+"en": "Ali Jaber"
+},
+"ناصر القطامي": {
+"fr": "Nasser Al-Qatami",
+"en": "Nasser Al-Qatami"
+},
+"فارس عباد": {
+"fr": "Fares Abbad",
+"en": "Fares Abbad"
+},
+"بندر بليله": {
+"fr": "Bandar Baleela",
+"en": "Bandar Baleela"
+},
+"هاني الرفاعي": {
+"fr": "Hani Al-Rifai",
+"en": "Hani Al-Rifai"
+},
+"صلاح بو خاطر": {
+"fr": "Salah Bukhatir",
+"en": "Salah Bukhatir"
+},
+"محمد أيوب": {
+"fr": "Muhammad Ayyub",
+"en": "Muhammad Ayyub"
+},
+"محمود علي البنا": {
+"fr": "Mahmoud Ali Al-Banna",
+"en": "Mahmoud Ali Al-Banna"
+},
+"توفيق الخزاعي": {
+"fr": "Toufik Khouzai",
+"en": "Toufik Khouzai"
+},
+"أحمد الحداد": {
+"fr": "Ahmed Al-Haddad",
+"en": "Ahmed Al-Haddad"
+},
+"أحمد عيسى المعصراوي": {
+"fr": "Ahmed Issa Al-Maasrawi",
+"en": "Ahmed Issa Al-Maasrawi"
+},
+"محمد كريم سعيد راجح": {
+"fr": "Muhammad Karim Saeed Rajeh",
+"en": "Muhammad Karim Saeed Rajeh"
+},
+"آلم": {
+"fr": "Alif Lam Mim",
+"en": "Alif Lam Mim"
+},
+"سَيَقُول": {
+"fr": "Sayaqul",
+"en": "Sayaqul"
+},
+"تِلْكَ الرُّسُل": {
+"fr": "Tilka ar-Rusul",
+"en": "Tilka ar-Rusul"
+},
+"لَنْ تَنَالُوا": {
+"fr": "Lan Tanalu",
+"en": "Lan Tanalu"
+},
+"وَالْمُحْصَنَات": {
+"fr": "Wa al-Muhsanat",
+"en": "Wa al-Muhsanat"
+},
+"لَا يُحِبُّ اللَّه": {
+"fr": "La Yuhibbu Allah",
+"en": "La Yuhibbu Allah"
+},
+"وَإِذَا سَمِعُوا": {
+"fr": "Wa Idha Sami'u",
+"en": "Wa Idha Sami'u"
+},
+"وَلَوْ أَنَّنَا": {
+"fr": "Wa Law Annana",
+"en": "Wa Law Annana"
+},
+"قَالَ الْمَلَأ": {
+"fr": "Qala al-Mala'",
+"en": "Qala al-Mala'"
+},
+"وَاعْلَمُوا": {
+"fr": "Wa'lamu",
+"en": "Wa'lamu"
+},
+"يَعْتَذِرُون": {
+"fr": "Ya'tadhirun",
+"en": "Ya'tadhirun"
+},
+"وَمَا مِنْ دَابَّة": {
+"fr": "Wa Ma Min Dabbah",
+"en": "Wa Ma Min Dabbah"
+},
+"وَمَا أُبَرِّئُ": {
+"fr": "Wa Ma Ubarri'",
+"en": "Wa Ma Ubarri'"
+},
+"رُبَمَا": {
+"fr": "Rubama",
+"en": "Rubama"
+},
+"سُبْحَانَ الَّذِي": {
+"fr": "Subhana alladhi",
+"en": "Subhana alladhi"
+},
+"قَالَ أَلَمْ": {
+"fr": "Qala Alam",
+"en": "Qala Alam"
+},
+"اقْتَرَبَ": {
+"fr": "Iqtaraba",
+"en": "Iqtaraba"
+},
+"قَدْ أَفْلَحَ": {
+"fr": "Qad Aflaha",
+"en": "Qad Aflaha"
+},
+"وَقَالَ الَّذِينَ": {
+"fr": "Wa Qala alladhina",
+"en": "Wa Qala alladhina"
+},
+"أَمَّنْ خَلَقَ": {
+"fr": "Amman Khalaqa",
+"en": "Amman Khalaqa"
+},
+"اتْلُ مَا أُوحِيَ": {
+"fr": "Utlu Ma Uhiya",
+"en": "Utlu Ma Uhiya"
+},
+"وَمَنْ يَقْنُتْ": {
+"fr": "Wa Man Yaqnut",
+"en": "Wa Man Yaqnut"
+},
+"وَمَا لِيَ": {
+"fr": "Wa Ma Liya",
+"en": "Wa Ma Liya"
+},
+"فَمَنْ أَظْلَمُ": {
+"fr": "Faman Azlam",
+"en": "Faman Azlam"
+},
+"إِلَيْهِ يُرَدُّ": {
+"fr": "Ilayhi Yuraddu",
+"en": "Ilayhi Yuraddu"
+},
+"حم": {
+"fr": "Ha Mim",
+"en": "Ha Mim"
+},
+"قَالَ فَمَا خَطْبُكُمْ": {
+"fr": "Qala Fama Khatbukum",
+"en": "Qala Fama Khatbukum"
+},
+"قَدْ سَمِعَ": {
+"fr": "Qad Sami'a",
+"en": "Qad Sami'a"
+},
+"تَبَارَكَ الَّذِي": {
+"fr": "Tabaraka alladhi",
+"en": "Tabaraka alladhi"
+},
+"عَمَّ": {
+"fr": "'Amma",
+"en": "'Amma"
+},
+"الفاتحة": {
+"fr": "Al-Fatiha",
+"en": "Al-Fatiha"
+},
+"البقرة": {
+"fr": "Al-Baqara",
+"en": "Al-Baqara"
+},
+"آل عمران": {
+"fr": "Aal-e-Imran",
+"en": "Aal-e-Imran"
+},
+"النساء": {
+"fr": "An-Nisa",
+"en": "An-Nisa"
+},
+"المائدة": {
+"fr": "Al-Ma'ida",
+"en": "Al-Ma'ida"
+},
+"الأنعام": {
+"fr": "Al-An'am",
+"en": "Al-An'am"
+},
+"الأعراف": {
+"fr": "Al-A'raf",
+"en": "Al-A'raf"
+},
+"الأنفال": {
+"fr": "Al-Anfal",
+"en": "Al-Anfal"
+},
+"التوبة": {
+"fr": "At-Tawba",
+"en": "At-Tawba"
+},
+"يونس": {
+"fr": "Yunus",
+"en": "Yunus"
+},
+"هود": {
+"fr": "Hud",
+"en": "Hud"
+},
+"يوسف": {
+"fr": "Yusuf",
+"en": "Yusuf"
+},
+"الرعد": {
+"fr": "Ar-Ra'd",
+"en": "Ar-Ra'd"
+},
+"إبراهيم": {
+"fr": "Ibrahim",
+"en": "Ibrahim"
+},
+"الحجر": {
+"fr": "Al-Hijr",
+"en": "Al-Hijr"
+},
+"النحل": {
+"fr": "An-Nahl",
+"en": "An-Nahl"
+},
+"الإسراء": {
+"fr": "Al-Isra",
+"en": "Al-Isra"
+},
+"الكهف": {
+"fr": "Al-Kahf",
+"en": "Al-Kahf"
+},
+"مريم": {
+"fr": "Maryam",
+"en": "Maryam"
+},
+"طه": {
+"fr": "Ta-Ha",
+"en": "Ta-Ha"
+},
+"الأنبياء": {
+"fr": "Al-Anbiya",
+"en": "Al-Anbiya"
+},
+"الحج": {
+"fr": "Al-Hajj",
+"en": "Al-Hajj"
+},
+"المؤمنون": {
+"fr": "Al-Mu'minun",
+"en": "Al-Mu'minun"
+},
+"النور": {
+"fr": "An-Nur",
+"en": "An-Nur"
+},
+"الفرقان": {
+"fr": "Al-Furqan",
+"en": "Al-Furqan"
+},
+"الشعراء": {
+"fr": "Ash-Shu'ara",
+"en": "Ash-Shu'ara"
+},
+"النمل": {
+"fr": "An-Naml",
+"en": "An-Naml"
+},
+"القصص": {
+"fr": "Al-Qasas",
+"en": "Al-Qasas"
+},
+"العنكبوت": {
+"fr": "Al-'Ankabut",
+"en": "Al-'Ankabut"
+},
+"الروم": {
+"fr": "Ar-Rum",
+"en": "Ar-Rum"
+},
+"لقمان": {
+"fr": "Luqman",
+"en": "Luqman"
+},
+"السجدة": {
+"fr": "As-Sajda",
+"en": "As-Sajda"
+},
+"سبأ": {
+"fr": "Saba",
+"en": "Saba"
+},
+"فاطر": {
+"fr": "Fatir",
+"en": "Fatir"
+},
+"يس": {
+"fr": "Ya-Sin",
+"en": "Ya-Sin"
+},
+"الصافات": {
+"fr": "As-Saffat",
+"en": "As-Saffat"
+},
+"الزمر": {
+"fr": "Az-Zumar",
+"en": "Az-Zumar"
+},
+"غافر": {
+"fr": "Ghafir",
+"en": "Ghafir"
+},
+"فصلت": {
+"fr": "Fussilat",
+"en": "Fussilat"
+},
+"الشورى": {
+"fr": "Ash-Shura",
+"en": "Ash-Shura"
+},
+"الزخرف": {
+"fr": "Az-Zukhruf",
+"en": "Az-Zukhruf"
+},
+"الدخان": {
+"fr": "Ad-Dukhan",
+"en": "Ad-Dukhan"
+},
+"الجاثية": {
+"fr": "Al-Jathiya",
+"en": "Al-Jathiya"
+},
+"الأحقاف": {
+"fr": "Al-Ahqaf",
+"en": "Al-Ahqaf"
+},
+"محمد": {
+"fr": "Muhammad",
+"en": "Muhammad"
+},
+"الفتح": {
+"fr": "Al-Fath",
+"en": "Al-Fath"
+},
+"الحجرات": {
+"fr": "Al-Hujurat",
+"en": "Al-Hujurat"
+},
+"ق": {
+"fr": "Qaf",
+"en": "Qaf"
+},
+"الذاريات": {
+"fr": "Adh-Dhariyat",
+"en": "Adh-Dhariyat"
+},
+"الطور": {
+"fr": "At-Tur",
+"en": "At-Tur"
+},
+"النجم": {
+"fr": "An-Najm",
+"en": "An-Najm"
+},
+"القمر": {
+"fr": "Al-Qamar",
+"en": "Al-Qamar"
+},
+"الرحمن": {
+"fr": "Ar-Rahman",
+"en": "Ar-Rahman"
+},
+"الواقعة": {
+"fr": "Al-Waqi'a",
+"en": "Al-Waqi'a"
+},
+"الحديد": {
+"fr": "Al-Hadid",
+"en": "Al-Hadid"
+},
+"المجادلة": {
+"fr": "Al-Mujadila",
+"en": "Al-Mujadila"
+},
+"الحشر": {
+"fr": "Al-Hashr",
+"en": "Al-Hashr"
+},
+"الممتحنة": {
+"fr": "Al-Mumtahana",
+"en": "Al-Mumtahana"
+},
+"الصف": {
+"fr": "As-Saff",
+"en": "As-Saff"
+},
+"المنافقون": {
+"fr": "Al-Munafiqun",
+"en": "Al-Munafiqun"
+},
+"التغابن": {
+"fr": "At-Taghabun",
+"en": "At-Taghabun"
+},
+"الطلاق": {
+"fr": "At-Talaq",
+"en": "At-Talaq"
+},
+"التحريم": {
+"fr": "At-Tahrim",
+"en": "At-Tahrim"
+},
+"الملك": {
+"fr": "Al-Mulk",
+"en": "Al-Mulk"
+},
+"القلم": {
+"fr": "Al-Qalam",
+"en": "Al-Qalam"
+},
+"الحاقة": {
+"fr": "Al-Haqqa",
+"en": "Al-Haqqa"
+},
+"المعارج": {
+"fr": "Al-Ma'arij",
+"en": "Al-Ma'arij"
+},
+"نوح": {
+"fr": "Nuh",
+"en": "Nuh"
+},
+"الجن": {
+"fr": "Al-Jinn",
+"en": "Al-Jinn"
+},
+"المزمل": {
+"fr": "Al-Muzzammil",
+"en": "Al-Muzzammil"
+},
+"المدثر": {
+"fr": "Al-Muddaththir",
+"en": "Al-Muddaththir"
+},
+"القيامة": {
+"fr": "Al-Qiyama",
+"en": "Al-Qiyama"
+},
+"الإنسان": {
+"fr": "Al-Insan",
+"en": "Al-Insan"
+},
+"المرسلات": {
+"fr": "Al-Mursalat",
+"en": "Al-Mursalat"
+},
+"النبأ": {
+"fr": "An-Naba",
+"en": "An-Naba"
+},
+"النازعات": {
+"fr": "An-Nazi'at",
+"en": "An-Nazi'at"
+},
+"عبس": {
+"fr": "'Abasa",
+"en": "'Abasa"
+},
+"التكوير": {
+"fr": "At-Takwir",
+"en": "At-Takwir"
+},
+"الإنفطار": {
+"fr": "Al-Infitar",
+"en": "Al-Infitar"
+},
+"المطففين": {
+"fr": "Al-Mutaffifin",
+"en": "Al-Mutaffifin"
+},
+"الانشقاق": {
+"fr": "Al-Inshiqaq",
+"en": "Al-Inshiqaq"
+},
+"البروج": {
+"fr": "Al-Buruj",
+"en": "Al-Buruj"
+},
+"الطارق": {
+"fr": "At-Tariq",
+"en": "At-Tariq"
+},
+"الأعلى": {
+"fr": "Al-A'la",
+"en": "Al-A'la"
+},
+"الغاشية": {
+"fr": "Al-Ghashiya",
+"en": "Al-Ghashiya"
+},
+"البلد": {
+"fr": "Al-Balad",
+"en": "Al-Balad"
+},
+"الشمس": {
+"fr": "Ash-Shams",
+"en": "Ash-Shams"
+},
+"الليل": {
+"fr": "Al-Layl",
+"en": "Al-Layl"
+},
+"الضحى": {
+"fr": "Ad-Duha",
+"en": "Ad-Duha"
+},
+"الشرح": {
+"fr": "Ash-Sharh",
+"en": "Ash-Sharh"
+},
+"التين": {
+"fr": "At-Tin",
+"en": "At-Tin"
+},
+"العلق": {
+"fr": "Al-'Alaq",
+"en": "Al-'Alaq"
+},
+"القدر": {
+"fr": "Al-Qadr",
+"en": "Al-Qadr"
+},
+"البينة": {
+"fr": "Al-Bayyina",
+"en": "Al-Bayyina"
+},
+"الزلزلة": {
+"fr": "Az-Zalzala",
+"en": "Az-Zalzala"
+},
+"العاديات": {
+"fr": "Al-'Adiyat",
+"en": "Al-'Adiyat"
+},
+"القارعة": {
+"fr": "Al-Qari'a",
+"en": "Al-Qari'a"
+},
+"التكاثر": {
+"fr": "At-Takathur",
+"en": "At-Takathur"
+},
+"الهمزة": {
+"fr": "Al-Humaza",
+"en": "Al-Humaza"
+},
+"الفيل": {
+"fr": "Al-Fil",
+"en": "Al-Fil"
+},
+"قريش": {
+"fr": "Quraysh",
+"en": "Quraysh"
+},
+"الماعون": {
+"fr": "Al-Ma'un",
+"en": "Al-Ma'un"
+},
+"الكوثر": {
+"fr": "Al-Kawthar",
+"en": "Al-Kawthar"
+},
+"الكافرون": {
+"fr": "Al-Kafirun",
+"en": "Al-Kafirun"
+},
+"النصر": {
+"fr": "An-Nasr",
+"en": "An-Nasr"
+},
+"المسد": {
+"fr": "Al-Masad",
+"en": "Al-Masad"
+},
+"الإخلاص": {
+"fr": "Al-Ikhlas",
+"en": "Al-Ikhlas"
+},
+"الفلق": {
+"fr": "Al-Falaq",
+"en": "Al-Falaq"
+},
+"الناس": {
+"fr": "An-Nas",
+"en": "An-Nas"
+},
+"،": {
+"fr": ",",
+"en": ","
+},
+"؟": {
+"fr": " ?",
+"en": "?"
+},
+"— ص": {
+"fr": "— p.",
+"en": "— p."
+},
+"قال رسول الله صلى الله عليه وسلم: «": {
+"fr": "Le Messager d'Allah ﷺ a dit : «",
+"en": "The Messenger of Allah ﷺ said: “"
+},
+"من": {
+"fr": "sur",
+"en": "out of"
+},
+"أنجزتَ تحدي اليوم ✓ — سلسلة": {
+"fr": "Tu as réussi le défi du jour ✓ — série de",
+"en": "You completed today's challenge ✓ — streak of"
+},
+"يوم 🔥": {
+"fr": "jours 🔥",
+"en": "days 🔥"
+},
+"قال رسول الله ﷺ: «": {
+"fr": "Le Messager d'Allah ﷺ a dit : «",
+"en": "The Messenger of Allah ﷺ said: “"
+},
+"اختيار:": {
+"fr": "Choix :",
+"en": "Choice:"
+},
+"يوم · أجبتَ عن": {
+"fr": "jours · tu as répondu à",
+"en": "days · you answered"
+},
+"تحدياً": {
+"fr": "défis",
+"en": "challenges"
+},
+"أحسنت! +": {
+"fr": "Bravo ! +",
+"en": "Well done! +"
+},
+"نور ✨": {
+"fr": "Noor ✨",
+"en": "Noor ✨"
+},
+"خريطة نشاط آخر ستة أشهر:": {
+"fr": "Carte d'activité des six derniers mois :",
+"en": "Activity map of the last six months:"
+},
+"يوم نشاط": {
+"fr": "jours d'activité",
+"en": "active days"
+},
+"يوم نشاط مسجّل — كل مربع مضيء يوم واظبتَ فيه.": {
+"fr": "jours d'activité enregistrés — chaque carré allumé est un jour où tu as été régulier.",
+"en": "active days recorded — each lit square is a day you kept it up."
+},
+"— تقدّمك وبياناتك لا تُمسّ أبداً.": {
+"fr": "— ta progression et tes données ne sont jamais touchées.",
+"en": "— your progress and data are never touched."
+},
+"حذف «": {
+"fr": "Supprimer «",
+"en": "Delete “"
+},
+"— أكمل صفحة اليوم وواصل السفر 🌴": {
+"fr": "— termine la page du jour et continue le voyage 🌴",
+"en": "— complete today's page and keep travelling 🌴"
+},
+"وسام": {
+"fr": "Médaille",
+"en": "Medal"
+},
+"— مفتوح": {
+"fr": "— débloquée",
+"en": "— unlocked"
+},
+"— لم يُفتح بعد": {
+"fr": "— pas encore débloquée",
+"en": "— not unlocked yet"
+},
+"أنت هنا —": {
+"fr": "Tu es ici —",
+"en": "You are here —"
+},
+"٪": {
+"fr": "%",
+"en": "%"
+},
+"، افتح صفحات الجزء": {
+"fr": ", ouvre les pages du juz'",
+"en": ", open the juz pages"
+},
+"· صفحة": {
+"fr": "· page",
+"en": "· page"
+},
+"· 🎁 صندوق ينتظرك": {
+"fr": "· 🎁 un coffre t'attend",
+"en": "· 🎁 a chest awaits you"
+},
+"— تبقّى": {
+"fr": "— il reste",
+"en": "— remaining"
+},
+"جمعتَ": {
+"fr": "Tu as collectionné",
+"en": "You collected"
+},
+"شارة في رحلتك، واصل يا بطل 🌴": {
+"fr": "badges dans ton voyage, continue champion 🌴",
+"en": "badges in your journey, keep going champion 🌴"
+},
+"صفحة ·": {
+"fr": "pages ·",
+"en": "pages ·"
+},
+"صفحتك التالية:": {
+"fr": "Ta prochaine page :",
+"en": "Your next page:"
+},
+"🎁 صندوق هذا الجزء فُتح — +": {
+"fr": "🎁 Le coffre de ce juz' a été ouvert — +",
+"en": "🎁 This juz chest was opened — +"
+},
+"، ابدأ الدرس": {
+"fr": ", commence la leçon",
+"en": ", start the lesson"
+},
+"🎁 صندوق الجزء": {
+"fr": "🎁 Coffre du juz'",
+"en": "🎁 Juz chest"
+},
+"— رحلة الأجزاء": {
+"fr": "— Voyage des juz'",
+"en": "— Journey of the Juz"
+},
+"— بلا نهاية ∞": {
+"fr": "— sans fin ∞",
+"en": "— endless ∞"
+},
+"٫": {
+"fr": ".",
+"en": "."
+},
+"آية في الصفحة • صفحة": {
+"fr": "versets dans la page • page",
+"en": "verses on the page • page"
+},
+"• رواية ورش": {
+"fr": "• riwaya Warsh",
+"en": "• Warsh narration"
+},
+"— اخترها للحفظ والتكرار": {
+"fr": "— choisis-le pour la mémorisation et la répétition",
+"en": "— select it for memorization and repetition"
+},
+"استمع إلى سورة": {
+"fr": "Écouter la sourate",
+"en": "Listen to surah"
+},
+"🧩 أكمل الآية — سورة": {
+"fr": "🧩 Complète le verset — sourate",
+"en": "🧩 Complete the verse — surah"
+},
+"، آية": {
+"fr": ", verset",
+"en": ", verse"
+},
+"تمت 🎉": {
+"fr": "Terminée 🎉",
+"en": "Done 🎉"
+},
+"نجوم الصفحة": {
+"fr": "Étoiles de la page",
+"en": "Page stars"
+},
+"من ٣": {
+"fr": "sur 3",
+"en": "out of 3"
+},
+"نقطة نور ✨ · مجموعك": {
+"fr": "points de Noor ✨ · ton total",
+"en": "Noor points ✨ · your total"
+},
+"› الجزء": {
+"fr": "› Juz'",
+"en": "› Juz"
+},
+"» من هذا الجهاز؟": {
+"fr": "» de cet appareil ?",
+"en": "” from this device?"
+},
+"لن يتأثر تقدّمك، وسيُعاد تحميل ما تحتاجه عند الاتصال.": {
+"fr": "Ta progression ne sera pas affectée, et ce qu'il te faut sera retéléchargé quand tu seras connecté.",
+"en": "Your progress will not be affected, and what you need will be downloaded again when you are connected."
 }
 };
 const NX_LANG_KEY = 'qurani_lang';
@@ -4655,8 +5855,17 @@ let nxLang = 'ar';
 try { const s = localStorage.getItem(NX_LANG_KEY); if (s === 'fr' || s === 'en' || s === 'ar') nxLang = s; } catch (e) {}
 const nxI18nOriginals = new WeakMap();
 const nxI18nAttrOriginals = new WeakMap();
-const NX_I18N_SKIP = 'script,style,.quiz-passage,.nx-warsh-sura,.nx-ayah,.nx-dua-text,[data-no-i18n]';
+/* v109 : zones de contenu religieux jamais traduites — mushaf (texte
+   lang="ar"), adhkar/douas (texte, note, référence, source, titre, catégorie),
+   quiz (passage, options : la comparaison de réponse reste intacte),
+   jeu (page, défi, choix, quiz du jour). */
+const NX_I18N_SKIP = 'script,style,textarea,[lang="ar"],[data-no-i18n],' +
+  '.quiz-passage,.quiz-opt,.nx-warsh-sura,.nx-ayah,' +
+  '.nx-dua-text,.nx-dua-note,.nx-dua-extra p,.nx-dua-ref,.nx-dua-src,.nx-dua-hukm-val,.nx-dua-title,.nx-dua-cat,' +
+  '.nx-game-page-text,.nx-game-challenge-text,.nx-game-choice,.nx-game-aya,' +
+  '.nx-game-quiz-q,.nx-game-quiz-passage,.nx-game-quiz-choice,.nx-game-quiz-explain';
 let nxI18nKeys = null;
+const nxI18nCache = new Map();
 function nxI18nSortedKeys(){
   if (!nxI18nKeys) nxI18nKeys = Object.keys(NX_I18N).sort((a,b)=>b.length-a.length);
   return nxI18nKeys;
@@ -4670,6 +5879,11 @@ function nxTranslateString(str){
   /* Chaînes composées (libellé + nombre/nom) : remplacement des fragments
      connus, du plus long au plus court, seulement si le fragment est un
      libellé d'interface du dictionnaire. */
+  /* v109 : jamais de substitution dans un long texte (contenu religieux
+     éventuel hors zones exclues) ; cache par chaîne pour le mobile. */
+  if (trimmed.length > 300) return str;
+  const cacheKey = nxLang + '\u0000' + str;
+  if (nxI18nCache.has(cacheKey)) return nxI18nCache.get(cacheKey);
   let out = str, changed = false;
   for (const key of nxI18nSortedKeys()){
     if (key.length < 3) continue;
@@ -4678,7 +5892,10 @@ function nxTranslateString(str){
       if (tr){ out = out.split(key).join(tr); changed = true; }
     }
   }
-  return changed ? out : str;
+  const res = changed ? out : str;
+  if (nxI18nCache.size > 4000) nxI18nCache.clear();
+  nxI18nCache.set(cacheKey, res);
+  return res;
 }
 function nxI18nSkipNode(node){
   let el = node.nodeType === 1 ? node : node.parentElement;
@@ -4702,11 +5919,14 @@ function nxI18nTranslateNode(node){
     return;
   }
   if (node.nodeType !== 1) return;
-  for (const attr of ['aria-label','title','placeholder']){
+  for (const attr of ['aria-label','title','placeholder','alt']){
     if (node.hasAttribute && node.hasAttribute(attr)){
       let store = nxI18nAttrOriginals.get(node);
       if (!store){ store = {}; nxI18nAttrOriginals.set(node, store); }
-      if (!(attr in store)) store[attr] = node.getAttribute(attr);
+      /* v109 : l'app peut réécrire l'attribut (aria-label dynamique) :
+         le nouveau texte arabe devient l'original à traduire. */
+      const cur = node.getAttribute(attr);
+      if (!(attr in store) || (cur !== store[attr] && cur !== nxTranslateString(store[attr]))) store[attr] = cur;
       const orig = store[attr];
       const next = nxLang === 'ar' ? orig : nxTranslateString(orig);
       if (node.getAttribute(attr) !== next) node.setAttribute(attr, next);
@@ -4731,7 +5951,7 @@ function nxI18nWatch(){
     nxI18nBusy = true;
     try {
       for (const m of mutations){
-        if (m.type === 'characterData'){ if (!nxI18nSkipNode(m.target)) nxI18nTranslateNode(m.target); }
+        if (m.type === 'characterData' || m.type === 'attributes'){ if (!nxI18nSkipNode(m.target)) nxI18nTranslateNode(m.target); }
         for (const added of m.addedNodes || []){
           if (added.nodeType === 1 || added.nodeType === 3){
             if (!nxI18nSkipNode(added)){
@@ -4743,7 +5963,7 @@ function nxI18nWatch(){
       }
     } finally { nxI18nBusy = false; }
   });
-  nxI18nObserver.observe(document.body, { childList:true, subtree:true, characterData:true });
+  nxI18nObserver.observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['aria-label','title','placeholder','alt'] });
 }
 function nxSetLang(lang){
   if (!['ar','fr','en'].includes(lang)) return;
@@ -4781,5 +6001,19 @@ document.addEventListener('DOMContentLoaded', ()=>{
   document.documentElement.dir = nxLang === 'ar' ? 'rtl' : 'ltr';
   if (document.body) document.body.classList.toggle('nx-ltr', nxLang !== 'ar');
   if (nxLang !== 'ar') nxI18nApply(document.body);
+  document.querySelectorAll('[data-nx-lang-btn]').forEach(b=>{
+    const on = b.getAttribute('data-nx-lang-btn') === nxLang;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
   nxI18nWatch();
+});
+/* v109 : confirm()/alert() natifs — message d'interface traduit. */
+['confirm','alert'].forEach(name=>{
+  const orig = window[name];
+  if (typeof orig === 'function' && !orig.__nxI18n){
+    const wrapped = msg => orig.call(window, nxTranslateString(String(msg == null ? '' : msg)));
+    wrapped.__nxI18n = true;
+    try { window[name] = wrapped; } catch (e) {}
+  }
 });

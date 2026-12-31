@@ -468,9 +468,9 @@ test('v94: GPS haute précision multi-lectures, transparence, horaires de réfé
   const app = readAppSource();
   const cfgSrc = fs.readFileSync(require.resolve('../prayer-methods-config.js'), 'utf8');
   const sw = fs.readFileSync(require.resolve('../sw.js'), 'utf8');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v108'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v108'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v108';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v109'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v109'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v109';"));
   // UI v95 : écran الصلاة épuré, détection + précision dans la feuille des réglages
   assert.ok(!html.includes('id="nxGpsLine"'));
   assert.ok(!html.includes('id="nxCitySub"'));
@@ -580,7 +580,7 @@ test('v95: écran الصلاة épuré, détection GPS précise dans la feuille 
   const html = readPageSource();
   const app = readAppSource();
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v108'));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v109'));
   const section = html.match(/<section class="section" id="prayers">[\s\S]*?<\/section>/)[0];
   // les 3 éléments retirés de l'écran principal (demande YASS sur capture)
   assert.doesNotMatch(section, /nxCitySub|nxGpsLine|nx-gps-update/);

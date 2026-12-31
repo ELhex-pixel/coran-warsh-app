@@ -232,7 +232,7 @@ function nxSearchRun(raw){
   } else if(ayat.length){
     html += '<h3 class="nx-search-group">🔎 في نص المصحف (ورش)</h3>' + ayat.map(v=>
       nxSearchRow(nxEsc('سورة ' + nxSurahNamePlain(v.sura) + ' — الآية ' + v.aya),
-        nxEsc(String(v.text).slice(0, 110) + '…'),
+        '<span lang="ar" dir="rtl" data-no-i18n>' + nxEsc(String(v.text).slice(0, 110) + '…') + '</span>',
         'nxSearchGoAyah(' + v.sura + ',' + v.aya + ')', 'surah:' + v.sura, 'سورة ' + nxSurahNamePlain(v.sura))
     ).join('');
   }

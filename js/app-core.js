@@ -1175,7 +1175,7 @@ function resetAll(){
   state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
 }
 
-const APP_BUILD='quran-program-v108';
+const APP_BUILD='quran-program-v109';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
@@ -1512,7 +1512,7 @@ function renderQuizQuestion(){
     ? (q.topic==='hadith' ? `قال رسول الله صلى الله عليه وسلم: «${q.passage}»` : `«${q.passage}»`)
     : '';
   passage.hidden=!q.passage;
-  document.getElementById('quizQuestion').textContent = q.q;
+  const qq=document.getElementById('quizQuestion'); if(qq.setAttribute) qq.setAttribute('data-no-i18n',''); qq.textContent = q.q;
   const imgWrap=document.getElementById('quizImageWrap');
   const img=document.getElementById('quizImg');
   if(q.showImage){ imgWrap.style.display='block'; img.src=pageFile(q.p); img.alt='صفحة '+q.p; } else { imgWrap.style.display='none'; img.removeAttribute('src'); }
@@ -1534,7 +1534,7 @@ function answerQuiz(opt, btn){
   if(opt===q.answer){ quizState.score++; showToast('إجابة صحيحة 🌿'); }
   if(q.explanation){
     const explanation=document.createElement('p');
-    explanation.style.margin='8px 0 0';
+    explanation.style.margin='8px 0 0'; if(explanation.setAttribute){ explanation.setAttribute('data-no-i18n',''); explanation.setAttribute('lang','ar'); }
     explanation.textContent=q.explanation;
     fb.appendChild(explanation);
   }
@@ -1558,7 +1558,7 @@ function nextQuizQuestion(){
   if(quizState.index < quizState.questions.length-1){ quizState.index++; renderQuizQuestion(); scrollToQuizQuestion(); }
   else {
     const total=quizState.questions.length; const score=quizState.score;
-    document.getElementById('quizQuestion').textContent = `انتهى الاختبار. نتيجتك: ${score} من ${total}`;
+    { const qq=document.getElementById('quizQuestion'); if(qq.removeAttribute) qq.removeAttribute('data-no-i18n'); qq.textContent = `انتهى الاختبار. نتيجتك: ${score} من ${total}`; }
     document.getElementById('quizImageWrap').style.display='none';
     document.getElementById('quizOptions').innerHTML='';
     document.getElementById('quizFeedback').style.display='block';
