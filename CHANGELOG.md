@@ -2,6 +2,11 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v128 — مشاركة التطبيق dans le القائمة
+- Demande YASS : partager l'application vite avec famille et amis, bouton bien visible.
+- Rangée pleine largeur bleu nuit/dorée « مشاركة التطبيق » avec icône flèche de partage, en tête des rangées du القائمة, juste avant اللغة / الإعدادات.
+- Clic : feuille de partage native du téléphone (WhatsApp, etc.) avec titre قرآني, texte court ar/fr/en et lien de l'app ; repli copie du lien + toast « تم نسخ الرابط ✓ » sur PC / sans partage natif.
+
 ## v125 — notifications app fermée : fetch lié à window (cause enfin prouvée)
 - Capture YASS 17h44 : « TypeError: Can only call Window.fetch on instances of Window ». Le code push extrayait fetch sans liaison (nxPushEnv) puis l'appelait env.fetchFn(...) : Safari refuse. subscribe() réussissait, le sync serveur mourait avant l'envoi, base D1 à 0 abonnement — et le diagnostic /debug souffrait du même bug (aucune ligne reçue, confirmé en base).
 - Correction : window.fetch.bind(window). Audit complet : aucun autre fetch ni méthode Window extraite non liée dans l'app.

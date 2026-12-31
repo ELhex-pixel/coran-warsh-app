@@ -417,6 +417,22 @@ const NX_I18N = {
 "fr": "Aide",
 "en": "Help"
 },
+"مشاركة التطبيق": {
+"fr": "Partager l'application",
+"en": "Share the app"
+},
+"شاركها مع أهلك وأصدقائك — صدقة جارية": {
+"fr": "Partage-la avec ta famille et tes amis — sadaqa jariya",
+"en": "Share it with your family and friends — sadaqah jariyah"
+},
+"تم نسخ الرابط ✓": {
+"fr": "Lien copié ✓",
+"en": "Link copied ✓"
+},
+"تعذر النسخ": {
+"fr": "Copie impossible",
+"en": "Copy failed"
+},
 "الشروط": {
 "fr": "Conditions",
 "en": "Terms"

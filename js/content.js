@@ -591,7 +591,7 @@ function nxPushDebug(stage, form, err, deps){
       stage: stage, form: form || '',
       name: err ? String(err.name || 'Error').slice(0, 64) : '',
       message: err ? String(err.message || '').slice(0, 200) : '',
-      appVersion: 'quran-program-v127',
+      appVersion: 'quran-program-v128',
       standalone: !!env.standalone,
       permission: env.permission || '',
       hasPushManager: (typeof window !== 'undefined' && 'PushManager' in window),

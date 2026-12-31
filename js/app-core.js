@@ -1174,7 +1174,7 @@ function resetAll(){
   state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
 }
 
-const APP_BUILD='quran-program-v127';
+const APP_BUILD='quran-program-v128';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
@@ -1660,6 +1660,44 @@ function nxInstallShowBanner(){
   el.querySelector('.nx-install-later').addEventListener('click', nxInstallDismiss);
   document.body.appendChild(el);
 }
+
+/* v128 : مشاركة التطبيق — feuille de partage native du téléphone,
+   repli copie du lien (PC / navigateur sans partage natif). */
+const NX_SHARE_URL = 'https://elhex-pixel.github.io/coran-warsh-app/';
+function nxShareText(lang){
+  if(lang === 'fr') return "Application Qur'ani gratuite : mushaf Warsh, horaires de prière, adhkar…";
+  if(lang === 'en') return 'Free Qur\'ani app: Warsh mushaf, prayer times, adhkar…';
+  return 'تطبيق قرآني مجاناً : المصحف برواية ورش، مواقيت الصلاة، الأذكار…';
+}
+async function nxShareCopyLink(env){
+  const nav = (env && env.navigator) || navigator;
+  try{
+    if(nav.clipboard && nav.clipboard.writeText){ await nav.clipboard.writeText(NX_SHARE_URL); return true; }
+    throw new Error('no-clipboard');
+  }catch(e){
+    try{
+      const doc = (env && env.document) || document;
+      const ta = doc.createElement('textarea');
+      ta.value = NX_SHARE_URL; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      doc.body.appendChild(ta); ta.select();
+      const ok = doc.execCommand('copy'); ta.remove();
+      return !!ok;
+    }catch(e2){ return false; }
+  }
+}
+async function nxShareApp(env){
+  const nav = (env && env.navigator) || navigator;
+  const lang = (typeof nxLang !== 'undefined' && nxLang) || 'ar';
+  const data = { title: 'قرآني', text: nxShareText(lang), url: NX_SHARE_URL };
+  if(nav.share){
+    try{ await nav.share(data); return 'shared'; }
+    catch(e){ if(e && e.name === 'AbortError') return 'cancelled'; }
+  }
+  const copied = await nxShareCopyLink(env);
+  if(typeof showToast === 'function') showToast(copied ? 'تم نسخ الرابط ✓' : 'تعذر النسخ');
+  return copied ? 'copied' : 'failed';
+}
+
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
   deferredInstallPrompt = event;
