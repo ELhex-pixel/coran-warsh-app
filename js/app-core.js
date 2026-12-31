@@ -253,7 +253,7 @@ function showTab(id){
     toggleMushafFullscreen(true);
   }
   if(target==='quiz'){ buildQuizJuzSelect(); }
-  if(target==='settings' && typeof nxRenderOfflineManager==='function') nxRenderOfflineManager();
+  if(target==='settings'){ if(typeof nxRenderOfflineManager==='function') nxRenderOfflineManager(); if(typeof nxRefreshNotifStatus==='function') nxRefreshNotifStatus(); }
   if(target==='journey' && typeof nxRenderJourney==='function') nxRenderJourney();
   if(target==='prayers' && typeof nxEnterPrayers==='function') nxEnterPrayers();
   if(typeof nxRefresh==='function') nxRefresh();
@@ -1175,7 +1175,7 @@ function resetAll(){
   state=defaultState(); saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
 }
 
-const APP_BUILD='quran-program-v109';
+const APP_BUILD='quran-program-v110';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

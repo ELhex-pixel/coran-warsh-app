@@ -675,6 +675,116 @@ function nxCheckNotifReminders(now, prayers){
     }
   }
 }
+/* v110 : état réel des notifications, visible dans les réglages.
+   iPhone : l'entrée قرآني n'apparaît dans Réglages > Notifications
+   qu'après une première demande depuis l'app installée sur l'écran
+   d'accueil (PWA standalone) ; dans Safari, Notification est absent. */
+function nxNotifIsIOS(){
+  try{
+    const ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }catch(e){ return false; }
+}
+function nxNotifStandalone(){
+  try{
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  }catch(e){ return false; }
+}
+function nxNotifStatusKind(env){
+  env = env || {};
+  if(env.native) return env.nativePermission === 'granted' ? 'native-granted' : 'native-prompt';
+  if(!env.supported) return env.ios && !env.standalone ? 'ios-safari' : 'unsupported';
+  if(env.permission === 'granted') return 'granted';
+  if(env.permission === 'denied') return 'denied';
+  return 'default';
+}
+function nxNotifEnv(nativePermission){
+  return {
+    native: !!nxNativePlugin(),
+    nativePermission: nativePermission || '',
+    supported: 'Notification' in window,
+    permission: ('Notification' in window) ? Notification.permission : '',
+    ios: nxNotifIsIOS(),
+    standalone: nxNotifStandalone()
+  };
+}
+const NX_NOTIF_STATUS = {
+  'granted': 'حالة الإشعارات: مفعّلة ✓',
+  'default': 'حالة الإشعارات: لم تُطلب بعد — اضغط «تفعيل الإشعارات»',
+  'denied': 'حالة الإشعارات: مرفوضة — فعّلها من إعدادات الهاتف > الإشعارات > قرآني',
+  'ios-safari': 'الإشعارات غير متاحة هنا: أضف التطبيق إلى الشاشة الرئيسية ثم افتحه من أيقونته، وبعدها فعّل الإشعارات من هنا.',
+  'unsupported': 'الإشعارات غير متاحة في هذا المتصفح.',
+  'native-granted': 'حالة الإشعارات: مفعّلة في تطبيق أندرويد ✓',
+  'native-prompt': 'حالة الإشعارات: لم تُفعَّل بعد في تطبيق أندرويد — اضغط «تفعيل الإشعارات»'
+};
+function nxRefreshNotifStatus(nativePermission){
+  const statusEl = document.getElementById('nxNotifStatus');
+  const testBtn = document.getElementById('nxNotifTestBtn');
+  const helpEl = document.getElementById('nxNotifHelp');
+  if(!statusEl) return;
+  const plugin = nxNativePlugin();
+  if(plugin && nativePermission === undefined && typeof plugin.getStatus === 'function'){
+    Promise.resolve(plugin.getStatus()).then(st=>nxRefreshNotifStatus((st && st.notifications) || 'prompt')).catch(()=>nxRefreshNotifStatus('prompt'));
+    return;
+  }
+  const kind = nxNotifStatusKind(nxNotifEnv(nativePermission));
+  statusEl.textContent = NX_NOTIF_STATUS[kind] || '';
+  if(testBtn) testBtn.style.display = (kind === 'granted' || kind === 'native-granted') ? '' : 'none';
+  if(helpEl){
+    helpEl.textContent = (kind === 'denied' || kind === 'ios-safari')
+      ? 'لا يظهر قرآني في إعدادات الإشعارات إلا بعد أول طلب من داخل التطبيق المثبّت على الشاشة الرئيسية.'
+      : '';
+    helpEl.style.display = helpEl.textContent ? '' : 'none';
+  }
+  return kind;
+}
+async function nxEnableNotifications(){
+  const plugin = nxNativePlugin();
+  if(plugin && typeof plugin.requestNotificationPermission === 'function'){
+    try{ await plugin.requestNotificationPermission(); }catch(e){}
+    setTimeout(()=>nxRefreshNotifStatus(), 600);
+    return;
+  }
+  const kind = nxNotifStatusKind(nxNotifEnv());
+  if(kind === 'ios-safari' || kind === 'unsupported'){
+    nxRefreshNotifStatus();
+    showToast(NX_NOTIF_STATUS[kind]);
+    return;
+  }
+  if(kind === 'denied'){
+    nxRefreshNotifStatus();
+    showToast('الإشعارات مرفوضة — فعّلها من إعدادات الهاتف > الإشعارات > قرآني');
+    return;
+  }
+  let perm = Notification.permission;
+  if(perm === 'default'){
+    try{ perm = await Notification.requestPermission(); }catch(e){}
+  }
+  nxRefreshNotifStatus();
+  showToast(perm === 'granted' ? 'تم تفعيل الإشعارات ✓'
+    : perm === 'denied' ? 'الإشعارات مرفوضة — فعّلها من إعدادات الهاتف > الإشعارات > قرآني'
+    : 'لم تُفعَّل الإشعارات بعد');
+}
+async function nxSendTestNotification(){
+  const plugin = nxNativePlugin();
+  if(plugin && typeof plugin.testAdhan === 'function'){
+    try{ await plugin.testAdhan({}); showToast('سيُشغَّل الأذان التجريبي'); }catch(e){}
+    return;
+  }
+  if(!('Notification' in window) || Notification.permission !== 'granted'){
+    nxRefreshNotifStatus();
+    showToast('لم تُفعَّل الإشعارات بعد');
+    return;
+  }
+  const opts = { body:'هذا إشعار تجريبي من قرآني ✓', icon:'icons/qurani-logo-192-v105.png', badge:'icons/qurani-logo-192-v105.png', dir:'rtl', lang:'ar' };
+  try{
+    const reg = await navigator.serviceWorker.ready;
+    await reg.showNotification('قرآني', opts);
+  }catch(e){
+    try{ new Notification('قرآني', opts); }catch(_){}
+  }
+  showToast('تم إرسال الإشعار التجريبي ✓');
+}
 function nxSaveNotifSettings(){
   if(!state.nx) return;
   const pre = document.getElementById('nxNotifPreAdhan');
@@ -687,19 +797,26 @@ function nxSaveNotifSettings(){
   };
   saveState();
   const enabling = state.nx.notifs.preAdhan || state.nx.notifs.dua;
-  if(enabling){
-    const plugin = nxNativePlugin();
-    if(plugin && typeof plugin.requestNotificationPermission === 'function'){
-      Promise.resolve(plugin.requestNotificationPermission()).catch(()=>{});
-    } else if('Notification' in window && Notification.permission === 'default'){
-      Notification.requestPermission().catch(()=>{});
-    }
-    if(state.nx.notifs.dua && !NX_CONTENT && typeof nxLoadContent === 'function'){
-      nxLoadContent().then(()=>nxSyncNativeSchedule(true)).catch(()=>{});
-    }
+  if(enabling && state.nx.notifs.dua && !NX_CONTENT && typeof nxLoadContent === 'function'){
+    nxLoadContent().then(()=>nxSyncNativeSchedule(true)).catch(()=>{});
   }
   nxSyncNativeSchedule(true);
-  showToast(enabling ? 'تم تفعيل الإشعارات ✓' : 'تم إيقاف هذه الإشعارات');
+  if(!enabling){ showToast('تم إيقاف هذه الإشعارات'); nxRefreshNotifStatus(); return; }
+  /* v110 : ne jamais annoncer « activées » sans permission réelle. */
+  const plugin = nxNativePlugin();
+  if(plugin){
+    if(typeof plugin.requestNotificationPermission === 'function'){
+      Promise.resolve(plugin.requestNotificationPermission()).catch(()=>{});
+    }
+    setTimeout(()=>nxRefreshNotifStatus(), 600);
+    showToast('تم حفظ إعدادات الإشعارات ✓');
+    return;
+  }
+  const kind = nxNotifStatusKind(nxNotifEnv());
+  if(kind === 'granted'){ showToast('تم تفعيل الإشعارات ✓'); nxRefreshNotifStatus(); return; }
+  if(kind === 'default'){ nxEnableNotifications(); return; }
+  nxRefreshNotifStatus();
+  showToast(NX_NOTIF_STATUS[kind]);
 }
 function nxCheckPrayerAlerts(){
   if(!state.nx) return;

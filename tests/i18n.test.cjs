@@ -81,3 +81,25 @@ test('i18n : contenu religieux exclu de la traduction', () => {
   const longText = 'بسم الله الرحمن الرحيم ' + 'الحمد لله رب العالمين '.repeat(20);
   assert.equal(api.t(longText), longText, 'long texte religieux jamais substitué');
 });
+
+test('v110 : statut notifications honnête (iPhone Safari/standalone, refus, Android natif)', () => {
+  const content = fs.readFileSync(path.join(root, 'js/content.js'), 'utf8');
+  const fn = content.match(/function nxNotifStatusKind\(env\)\{[\s\S]*?\n\}/)[0];
+  const kind = new Function(fn + '; return nxNotifStatusKind;')();
+  assert.equal(kind({ supported: false, ios: true, standalone: false }), 'ios-safari');
+  assert.equal(kind({ supported: false, ios: false, standalone: false }), 'unsupported');
+  assert.equal(kind({ supported: true, permission: 'default', ios: true, standalone: true }), 'default');
+  assert.equal(kind({ supported: true, permission: 'granted' }), 'granted');
+  assert.equal(kind({ supported: true, permission: 'denied' }), 'denied');
+  assert.equal(kind({ native: true, nativePermission: 'granted' }), 'native-granted');
+  assert.equal(kind({ native: true, nativePermission: 'prompt' }), 'native-prompt');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(html.includes('id="nxNotifStatus"'), 'ligne de statut visible');
+  assert.ok(html.includes('onclick="nxEnableNotifications()"'), 'bouton تفعيل الإشعارات');
+  assert.ok(html.includes('onclick="nxSendTestNotification()"'), 'bouton إشعار تجريبي');
+  assert.match(content, /await Notification\.requestPermission\(\)/);
+  assert.match(content, /reg\.showNotification\('قرآني'/);
+  /* Plus de toast « activées » sans permission réelle dans nxSaveNotifSettings */
+  const save = content.slice(content.indexOf('function nxSaveNotifSettings'), content.indexOf('function nxCheckPrayerAlerts'));
+  assert.ok(save.includes("kind === 'granted'"), 'toast activées seulement si granted');
+});

@@ -5848,6 +5848,66 @@ const NX_I18N = {
 "لن يتأثر تقدّمك، وسيُعاد تحميل ما تحتاجه عند الاتصال.": {
 "fr": "Ta progression ne sera pas affectée, et ce qu'il te faut sera retéléchargé quand tu seras connecté.",
 "en": "Your progress will not be affected, and what you need will be downloaded again when you are connected."
+},
+"حالة الإشعارات: مفعّلة ✓": {
+"fr": "État des notifications : activées ✓",
+"en": "Notification status: on ✓"
+},
+"حالة الإشعارات: لم تُطلب بعد — اضغط «تفعيل الإشعارات»": {
+"fr": "État des notifications : pas encore demandées — appuie sur « Activer les notifications »",
+"en": "Notification status: not requested yet — tap “Turn on notifications”"
+},
+"حالة الإشعارات: مرفوضة — فعّلها من إعدادات الهاتف > الإشعارات > قرآني": {
+"fr": "État des notifications : refusées — active-les dans Réglages du téléphone > Notifications > Qur’ani",
+"en": "Notification status: denied — turn them on in phone Settings > Notifications > Qur’ani"
+},
+"الإشعارات غير متاحة هنا: أضف التطبيق إلى الشاشة الرئيسية ثم افتحه من أيقونته، وبعدها فعّل الإشعارات من هنا.": {
+"fr": "Notifications indisponibles ici : ajoute l’app à l’écran d’accueil, rouvre-la depuis son icône, puis active les notifications ici.",
+"en": "Notifications are not available here: add the app to your Home Screen, reopen it from its icon, then turn notifications on here."
+},
+"الإشعارات غير متاحة في هذا المتصفح.": {
+"fr": "Notifications indisponibles dans ce navigateur.",
+"en": "Notifications are not available in this browser."
+},
+"حالة الإشعارات: مفعّلة في تطبيق أندرويد ✓": {
+"fr": "État des notifications : activées dans l’app Android ✓",
+"en": "Notification status: on in the Android app ✓"
+},
+"حالة الإشعارات: لم تُفعَّل بعد في تطبيق أندرويد — اضغط «تفعيل الإشعارات»": {
+"fr": "État des notifications : pas encore activées dans l’app Android — appuie sur « Activer les notifications »",
+"en": "Notification status: not turned on yet in the Android app — tap “Turn on notifications”"
+},
+"تفعيل الإشعارات": {
+"fr": "Activer les notifications",
+"en": "Turn on notifications"
+},
+"إرسال إشعار تجريبي": {
+"fr": "Envoyer une notification de test",
+"en": "Send a test notification"
+},
+"لا يظهر قرآني في إعدادات الإشعارات إلا بعد أول طلب من داخل التطبيق المثبّت على الشاشة الرئيسية.": {
+"fr": "Qur’ani n’apparaît dans les réglages de notifications qu’après une première demande depuis l’app installée sur l’écran d’accueil.",
+"en": "Qur’ani only appears in notification settings after a first request from the app installed on the Home Screen."
+},
+"الإشعارات مرفوضة — فعّلها من إعدادات الهاتف > الإشعارات > قرآني": {
+"fr": "Notifications refusées — active-les dans Réglages du téléphone > Notifications > Qur’ani",
+"en": "Notifications denied — turn them on in phone Settings > Notifications > Qur’ani"
+},
+"لم تُفعَّل الإشعارات بعد": {
+"fr": "Les notifications ne sont pas encore activées",
+"en": "Notifications are not turned on yet"
+},
+"هذا إشعار تجريبي من قرآني ✓": {
+"fr": "Ceci est une notification de test de Qur’ani ✓",
+"en": "This is a test notification from Qur’ani ✓"
+},
+"تم إرسال الإشعار التجريبي ✓": {
+"fr": "Notification de test envoyée ✓",
+"en": "Test notification sent ✓"
+},
+"تم حفظ إعدادات الإشعارات ✓": {
+"fr": "Réglages de notifications enregistrés ✓",
+"en": "Notification settings saved ✓"
 }
 };
 const NX_LANG_KEY = 'qurani_lang';

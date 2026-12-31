@@ -2,6 +2,10 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v110 — notifications : statut visible et activation explicite
+- Dans الإعدادات > ⏰ التذكير اليومي > إشعارات الأذان والدعاء : ligne de statut réelle (mفعّلة / لم تُطلب بعد / مرفوضة / غير متاحة ici), bouton « تفعيل الإشعارات » qui demande la permission au geste, bouton « إرسال إشعار تجريبي » quand c'est autorisé (vraie notification via service worker ; adhan de test en natif Android).
+- iPhone : message honnête si l'app est ouverte dans Safari (ajouter à l'écran d'accueil puis rouvrir depuis l'icône) ; قرآني n'apparaît dans Réglages > Notifications qu'après cette première demande depuis l'app installée. Plus aucun toast « activées » sans permission réelle. Libellés traduits fr/en.
+
 ## v109 — langue : sélecteur dans les paramètres + couverture renforcée
 - Sélecteur العربية / Français / English aussi dans الإعدادات (premier groupe, arabe en premier, libellé trilingue « اللغة · Langue · Language » dans القائمة pour être trouvable sans lire l'arabe). Arabe toujours par défaut, aucun choix forcé, aucune détection automatique.
 - Dictionnaire porté à plus de 1 460 libellés (méthodes de calcul, récitateurs et noms de sourates translittérés en libellés), attributs alt inclus, aria-label dynamiques suivis, confirm()/alert() traduits.
