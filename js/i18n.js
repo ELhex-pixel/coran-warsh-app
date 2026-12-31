@@ -529,6 +529,22 @@ const NX_I18N = {
 "fr": "jour d'assiduité",
 "en": "day streak"
 },
+"تثبيت التطبيق": {
+"fr": "Installer l'app",
+"en": "Install the app"
+},
+"ثبّت قرآني على شاشتك الرئيسية للوصول السريع": {
+"fr": "Installe Qur'ani sur ton écran d'accueil pour un accès rapide",
+"en": "Install Qur'ani on your home screen for quick access"
+},
+"تثبيت": {
+"fr": "Installer",
+"en": "Install"
+},
+"لاحقاً": {
+"fr": "Plus tard",
+"en": "Later"
+},
 "العودة لآخر صفحة": {
 "fr": "Revenir à la dernière page",
 "en": "Back to last page"

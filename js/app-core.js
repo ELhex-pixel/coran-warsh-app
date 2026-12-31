@@ -1580,27 +1580,98 @@ function nextQuizQuestion(){
   }
 }
 
+/* v120 : installation Android façon Google (prompt natif Chrome).
+   Bandeau petit bleu nuit/doré, seulement Android Chrome non installé,
+   jamais iPhone, jamais app native Capacitor, jamais standalone.
+   Refus mémorisé 14 jours pour ne pas harceler. */
 let deferredInstallPrompt = null;
+let nxInstallBannerTimer = null;
+const NX_INSTALL_DISMISS_MS = 14 * 24 * 60 * 60 * 1000;
+function nxInstallShouldShow(env){
+  if(!env || !env.hasPrompt) return false;
+  if(!env.android || !env.chrome) return false;
+  if(env.standalone || env.native || env.installed) return false;
+  if(env.dismissedAt && (env.now - env.dismissedAt) < NX_INSTALL_DISMISS_MS) return false;
+  return true;
+}
+function nxInstallEnv(){
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+  let native = false;
+  try{
+    const C = window.Capacitor;
+    if(C){
+      const platform = typeof C.getPlatform === 'function' ? C.getPlatform() : C.platform;
+      native = platform === 'android' || platform === 'ios' || (typeof C.isNativePlatform === 'function' && C.isNativePlatform());
+    }
+  }catch(e){}
+  let dismissedAt = 0, installed = false;
+  try{
+    dismissedAt = parseInt(localStorage.getItem('qurani_install_dismissed') || '0', 10) || 0;
+    installed = localStorage.getItem('qurani_installed') === '1';
+  }catch(e){}
+  return {
+    hasPrompt: !!deferredInstallPrompt,
+    android: /Android/i.test(ua),
+    chrome: /Chrome\//.test(ua) && !/Edg\/|OPR\/|SamsungBrowser/i.test(ua),
+    standalone: (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true,
+    native: native,
+    installed: installed,
+    dismissedAt: dismissedAt,
+    now: Date.now()
+  };
+}
+function nxInstallHideBanner(){
+  const el = document.getElementById('nxInstallBanner');
+  if(el) el.remove();
+}
+function nxInstallDismiss(){
+  try{ localStorage.setItem('qurani_install_dismissed', String(Date.now())); }catch(e){}
+  nxInstallHideBanner();
+}
+async function nxInstallAccept(){
+  if(!deferredInstallPrompt) return;
+  const promptEvent = deferredInstallPrompt;
+  deferredInstallPrompt = null;
+  nxInstallHideBanner();
+  promptEvent.prompt();
+  try{
+    const choice = await promptEvent.userChoice;
+    if(choice && choice.outcome === 'accepted'){
+      try{ localStorage.setItem('qurani_installed', '1'); }catch(e){}
+    }else{
+      nxInstallDismiss();
+    }
+  }catch(e){}
+}
+function nxInstallShowBanner(){
+  if(document.getElementById('nxInstallBanner')) return;
+  if(!nxInstallShouldShow(nxInstallEnv())) return;
+  const el = document.createElement('div');
+  el.id = 'nxInstallBanner';
+  el.className = 'nx-install-banner';
+  el.setAttribute('role', 'dialog');
+  el.innerHTML =
+    '<img class="nx-install-icon" src="icons/qurani-logo-192-v105.png" alt="" width="44" height="44">' +
+    '<span class="nx-install-body"><span class="nx-install-title">تثبيت التطبيق</span>' +
+    '<span class="nx-install-sub">ثبّت قرآني على شاشتك الرئيسية للوصول السريع</span></span>' +
+    '<button type="button" class="nx-install-later">لاحقاً</button>' +
+    '<button type="button" class="nx-install-btn">تثبيت</button>';
+  el.querySelector('.nx-install-btn').addEventListener('click', nxInstallAccept);
+  el.querySelector('.nx-install-later').addEventListener('click', nxInstallDismiss);
+  document.body.appendChild(el);
+}
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
   deferredInstallPrompt = event;
-  const btn = document.getElementById('installAppBtn');
-  if(btn) btn.classList.remove('hidden');
+  if(nxInstallBannerTimer) clearTimeout(nxInstallBannerTimer);
+  nxInstallBannerTimer = setTimeout(nxInstallShowBanner, 5000);
 });
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
-  const btn = document.getElementById('installAppBtn');
-  if(btn) btn.classList.add('hidden');
+  try{ localStorage.setItem('qurani_installed', '1'); }catch(e){}
+  nxInstallHideBanner();
   showToast('تم تثبيت التطبيق ✓');
 });
-async function installApp(){
-  if(!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  try{ await deferredInstallPrompt.userChoice; }catch(e){}
-  deferredInstallPrompt = null;
-  const btn = document.getElementById('installAppBtn');
-  if(btn) btn.classList.add('hidden');
-}
 window.addEventListener('online', updateOfflineIndicator);
 window.addEventListener('offline', updateOfflineIndicator);
 

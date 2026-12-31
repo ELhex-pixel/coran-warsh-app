@@ -4,6 +4,7 @@ Historique détaillé des versions (déplacé du README en v100 pour le garder l
 
 ## v120 — retrait carte APK + كيفية التثبيت (demande YASS : « enleve le de l'app c moche », « Enlève même كيفية »)
 - Toute la carte blanche de l'accueil disparaît : plus aucun affichage/téléchargement APK ni bloc « كيفية التثبيت على الهاتف » dans l'interface ar/fr/en (carte, CSS et libellés i18n retirés).
+- Installation Android façon Google : bandeau bleu nuit/doré « تثبيت التطبيق » (Installer / Plus tard, ar/fr/en) seulement sur Android Chrome non installé, après quelques secondes, déclenchant le prompt natif Chrome ; refus mémorisé 14 jours, masqué après installation, jamais sur iPhone ni dans l'APK natif. Manifest vérifié installable (icônes 192/512 maskable, standalone, service worker).
 - Le fichier downloads/coran-warsh.apk et le code Android natif restent dans le dépôt, inchangés pour ceux qui ont déjà l'APK. Push, jeu, langues et textes religieux inchangés.
 
 ## v119 — قنواتنا petit et intégré au direct (demande YASS : « petit en bas du direct », « intégrer »)
