@@ -2,6 +2,11 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v129 — bouton partage sans « صدقة جارية »
+- Demande YASS : enlever « صدقة جارية » du bouton مشاركة التطبيق du القائمة.
+- Le bouton dit seulement « مشاركة التطبيق — شاركها مع أهلك وأصدقائك » (fr/en équivalents, sans sadaqa).
+- Texte de partage pré-écrit vérifié : aucune mention صدقة جارية dedans. Bios des comptes inchangées.
+
 ## v128 — مشاركة التطبيق dans le القائمة
 - Demande YASS : partager l'application vite avec famille et amis, bouton bien visible.
 - Rangée pleine largeur bleu nuit/dorée « مشاركة التطبيق » avec icône flèche de partage, en tête des rangées du القائمة, juste avant اللغة / الإعدادات.

@@ -421,9 +421,9 @@ const NX_I18N = {
 "fr": "Partager l'application",
 "en": "Share the app"
 },
-"شاركها مع أهلك وأصدقائك — صدقة جارية": {
-"fr": "Partage-la avec ta famille et tes amis — sadaqa jariya",
-"en": "Share it with your family and friends — sadaqah jariyah"
+"شاركها مع أهلك وأصدقائك": {
+"fr": "Partage-la avec ta famille et tes amis",
+"en": "Share it with your family and friends"
 },
 "تم نسخ الرابط ✓": {
 "fr": "Lien copié ✓",
