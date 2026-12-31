@@ -2,6 +2,10 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v122 — clé VAPID en base64url pour WebKit (TypeError iPhone réel) + erreur détaillée
+- L'appui تفعيل الإشعارات sur l'iPhone réel échouait en TypeError : applicationServerKey envoyée en chaîne base64url (forme native Apple/WebKit), repli Uint8Array si refus de format.
+- Le statut d'erreur affiche maintenant le nom et le message exacts (tronqués) pour diagnostiquer sans deviner.
+
 ## v121 — notifications app fermée : inscription réparée (test réel YASS 17h00, base serveur à 0 abonnement)
 - Cause prouvée : serveur et cron sains, mais aucun abonnement jamais créé depuis l'iPhone ; subscribe() attendait encore serviceWorker.ready + getSubscription() après l'appui, chaînon asynchrone que WebKit refuse.
 - Registration pré-chargée dès l'ouverture/réglages ; subscribe() appelé synchronement dans le geste تفعيل الإشعارات / حفظ / إرسال إشعار تجريبي, sans aucun await avant.

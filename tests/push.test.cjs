@@ -162,7 +162,7 @@ test('push: abonnement sur geste + contrat serveur (vapid, subscribe, Bearer, co
   const res = await ctx.__push.nxPushSyncNow(d);
   assert.equal(res.status, 'active');
   assert.equal(reg.subscribeOpts.userVisibleOnly, true);
-  assert.equal(reg.subscribeOpts.applicationServerKey.length, 65, 'clé VAPID décodée');
+  assert.ok(reg.subscribeOpts.applicationServerKey.length === 65 || reg.subscribeOpts.applicationServerKey.length === 87, 'clé VAPID bytes ou base64url');
   /* v116 : clé VAPID embarquée, aucun fetch avant subscribe() (geste iOS) */
   assert.equal(d.fetchFn.calls.length, 1);
   const post = d.fetchFn.calls[0];
@@ -370,7 +370,7 @@ test('v116 push: subscribe démarre dans le geste, sans fetch préalable (bug iP
   assert.equal(d.fetchFn.calls.length, 0, 'aucun réseau avant subscribe()');
   const res = await ctx.__push.nxPushSyncNow(Object.assign({}, d, { subscriptionPromise: subPromise }));
   assert.equal(res.status, 'active');
-  assert.equal(reg.subscribeOpts.applicationServerKey.length, 65);
+  assert.ok([65,87].includes(reg.subscribeOpts.applicationServerKey.length));
   assert.equal(d.fetchFn.calls.length, 1, 'seul le POST /subscribe');
   assert.ok(d.fetchFn.calls[0].url.endsWith('/subscribe'));
   /* Contexte non prêt : pas d’abonnement, pas d’erreur */
@@ -397,4 +397,23 @@ test('v121 push: subscribe synchrone dans le geste si registration en mémoire',
   const res = await ctx.__push.nxPushSyncNow(Object.assign({}, d, { subscriptionPromise: subPromise, getRegistration: async () => reg }));
   assert.equal(res.status, 'active');
   assert.match(ctx.__push.NX_PUSH_STATUS.error, /تفعيل الإشعارات/);
+});
+
+
+test('v122 push: repli Uint8Array si WebKit refuse la clé base64url (TypeError)', async () => {
+  const ctx = loadPushContext();
+  const reg = fakeRegistration(null);
+  let calls = 0;
+  reg.pushManager.subscribe = async (opts) => {
+    calls++;
+    if (typeof opts.applicationServerKey === 'string') { const e = new Error('key type'); e.name = 'TypeError'; throw e; }
+    reg.subscribeOpts = opts;
+    reg.sub = fakeSubscription('https://push.example/sub-2');
+    return reg.sub;
+  };
+  const d = deps({ registration: reg, getRegistration: async () => reg });
+  const res = await ctx.__push.nxPushSyncNow(Object.assign({}, d, { subscriptionPromise: ctx.__push.nxPushStartSubscribe(d) }));
+  assert.equal(res.status, 'active');
+  assert.equal(calls, 2, 'string refusée puis Uint8Array');
+  assert.equal(reg.subscribeOpts.applicationServerKey.length, 65);
 });

@@ -578,8 +578,19 @@ function nxPushStartSubscribe(deps){
   if(env.native || !env.base || !env.supported || !env.standalone || env.permission !== 'granted') return null;
   const prefs = nxPushPrefs();
   if(!prefs.preAdhan && !prefs.dua) return null;
-  const key = nxPushUrlBase64ToUint8Array(NX_PUSH_VAPID_PUBLIC_KEY);
-  const subscribe = (reg)=>reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  /* v122 : clé en chaîne base64url d'abord (forme native WebKit/Apple,
+     l'iPhone réel rejetait en TypeError), repli Uint8Array si refus de
+     format. Les deux formes désignent la même clé publique. */
+  const subscribe = (reg)=>{
+    if(!reg || !reg.pushManager) throw new Error('pushManager indisponible');
+    return Promise.resolve(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: NX_PUSH_VAPID_PUBLIC_KEY }))
+      .catch((e)=>{
+        if(e && (e.name === 'TypeError' || e.name === 'InvalidAccessError' || e.name === 'InvalidCharacterError')){
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: nxPushUrlBase64ToUint8Array(NX_PUSH_VAPID_PUBLIC_KEY) });
+        }
+        throw e;
+      });
+  };
   /* v121 : registration déjà en mémoire -> subscribe() appelé tout de
      suite, dans le geste, sans getSubscription() ni serviceWorker.ready
      avant. subscribe() retourne l'abonnement existant si la clé est la
@@ -587,7 +598,7 @@ function nxPushStartSubscribe(deps){
      sur l'iPhone réel (base serveur restée à 0 abonnement). */
   const cached = env.registration || nxPushRegistration;
   if(cached && cached.pushManager){
-    try{ return Promise.resolve(subscribe(cached)); }
+    try{ return subscribe(cached); }
     catch(e){ return Promise.reject(e); }
   }
   nxPushWarmRegistration();
@@ -858,7 +869,7 @@ async function nxPushSyncNow(deps){
       return { status: 'active' };
     }catch(e){
       nxPushLastError = true;
-      nxPushLastErrorCode = (e && (e.name || (e.status ? 'HTTP ' + e.status : ''))) || '';
+      nxPushLastErrorCode = e ? ((e.name || 'Error') + (e.status ? ' HTTP ' + e.status : '') + (e.message ? ': ' + String(e.message).slice(0, 90) : '')) : '';
       return { status: 'error', code: nxPushLastErrorCode };
     }finally{
       nxPushInFlight = null;
