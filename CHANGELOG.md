@@ -1,3 +1,6 @@
+## v131 — barre de recherche en haut du القائمة
+- Barre pleine largeur البحث en premier en haut du القائمة (loupe, appui ouvre la recherche existante), carte البحث retirée de la grille ; reste du القائمة inchangé.
+
 # Journal des versions — Programme Coran
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).

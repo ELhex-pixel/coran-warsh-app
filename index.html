@@ -1050,6 +1050,11 @@
     <!-- ========== ÉCRAN القائمة ========== -->
     <section class="section" id="menu">
       <div class="nx-content-head"><span class="nx-content-head-icon"><span class="ic ic-islamic-library" aria-hidden="true"></span></span><h2>القائمة</h2></div>
+      <button type="button" class="nx-menu-searchbar" onclick="nxOpenSearch()" aria-label="البحث">
+        <span class="nx-menu-searchbar-icon"><span class="ic ic-ayah-search" aria-hidden="true"></span></span>
+        <span class="nx-menu-searchbar-copy"><strong>البحث</strong><small>سور وقرّاء وأذكار وكلمات في المصحف</small></span>
+        <svg class="nx-icon nx-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+      </button>
       <div class="nx-chips" id="nxMenuChips">
         <button type="button" class="nx-chip active" data-filter="all" onclick="nxMenuFilter('all')">الكل</button>
         <button type="button" class="nx-chip" data-filter="quran" onclick="nxMenuFilter('quran')">القرآن</button>
@@ -1093,10 +1098,6 @@
         <button type="button" class="nx-menu-card" data-cat="quran" onclick="nxGo('content',{view:'library'})">
           <span class="nx-menu-icon"><span class="ic ic-islamic-library" aria-hidden="true"></span></span>
           <div><h3>المكتبة</h3><p>الاختبار والنسخ والمتابعة</p></div>
-        </button>
-        <button type="button" class="nx-menu-card" data-cat="quran" onclick="nxOpenSearch()">
-          <span class="nx-menu-icon"><span class="ic ic-ayah-search" aria-hidden="true"></span></span>
-          <div><h3>البحث</h3><p>سور وقرّاء وأذكار وكلمات في المصحف</p></div>
         </button>
         <h3 class="nx-menu-group" data-cat="worship">العبادات</h3>
         <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('prayers')">

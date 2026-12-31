@@ -2855,3 +2855,15 @@ body.nx.dark .nx-list-btn,body.nx.dark .nx-mode-btn,body.nx.dark .nx-adjust-row,
 body.nx.dark .nx-alert-card,body.nx.dark .nx-adhan-row{background:#26272A;color:#F0EEE9;border-color:#3A3B3E}
 body.nx.dark .nx-list-btn.active,body.nx.dark .nx-mode-btn.active{background:#333438;color:#E8D1AE}
 body.nx.dark .nx-dua-ref{color:#E8D1AE}
+
+/* v131 : barre de recherche pleine largeur en haut du القائمة (demande YASS, reste inchangé) */
+#menu .nx-menu-searchbar{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0 0 14px;padding:11px 16px;border-radius:17px;border:1px solid rgba(201,162,39,.35);background:linear-gradient(160deg,#ffffff,#fbf7ee);box-shadow:0 4px 14px rgba(11,30,58,.06);cursor:pointer;font-family:var(--nfont);text-align:start;color:#12233f}
+#menu .nx-menu-searchbar-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#0b1e3a,#16305c);color:#e8c766}
+#menu .nx-menu-searchbar-icon .ic{width:22px;height:22px;font-size:22px}
+#menu .nx-menu-searchbar-copy{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+#menu .nx-menu-searchbar-copy strong{font-size:15.5px;font-weight:800;line-height:1.35}
+#menu .nx-menu-searchbar-copy small{font-size:11.5px;color:#6d7686;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu .nx-menu-searchbar .nx-arrow{width:18px;height:18px;color:#8a6420;flex:0 0 auto}
+body.nx-ltr #menu .nx-menu-searchbar .nx-arrow{transform:scaleX(-1)}
+body.nx.dark #menu .nx-menu-searchbar{background:linear-gradient(160deg,#232428,#1d1e21);border-color:rgba(232,199,102,.35);color:#F0EEE9;box-shadow:none}
+body.nx.dark #menu .nx-menu-searchbar-copy small{color:#C9C4BA}

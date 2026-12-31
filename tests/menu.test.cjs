@@ -4,7 +4,7 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const menu=html.slice(html.indexOf('id="menu"'),html.indexOf('id="search"'));
 const css=fs.readFileSync(path.join(root,'style-new.css'),'utf8');
 test('v127 القائمة: 16 cartes, 2 groupes, 6 rangées, aucun tall/wide',()=>{
-  assert.equal((menu.match(/nx-menu-card/g)||[]).length,16);
+  assert.equal((menu.match(/nx-menu-card/g)||[]).length,15);
   assert.equal((menu.match(/nx-menu-group/g)||[]).length,2);
   assert.equal((menu.match(/nx-setting-row/g)||[]).length,7);
   assert.ok(!/nx-menu-card (tall|wide)/.test(menu));
@@ -28,4 +28,12 @@ test('v128 مشاركة التطبيق: rangée dorée avant اللغة, partage
   assert.ok(css.includes('#menu .nx-share-row') && css.includes('body.nx.dark #menu .nx-share-row'));
   const i18n=fs.readFileSync(path.join(root,'js/i18n.js'),'utf8');
   assert.ok(i18n.includes('"مشاركة التطبيق"') && i18n.includes('Partager l\'application') && i18n.includes('Share the app'));
+});
+
+test('v131 barre recherche en haut du القائمة, carte البحث retirée',()=>{
+  const bar=menu.indexOf('nx-menu-searchbar'), chips=menu.indexOf('nxMenuChips'), grid=menu.indexOf('nxMenuGrid');
+  assert.ok(bar>-1 && bar<chips && bar<grid);
+  assert.ok(menu.includes('سور وقرّاء وأذكار وكلمات في المصحف'));
+  assert.equal((menu.match(/nxOpenSearch\(\)/g)||[]).length,1);
+  assert.ok(css.includes('#menu .nx-menu-searchbar') && css.includes('body.nx.dark #menu .nx-menu-searchbar'));
 });
