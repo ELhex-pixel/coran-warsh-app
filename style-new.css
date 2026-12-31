@@ -2494,3 +2494,11 @@ body.nx .tab-label{white-space:nowrap}
   .nx-home-card:active{transform:none}
   .nx-set-group>summary::after{transition:none}
 }
+
+/* v108 : sélecteur de langue + ajustements LTR (français / anglais) */
+.nx-lang-picker{display:flex;gap:8px;margin:4px 0 10px}
+.nx-lang-btn{flex:1;padding:12px 6px;border-radius:14px;border:1px solid var(--nline,#E7E1D6);background:var(--ncard,#fff);color:var(--nink,#1c2430);font-family:var(--nfont,inherit);font-size:15px;font-weight:700;cursor:pointer}
+.nx-lang-btn.active{background:var(--ngreen,#14532d);border-color:var(--ngreen,#14532d);color:#fff}
+.nx-lang-note{font-size:12.5px;color:var(--nmuted,#7B6E5B);line-height:1.7;text-align:center;margin:0}
+body.nx-ltr .nx-arrow{transform:scaleX(-1)}
+body.nx-ltr .nx-liveband,body.nx-ltr .nx-menu-card{text-align:left}

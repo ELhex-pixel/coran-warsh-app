@@ -2,6 +2,11 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v108 — interface en arabe, français et anglais
+- Sélecteur de langue dans القائمة ← اللغة : العربية / Français / English, choix mémorisé, appliqué immédiatement, LTR pour français/anglais et RTL pour l'arabe, arabe par défaut à la première ouverture. Demandé par YASS le 2026-12-31 pour les gens qui ne comprennent pas l'arabe.
+- Nouveau module `js/i18n.js` : dictionnaire de plus de 1 100 libellés d'interface traduits fr/en (navigation, accueil, mushaf, jeu, prière, adhkar/douas/ruqya titres et boutons, quiz interface, البث المباشر, قنواتنا, réglages, notifications, messages), traduction du DOM et des écrans dynamiques (MutationObserver), attributs aria-label/title/placeholder inclus, précaché hors ligne.
+- Les textes religieux (Coran, adhkar, douas, hadiths) et les noms de sourates/récitateurs restent en arabe dans toutes les langues, jamais traduits ni modifiés.
+
 ## v107 — grandes cartes retirées de l'accueil
 - Les 6 grandes cartes (المصحف / رحلة الأجزاء / الصلاة / الأذكار / وردي / الاختبار) sont retirées de l'accueil à la demande de YASS le 2026-12-31. Les sections restent accessibles par la barre du bas et القائمة, rien n'est supprimé.
 
