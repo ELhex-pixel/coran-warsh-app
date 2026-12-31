@@ -98,10 +98,10 @@ test('home shows five shortcuts, the daily wird card, the progress bento (v59) a
   assert.match(home, /<span class="ic ic-mosque"><\/span>/);
   assert.ok(home.includes('<strong>مكة المكرمة</strong>'));
   assert.ok(home.includes('<strong>المدينة المنورة</strong>'));
-  assert.equal((home.match(/<a class="nx-liveband-btn" href="https:\/\/www\.youtube\.com\/watch\?v=[^"]+" target="_blank" rel="noopener noreferrer"/g) || []).length, 2);
-  assert.ok(home.includes('href="https://www.youtube.com/watch?v=IsJTAdC3-Jw"'));
-  assert.ok(home.includes('href="https://www.youtube.com/watch?v=N49rpEA5DiQ"'));
-  assert.match(home, /<p class="nx-liveband-sub" data-live-status="home">بث مباشر عبر يوتيوب \(رابط خارجي\)<\/p>/);
+  assert.equal((home.match(/<a class="nx-liveband-btn" href="https:\/\/www\.youtube\.com\/@[^"]+\/live" target="_blank" rel="noopener noreferrer"/g) || []).length, 2);
+  assert.ok(home.includes('href="https://www.youtube.com/@SaudiQuranTv/live"'));
+  assert.ok(home.includes('href="https://www.youtube.com/@SaudiSunnahTv/live"'));
+  assert.match(home, /<p class="nx-liveband-sub" data-live-status="home">🔴 مباشر الآن — على مدار الساعة ٢٤\/٢٤<\/p>/);
   assert.doesNotMatch(home, /nx-tiles|nx-live-section|nxHomeStreak|nxHomePlan|nxHomeBar|nxHomeTilawa|nxHomeHifdh|nxHomeNear|nxHomeFar|nxHomeLastPage/);
   assert.doesNotMatch(app, /nxHomeStreak|nxHomePlan|nxHomeBar|nxHomeTilawa|nxHomeHifdh|nxHomeNear|nxHomeFar|nxHomeLastPage|nxLiveSection/);
   assert.match(app, /function nxRenderHomeProgress\(\)\{\s*if\(typeof nxRenderHomeFavs === 'function'\) nxRenderHomeFavs\(\); \/\/ v101\s*if\(!document\.getElementById\('homeProgCard'\)\) return;/);
@@ -220,7 +220,7 @@ test('v100 : sauvegarde/restauration état, bus audio, badges persistants, quiz 
 
   // version unique et cohérente (bump par script)
   const published = JSON.parse(fs.readFileSync(require.resolve('../version.json'), 'utf8')).version;
-  assert.equal(published, 'quran-program-v105');
+  assert.equal(published, 'quran-program-v106');
   assert.ok(sw.includes(`const CACHE_NAME = '${published}'`));
   assert.ok(html.includes(`const APP_BUILD='${published}';`));
   assert.ok(!html.includes("CACHE_NAME='quran-program-v14'"), 'CACHE_NAME mort supprimé');
@@ -347,7 +347,7 @@ test('v100 : sauvegarde/restauration état, bus audio, badges persistants, quiz 
   assert.equal(ctx.__offlineCat('quran-content-audio-v2'), 'audio');
   assert.equal(ctx.__offlineCat('quran-mushaf-pages'), 'pages');
   assert.equal(ctx.__offlineCat('quran-warsh-v1'), 'texts');
-  assert.equal(ctx.__offlineCat('quran-program-v105'), 'app');
+  assert.equal(ctx.__offlineCat('quran-program-v106'), 'app');
   assert.ok(html.includes('id="nxOfflineManager"'));
   assert.match(app, /function nxRenderOfflineManager\(\)/);
   assert.match(app, /async function nxOfflineDelete\(key\)/);

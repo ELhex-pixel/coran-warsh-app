@@ -2,6 +2,10 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v106 — البث المباشر officiel Makkah / Madinah 24/24 dans l'app
+- Vraies chaînes officielles vérifiées (هيئة الإذاعة والتلفزيون السعودية) : Makkah = قناة القرآن الكريم @SaudiQuranTv, Madinah = قناة السنة النبوية @SaudiSunnahTv. L'ancien lien vidéo Madinah était mort.
+- Page البث المباشر : bouton « ▶ تشغيل البث هنا » qui charge le direct en cours de la chaîne (embed live_stream par channelId, donc toujours le flux actuel, 24h/24 et 7j/7) dans l'app, plus « فتح في يوتيوب » vers @chaîne/live. Bandeau accueil mis à jour. Demandé par YASS le 2026-12-31.
+
 ## v105 — icône de l'app = logo officiel Quran // عبد الحفيظ
 - L'emblème bleu nuit/doré du logo (Coran ouvert, croissant, cercle d'ornements, **sans le texte** « Quran // عبد الحفيظ », retiré à la demande de YASS) devient l'icône de l'app partout : iPhone/PWA (apple-touch 180, manifest 192/512 maskable, favicon, logo dans l'app, icônes de notification) et Android (adaptive icon fond bleu nuit #061228, mipmaps legacy + round mdpi→xxxhdpi). Demandé par YASS le 2026-12-30 pour avoir la même photo que TikTok/Instagram/YouTube.
 - Android : versionCode/versionName 105 ; nouvel APK signé à reconstruire sur le PC de YASS pour l'icône Android (l'icône native ne se met pas à jour par le web). Sur iPhone, retirer puis rajouter l'app à l'écran d'accueil si l'ancienne icône reste.

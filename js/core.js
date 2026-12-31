@@ -750,20 +750,22 @@ const NX_TASBIH_PHRASES = [
 const NX_LIVE = [
   {
     key:'makkah', name:'مكة المكرمة', place:'المسجد الحرام',
-    source:'قناة القرآن الكريم — بث مكة المباشر',
+    source:'قناة القرآن الكريم الرسمية @SaudiQuranTv — هيئة الإذاعة والتلفزيون السعودية',
     url:'https://www.alharamain.gov.sa/', icon:'kaaba',
-    video:'https://www.youtube.com/watch?v=IsJTAdC3-Jw',
+    channelId:'UCos52azQNBgW63_9uDJoPDA',
+    video:'https://www.youtube.com/@SaudiQuranTv/live',
     videoLabel:'قناة القرآن الكريم — Makkah Live'
   },
   {
     key:'medina', name:'المدينة المنورة', place:'المسجد النبوي',
-    source:'قناة السنة النبوية — بث المدينة المباشر',
+    source:'قناة السنة النبوية الرسمية @SaudiSunnahTv — هيئة الإذاعة والتلفزيون السعودية',
     url:'https://www.alharamain.gov.sa/', icon:'mosque',
-    video:'https://www.youtube.com/watch?v=N49rpEA5DiQ',
+    channelId:'UCROKYPep-UuODNwyipe6JMw',
+    video:'https://www.youtube.com/@SaudiSunnahTv/live',
     videoLabel:'قناة السنة النبوية — Madinah Live'
   }
 ];
-const NX_NO_LIVE_MSG = 'بث مباشر عبر يوتيوب (رابط خارجي)';
+const NX_NO_LIVE_MSG = '🔴 مباشر الآن — على مدار الساعة ٢٤/٢٤';
 function nxLiveCardsHtml(){
   return NX_LIVE.map(l=>`<div class="nx-live-card" data-live="${l.key}">
     <div class="nx-live-card-top">
@@ -772,12 +774,22 @@ function nxLiveCardsHtml(){
     </div>
     <span class="nx-live-status" data-live-status="${l.key}">${NX_NO_LIVE_MSG}</span>
     <small>${l.source}</small>
+    <div class="nx-live-player" data-live-player="${l.key}" hidden></div>
     <div class="nx-live-actions">
-      <a class="nx-live-link primary" href="${l.video}" target="_blank" rel="noopener noreferrer" aria-label="${l.videoLabel}">مشاهدة البث المباشر <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+      <button type="button" class="nx-live-link primary" data-live-play="${l.key}" data-channel="${l.channelId}">▶ تشغيل البث هنا</button>
+      <a class="nx-live-link" href="${l.video}" target="_blank" rel="noopener noreferrer" aria-label="${l.videoLabel}">فتح في يوتيوب <svg class="nx-icon nx-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
       <a class="nx-live-link" href="${l.url}" target="_blank" rel="noopener noreferrer">المصدر الرسمي</a>
     </div>
   </div>`).join('');
 }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-live-play]'); if(!b) return;
+  const box=document.querySelector(`[data-live-player="${b.dataset.livePlay}"]`); if(!box) return;
+  if(box.hidden){
+    box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/live_stream?channel=${b.dataset.channel}&autoplay=1&rel=0" title="البث المباشر" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+    box.hidden=false; b.textContent='⏸ إيقاف البث';
+  }else{ box.innerHTML=''; box.hidden=true; b.textContent='▶ تشغيل البث هنا'; }
+});
 function nxRenderLiveStatus(){
   const homeChannels = document.getElementById('homeChannels');
   if(homeChannels && !homeChannels.innerHTML && typeof nxOwnChannelsHtml === 'function') homeChannels.innerHTML = nxOwnChannelsHtml();
@@ -788,7 +800,7 @@ function nxRenderLiveStatus(){
   });
   const msg = offline
     ? 'لا يتوفر بث مباشر دون اتصال بالإنترنت؛ بقية ميزات التطبيق تعمل محلياً.'
-    : 'لا يوجد بث مباشر مدمج في التطبيق؛ تُفتح المصادر الرسمية عند توفرها، ويعمل التطبيق بالكامل دون إنترنت.';
+    : 'البث المباشر الرسمي من مكة المكرمة والمدينة المنورة على مدار الساعة، عبر قناتي هيئة الإذاعة والتلفزيون السعودية على يوتيوب. يحتاج البث إلى إنترنت، وبقية التطبيق يعمل دون إنترنت.';
   ['nxLiveNote','nxLiveNoteContent'].forEach(id=>{
     const note = document.getElementById(id);
     if(note) note.textContent = msg;

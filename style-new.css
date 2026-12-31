@@ -364,6 +364,9 @@ body.nx .section.active{animation:none}
 .nx-live-status::before{content:"";width:7px;height:7px;border-radius:50%;background:#C4B39A;flex:none}
 .nx-live-status.offline{background:#FBECEB;color:#A34B42}
 .nx-live-status.offline::before{background:#D97066}
+.nx-live-player{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.nx-live-player iframe{width:100%;height:100%;border:0;display:block}
+button.nx-live-link{cursor:pointer;width:100%}
 .nx-live-actions{margin-top:auto;display:flex;flex-direction:column;gap:7px}
 .nx-live-link{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
