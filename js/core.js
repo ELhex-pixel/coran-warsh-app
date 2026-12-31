@@ -820,17 +820,14 @@ const NX_CHANNEL_ICONS = {
 };
 function nxOwnChannelsHtml(){
   const channels = [
-    { key:'youtube', label:'يوتيوب', sub:'فيديوهات وشورتس' },
-    { key:'tiktok', label:'تيك توك', sub:'شورتس قرآنية' },
-    { key:'instagram', label:'إنستغرام', sub:'ريلز قرآنية' }
+    { key:'youtube', label:'يوتيوب' },
+    { key:'tiktok', label:'تيك توك' },
+    { key:'instagram', label:'إنستغرام' }
   ].filter(c => /^https:\/\//.test(NX_OWN_CHANNELS[c.key] || ''));
   if(!channels.length) return '';
-  return `<div class="nx-channels-card">
-    <div class="nx-channels-head">
-      <span class="nx-channels-logo" aria-hidden="true"><span class="ic ic-quran-ornate"></span></span>
-      <span><strong>قنواتنا</strong><small dir="ltr">Quran // عبد الحفيظ · @quran.abdelhafid</small></span>
-    </div>
-    <div class="nx-channels-row">${channels.map(c=>`<a class="nx-channel-btn ${c.key}" href="${NX_OWN_CHANNELS[c.key]}" target="_blank" rel="noopener noreferrer" aria-label="${c.label} — Quran // عبد الحفيظ">${NX_CHANNEL_ICONS[c.key]}<span><strong>${c.label}</strong><small>${c.sub}</small></span></a>`).join('')}</div>
+  return `<div class="nx-channels-foot">
+    <span class="nx-channels-foot-label"><strong>قنواتنا</strong><small dir="ltr">@quran.abdelhafid</small></span>
+    <span class="nx-channels-foot-icons">${channels.map(c=>`<a class="nx-channel-ic ${c.key}" href="${NX_OWN_CHANNELS[c.key]}" target="_blank" rel="noopener noreferrer" aria-label="${c.label} — Quran // عبد الحفيظ">${NX_CHANNEL_ICONS[c.key]}</a>`).join('')}</span>
   </div>`;
 }
 

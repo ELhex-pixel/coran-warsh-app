@@ -66,8 +66,8 @@ function nxRenderContent(force){
   }
   if(view === 'live'){
     body.innerHTML = nxContentHead(view) + `<p class="nx-muted" style="margin:0 0 12px">مكة المكرمة والمدينة المنورة — مصادر رسمية (تتطلب اتصالاً بالإنترنت):</p>` +
-      `<div class="nx-live-grid">${nxLiveCardsHtml()}</div>` +
-      nxOwnChannelsHtml() +
+      `<div class="nx-live-wrap"><div class="nx-live-grid">${nxLiveCardsHtml()}</div>` +
+      nxOwnChannelsHtml() + `</div>` +
       `<p class="nx-source-box">التطبيق لا يستضيف بثاً مباشراً ولا يضمن استمرار الروابط الخارجية؛ تُفتح المصادر الرسمية في المتصفح.</p>`;
     nxRenderLiveStatus();
     return;

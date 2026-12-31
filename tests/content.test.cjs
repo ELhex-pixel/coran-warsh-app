@@ -238,6 +238,17 @@ test('own YouTube, TikTok and Instagram channels are linked without tracking par
   assert.match(html, /href="https:\/\/www\.youtube\.com\/@quran\.abdelhafid"/);
   assert.match(html, /href="https:\/\/www\.instagram\.com\/quran\.abdelhafid\/"/);
   assert.doesNotMatch(html, /_t=|_r=/);
+  // v119 : petit pied intégré à la carte du direct, plus de carte autonome ni sous-titres
+  assert.match(html, /nx-channels-foot/);
+  assert.match(html, /@quran\.abdelhafid/);
+  assert.doesNotMatch(html, /nx-channels-card|nx-channel-btn|فيديوهات وشورتس|شورتس قرآنية|ريلز قرآنية/);
+  const page = readPageSource();
+  const liveBand = page.indexOf('id="homeLiveBand"');
+  const homeChannels = page.indexOf('id="homeChannels"');
+  const progCard = page.indexOf('id="homeProgCard"');
+  assert.ok(liveBand > -1 && homeChannels > liveBand && progCard > homeChannels, 'homeChannels intégré dans la carte du direct, avant تقدم الحفظ');
+  assert.equal(page.match(/id="homeChannels"/g).length, 1);
+  assert.match(app, /nx-live-wrap/);
 });
 
 test('general quiz bank is enriched with dalail sources (v66)', () => {

@@ -2742,3 +2742,66 @@ body.nx.dark .nx-prog-chip{color:#EDE9DF}
 @media (prefers-reduced-motion: reduce){
   .nx-prog-card,.nx-channel-btn{transition:none}
 }
+
+/* ---------- v119 : قنواتنا intégré en pied de la carte du direct (demande YASS : « petit en bas du direct », « intégrer ») ---------- */
+/* Plus de carte autonome : une rangée fine dans la carte البث المباشر (accueil + page direct) */
+.nx-channels-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:11px;padding-top:10px;
+  border-top:1px solid rgba(212,175,55,.28);
+}
+.nx-channels-foot-label{display:flex;align-items:baseline;gap:7px;min-width:0;line-height:1.35}
+.nx-channels-foot-label strong{font-size:12.5px;font-weight:800;color:#F0D98C;white-space:nowrap}
+.nx-channels-foot-label small{font-size:10.5px;color:#B9C7E2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-channels-foot-icons{display:flex;align-items:center;gap:7px;flex:none}
+.nx-channel-ic{
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(165deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.2);color:#fff;text-decoration:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 5px 12px rgba(0,0,0,.22);
+  -webkit-tap-highlight-color:transparent;transition:transform .15s ease,background .15s ease,border-color .15s ease;
+}
+.nx-channel-ic svg{width:20px;height:20px}
+.nx-channel-ic.youtube svg{color:#FF4E45}
+.nx-channel-ic.tiktok svg{color:#fff;filter:drop-shadow(1.2px 0 0 rgba(37,244,238,.85)) drop-shadow(-1.2px 0 0 rgba(254,44,85,.85))}
+.nx-channel-ic.instagram svg{color:#F77737}
+.nx-channel-ic.youtube{background:radial-gradient(circle at 50% 35%,rgba(255,78,69,.34),rgba(255,255,255,.05))}
+.nx-channel-ic.instagram{background:radial-gradient(circle at 50% 35%,rgba(247,119,55,.36),rgba(214,41,118,.12))}
+.nx-channel-ic:hover{border-color:rgba(212,175,55,.6)}
+.nx-channel-ic:active{transform:scale(.94)}
+.nx-channel-ic:focus-visible{outline:3px solid rgba(244,186,85,.75);outline-offset:2px}
+/* Page البث المباشر : grille Makkah/Madinah + pied قنواتنا dans une seule carte bleu nuit/doré */
+.nx-live-wrap{
+  position:relative;overflow:hidden;isolation:isolate;
+  border-radius:24px;padding:13px;margin-bottom:12px;color:#fff;
+  background:
+    radial-gradient(ellipse 90% 70% at 88% -10%,rgba(244,186,85,.24),transparent 58%),
+    linear-gradient(150deg,#1B2C4E 0%,#101F3C 55%,#0A1730 100%);
+  border:1px solid rgba(212,175,55,.36);
+  box-shadow:0 12px 30px rgba(10,23,48,.28),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.nx-live-wrap .nx-live-card{
+  background:linear-gradient(165deg,rgba(255,255,255,.11),rgba(255,255,255,.04));
+  border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.nx-live-wrap .nx-live-card strong{color:#FFF9EC}
+.nx-live-wrap .nx-live-card small{color:#B9C7E2}
+.nx-live-wrap .nx-live-icon{background:rgba(244,186,85,.18);color:#F4BA55}
+.nx-live-wrap .nx-live-status{background:rgba(255,255,255,.09);color:#D8E0F0}
+.nx-live-wrap .nx-live-status.offline{background:rgba(255,120,100,.16);color:#F4B4A6}
+.nx-live-wrap .nx-live-link{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#F5EFE2}
+.nx-live-wrap .nx-live-link:hover{background:rgba(244,186,85,.2)}
+.nx-live-wrap .nx-live-link.primary{background:linear-gradient(150deg,#F4BA55,#D48F2A);border-color:transparent;color:#0E1E3C;font-weight:800}
+body.nx.dark .nx-live-wrap{
+  background:
+    radial-gradient(ellipse 90% 70% at 88% -10%,rgba(227,191,118,.14),transparent 58%),
+    linear-gradient(160deg,#242528 0%,#1B1C1F 60%,#161719 100%);
+  border-color:rgba(227,191,118,.34);box-shadow:none;
+}
+@media(max-width:359px){
+  .nx-channels-foot-label small{display:none}
+  .nx-live-wrap{padding:11px;border-radius:21px}
+}
+@media (prefers-reduced-motion: reduce){
+  .nx-channel-ic{transition:none}
+}

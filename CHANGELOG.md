@@ -2,6 +2,10 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v119 — قنواتنا petit et intégré au direct (demande YASS : « petit en bas du direct », « intégrer »)
+- La grande carte قنواتنا autonome disparaît : rangée fine en pied de la carte البث المباشر, séparateur doré léger, « قنواتنا · @quran.abdelhafid » en petit + 3 icônes rondes YouTube/TikTok/Instagram cliquables (44 px), sans gros boutons ni sous-titres. Même intégration sur l'accueil et dans la page du direct (grille Makkah/Madinah + pied قنواتنا dans une seule carte bleu nuit/doré).
+- Liens @quran.abdelhafid inchangés, carte تقدم الحفظ v118 inchangée tout en bas. Clair/sombre, ar/fr/en RTL/LTR, 320-430 px. Push, jeu, langues et textes religieux inchangés.
+
 ## v118 — refonte moderne قنواتنا + تقدم الحفظ (capture YASS : « cette partie est moche »)
 - Carte تقدم الحفظ : fini le blanc/beige terne. Bleu nuit premium dégradé avec halo doré et cercles décoratifs, titre doré, flamme مواظبة en pastille verre orangée lumineuse, anneau de progression doré lumineux plus grand, 4 barres fines colorées (doré/vert/bleu/violet) avec point coloré par ligne et chiffres blancs lisibles, chips du jour en verre avec compteur doré. Mêmes vraies données (تلاوة/حفظ/مراجعة قريبة/بعيدة, مواظبة, compteurs du jour), aucun chiffre inventé.
 - Carte قنواتنا harmonisée dans le même langage : même fond bleu nuit/doré, logo en double anneau doré, boutons réseaux en verre avec icône en pastille circulaire teintée par plateforme, effet tactile renforcé. Liens YouTube/TikTok/Instagram @quran.abdelhafid inchangés.
