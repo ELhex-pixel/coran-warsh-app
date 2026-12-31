@@ -522,11 +522,21 @@ function nxSyncNativeSchedule(force){
    stockés dans un localStorage dédié, hors progression et hors export,
    jamais journalisés. */
 const NX_PUSH_SERVER_URL = 'https://qurani-push-server.yassinaous.workers.dev';
+/* Clé publique VAPID du serveur (publique, sans danger dans le client).
+   v116 : embarquée pour appeler pushManager.subscribe() IMMÉDIATEMENT
+   dans le geste de l'utilisateur — sur iPhone, attendre un fetch réseau
+   (clé) + le chargement des douas avant subscribe() consommait
+   l'activation transitoire WebKit et l'abonnement échouait
+   (NotAllowedError), alors que la permission était déjà accordée.
+   Si la clé serveur tourne, mettre à jour cette constante en même temps. */
+const NX_PUSH_VAPID_PUBLIC_KEY = 'BO4cZa5sLCZ-OLQC4-W48ztmmOyTG-V-bXfsvj-4wB7oIfaHFPg7MqvczmM0jBxM4IhQ-wxAoiTl3WNFF5lD8FI';
 const NX_PUSH_STORE_KEY = 'qurani_push_v1';
 let nxPushLastSyncAt = 0;
 let nxPushLastAttemptAt = 0;
 let nxPushLastSig = '';
 let nxPushLastError = false;
+let nxPushLastErrorCode = '';
+let nxPushRegistration = null;
 let nxPushInFlight = null;
 function nxPushBase(deps){
   const raw = (deps && deps.base !== undefined) ? deps.base : NX_PUSH_SERVER_URL;
@@ -546,10 +556,37 @@ function nxPushDefaultStorage(){
   try{ return (typeof localStorage !== 'undefined') ? localStorage : null; }catch(e){ return null; }
 }
 function nxPushDefaultRegistration(){
+  if(nxPushRegistration) return Promise.resolve(nxPushRegistration);
   if(typeof navigator === 'undefined' || !('serviceWorker' in navigator)){
     return Promise.reject(new Error('service worker indisponible'));
   }
-  return navigator.serviceWorker.ready;
+  return navigator.serviceWorker.ready.then(reg=>{ nxPushRegistration = reg; return reg; });
+}
+/* Démarre l'abonnement push tout de suite (à appeler dans le geste :
+   clic تفعيل الإشعارات / sauvegarde), sans aucun fetch avant subscribe().
+   Retourne une promesse d'abonnement, ou null si le contexte ne s'y
+   prête pas. Un ancien abonnement lié à une autre clé VAPID
+   (InvalidStateError) est coupé puis recréé une fois. */
+function nxPushStartSubscribe(deps){
+  const env = nxPushEnv(deps);
+  if(env.native || !env.base || !env.supported || !env.standalone || env.permission !== 'granted') return null;
+  const prefs = nxPushPrefs();
+  if(!prefs.preAdhan && !prefs.dua) return null;
+  const key = nxPushUrlBase64ToUint8Array(NX_PUSH_VAPID_PUBLIC_KEY);
+  const subscribe = (reg)=>reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  return env.getRegistration().then(async (reg)=>{
+    const existing = await reg.pushManager.getSubscription();
+    if(existing) return existing;
+    try{ return await subscribe(reg); }
+    catch(e){
+      if(e && e.name === 'InvalidStateError'){
+        const stale = await reg.pushManager.getSubscription();
+        if(stale) await stale.unsubscribe();
+        return subscribe(reg);
+      }
+      throw e;
+    }
+  });
 }
 /* deps injectables pour les tests ; en production tout vient de l'app. */
 function nxPushEnv(deps){
@@ -566,6 +603,7 @@ function nxPushEnv(deps){
     getRegistration: deps.getRegistration || nxPushDefaultRegistration,
     cryptoObj: deps.cryptoObj || (typeof crypto !== 'undefined' ? crypto : null),
     allowCreate: deps.allowCreate === true,
+    subscriptionPromise: deps.subscriptionPromise || null,
     force: deps.force === true,
     now: typeof deps.now === 'number' ? deps.now : Date.now()
   };
@@ -729,7 +767,9 @@ async function nxPushSyncNow(deps){
   nxPushInFlight = (async ()=>{
     try{
       const reg = await env.getRegistration();
-      let subscription = await reg.pushManager.getSubscription();
+      let subscription = env.subscriptionPromise
+        ? await env.subscriptionPromise
+        : await reg.pushManager.getSubscription();
       if(!subscription && !env.allowCreate) return { status: 'waiting' };
       const notifications = nxBuildPushSchedule(new Date(env.now), 8);
       /* Budget gratuit multi-utilisateurs : pas de sync à chaque ouverture.
@@ -751,13 +791,19 @@ async function nxPushSyncNow(deps){
         nxPushLastSig = inputSig;
         return { status: 'active', skipped: true };
       }
-      let created = false;
+      let created = !!env.subscriptionPromise;
       if(!subscription){
-        const vapid = await nxPushFetch(env, '/vapid-public-key', { method: 'GET' });
-        if(!vapid || !vapid.publicKey) throw new Error('clé VAPID manquante');
+        /* Repli hors geste (refresh) : clé embarquée d'abord, fetch seulement
+           si elle était vide. */
+        let publicKey = NX_PUSH_VAPID_PUBLIC_KEY;
+        if(!publicKey){
+          const vapid = await nxPushFetch(env, '/vapid-public-key', { method: 'GET' });
+          publicKey = vapid && vapid.publicKey;
+        }
+        if(!publicKey) throw new Error('clé VAPID manquante');
         subscription = await reg.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: nxPushUrlBase64ToUint8Array(vapid.publicKey)
+          applicationServerKey: nxPushUrlBase64ToUint8Array(publicKey)
         });
         created = true;
       }
@@ -792,10 +838,12 @@ async function nxPushSyncNow(deps){
       nxPushLastSyncAt = env.now;
       nxPushLastSig = creds.sig;
       nxPushLastError = false;
+      nxPushLastErrorCode = '';
       return { status: 'active' };
     }catch(e){
       nxPushLastError = true;
-      return { status: 'error' };
+      nxPushLastErrorCode = (e && (e.name || (e.status ? 'HTTP ' + e.status : ''))) || '';
+      return { status: 'error', code: nxPushLastErrorCode };
     }finally{
       nxPushInFlight = null;
     }
@@ -825,6 +873,7 @@ async function nxPushUnsubscribe(deps){
   nxPushLastSig = '';
   nxPushLastSyncAt = 0;
   nxPushLastError = false;
+  nxPushLastErrorCode = '';
   return { status: 'off' };
 }
 async function nxPushSendTest(deps){
@@ -1107,7 +1156,7 @@ function nxNotifEnv(nativePermission){
   };
 }
 const NX_NOTIF_STATUS = {
-  'granted': 'حالة الإشعارات: مفعّلة ✓',
+  'granted': 'إذن الإشعارات من الهاتف: مفعّلة ✓',
   'default': 'حالة الإشعارات: لم تُطلب بعد — اضغط «تفعيل الإشعارات»',
   'denied': 'حالة الإشعارات: مرفوضة — فعّلها من إعدادات الهاتف > الإشعارات > قرآني',
   'ios-safari': 'الإشعارات غير متاحة هنا: أضف التطبيق إلى الشاشة الرئيسية ثم افتحه من أيقونته، وبعدها فعّل الإشعارات من هنا.',
@@ -1144,12 +1193,13 @@ function nxRefreshNotifStatus(nativePermission){
     lastError: nxPushLastError
   });
   if(pushEl){
-    pushEl.textContent = NX_PUSH_STATUS[pushKind] || '';
+    pushEl.textContent = (NX_PUSH_STATUS[pushKind] || '')
+      + (pushKind === 'error' && nxPushLastErrorCode ? ' (' + nxPushLastErrorCode + ')' : '');
     pushEl.style.display = pushKind === 'hidden' ? 'none' : '';
   }
   const scopeEl = document.getElementById('nxNotifScopeHelp');
-  if(scopeEl && pushKind === 'active'){
-    scopeEl.textContent = 'تصل إشعارات قبل الأذان والدعاء حتى والتطبيق مغلق على هذا الجهاز. الأدعية من أدعية التطبيق الموثقة بمصدرها.';
+  if(scopeEl){
+    scopeEl.textContent = 'تصل الإشعارات والتطبيق مغلق أيضاً: في أندرويد، وفي آيفون بعد إضافة التطبيق إلى الشاشة الرئيسية وتفعيل الإشعارات. الأدعية من أدعية التطبيق الموثقة بمصدرها.';
   }
   if(helpEl){
     helpEl.textContent = (kind === 'denied' || kind === 'ios-safari')
@@ -1185,7 +1235,9 @@ async function nxEnableNotifications(){
      Un échec push ne bloque jamais les notifications locales app ouverte. */
   const prefs = nxPushPrefs();
   if(perm === 'granted' && (prefs.preAdhan || prefs.dua)){
-    await nxSyncSchedules(true, { allowCreate: true }).catch(()=>{});
+    /* v116 : subscribe() démarre dans le geste, avant tout réseau. */
+    const subscriptionPromise = nxPushStartSubscribe();
+    await nxSyncSchedules(true, { allowCreate: true, subscriptionPromise }).catch(()=>{});
   }
   nxRefreshNotifStatus();
   const pushPartial = perm === 'granted' && (prefs.preAdhan || prefs.dua)
@@ -1233,9 +1285,11 @@ async function nxSaveNotifSettings(){
   };
   saveState();
   const enabling = state.nx.notifs.preAdhan || state.nx.notifs.dua;
+  /* v116 : subscribe() démarre dans le geste, avant tout réseau. */
+  const subscriptionPromise = enabling ? nxPushStartSubscribe() : null;
   /* Geste explicite : natif Android ou création/sync push selon contexte ;
      les deux interrupteurs coupés désabonnent le push (serveur + local). */
-  const syncPromise = nxSyncSchedules(true, { allowCreate: enabling });
+  const syncPromise = nxSyncSchedules(true, { allowCreate: enabling, subscriptionPromise });
   if(!enabling){
     await syncPromise.catch(()=>{});
     showToast('تم إيقاف هذه الإشعارات');

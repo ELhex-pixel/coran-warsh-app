@@ -1017,10 +1017,6 @@ const NX_I18N = {
 "fr": "Enregistrer les réglages de notifications",
 "en": "Save notification settings"
 },
-"في تطبيق أندرويد تصل الإشعارات والتطبيق مغلق. في المتصفح وآيفون تظهر والتطبيق مفتوح فقط. دعاء اليوم من أدعية التطبيق الموثقة بمصدرها.": {
-"fr": "Dans l'app Android, les notifications arrivent même app fermée. Dans le navigateur et sur iPhone, elles s'affichent seulement app ouverte. La doua du jour vient des douas de l'app, avec leur source.",
-"en": "In the Android app, notifications arrive even when the app is closed. In the browser and on iPhone, they only appear while the app is open. The dua of the day comes from the app's duas, with their source."
-},
 "💾 النسخ الاحتياطي": {
 "fr": "💾 Sauvegarde",
 "en": "💾 Backup"
@@ -5925,9 +5921,13 @@ const NX_I18N = {
 "fr": "Une notification de doua 10 à 15 minutes après chaque prière, sans heure à régler.",
 "en": "A dua notification 10 to 15 minutes after each prayer, with no time to set."
 },
-"في تطبيق أندرويد تصل الإشعارات والتطبيق مغلق. في المتصفح وآيفون تظهر والتطبيق مفتوح فقط. الأدعية من أدعية التطبيق الموثقة بمصدرها.": {
-"fr": "Dans l’app Android, les notifications arrivent app fermée. Dans le navigateur et sur iPhone, elles apparaissent seulement app ouverte. Les douas viennent des douas vérifiées de l’app, avec leur source.",
-"en": "In the Android app, notifications arrive while the app is closed. In the browser and on iPhone, they only appear while the app is open. The duas come from the app’s verified duas, with their source."
+"تصل الإشعارات والتطبيق مغلق أيضاً: في أندرويد، وفي آيفون بعد إضافة التطبيق إلى الشاشة الرئيسية وتفعيل الإشعارات. الأدعية من أدعية التطبيق الموثقة بمصدرها.": {
+"fr": "Les notifications arrivent aussi app fermée : sur Android, et sur iPhone après avoir ajouté l’app à l’écran d’accueil et activé les notifications. Les douas viennent des douas vérifiées de l’app, avec leur source.",
+"en": "Notifications also arrive while the app is closed: on Android, and on iPhone after adding the app to the Home Screen and turning on notifications. The duas come from the app’s verified duas, with their source."
+},
+"إذن الإشعارات من الهاتف: مفعّلة ✓": {
+"fr": "Autorisation notifications du téléphone : accordée ✓",
+"en": "Phone notification permission: granted ✓"
 },
 "إشعارات التطبيق المغلق: مفعّلة ✓ (تصل حتى والتطبيق مغلق)": {
 "fr": "Notifications app fermée : activées ✓ (elles arrivent même app fermée)",
@@ -5971,6 +5971,12 @@ let nxLang = 'ar';
 try { const s = localStorage.getItem(NX_LANG_KEY); if (s === 'fr' || s === 'en' || s === 'ar') nxLang = s; } catch (e) {}
 const nxI18nOriginals = new WeakMap();
 const nxI18nAttrOriginals = new WeakMap();
+/* v116 : dernière valeur ÉCRITE par i18n pour chaque nœud/attribut.
+   Sans elle, au retour fr→ar (ou fr→en), le texte traduit affiché ne
+   ressemblait plus à l'original arabe et était pris pour un nouveau
+   texte de l'app : l'original était écrasé par le français, l'interface
+   restait française en RTL (bug captures YASS, réinstallation forcée). */
+const nxI18nApplied = new WeakMap();
 /* v109 : zones de contenu religieux jamais traduites — mushaf (texte
    lang="ar"), adhkar/douas (texte, note, référence, source, titre, catégorie),
    quiz (passage, options : la comparaison de réponse reste intacte),
@@ -6066,14 +6072,20 @@ function nxI18nSkipNode(node){
 }
 function nxI18nTranslateNode(node){
   if (node.nodeType === 3){
-    if (!nxI18nOriginals.has(node)) nxI18nOriginals.set(node, node.nodeValue);
+    if (!nxI18nOriginals.has(node)){
+      nxI18nOriginals.set(node, node.nodeValue);
+      nxI18nApplied.set(node, node.nodeValue);
+    }
     let orig = nxI18nOriginals.get(node);
     /* L'app a réécrit ce texte (compteur, horaire...) : le nouveau texte
-       devient l'original à traduire. */
-    if (node.nodeValue !== orig && node.nodeValue !== nxTranslateString(orig)){
+       devient l'original à traduire. On le reconnaît parce qu'il diffère
+       de la dernière valeur écrite par i18n — jamais parce qu'il diffère
+       de l'original (c'est le cas normal d'une traduction affichée). */
+    if (node.nodeValue !== nxI18nApplied.get(node)){
       orig = node.nodeValue; nxI18nOriginals.set(node, orig);
     }
     const next = nxLang === 'ar' ? orig : nxTranslateString(orig);
+    nxI18nApplied.set(node, next);
     if (node.nodeValue !== next) node.nodeValue = next;
     return;
   }
@@ -6082,12 +6094,15 @@ function nxI18nTranslateNode(node){
     if (node.hasAttribute && node.hasAttribute(attr)){
       let store = nxI18nAttrOriginals.get(node);
       if (!store){ store = {}; nxI18nAttrOriginals.set(node, store); }
-      /* v109 : l'app peut réécrire l'attribut (aria-label dynamique) :
-         le nouveau texte arabe devient l'original à traduire. */
+      /* v109/v116 : l'app peut réécrire l'attribut (aria-label dynamique) :
+         le nouveau texte devient l'original, reconnu via la dernière
+         valeur écrite par i18n (voir nxI18nApplied), pas via l'original. */
       const cur = node.getAttribute(attr);
-      if (!(attr in store) || (cur !== store[attr] && cur !== nxTranslateString(store[attr]))) store[attr] = cur;
-      const orig = store[attr];
+      if (!store[attr]) store[attr] = { orig: cur, applied: cur };
+      else if (cur !== store[attr].applied) store[attr].orig = cur;
+      const orig = store[attr].orig;
       const next = nxLang === 'ar' ? orig : nxTranslateString(orig);
+      store[attr].applied = next;
       if (node.getAttribute(attr) !== next) node.setAttribute(attr, next);
     }
   }
@@ -6138,6 +6153,11 @@ function nxSetLang(lang){
     b.classList.toggle('active', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  /* v116 : feuille اللغة ouverte : son titre/note sont générés dans la
+     langue courante, on la régénère pour qu'elle suive le changement. */
+  const sheet = document.getElementById && document.getElementById('nxSheet');
+  if (sheet && sheet.classList && sheet.classList.contains('show') &&
+      sheet.querySelector && sheet.querySelector('.nx-lang-picker')) nxOpenLangPicker();
   if (typeof showToast === 'function'){
     showToast(lang === 'fr' ? 'Langue : français ✓' : lang === 'en' ? 'Language: English ✓' : 'اللغة: العربية ✓');
   }

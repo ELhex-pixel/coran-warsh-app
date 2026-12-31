@@ -157,3 +157,60 @@ test('v113 : doua après chaque prière 10-15 min, plus de champ heure', () => {
   assert.ok(content.includes("today + ':dua:' + p.key"), 'clé web jour+prière, pas de doublon');
   assert.ok(!content.includes('duaTime'), 'ancien réglage heure retiré du code');
 });
+
+test('v116 : aller-retour langue restaure l’arabe (bug captures YASS fr→ar)', () => {
+  /* Reproduction : après fr→ar, l’interface restait française en RTL car
+     l’original arabe était écrasé par le texte français affiché. */
+  const store = {};
+  const context = {
+    console,
+    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } },
+    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
+    MutationObserver: class { observe() {} disconnect() {} },
+    document: {
+      documentElement: {}, title: '',
+      body: { classList: { toggle() {} } },
+      addEventListener() {}, querySelectorAll: () => [], getElementById: () => null,
+      createTreeWalker: () => ({ nextNode: () => null })
+    }
+  };
+  context.window = context;
+  vm.createContext(context);
+  const src = fs.readFileSync(path.join(root, 'js/i18n.js'), 'utf8');
+  vm.runInContext(src + '\nglobalThis.__api={set:nxSetLang,node:nxI18nTranslateNode};', context);
+  const api = context.__api;
+  const text = { nodeType: 3, nodeValue: 'الرئيسية', parentElement: null };
+  const dyn = { nodeType: 3, nodeValue: 'تبقى 1 ساعة و 34 دقيقة', parentElement: null };
+  const attrs = { placeholder: 'ابحث عن سورة، قارئ، ذكر…', 'aria-label': 'الإعدادات' };
+  const el = { nodeType: 1, parentElement: null, matches: () => false,
+    hasAttribute: a => a in attrs, getAttribute: a => attrs[a], setAttribute: (a, v) => { attrs[a] = v; } };
+  const applyAll = () => { api.node(text); api.node(dyn); api.node(el); };
+  const expect = (home, countdown, ph, aria) => {
+    assert.equal(text.nodeValue, home);
+    assert.equal(dyn.nodeValue, countdown);
+    assert.equal(attrs.placeholder, ph);
+    assert.equal(attrs['aria-label'], aria);
+  };
+  applyAll(); expect('الرئيسية', 'تبقى 1 ساعة و 34 دقيقة', 'ابحث عن سورة، قارئ، ذكر…', 'الإعدادات');
+  for (let round = 0; round < 2; round++) {
+    api.set('fr'); applyAll();
+    expect('Accueil', 'Reste 1 h 34 min', 'Rechercher une sourate, un récitateur, un dhikr…', 'Réglages');
+    api.set('ar'); applyAll(); /* le bug : restait en français */
+    expect('الرئيسية', 'تبقى 1 ساعة و 34 دقيقة', 'ابحث عن سورة، قارئ، ذكر…', 'الإعدادات');
+    assert.equal(context.document.documentElement.dir, 'rtl');
+    assert.equal(context.document.documentElement.lang, 'ar');
+    api.set('en'); applyAll();
+    expect('Home', '1 h 34 min left', 'Search a surah, reciter, dhikr…', 'Settings');
+    api.set('fr'); applyAll(); /* fr→en et en→fr aussi */
+    expect('Accueil', 'Reste 1 h 34 min', 'Rechercher une sourate, un récitateur, un dhikr…', 'Réglages');
+    api.set('ar'); applyAll();
+    expect('الرئيسية', 'تبقى 1 ساعة و 34 دقيقة', 'ابحث عن سورة، قارئ، ذكر…', 'الإعدادات');
+  }
+  /* L’app réécrit un compteur pendant le français : nouvel original suivi */
+  api.set('fr'); applyAll();
+  dyn.nodeValue = 'تبقى 2 دقيقة و 38 ثانية'; api.node(dyn);
+  assert.equal(dyn.nodeValue, 'Reste 2 min 38 s');
+  api.set('ar'); api.node(dyn);
+  assert.equal(dyn.nodeValue, 'تبقى 2 دقيقة و 38 ثانية', 'retour arabe du compteur réécrit');
+  assert.equal(store.qurani_lang, 'ar', 'choix persisté sans réinstallation');
+});

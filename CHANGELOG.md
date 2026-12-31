@@ -2,6 +2,10 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v116 — retour à l'arabe + abonnement push iPhone dans le geste (captures YASS)
+- Langue : après français→arabe, l'interface restait française en RTL (original arabe écrasé par le texte traduit affiché) et YASS devait réinstaller. i18n retient maintenant la dernière valeur écrite par lui-même : ar→fr→ar, ar→en→ar, fr↔en et allers-retours restaurent intégralement libellés, attributs, compte à rebours et direction, sans réinstallation. En-tête FR/EN non tronqué.
+- Push app fermée : l'abonnement échouait sur iPhone réel alors que la permission était accordée (aucun abonnement côté serveur). subscribe() démarre désormais immédiatement dans le geste, clé publique VAPID embarquée, sans fetch ni chargement préalable qui consommaient l'activation WebKit. Statut permission ≠ statut app fermée, code d'erreur affiché en cas d'échec, ancien texte « iPhone app ouverte seulement » remplacé par la vérité actuelle (ar/fr/en).
+
 ## v115 — notifications iPhone même app fermée + jeu : page entièrement cachée
 - Web Push iPhone (iOS 16.4+, app sur l'écran d'accueil) : petit serveur gratuit Cloudflare (Worker + D1, cron chaque minute, budget 0) qui envoie le rappel 5 minutes avant l'adhan et la doua 10 à 15 minutes après chaque prière, même app fermée, pour tous les iPhone, chacun avec sa ville/ses horaires/sa langue. Aucun GPS, aucun nom, aucune progression envoyés au serveur. Android natif inchangé, aucun doublon. Couper les deux interrupteurs supprime l'abonnement côté serveur.
 - Jeu رحلة الأجزاء : إخفاء الصفحة cache désormais TOUTES les ayat de la page (le flou était annulé par l'animation d'entrée et le toucher révélait une ayah) ; إظهار الصفحة tout réaffiche. إخفاء الآية garde son rôle : seulement l'ayah sélectionnée. Audio et répétition inchangés.

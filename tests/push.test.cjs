@@ -1,4 +1,5 @@
 const { test, assert, fs, vm, readAppSource, readPageSource, loadPrayerContext } = require('./helpers.cjs');
+const path = require('path');
 const { webcrypto } = require('node:crypto');
 
 /* Web Push iPhone (staging) : planning pre/dua, garde serveur vide,
@@ -10,7 +11,7 @@ function loadPushContext(notifs){
   ctx.btoa = btoa;
   vm.runInContext(`
     globalThis.__push = {
-      nxBuildPushSchedule, nxPushSyncNow, nxPushUnsubscribe, nxPushSendTest,
+      nxBuildPushSchedule, nxPushSyncNow, nxPushUnsubscribe, nxPushSendTest, nxPushStartSubscribe,
       nxPushIsActive, nxPushStatusKind, nxPushNotifId, nxPushInputSig,
       NX_PUSH_SERVER_URL, NX_PUSH_STATUS
     };
@@ -162,10 +163,9 @@ test('push: abonnement sur geste + contrat serveur (vapid, subscribe, Bearer, co
   assert.equal(res.status, 'active');
   assert.equal(reg.subscribeOpts.userVisibleOnly, true);
   assert.equal(reg.subscribeOpts.applicationServerKey.length, 65, 'clé VAPID décodée');
-  assert.equal(d.fetchFn.calls.length, 2);
-  assert.equal(d.fetchFn.calls[0].url, 'https://push.example.workers.dev/vapid-public-key');
-  assert.equal(d.fetchFn.calls[0].opts.method, 'GET');
-  const post = d.fetchFn.calls[1];
+  /* v116 : clé VAPID embarquée, aucun fetch avant subscribe() (geste iOS) */
+  assert.equal(d.fetchFn.calls.length, 1);
+  const post = d.fetchFn.calls[0];
   assert.equal(post.url, 'https://push.example.workers.dev/subscribe');
   const body = JSON.parse(post.opts.body);
   assert.match(body.id, /^[0-9a-f]{32}$/);
@@ -358,4 +358,27 @@ test('push: libellés FR/EN dans i18n, arabe par défaut', () => {
     assert.ok(i18n.includes('"' + key + '"'), 'clé i18n: ' + key);
   }
   assert.match(i18n, /typeof nxSyncSchedules === 'function'\) nxSyncSchedules\(true\)/);
+});
+
+
+test('v116 push: subscribe démarre dans le geste, sans fetch préalable (bug iPhone réel)', async () => {
+  const ctx = loadPushContext();
+  const reg = fakeRegistration(null);
+  const d = deps({ getRegistration: async () => reg });
+  const subPromise = ctx.__push.nxPushStartSubscribe(d);
+  assert.ok(subPromise, 'abonnement démarré immédiatement');
+  assert.equal(d.fetchFn.calls.length, 0, 'aucun réseau avant subscribe()');
+  const res = await ctx.__push.nxPushSyncNow(Object.assign({}, d, { subscriptionPromise: subPromise }));
+  assert.equal(res.status, 'active');
+  assert.equal(reg.subscribeOpts.applicationServerKey.length, 65);
+  assert.equal(d.fetchFn.calls.length, 1, 'seul le POST /subscribe');
+  assert.ok(d.fetchFn.calls[0].url.endsWith('/subscribe'));
+  /* Contexte non prêt : pas d’abonnement, pas d’erreur */
+  assert.equal(ctx.__push.nxPushStartSubscribe(deps({ permission: 'default' })), null);
+  assert.equal(ctx.__push.nxPushStartSubscribe(deps({ standalone: false })), null);
+  assert.equal(ctx.__push.nxPushStartSubscribe(deps({ native: true })), null);
+  /* Ancien texte obsolète supprimé, vérité actuelle affichée */
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(!html.includes('في المتصفح وآيفون تظهر والتطبيق مفتوح فقط'), 'ancien texte enlevé');
+  assert.ok(html.includes('تصل الإشعارات والتطبيق مغلق أيضاً'), 'texte actuel app fermée');
 });

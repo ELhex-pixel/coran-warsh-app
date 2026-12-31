@@ -2596,3 +2596,11 @@ body.nx.dark .nx-dua-fold p{color:#DFDDD5}
 body.nx.dark .nx-unknown-extra,body.nx.dark .nx-unknown-note{color:#C9C4BA}
 body.nx.dark .nx-review-empty{color:#C9C4BA}
 body.nx.dark .footer-note{color:#9B968C}
+
+/* v116 : en-tête FR/EN non tronqué (« Qur'ani (mon Coran) » entier) */
+body.nx-ltr .nx-head-brand{max-width:calc(100% - 150px)}
+body.nx-ltr .nx-head-title{font-size:16px}
+@media(max-width:360px){
+  body.nx-ltr .nx-head-brand{max-width:calc(100% - 132px)}
+  body.nx-ltr .nx-head-title{font-size:14.5px}
+}
