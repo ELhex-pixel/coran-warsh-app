@@ -2,6 +2,10 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v114 — mode sombre lisible partout (captures YASS)
+- Les anciens écrans en mode sombre (réglages الهدف والمتابعة / ما الذي تريد متابعته؟, cartes héritées) étaient verts sur vert foncé, presque illisibles. Alignés sur l'écran الأذكار : fond noir/gris neutre, cartes gris foncé, texte blanc/crème, secondaire gris clair, doré en accent, vert clair en accent seulement.
+- Audit des autres surfaces sombres : libellés, champs et placeholders, toggles, KPI, quiz, tâches, favoris, sélecteurs, notes. Mode clair et textes religieux inchangés.
+
 ## v113 — دعاء بعد كل صلاة (10-15 minutes après chaque prière)
 - Suppression du réglage d'heure وقت دعاء اليوم : interrupteur simple « دعاء بعد كل صلاة », notification 10 à 15 minutes après chacune des 5 prières (décalage déterministe par prière), rotation dans les 13 douas vérifiées avec source, clés uniques jour+prière, aucun rattrapage en rafale. Ancien duaTime ignoré, état activé conservé.
 - Android : planification native existante étendue à 5 douas/jour depuis le JS (kind dua générique, aucun rebuild APK nécessaire). iPhone/web : app ouverte seulement, dit dans les réglages. Libellés FR/EN ajoutés.

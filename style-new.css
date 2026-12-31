@@ -2530,3 +2530,67 @@ body.nx-ltr .nx-hero-remain,body.nx-ltr .nx-hero-time,body.nx-ltr .nx-head-sub{u
 .nx-head-corner .offline-ind.hidden{display:none}
 .nx-head-corner .save-ind:empty{display:none}
 .nx-head-brand{max-width:calc(100% - 185px)}
+
+/* v114 : mode sombre lisible partout (captures YASS) — comme l'écran الأذكار :
+   fond noir/gris neutre, cartes gris foncé, texte blanc/crème, doré en accent,
+   vert clair en accent seulement. Corrige les anciens écrans (réglages, cartes
+   héritées) restés verts sur vert foncé. Mode clair inchangé. */
+body.nx.dark{--bg:#121314;--bg-warm:#171819;--card:#222326;--ink:#F0EEE9;--muted:#C9C4BA;--border:#3A3B3E;--border-light:#333438;--green-soft:#2B2C2F;--green-pale:#26272A}
+body.nx.dark .card{background:#222326;border-color:#3A3B3E;color:#F0EEE9}
+body.nx.dark .card h2,body.nx.dark .card h3{color:#F5F1E8}
+body.nx.dark label,body.nx.dark .nx-field label{color:#D8D3C8}
+body.nx.dark .toggle-row{border-bottom-color:#3A3B3E}
+body.nx.dark .toggle-row span{color:#F0EEE9}
+body.nx.dark .muted,body.nx.dark .small-note{color:#C9C4BA}
+body.nx.dark input[type="number"],body.nx.dark input[type="text"],body.nx.dark input[type="time"],body.nx.dark input[type="search"],body.nx.dark select,body.nx.dark textarea{background:#1B1C1E;border-color:#44454A;color:#F0EEE9}
+body.nx.dark input::placeholder,body.nx.dark textarea::placeholder{color:#9B968C}
+body.nx.dark .nx-set-group{background:#222326;color:#F0EEE9}
+body.nx.dark .nx-set-group>summary{color:#F5F1E8}
+body.nx.dark .nx-set-group>summary::after{color:#E3BF76}
+body.nx.dark .nx-set-group .card{background:#26272A;border-color:#3A3B3E}
+body.nx.dark .kpi{background:linear-gradient(180deg,#26272A,#222326);border-color:#3A3B3E}
+body.nx.dark .kpi .label{color:#C9C4BA}
+body.nx.dark .kpi .value{color:#E3BF76}
+body.nx.dark .kpi .note{color:#B4B0A7}
+body.nx.dark .score-pill{background:#2B2C2F;color:#E8D1AE;border-color:#4A4234}
+body.nx.dark .streak{background:linear-gradient(120deg,#2A251C,#26272A);border-color:#4A4234}
+body.nx.dark .streak .lbl{color:#E8D1AE}
+body.nx.dark .daily-task,body.nx.dark .daily-menu summary,body.nx.dark .daily-check{background:#26272A;border-color:#3A3B3E;color:#F0EEE9}
+body.nx.dark .daily-task.done{background:#2B2C2F;border-color:#44454A}
+body.nx.dark .daily-task-title,body.nx.dark .bookmark-page{color:#F0EEE9}
+body.nx.dark .daily-icon{background:#2B2C2F;color:#E3BF76}
+body.nx.dark .daily-menu-popover{background:#26272A;border-color:#3A3B3E}
+body.nx.dark .daily-menu-popover button{color:#F0EEE9}
+body.nx.dark .daily-menu-popover button:hover{background:#333438}
+body.nx.dark .bookmark-item{background:#26272A;border-color:#3A3B3E}
+body.nx.dark .quick-link-title{color:#F0EEE9}
+body.nx.dark .mushaf-opt .m-title,body.nx.dark .seg-title{color:#F0EEE9}
+body.nx.dark .mushaf-opt .m-sub,body.nx.dark .seg-sub,body.nx.dark .picker-label,body.nx.dark .picker-sub{color:#B4B0A7}
+body.nx.dark .mushaf-opt .m-icon{background:#2B2C2F;color:#E3BF76}
+body.nx.dark .picker-value,body.nx.dark .juz-selector-summary{color:#E3BF76}
+body.nx.dark .picker-toggle{background:#26272A;color:#E8D1AE;border-color:#4A4234}
+body.nx.dark .juz-cell{background:#26272A;border-color:#3A3B3E;color:#F0EEE9}
+body.nx.dark .chip-btn{background:#26272A;border-color:#3A3B3E;color:#E8D1AE}
+body.nx.dark .chip-btn.active{background:#392F20;border-color:#9B7545;color:#F1D7AC}
+body.nx.dark .quiz-q{color:#F5F1E8}
+body.nx.dark .quiz-passage{background:#26272A;border-color:#3A3B3E;color:#F0EEE9}
+body.nx.dark .quiz-opt.good{background:#1D3A30;border-color:#42A878;color:#AEE0C9}
+body.nx.dark .ring-main{color:#E3BF76}
+body.nx.dark .wird-remaining,body.nx.dark .task-title,body.nx.dark .task-group-title{color:#F0EEE9}
+body.nx.dark .task-card.done .task-title{color:#B4B0A7}
+body.nx.dark .group-count{background:#2B2C2F;color:#E8D1AE}
+body.nx.dark .task-menu summary{background:#26272A;border-color:#3A3B3E;color:#E8D1AE}
+body.nx.dark .task-menu-pop{background:#26272A;border-color:#3A3B3E}
+body.nx.dark .task-menu-pop button{color:#F0EEE9}
+body.nx.dark .task-menu-pop button:hover{background:#333438}
+body.nx.dark .empty-plan{background:#26272A;border-color:#3A3B3E;color:#C9C4BA}
+body.nx.dark .nx-chip{color:#E8D1AE}
+body.nx.dark .nx-sheet-close{color:#C9C4BA}
+body.nx.dark .nx-mode-btn,body.nx.dark .nx-alert-line{color:#C9C4BA}
+body.nx.dark .nx-dua-actions button{color:#E8D1AE}
+body.nx.dark .nx-source-box{color:#C9C4BA}
+body.nx.dark .nx-dua-note{color:#D8C39A}
+body.nx.dark .nx-dua-fold p{color:#DFDDD5}
+body.nx.dark .nx-unknown-extra,body.nx.dark .nx-unknown-note{color:#C9C4BA}
+body.nx.dark .nx-review-empty{color:#C9C4BA}
+body.nx.dark .footer-note{color:#9B968C}
