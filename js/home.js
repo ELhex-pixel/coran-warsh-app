@@ -49,7 +49,7 @@ function nxInit(){
   nxCheckPrayerAlerts();
   nxMaybeStartLocationWatch();
   nxHeroAutoQibla();
-  nxSyncNativeSchedule(true);
+  nxSyncSchedules(true);
   nxRecitersRender();
   nxHafsRecitersRender();
   nxMushafRecitersRender();

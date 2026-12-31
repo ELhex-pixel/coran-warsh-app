@@ -2303,9 +2303,11 @@ body.nx.dark .nx-game-mushaf-card{background:linear-gradient(180deg,#FFFDF6 0%,#
 .nx-game-aya:active{background:rgba(247,201,72,.35)}
 .nx-game-aya.is-sel{background:linear-gradient(120deg,rgba(247,201,72,.5),rgba(127,200,188,.42));box-shadow:inset 0 0 0 1.5px rgba(212,143,42,.55),0 2px 12px rgba(212,143,42,.25);animation:nxGameSelPop .45s ease both}
 @keyframes nxGameSelPop{0%{box-shadow:inset 0 0 0 1.5px rgba(212,143,42,.55),0 0 0 0 rgba(247,201,72,.65)}100%{box-shadow:inset 0 0 0 1.5px rgba(212,143,42,.55),0 2px 12px rgba(212,143,42,.25)}}
-.nx-game-page-text.hide-all .nx-game-aya{filter:blur(10px);opacity:.5}
-.nx-game-page-text.hide-all .nx-game-aya.is-revealed{filter:blur(0);opacity:1}
-.nx-game-aya.is-masked{filter:blur(10px);opacity:.5}
+/* v115 : إخفاء الصفحة cache TOUTES les ayat (animation d'entrée neutralisée,
+   sinon son keyframe final blur(0) annulait le flou) ; إخفاء الآية ne cache
+   que l'ayah sélectionnée. Aucune révélation au toucher en mode page. */
+.nx-game-page-text.hide-all .nx-game-aya{filter:blur(14px);opacity:.45;animation:none}
+.nx-game-aya.is-masked{filter:blur(14px);opacity:.45;animation:none}
 .nx-game-hifd{margin-top:16px;padding:12px;border-radius:18px;background:rgba(255,255,255,.62);border:1px dashed #E0C896}
 .nx-game-hifd-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .nx-game-hifd-label{font-size:13px;font-weight:800;color:#96742F}

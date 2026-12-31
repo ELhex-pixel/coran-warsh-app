@@ -510,6 +510,364 @@ function nxSyncNativeSchedule(force){
     Promise.resolve(plugin.schedule({ items })).catch(()=>{});
   }catch(e){}
 }
+/* ---------- Web Push iPhone : notifications même app fermée ----------
+   PWA installée sur l'écran d'accueil + serveur séparé (Cloudflare).
+   Serveur déployé le 2026-12-31 (Cloudflare gratuit). Si l'URL était vide, aucun appel réseau,
+   aucun abonnement, comportement v113 inchangé (local app ouverte ;
+   Android natif inchangé). Au déploiement du serveur, remplir l'URL
+   ci-dessous (https, sans slash final) : c'est le SEUL endroit à toucher
+   côté client. Jamais de Web Push quand le plugin natif Android existe
+   (AlarmManager couvre déjà l'app fermée, aucun doublon).
+   id + secret aléatoires générés côté client (crypto.getRandomValues),
+   stockés dans un localStorage dédié, hors progression et hors export,
+   jamais journalisés. */
+const NX_PUSH_SERVER_URL = 'https://qurani-push-server.yassinaous.workers.dev';
+const NX_PUSH_STORE_KEY = 'qurani_push_v1';
+let nxPushLastSyncAt = 0;
+let nxPushLastAttemptAt = 0;
+let nxPushLastSig = '';
+let nxPushLastError = false;
+let nxPushInFlight = null;
+function nxPushBase(deps){
+  const raw = (deps && deps.base !== undefined) ? deps.base : NX_PUSH_SERVER_URL;
+  return String(raw || '').trim().replace(/\/+$/, '');
+}
+function nxPushPrefs(){
+  const nt = (typeof state !== 'undefined' && state && state.nx && state.nx.notifs) || {};
+  return { preAdhan: nt.preAdhan === true, dua: nt.dua === true };
+}
+function nxPushSupported(){
+  try{
+    return typeof navigator !== 'undefined' && 'serviceWorker' in navigator
+      && typeof window !== 'undefined' && 'PushManager' in window && 'Notification' in window;
+  }catch(e){ return false; }
+}
+function nxPushDefaultStorage(){
+  try{ return (typeof localStorage !== 'undefined') ? localStorage : null; }catch(e){ return null; }
+}
+function nxPushDefaultRegistration(){
+  if(typeof navigator === 'undefined' || !('serviceWorker' in navigator)){
+    return Promise.reject(new Error('service worker indisponible'));
+  }
+  return navigator.serviceWorker.ready;
+}
+/* deps injectables pour les tests ; en production tout vient de l'app. */
+function nxPushEnv(deps){
+  deps = deps || {};
+  return {
+    base: nxPushBase(deps),
+    native: deps.native !== undefined ? !!deps.native : !!nxNativePlugin(),
+    standalone: deps.standalone !== undefined ? !!deps.standalone : nxNotifStandalone(),
+    supported: deps.supported !== undefined ? !!deps.supported : nxPushSupported(),
+    permission: deps.permission !== undefined ? deps.permission
+      : ((typeof window !== 'undefined' && 'Notification' in window) ? Notification.permission : ''),
+    fetchFn: deps.fetchFn || (typeof fetch === 'function' ? fetch : null),
+    storage: deps.storage !== undefined ? deps.storage : nxPushDefaultStorage(),
+    getRegistration: deps.getRegistration || nxPushDefaultRegistration,
+    cryptoObj: deps.cryptoObj || (typeof crypto !== 'undefined' ? crypto : null),
+    allowCreate: deps.allowCreate === true,
+    force: deps.force === true,
+    now: typeof deps.now === 'number' ? deps.now : Date.now()
+  };
+}
+function nxPushLoadCreds(storage){
+  try{
+    if(!storage) return null;
+    const raw = storage.getItem(NX_PUSH_STORE_KEY);
+    if(!raw) return null;
+    const c = JSON.parse(raw);
+    if(c && typeof c.id === 'string' && c.id && typeof c.secret === 'string' && c.secret) return c;
+  }catch(e){}
+  return null;
+}
+function nxPushSaveCreds(storage, creds){
+  try{ if(storage) storage.setItem(NX_PUSH_STORE_KEY, JSON.stringify(creds)); }catch(e){}
+}
+function nxPushClearCreds(storage){
+  try{ if(storage) storage.removeItem(NX_PUSH_STORE_KEY); }catch(e){}
+}
+function nxPushRandomHex(cryptoObj, bytes){
+  if(!cryptoObj || typeof cryptoObj.getRandomValues !== 'function') return '';
+  const buf = new Uint8Array(bytes);
+  cryptoObj.getRandomValues(buf);
+  return Array.from(buf, b=>b.toString(16).padStart(2, '0')).join('');
+}
+function nxPushDayKey(atMs){
+  const d = new Date(atMs);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+/* id stable et unique jour+type+prière, partagé planning push / tag local. */
+function nxPushNotifId(kind, prayerKey, atMs){
+  return nxPushDayKey(atMs) + ':' + kind + ':' + prayerKey;
+}
+/* Planning push 8 jours : même source que le natif Android
+   (nxBuildNativeSchedule, mêmes horaires calculés, mêmes titres/corps)
+   mais seulement pre + dua, jamais les adhans audio. */
+function nxBuildPushSchedule(now, days){
+  const from = now || new Date();
+  return nxBuildNativeSchedule(from, days || 8)
+    .filter(it=>it.kind === 'pre' || it.kind === 'dua')
+    .map(it=>{
+      const prayerKey = String(it.key || '').split(':')[1] || '';
+      const id = nxPushNotifId(it.kind, prayerKey, it.at);
+      return { id, at: it.at, title: it.title || 'قرآني', body: it.body || '', url: './', tag: id };
+    });
+}
+/* Signature des entrées qui déterminent le planning. Coordonnées arrondies
+   à 3 décimales (~100 m) : le GPS qui bouge de quelques mètres ne change
+   pas les horaires et ne doit pas déclencher de sync. */
+function nxPushInputSig(endpoint){
+  const nx = (typeof state !== 'undefined' && state && state.nx) || {};
+  const round = (v)=>Number.isFinite(Number(v)) ? Math.round(Number(v) * 1000) / 1000 : null;
+  return JSON.stringify({
+    lat: round(nx.lat), lon: round(nx.lon), tz: nx.tzName || '',
+    method: nx.method || '', auto: nx.autoMethod !== false, asr: nx.asr || '',
+    adjust: nx.adjust || {}, mosque: nx.mosque ? [nx.mosque.name, round(nx.mosque.lat), round(nx.mosque.lon)] : null,
+    prefs: nxPushPrefs(), lang: nxPushLang(), endpoint: endpoint || '',
+    /* Un sync fait avant le chargement des douas (planning sans dua) ne
+       doit pas bloquer le re-sync complet via le throttle signature. */
+    duaContent: nxPushPrefs().dua ? ((typeof NX_CONTENT !== 'undefined' && NX_CONTENT) ? 1 : 0) : 1
+  });
+}
+function nxPushLang(){
+  try{ return (typeof nxLang !== 'undefined' && ['ar', 'fr', 'en'].includes(nxLang)) ? nxLang : 'ar'; }catch(e){ return 'ar'; }
+}
+function nxPushPayload(creds, subscription, notifications){
+  const sub = (subscription && typeof subscription.toJSON === 'function') ? subscription.toJSON() : (subscription || {});
+  const keys = sub.keys || {};
+  return {
+    id: creds.id,
+    subscription: { endpoint: sub.endpoint || '', keys: { p256dh: keys.p256dh || '', auth: keys.auth || '' } },
+    lang: nxPushLang(),
+    prefs: nxPushPrefs(),
+    notifications: notifications || []
+  };
+}
+async function nxPushFetch(env, path, opts){
+  opts = opts || {};
+  if(!env.fetchFn) throw new Error('fetch indisponible');
+  const headers = {};
+  if(opts.body !== undefined) headers['Content-Type'] = 'application/json';
+  if(opts.secret) headers.Authorization = 'Bearer ' + opts.secret;
+  const res = await env.fetchFn(env.base + path, {
+    method: opts.method || 'POST',
+    headers,
+    body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
+  });
+  if(!res || !res.ok){
+    const err = new Error('serveur push: ' + (res ? res.status : 'pas de réponse'));
+    err.status = res ? res.status : 0;
+    throw err;
+  }
+  try{ return await res.json(); }catch(e){ return {}; }
+}
+function nxPushUrlBase64ToUint8Array(base64String){
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for(let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+/* Push serveur réellement actif (abonnement synchronisé au moins une fois).
+   Sert au statut honnête et à la déduplication du check local. */
+function nxPushIsActive(deps){
+  const env = nxPushEnv(deps);
+  if(env.native || !env.base || env.permission !== 'granted') return false;
+  const prefs = nxPushPrefs();
+  if(!prefs.preAdhan && !prefs.dua) return false;
+  const creds = nxPushLoadCreds(env.storage);
+  return !!(creds && creds.active === true);
+}
+const NX_PUSH_STATUS = {
+  'active': 'إشعارات التطبيق المغلق: مفعّلة ✓ (تصل حتى والتطبيق مغلق)',
+  'pending-server': 'إشعارات التطبيق المغلق: غير مفعّلة بعد — تعمل الإشعارات الآن والتطبيق مفتوح فقط',
+  'waiting': 'إشعارات التطبيق المغلق: بانتظار التفعيل — اضغط «تفعيل الإشعارات»',
+  'off': 'إشعارات التطبيق المغلق: متوقفة — فعّل منبّه قبل الأذان أو دعاء بعد كل صلاة ثم احفظ',
+  'unavailable': 'إشعارات التطبيق المغلق: غير متاحة هنا — تعمل الإشعارات والتطبيق مفتوح فقط',
+  'error': 'تعذّر تفعيل إشعارات التطبيق المغلق — تحقق من الاتصال ثم أعد المحاولة'
+};
+function nxPushStatusKind(env){
+  env = env || {};
+  if(env.native) return 'hidden';
+  if(!env.prefsOn) return 'off';
+  if(!env.base) return 'pending-server';
+  if(env.active) return 'active';
+  if(!env.supported || !env.standalone) return 'unavailable';
+  if(env.permission === 'denied') return 'hidden';
+  if(env.lastError) return 'error';
+  return 'waiting';
+}
+/* Synchronise l'abonnement + le planning 8 jours avec le serveur.
+   Création d'abonnement seulement sur geste explicite (allowCreate :
+   تفعيل الإشعارات / sauvegarde des réglages) ; démarrage et refresh ne
+   font que re-synchroniser un abonnement existant, avec throttle.
+   N'échoue jamais bruyamment : les notifications locales app ouverte
+   continuent dans tous les cas. */
+async function nxPushSyncNow(deps){
+  const env = nxPushEnv(deps);
+  if(env.native) return { status: 'native' };
+  if(!env.base) return { status: 'no-server' };
+  const prefs = nxPushPrefs();
+  if(!prefs.preAdhan && !prefs.dua){
+    if(env.force || nxPushLoadCreds(env.storage)) return nxPushUnsubscribe(deps);
+    return { status: 'off' };
+  }
+  if(!env.supported || !env.standalone || env.permission !== 'granted'){
+    return { status: 'unavailable' };
+  }
+  if(nxPushInFlight) return nxPushInFlight;
+  /* Throttle des refresh (30 s) : sauf si les entrées du planning ont
+     changé (ville, méthode, langue…) — un changement part tout de suite. */
+  if(!env.force && nxPushLastAttemptAt && (env.now - nxPushLastAttemptAt) < 30 * 60000){
+    const creds0 = nxPushLoadCreds(env.storage);
+    if(!creds0 || creds0.sig === nxPushInputSig(creds0.endpoint || '')){
+      return { status: 'skipped' };
+    }
+  }
+  nxPushLastAttemptAt = env.now;
+  nxPushInFlight = (async ()=>{
+    try{
+      const reg = await env.getRegistration();
+      let subscription = await reg.pushManager.getSubscription();
+      if(!subscription && !env.allowCreate) return { status: 'waiting' };
+      const notifications = nxBuildPushSchedule(new Date(env.now), 8);
+      /* Budget gratuit multi-utilisateurs : pas de sync à chaque ouverture.
+         Signature des ENTRÉES du planning (ville/méthode/prefs/langue/
+         endpoint, GPS arrondi pour éviter le jitter) + dernier sync
+         persistés dans l'enregistrement local. Si rien n'a changé et
+         qu'il reste plus de 48 h de planning côté serveur (horizon 8 j),
+         aucun appel réseau. Resync si changement ou horizon < 48 h :
+         en usage régulier, environ 1 sync par utilisateur tous les 6 j. */
+      const inputSig = nxPushInputSig(subscription ? subscription.endpoint : '');
+      const existingCreds = nxPushLoadCreds(env.storage);
+      /* Horizon restant côté serveur = fin du planning du DERNIER sync
+         (persistée), pas celle du planning reconstruit (toujours ~8 j). */
+      const remainingMs = (existingCreds && existingCreds.horizonEnd)
+        ? existingCreds.horizonEnd - env.now : 0;
+      if(subscription && existingCreds && existingCreds.active === true
+          && existingCreds.sig === inputSig && remainingMs > 48 * 3600000){
+        nxPushLastSyncAt = Math.max(nxPushLastSyncAt, existingCreds.lastSyncAt || 0);
+        nxPushLastSig = inputSig;
+        return { status: 'active', skipped: true };
+      }
+      let created = false;
+      if(!subscription){
+        const vapid = await nxPushFetch(env, '/vapid-public-key', { method: 'GET' });
+        if(!vapid || !vapid.publicKey) throw new Error('clé VAPID manquante');
+        subscription = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: nxPushUrlBase64ToUint8Array(vapid.publicKey)
+        });
+        created = true;
+      }
+      let creds = nxPushLoadCreds(env.storage);
+      if(!creds){
+        const id = nxPushRandomHex(env.cryptoObj, 16);
+        const secret = nxPushRandomHex(env.cryptoObj, 32);
+        if(!id || !secret) throw new Error('crypto indisponible');
+        creds = { id, secret, active: false };
+        /* Sauvegardé avant le POST : un échec réseau réessaiera avec la
+           même identité au lieu de créer des enregistrements orphelins. */
+        nxPushSaveCreds(env.storage, creds);
+      }
+      const payload = nxPushPayload(creds, subscription, notifications);
+      if(!payload.subscription.endpoint || !payload.subscription.keys.p256dh || !payload.subscription.keys.auth){
+        throw new Error('abonnement incomplet');
+      }
+      try{
+        await nxPushFetch(env, created ? '/subscribe' : '/sync', { secret: creds.secret, body: payload });
+      }catch(err){
+        if(!created && err && err.status === 404){
+          /* Le serveur a perdu l'enregistrement : ré-abonner une fois. */
+          await nxPushFetch(env, '/subscribe', { secret: creds.secret, body: payload });
+        }else throw err;
+      }
+      creds.active = true;
+      creds.endpoint = subscription.endpoint || '';
+      creds.sig = nxPushInputSig(subscription.endpoint);
+      creds.lastSyncAt = env.now;
+      creds.horizonEnd = notifications.length ? notifications[notifications.length - 1].at : env.now;
+      nxPushSaveCreds(env.storage, creds);
+      nxPushLastSyncAt = env.now;
+      nxPushLastSig = creds.sig;
+      nxPushLastError = false;
+      return { status: 'active' };
+    }catch(e){
+      nxPushLastError = true;
+      return { status: 'error' };
+    }finally{
+      nxPushInFlight = null;
+    }
+  })();
+  return nxPushInFlight;
+}
+/* Les deux interrupteurs coupés (ou désactivation) : prévenir le serveur,
+   couper l'abonnement local, effacer id+secret. Best effort côté serveur :
+   l'intention de l'utilisateur prime, l'enregistrement orphelin sera purgé
+   par le serveur quand l'envoi vers l'abonnement mort échouera. */
+async function nxPushUnsubscribe(deps){
+  const env = nxPushEnv(deps);
+  if(env.native) return { status: 'native' };
+  /* Ne jamais laisser un sync en vol recréer l'abonnement après coupure. */
+  if(nxPushInFlight){ try{ await nxPushInFlight; }catch(e){} }
+  const creds = nxPushLoadCreds(env.storage);
+  let subscription = null;
+  try{
+    const reg = await env.getRegistration();
+    subscription = (reg && reg.pushManager) ? await reg.pushManager.getSubscription() : null;
+  }catch(e){}
+  if(env.base && creds){
+    try{ await nxPushFetch(env, '/unsubscribe', { secret: creds.secret, body: { id: creds.id } }); }catch(e){}
+  }
+  try{ if(subscription) await subscription.unsubscribe(); }catch(e){}
+  nxPushClearCreds(env.storage);
+  nxPushLastSig = '';
+  nxPushLastSyncAt = 0;
+  nxPushLastError = false;
+  return { status: 'off' };
+}
+async function nxPushSendTest(deps){
+  const env = nxPushEnv(deps);
+  if(env.native || !env.base) return false;
+  const creds = nxPushLoadCreds(env.storage);
+  if(!creds || creds.active !== true) return false;
+  try{
+    await nxPushFetch(env, '/test', { secret: creds.secret, body: { id: creds.id } });
+    return true;
+  }catch(e){
+    /* Enregistrement perdu côté serveur : marquer inactif pour que le
+       statut redevienne honnête et que la prochaine activation re-sync
+       (sinon le throttle signature+horizon empêcherait la réparation). */
+    if(e && e.status === 404){
+      creds.active = false;
+      nxPushSaveCreds(env.storage, creds);
+    }
+    return false;
+  }
+}
+/* Point d'entrée commun de tous les re-plannings (démarrage, ville,
+   méthode, mosquée, langue, réglages, refresh) : natif Android OU Web
+   Push selon le contexte, jamais les deux. */
+function nxSyncSchedules(force, opts){
+  if(typeof state === 'undefined' || !state || !state.nx) return Promise.resolve({ status: 'off' });
+  if(nxNativePlugin()){
+    if(state.nx.notifs && state.nx.notifs.dua && !NX_CONTENT && typeof nxLoadContent === 'function'){
+      nxLoadContent().then(()=>nxSyncNativeSchedule(true)).catch(()=>{});
+    }
+    nxSyncNativeSchedule(force);
+    return Promise.resolve({ status: 'native' });
+  }
+  const syncOpts = Object.assign({}, opts || {}, { force: !!force });
+  /* Push : attendre les douas avant de synchroniser, sinon le planning
+     partirait sans dua et le throttle signature bloquerait la correction. */
+  if(state.nx.notifs && state.nx.notifs.dua && !NX_CONTENT && typeof nxLoadContent === 'function'){
+    return nxLoadContent()
+      .then(()=>nxPushSyncNow(syncOpts))
+      .catch(()=>nxPushSyncNow(syncOpts));
+  }
+  return nxPushSyncNow(syncOpts);
+}
 function nxEnsureNativePermissions(){
   const plugin = nxNativePlugin();
   if(!plugin) return;
@@ -520,7 +878,7 @@ function nxRequestNativePermissions(){
   if(!plugin) return;
   Promise.resolve(plugin.requestPermissions()).then(()=>{
     showToast('تم تحديث أذونات الأذان ✓');
-    nxSyncNativeSchedule(true);
+    nxSyncSchedules(true);
   }).catch(()=>{});
 }
 function nxTestNativeAdhan(){
@@ -652,9 +1010,10 @@ function nxApplyPrayerToAll(key){
   nxOpenPrayerAlerts();
   showToast('تم تطبيق الإعداد على جميع الصلوات ✓');
 }
-function nxShowWebNotification(title, body){
+function nxShowWebNotification(title, body, tag){
   if(!('Notification' in window) || Notification.permission !== 'granted') return;
   const opts = { body, icon: 'icons/qurani-logo-192-v105.png', badge: 'icons/qurani-logo-192-v105.png', dir: 'rtl', lang: 'ar' };
+  if(tag){ opts.tag = tag; opts.renotify = false; }
   try{
     navigator.serviceWorker.ready.then(reg=>reg.showNotification(title, opts)).catch(()=>new Notification(title, opts));
   }catch(e){ try{ new Notification(title, opts); }catch(_){} }
@@ -665,6 +1024,13 @@ function nxCheckNotifReminders(now, prayers){
   const nx = state.nx;
   const notifs = nx.notifs || {};
   if(nxNativePlugin()) return;
+  /* Déduplication push/local : si le push serveur est actif, le serveur
+     envoie le même pre/dua app fermée ou ouverte. Le check local garde
+     donc le même tag (id jour+type+prière) avec renotify:false — la
+     seconde notification remplace la première au lieu de doubler — et
+     n'affiche pas de toast en plus. Filet de sécurité : si le push est
+     retardé (hors ligne), l'app ouverte montre quand même le rappel. */
+  const pushActive = nxPushIsActive();
   const today = todayStr();
   const fireOnce = (key)=>{
     if(nx.fired[key]) return false;
@@ -682,8 +1048,8 @@ function nxCheckNotifReminders(now, prayers){
       if(now.getTime() < dueAt || now.getTime() > dueAt + 2 * 60000) continue;
       if(!fireOnce(today + ':pre:' + p.key)) continue;
       const msg = 'بقيت ٥ دقائق على أذان ' + p.name + ' — استعدّ للصلاة';
-      nxShowWebNotification('اقترب وقت صلاة ' + p.name, msg);
-      showToast(msg);
+      nxShowWebNotification('اقترب وقت صلاة ' + p.name, msg, nxPushNotifId('pre', p.key, dueAt));
+      if(!pushActive) showToast(msg);
     }
   }
   if(notifs.dua){
@@ -699,8 +1065,8 @@ function nxCheckNotifReminders(now, prayers){
         const dua = nxDuaForPrayer(now, p.key);
         if(!dua) return;
         if(!fireOnce(today + ':dua:' + p.key)) return;
-        nxShowWebNotification(dua.title || 'دعاء بعد الصلاة', nxDuaNotifText(dua));
-        showToast(dua.title || 'دعاء بعد الصلاة');
+        nxShowWebNotification(dua.title || 'دعاء بعد الصلاة', nxDuaNotifText(dua), nxPushNotifId('dua', p.key, dueAt));
+        if(!pushActive) showToast(dua.title || 'دعاء بعد الصلاة');
       };
       if(NX_CONTENT) show();
       else if(typeof nxLoadContent === 'function') nxLoadContent().then(show).catch(()=>{});
@@ -762,6 +1128,29 @@ function nxRefreshNotifStatus(nativePermission){
   const kind = nxNotifStatusKind(nxNotifEnv(nativePermission));
   statusEl.textContent = NX_NOTIF_STATUS[kind] || '';
   if(testBtn) testBtn.style.display = (kind === 'granted' || kind === 'native-granted') ? '' : 'none';
+  /* Ligne push honnête : local app ouverte vs app fermée actif / en
+     attente serveur / en attente d'activation. Cachée en natif Android
+     (déjà couvert app fermée) et quand la permission est refusée. */
+  const pushEl = document.getElementById('nxPushStatus');
+  const prefs = nxPushPrefs();
+  const pushKind = nxPushStatusKind({
+    native: !!plugin,
+    base: nxPushBase(),
+    prefsOn: prefs.preAdhan || prefs.dua,
+    active: nxPushIsActive(),
+    supported: nxPushSupported(),
+    standalone: nxNotifStandalone(),
+    permission: ('Notification' in window) ? Notification.permission : '',
+    lastError: nxPushLastError
+  });
+  if(pushEl){
+    pushEl.textContent = NX_PUSH_STATUS[pushKind] || '';
+    pushEl.style.display = pushKind === 'hidden' ? 'none' : '';
+  }
+  const scopeEl = document.getElementById('nxNotifScopeHelp');
+  if(scopeEl && pushKind === 'active'){
+    scopeEl.textContent = 'تصل إشعارات قبل الأذان والدعاء حتى والتطبيق مغلق على هذا الجهاز. الأدعية من أدعية التطبيق الموثقة بمصدرها.';
+  }
   if(helpEl){
     helpEl.textContent = (kind === 'denied' || kind === 'ios-safari')
       ? 'لا يظهر قرآني في إعدادات الإشعارات إلا بعد أول طلب من داخل التطبيق المثبّت على الشاشة الرئيسية.'
@@ -792,8 +1181,17 @@ async function nxEnableNotifications(){
   if(perm === 'default'){
     try{ perm = await Notification.requestPermission(); }catch(e){}
   }
+  /* Geste explicite : créer l'abonnement push si le serveur est configuré.
+     Un échec push ne bloque jamais les notifications locales app ouverte. */
+  const prefs = nxPushPrefs();
+  if(perm === 'granted' && (prefs.preAdhan || prefs.dua)){
+    await nxSyncSchedules(true, { allowCreate: true }).catch(()=>{});
+  }
   nxRefreshNotifStatus();
-  showToast(perm === 'granted' ? 'تم تفعيل الإشعارات ✓'
+  const pushPartial = perm === 'granted' && (prefs.preAdhan || prefs.dua)
+    && !!nxPushBase() && !nxPushIsActive();
+  showToast(perm === 'granted'
+    ? (pushPartial ? 'تم تفعيل الإشعارات والتطبيق مفتوح — تعذّر تفعيل إشعارات التطبيق المغلق' : 'تم تفعيل الإشعارات ✓')
     : perm === 'denied' ? 'الإشعارات مرفوضة — فعّلها من إعدادات الهاتف > الإشعارات > قرآني'
     : 'لم تُفعَّل الإشعارات بعد');
 }
@@ -808,6 +1206,13 @@ async function nxSendTestNotification(){
     showToast('لم تُفعَّل الإشعارات بعد');
     return;
   }
+  /* Push serveur actif : le test passe par le serveur (preuve app fermée).
+     Échec serveur : repli local honnête, jamais un faux « envoyé ». */
+  let serverFailed = false;
+  if(nxPushIsActive()){
+    if(await nxPushSendTest()){ showToast('تم إرسال الإشعار التجريبي ✓'); nxRefreshNotifStatus(); return; }
+    serverFailed = true;
+  }
   const opts = { body:'هذا إشعار تجريبي من قرآني ✓', icon:'icons/qurani-logo-192-v105.png', badge:'icons/qurani-logo-192-v105.png', dir:'rtl', lang:'ar' };
   try{
     const reg = await navigator.serviceWorker.ready;
@@ -815,9 +1220,10 @@ async function nxSendTestNotification(){
   }catch(e){
     try{ new Notification('قرآني', opts); }catch(_){}
   }
-  showToast('تم إرسال الإشعار التجريبي ✓');
+  showToast(serverFailed ? 'تعذّر الإرسال عبر الخادم — أُرسل إشعار محلي بدلاً منه' : 'تم إرسال الإشعار التجريبي ✓');
+  if(serverFailed) nxRefreshNotifStatus();
 }
-function nxSaveNotifSettings(){
+async function nxSaveNotifSettings(){
   if(!state.nx) return;
   const pre = document.getElementById('nxNotifPreAdhan');
   const dua = document.getElementById('nxNotifDua');
@@ -827,11 +1233,15 @@ function nxSaveNotifSettings(){
   };
   saveState();
   const enabling = state.nx.notifs.preAdhan || state.nx.notifs.dua;
-  if(enabling && state.nx.notifs.dua && !NX_CONTENT && typeof nxLoadContent === 'function'){
-    nxLoadContent().then(()=>nxSyncNativeSchedule(true)).catch(()=>{});
+  /* Geste explicite : natif Android ou création/sync push selon contexte ;
+     les deux interrupteurs coupés désabonnent le push (serveur + local). */
+  const syncPromise = nxSyncSchedules(true, { allowCreate: enabling });
+  if(!enabling){
+    await syncPromise.catch(()=>{});
+    showToast('تم إيقاف هذه الإشعارات');
+    nxRefreshNotifStatus();
+    return;
   }
-  nxSyncNativeSchedule(true);
-  if(!enabling){ showToast('تم إيقاف هذه الإشعارات'); nxRefreshNotifStatus(); return; }
   /* v110 : ne jamais annoncer « activées » sans permission réelle. */
   const plugin = nxNativePlugin();
   if(plugin){
@@ -843,7 +1253,14 @@ function nxSaveNotifSettings(){
     return;
   }
   const kind = nxNotifStatusKind(nxNotifEnv());
-  if(kind === 'granted'){ showToast('تم تفعيل الإشعارات ✓'); nxRefreshNotifStatus(); return; }
+  if(kind === 'granted'){
+    await syncPromise.catch(()=>{});
+    nxRefreshNotifStatus();
+    showToast(!!nxPushBase() && !nxPushIsActive()
+      ? 'تم تفعيل الإشعارات والتطبيق مفتوح — تعذّر تفعيل إشعارات التطبيق المغلق'
+      : 'تم تفعيل الإشعارات ✓');
+    return;
+  }
   if(kind === 'default'){ nxEnableNotifications(); return; }
   nxRefreshNotifStatus();
   showToast(NX_NOTIF_STATUS[kind]);
@@ -870,7 +1287,7 @@ function nxCheckPrayerAlerts(){
     const msg = `حان وقت صلاة ${p.name} — ${nxPlaceLabel(nx).main}`;
     // En natif Android, le service d'arrière-plan gère seul l'adhan, la vibration et l'écran complet.
     if(nxNativePlugin()){
-      nxSyncNativeSchedule(true);
+      nxSyncSchedules(true);
       continue;
     }
     if('Notification' in window && Notification.permission === 'granted'){

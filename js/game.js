@@ -1261,7 +1261,9 @@ function nxGameSelectAya(i){
   const L = nxGameLesson;
   if(!L || !L.ayat || !L.ayat.length) return;
   L.sel = nxGameClampSel(i, L.ayat.length);
-  if(L.hide === 'all') L.revealed[L.sel] = !L.revealed[L.sel];
+  /* Page cachée = TOUTES les ayat cachées : toucher une ayah la sélectionne
+     (audio/répétition inchangés) mais ne la révèle jamais. Seul
+     إظهار الصفحة réaffiche tout. */
   nxGamePaintSel(false);
   const v = nxGameSelAya();
   if(!v) return;

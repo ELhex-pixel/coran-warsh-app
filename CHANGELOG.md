@@ -2,6 +2,10 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v115 — notifications iPhone même app fermée + jeu : page entièrement cachée
+- Web Push iPhone (iOS 16.4+, app sur l'écran d'accueil) : petit serveur gratuit Cloudflare (Worker + D1, cron chaque minute, budget 0) qui envoie le rappel 5 minutes avant l'adhan et la doua 10 à 15 minutes après chaque prière, même app fermée, pour tous les iPhone, chacun avec sa ville/ses horaires/sa langue. Aucun GPS, aucun nom, aucune progression envoyés au serveur. Android natif inchangé, aucun doublon. Couper les deux interrupteurs supprime l'abonnement côté serveur.
+- Jeu رحلة الأجزاء : إخفاء الصفحة cache désormais TOUTES les ayat de la page (le flou était annulé par l'animation d'entrée et le toucher révélait une ayah) ; إظهار الصفحة tout réaffiche. إخفاء الآية garde son rôle : seulement l'ayah sélectionnée. Audio et répétition inchangés.
+
 ## v114 — mode sombre lisible partout (captures YASS)
 - Les anciens écrans en mode sombre (réglages الهدف والمتابعة / ما الذي تريد متابعته؟, cartes héritées) étaient verts sur vert foncé, presque illisibles. Alignés sur l'écran الأذكار : fond noir/gris neutre, cartes gris foncé, texte blanc/crème, secondaire gris clair, doré en accent, vert clair en accent seulement.
 - Audit des autres surfaces sombres : libellés, champs et placeholders, toggles, KPI, quiz, tâches, favoris, sélecteurs, notes. Mode clair et textes religieux inchangés.

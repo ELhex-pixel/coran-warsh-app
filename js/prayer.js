@@ -660,7 +660,7 @@ function nxRefresh(){
   nxRenderPrayers(prayers, now, bearing);
   nxUpdateAdhanLabel();
   nxBuildCompassRose();
-  nxSyncNativeSchedule(false);
+  nxSyncSchedules(false);
   const contentActive = document.getElementById('content')?.classList.contains('active');
   if(contentActive || nxRenderedView === null){
     nxRenderLiveStatus();
@@ -945,7 +945,7 @@ function nxEnterPrayers(){
   nxEnsureNativePermissions();
   nxAutoLocate();
   nxAutoCompass();
-  nxSyncNativeSchedule(true);
+  nxSyncSchedules(true);
 }
 function nxOpenCity(){
   const cities = NX_CITIES.map(c=>`<button type="button" class="nx-list-btn ${state.nx.cityKey===c.key?'active':''}" onclick="nxChooseCity('${c.key}')"><span>${c.name}</span><span class="nx-muted">${n(c.lat.toFixed(2))}°, ${n(c.lon.toFixed(2))}°</span></button>`).join('');
@@ -1234,14 +1234,14 @@ function nxChooseMosque(i){
   const m = nxMosqueState.items && nxMosqueState.items[i];
   if(!m) return;
   state.nx.mosque = { name: m.name.slice(0,80), lat: m.lat, lon: m.lon };
-  saveState(); nxRefresh(); nxSyncNativeSchedule(true);
+  saveState(); nxRefresh(); nxSyncSchedules(true);
   nxOpenMosques();
   showToast('تم اختيار المسجد: ' + m.name + ' • ' + nxMethodDef(state.nx).label);
 }
 function nxClearMosque(){
   if(!state.nx.mosque) return;
   state.nx.mosque = null;
-  saveState(); nxRefresh(); nxSyncNativeSchedule(true);
+  saveState(); nxRefresh(); nxSyncSchedules(true);
   nxOpenMosques();
   showToast('تم إلغاء اختيار المسجد — المواقيت حسب موقعك');
 }

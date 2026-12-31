@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'quran-program-v114';
+﻿const CACHE_NAME = 'quran-program-v115';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2'; // v89 : purge le cache v1, qui pouvait contenir des plages partielles
@@ -484,4 +484,62 @@ self.addEventListener('fetch', (event) => {
       return cached || new Response('', { status: 504 });
     }
   })());
+});
+
+/* Web Push (iPhone PWA écran d'accueil) : le serveur séparé envoie le
+   rappel pré-adhan / la doua à l'heure prévue, app fermée. userVisibleOnly
+   oblige à TOUJOURS montrer une notification, même payload invalide ou
+   vide : repli قرآني plutôt qu'un push silencieux (iOS révoquerait
+   l'abonnement). Le tag = id jour+type+prière, identique au tag local
+   app ouverte : pas de doublon si les deux arrivent. */
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (e) {
+    try { data = { body: event.data ? event.data.text() : '' }; } catch (_) { data = {}; }
+  }
+  if (!data || typeof data !== 'object') data = {};
+  const title = (typeof data.title === 'string' && data.title.trim()) ? data.title : 'قرآني';
+  const body = (typeof data.body === 'string' && data.body.trim()) ? data.body : 'لديك تذكير من قرآني';
+  let url = self.registration.scope;
+  try {
+    const target = new URL(typeof data.url === 'string' && data.url ? data.url : './', self.registration.scope);
+    if (target.origin === self.location.origin) url = target.href;
+  } catch (e) {}
+  const opts = {
+    body,
+    icon: './icons/qurani-logo-192-v105.png',
+    badge: './icons/qurani-logo-192-v105.png',
+    dir: 'rtl',
+    lang: (typeof data.lang === 'string' && data.lang) ? data.lang : 'ar',
+    data: { url }
+  };
+  const tag = (typeof data.tag === 'string' && data.tag) ? data.tag
+    : (typeof data.id === 'string' && data.id) ? data.id : '';
+  if (tag) { opts.tag = tag; opts.renotify = false; }
+  event.waitUntil(self.registration.showNotification(title, opts));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  let url = self.registration.scope;
+  try {
+    const raw = event.notification.data && event.notification.data.url;
+    const target = new URL(raw || './', self.registration.scope);
+    if (target.origin === self.location.origin) url = target.href;
+  } catch (e) {}
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        try {
+          if (new URL(client.url).origin === self.location.origin && 'focus' in client) {
+            return client.focus();
+          }
+        } catch (e) {}
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(url);
+      return undefined;
+    })
+  );
 });

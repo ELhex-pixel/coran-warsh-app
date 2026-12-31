@@ -385,7 +385,7 @@ test('the Qibla compass starts automatically on the prayer hero without any tap'
   assert.doesNotMatch(app, /nxHeroTap|nxSetHeroQibla|nxHeroQiblaHint/);
   assert.match(app, /function nxHeroAutoQibla\(\)\{\s*if\(nxCompassHandler \|\| !nxCompassSupported\(\)\) return;\s*if\(!nxCompassNeedsPermission\(\)\)\{ nxCompassStart\(true\); return; \}/);
   assert.match(app, /document\.addEventListener\('pointerdown', ask, \{ capture:true, once:true \}\);\s*document\.addEventListener\('touchend', ask, \{ capture:true, once:true \}\);/);
-  assert.match(app, /nxMaybeStartLocationWatch\(\);\s*nxHeroAutoQibla\(\);\s*nxSyncNativeSchedule\(true\);/);
+  assert.match(app, /nxMaybeStartLocationWatch\(\);\s*nxHeroAutoQibla\(\);\s*nxSyncSchedules\(true\);/);
   assert.match(app, /if\(!document\.hidden\)\{ nxRefresh\(\); nxCheckPrayerAlerts\(\); nxMaybeStartLocationWatch\(\); nxHeroAutoQibla\(\); \}/);
   assert.match(html, /syncMushafUI\(\); if\(typeof nxHeroAutoQibla==='function'\) nxHeroAutoQibla\(\); \}/);
   assert.match(app, /nxUpdateCompassUI\(nxQiblaBearing\(state\.nx\.lat, state\.nx\.lon\)\);\s*nxHeroCompassLive\(\);/);
@@ -468,9 +468,9 @@ test('v94: GPS haute précision multi-lectures, transparence, horaires de réfé
   const app = readAppSource();
   const cfgSrc = fs.readFileSync(require.resolve('../prayer-methods-config.js'), 'utf8');
   const sw = fs.readFileSync(require.resolve('../sw.js'), 'utf8');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v113'));
-  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v113'"));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v113';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v115'));
+  assert.ok(sw.includes("CACHE_NAME = 'quran-program-v115'"));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v115';"));
   // UI v95 : écran الصلاة épuré, détection + précision dans la feuille des réglages
   assert.ok(!html.includes('id="nxGpsLine"'));
   assert.ok(!html.includes('id="nxCitySub"'));
@@ -580,7 +580,7 @@ test('v95: écran الصلاة épuré, détection GPS précise dans la feuille 
   const html = readPageSource();
   const app = readAppSource();
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v113'));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v115'));
   const section = html.match(/<section class="section" id="prayers">[\s\S]*?<\/section>/)[0];
   // les 3 éléments retirés de l'écran principal (demande YASS sur capture)
   assert.doesNotMatch(section, /nxCitySub|nxGpsLine|nx-gps-update/);

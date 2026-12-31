@@ -1654,11 +1654,12 @@
         <div class="toggle-row"><span>دعاء بعد كل صلاة</span><input class="switch" type="checkbox" id="nxNotifDua"></div>
         <p class="muted" style="margin:4px 0 10px">إشعار بدعاء بعد كل صلاة بـ١٠ إلى ١٥ دقيقة، دون وقت يُضبط.</p>
         <p class="muted" id="nxNotifStatus" style="margin:10px 0" aria-live="polite"></p>
+        <p class="muted" id="nxPushStatus" style="margin:10px 0;display:none" aria-live="polite"></p>
         <button class="btn block" onclick="nxEnableNotifications()">تفعيل الإشعارات</button>
         <button class="btn light block" id="nxNotifTestBtn" style="margin-top:10px;display:none" onclick="nxSendTestNotification()">إرسال إشعار تجريبي</button>
         <p class="muted" id="nxNotifHelp" style="margin-top:10px;display:none"></p>
         <button class="btn block" style="margin-top:10px" onclick="nxSaveNotifSettings()">حفظ إعدادات الإشعارات</button>
-        <p class="muted" style="margin-top:10px">في تطبيق أندرويد تصل الإشعارات والتطبيق مغلق. في المتصفح وآيفون تظهر والتطبيق مفتوح فقط. الأدعية من أدعية التطبيق الموثقة بمصدرها.</p>
+        <p class="muted" id="nxNotifScopeHelp" style="margin-top:10px">في تطبيق أندرويد تصل الإشعارات والتطبيق مغلق. في المتصفح وآيفون تظهر والتطبيق مفتوح فقط. الأدعية من أدعية التطبيق الموثقة بمصدرها.</p>
       </div>
 
       </details>

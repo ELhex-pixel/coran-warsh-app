@@ -1,0 +1,361 @@
+const { test, assert, fs, vm, readAppSource, readPageSource, loadPrayerContext } = require('./helpers.cjs');
+const { webcrypto } = require('node:crypto');
+
+/* Web Push iPhone (staging) : planning pre/dua, garde serveur vide,
+   garde natif Android, contrat serveur, throttle signature+horizon. */
+
+function loadPushContext(notifs){
+  const ctx = loadPrayerContext();
+  ctx.atob = atob;
+  ctx.btoa = btoa;
+  vm.runInContext(`
+    globalThis.__push = {
+      nxBuildPushSchedule, nxPushSyncNow, nxPushUnsubscribe, nxPushSendTest,
+      nxPushIsActive, nxPushStatusKind, nxPushNotifId, nxPushInputSig,
+      NX_PUSH_SERVER_URL, NX_PUSH_STATUS
+    };
+    const __st = {}; nxNormalizeState(__st); globalThis.state = __st;
+    NX_CONTENT = { sections: { dua: [
+      { id:'d-1', title:'دعاء ١', text:'نص الدعاء الأول', ref:'مرجع ١' },
+      { id:'d-2', title:'دعاء ٢', text:'نص الدعاء الثاني', ref:'مرجع ٢' },
+      { id:'d-3', title:'دعاء ٣', text:'نص الدعاء الثالث', ref:'مرجع ٣' }
+    ] } };
+  `, ctx);
+  ctx.state.nx.notifs = notifs || { preAdhan: true, dua: true };
+  return ctx;
+}
+function fakeStorage(){
+  const m = new Map();
+  return {
+    getItem: k => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: k => m.delete(k),
+    _map: m
+  };
+}
+function fakeSubscription(endpoint){
+  return {
+    endpoint,
+    unsubscribeCalls: 0,
+    async unsubscribe(){ this.unsubscribeCalls++; return true; },
+    toJSON(){ return { endpoint, keys: { p256dh: 'P256DH', auth: 'AUTH' } }; }
+  };
+}
+function fakeRegistration(existing){
+  const reg = {
+    sub: existing || null,
+    subscribeOpts: null,
+    getSubscriptionCalls: 0,
+    pushManager: {
+      async getSubscription(){ reg.getSubscriptionCalls++; return reg.sub; },
+      async subscribe(opts){
+        reg.subscribeOpts = opts;
+        reg.sub = fakeSubscription('https://push.example/sub-1');
+        return reg.sub;
+      }
+    }
+  };
+  return reg;
+}
+const VAPID = Buffer.alloc(65, 7).toString('base64url');
+function fakeFetch(handler){
+  const calls = [];
+  const fn = async (url, opts) => {
+    calls.push({ url, opts: opts || {} });
+    if (handler) return handler(url, opts || {});
+    if (url.endsWith('/vapid-public-key')) return { ok: true, status: 200, json: async () => ({ publicKey: VAPID }) };
+    return { ok: true, status: 200, json: async () => ({}) };
+  };
+  fn.calls = calls;
+  return fn;
+}
+const T0 = new Date(2027, 0, 1, 0, 0, 0).getTime();
+function deps(over){
+  return Object.assign({
+    base: 'https://push.example.workers.dev',
+    native: false,
+    standalone: true,
+    supported: true,
+    permission: 'granted',
+    storage: fakeStorage(),
+    fetchFn: fakeFetch(),
+    getRegistration: async () => fakeRegistration(null),
+    cryptoObj: webcrypto,
+    force: true,
+    allowCreate: true,
+    now: T0
+  }, over || {});
+}
+
+test('push: planning 8 jours pre+dua seulement, ids stables uniques, fenêtre', () => {
+  const ctx = loadPushContext();
+  const items = ctx.__push.nxBuildPushSchedule(new Date(T0), 8);
+  assert.ok(items.length >= 70 && items.length <= 80, 'environ 80 notifications: ' + items.length);
+  const ids = new Set(items.map(i => i.id));
+  assert.equal(ids.size, items.length, 'ids uniques');
+  for (const it of items) {
+    assert.match(it.id, /^\d{4}-\d{2}-\d{2}:(pre|dua):(fajr|dhuhr|asr|maghrib|isha)$/, it.id);
+    assert.equal(it.tag, it.id);
+    assert.equal(it.url, './');
+    assert.ok(it.at > T0 && it.at < T0 + 9 * 86400000, 'dans la fenêtre 8 jours');
+    assert.ok(it.title && it.body, 'titre/corps existants');
+    assert.ok(!it.id.includes('sunrise'), 'pas de الشروق');
+  }
+  const sorted = items.slice().sort((a, b) => a.at - b.at);
+  assert.deepEqual(items.map(i => i.at), sorted.map(i => i.at), 'trié par heure');
+  const pre = items.filter(i => i.id.includes(':pre:'));
+  const dua = items.filter(i => i.id.includes(':dua:'));
+  assert.ok(pre.length >= 35 && dua.length >= 35, 'pre et dua présents chaque jour');
+  assert.ok(pre.every(i => i.title.startsWith('اقترب وقت صلاة')), 'titre pre existant');
+  assert.ok(dua.every(i => i.body.includes('مرجع')), 'doua avec source');
+  // aucun adhan audio dans le planning push
+  assert.ok(items.every(i => !i.id.includes(':adhan:')));
+});
+
+test('push: planning suit les interrupteurs (pre seul / dua seul / aucun)', () => {
+  const onlyPre = loadPushContext({ preAdhan: true, dua: false });
+  const a = onlyPre.__push.nxBuildPushSchedule(new Date(T0), 8);
+  assert.ok(a.length > 0 && a.every(i => i.id.includes(':pre:')));
+  const onlyDua = loadPushContext({ preAdhan: false, dua: true });
+  const b = onlyDua.__push.nxBuildPushSchedule(new Date(T0), 8);
+  assert.ok(b.length > 0 && b.every(i => i.id.includes(':dua:')));
+  const none = loadPushContext({ preAdhan: false, dua: false });
+  assert.equal(none.__push.nxBuildPushSchedule(new Date(T0), 8).length, 0);
+});
+
+test('push: serveur vide = aucun appel, aucun abonnement, statut en attente', async () => {
+  const ctx = loadPushContext();
+  assert.equal(ctx.__push.NX_PUSH_SERVER_URL, 'https://qurani-push-server.yassinaous.workers.dev', 'serveur push déployé (v115)');
+  const d = deps({ base: '' });
+  let regCalls = 0;
+  d.getRegistration = async () => { regCalls++; return fakeRegistration(null); };
+  const res = await ctx.__push.nxPushSyncNow(d);
+  assert.equal(res.status, 'no-server');
+  assert.equal(d.fetchFn.calls.length, 0, 'aucun fetch');
+  assert.equal(regCalls, 0, 'aucun accès service worker');
+  assert.equal(d.storage._map.size, 0, 'rien stocké');
+  assert.equal(ctx.__push.nxPushIsActive(d), false);
+  assert.equal(ctx.__push.nxPushStatusKind({
+    native: false, prefsOn: true, base: '', active: false,
+    supported: true, standalone: true, permission: 'granted', lastError: false
+  }), 'pending-server');
+});
+
+test('push: natif Android = jamais de Web Push', async () => {
+  const ctx = loadPushContext();
+  const d = deps({ native: true });
+  let regCalls = 0;
+  d.getRegistration = async () => { regCalls++; return fakeRegistration(null); };
+  assert.equal((await ctx.__push.nxPushSyncNow(d)).status, 'native');
+  assert.equal((await ctx.__push.nxPushUnsubscribe(d)).status, 'native');
+  assert.equal(await ctx.__push.nxPushSendTest(d), false);
+  assert.equal(d.fetchFn.calls.length, 0);
+  assert.equal(regCalls, 0);
+  assert.equal(ctx.__push.nxPushIsActive(d), false);
+});
+
+test('push: abonnement sur geste + contrat serveur (vapid, subscribe, Bearer, corps)', async () => {
+  const ctx = loadPushContext();
+  const reg = fakeRegistration(null);
+  const d = deps({ getRegistration: async () => reg });
+  const res = await ctx.__push.nxPushSyncNow(d);
+  assert.equal(res.status, 'active');
+  assert.equal(reg.subscribeOpts.userVisibleOnly, true);
+  assert.equal(reg.subscribeOpts.applicationServerKey.length, 65, 'clé VAPID décodée');
+  assert.equal(d.fetchFn.calls.length, 2);
+  assert.equal(d.fetchFn.calls[0].url, 'https://push.example.workers.dev/vapid-public-key');
+  assert.equal(d.fetchFn.calls[0].opts.method, 'GET');
+  const post = d.fetchFn.calls[1];
+  assert.equal(post.url, 'https://push.example.workers.dev/subscribe');
+  const body = JSON.parse(post.opts.body);
+  assert.match(body.id, /^[0-9a-f]{32}$/);
+  assert.deepEqual(body.subscription, {
+    endpoint: 'https://push.example/sub-1',
+    keys: { p256dh: 'P256DH', auth: 'AUTH' }
+  });
+  assert.equal(body.lang, 'ar', 'arabe par défaut');
+  assert.deepEqual(body.prefs, { preAdhan: true, dua: true });
+  assert.ok(body.notifications.length >= 70);
+  assert.ok(body.notifications.every(n => n.id && n.at && n.title && n.body && n.url && n.tag));
+  const creds = JSON.parse(d.storage.getItem('qurani_push_v1'));
+  assert.match(creds.secret, /^[0-9a-f]{64}$/);
+  assert.equal(creds.active, true);
+  assert.equal(post.opts.headers.Authorization, 'Bearer ' + creds.secret);
+  assert.ok(!post.opts.body.includes(creds.secret), 'secret jamais dans le corps');
+  assert.equal(ctx.__push.nxPushIsActive(d), true);
+});
+
+test('push: pas de création sans geste (démarrage/refresh = waiting, aucun appel)', async () => {
+  const ctx = loadPushContext();
+  const reg = fakeRegistration(null);
+  const d = deps({ getRegistration: async () => reg, allowCreate: false });
+  const res = await ctx.__push.nxPushSyncNow(d);
+  assert.equal(res.status, 'waiting');
+  assert.equal(reg.subscribeOpts, null);
+  assert.equal(d.fetchFn.calls.length, 0);
+});
+
+test('push: throttle signature+horizon (pas de sync à chaque ouverture)', async () => {
+  const ctx = loadPushContext();
+  const reg = fakeRegistration(null);
+  const d = deps({ getRegistration: async () => reg });
+  assert.equal((await ctx.__push.nxPushSyncNow(d)).status, 'active');
+  const afterFirst = d.fetchFn.calls.length;
+  // réouverture 1 jour plus tard, rien n'a changé, horizon restant > 48 h
+  const again = await ctx.__push.nxPushSyncNow(Object.assign({}, d, { now: T0 + 86400000 }));
+  assert.equal(again.status, 'active');
+  assert.equal(again.skipped, true);
+  assert.equal(d.fetchFn.calls.length, afterFirst, 'aucun POST superflu');
+  // changement de ville : signature différente -> sync immédiat
+  ctx.state.nx.lat += 2;
+  const moved = await ctx.__push.nxPushSyncNow(Object.assign({}, d, { now: T0 + 86400000 }));
+  assert.equal(moved.status, 'active');
+  assert.equal(d.fetchFn.calls.length, afterFirst + 1);
+  assert.ok(d.fetchFn.calls[d.fetchFn.calls.length - 1].url.endsWith('/sync'));
+  // horizon restant < 48 h (dernier sync à T0+1j, fin ~T0+8,8j) -> resync
+  const late = await ctx.__push.nxPushSyncNow(Object.assign({}, d, { now: T0 + 7.5 * 86400000 }));
+  assert.equal(late.status, 'active');
+  assert.ok(!late.skipped, 'resync quand il reste moins de 48 h');
+});
+
+test('push: les deux interrupteurs coupés = unsubscribe serveur + local + secret effacé', async () => {
+  const ctx = loadPushContext();
+  const reg = fakeRegistration(null);
+  const d = deps({ getRegistration: async () => reg });
+  await ctx.__push.nxPushSyncNow(d);
+  const creds = JSON.parse(d.storage.getItem('qurani_push_v1'));
+  ctx.state.nx.notifs = { preAdhan: false, dua: false };
+  const res = await ctx.__push.nxPushSyncNow(Object.assign({}, d, { allowCreate: false }));
+  assert.equal(res.status, 'off');
+  const last = d.fetchFn.calls[d.fetchFn.calls.length - 1];
+  assert.ok(last.url.endsWith('/unsubscribe'));
+  assert.deepEqual(JSON.parse(last.opts.body), { id: creds.id });
+  assert.equal(last.opts.headers.Authorization, 'Bearer ' + creds.secret);
+  assert.equal(reg.sub.unsubscribeCalls, 1, 'abonnement local coupé');
+  assert.equal(d.storage.getItem('qurani_push_v1'), null, 'secret effacé');
+});
+
+test('push: test serveur, et 404 = statut redevenu honnête', async () => {
+  const ctx = loadPushContext();
+  const reg = fakeRegistration(null);
+  const d = deps({ getRegistration: async () => reg });
+  await ctx.__push.nxPushSyncNow(d);
+  assert.equal(await ctx.__push.nxPushSendTest(d), true);
+  assert.ok(d.fetchFn.calls[d.fetchFn.calls.length - 1].url.endsWith('/test'));
+  const d404 = Object.assign({}, d, {
+    fetchFn: fakeFetch(() => ({ ok: false, status: 404, json: async () => ({}) }))
+  });
+  assert.equal(await ctx.__push.nxPushSendTest(d404), false);
+  assert.equal(JSON.parse(d.storage.getItem('qurani_push_v1')).active, false);
+  assert.equal(ctx.__push.nxPushIsActive(d), false);
+});
+
+test('push: échec serveur honnête, sans bloquer (status error)', async () => {
+  const ctx = loadPushContext();
+  const reg = fakeRegistration(fakeSubscription('https://push.example/sub-9'));
+  const d = deps({
+    getRegistration: async () => reg,
+    fetchFn: fakeFetch(() => ({ ok: false, status: 500, json: async () => ({}) }))
+  });
+  const res = await ctx.__push.nxPushSyncNow(d);
+  assert.equal(res.status, 'error');
+  assert.equal(ctx.__push.nxPushIsActive(d), false);
+});
+
+test('push: statuts honnêtes (matrice)', () => {
+  const ctx = loadPushContext();
+  const kind = ctx.__push.nxPushStatusKind;
+  const base = { native: false, prefsOn: true, base: 'https://x', active: false, supported: true, standalone: true, permission: 'granted', lastError: false };
+  assert.equal(kind(Object.assign({}, base, { native: true })), 'hidden');
+  assert.equal(kind(Object.assign({}, base, { prefsOn: false })), 'off');
+  assert.equal(kind(Object.assign({}, base, { base: '' })), 'pending-server');
+  assert.equal(kind(Object.assign({}, base, { active: true })), 'active');
+  assert.equal(kind(Object.assign({}, base, { standalone: false })), 'unavailable');
+  assert.equal(kind(Object.assign({}, base, { permission: 'denied' })), 'hidden');
+  assert.equal(kind(Object.assign({}, base, { lastError: true })), 'error');
+  assert.equal(kind(base), 'waiting');
+  for (const k of ['active', 'pending-server', 'waiting', 'off', 'unavailable', 'error']) {
+    assert.ok(ctx.__push.NX_PUSH_STATUS[k], 'libellé arabe: ' + k);
+  }
+});
+
+test('push: déduplication locale par tag identique, toast supprimé si push actif', () => {
+  const app = readAppSource();
+  assert.match(app, /const pushActive = nxPushIsActive\(\);/);
+  assert.match(app, /nxShowWebNotification\('اقترب وقت صلاة ' \+ p\.name, msg, nxPushNotifId\('pre', p\.key, dueAt\)\)/);
+  assert.match(app, /nxPushNotifId\('dua', p\.key, dueAt\)/);
+  assert.match(app, /if\(tag\)\{ opts\.tag = tag; opts\.renotify = false; \}/);
+  assert.match(app, /function nxSyncSchedules\(force, opts\)/);
+  const page = readPageSource();
+  assert.ok(page.includes('id="nxPushStatus"'), 'ligne de statut push dans les réglages');
+});
+
+test('push: service worker — push toujours visible, clic même origine', async () => {
+  const sw = fs.readFileSync(require.resolve('../sw.js'), 'utf8');
+  const handlers = {};
+  const shown = [];
+  let focused = 0;
+  const opened = [];
+  const self = {
+    addEventListener: (name, fn) => { handlers[name] = fn; },
+    registration: {
+      scope: 'https://example.com/app/',
+      showNotification: async (title, opts) => { shown.push({ title, opts }); }
+    },
+    location: { origin: 'https://example.com' },
+    clients: {
+      matchAll: async () => [{ url: 'https://example.com/app/', focus: async () => { focused++; } }],
+      openWindow: async (url) => { opened.push(url); }
+    }
+  };
+  const context = { self, console, URL };
+  vm.createContext(context);
+  vm.runInContext(sw, context);
+  assert.equal(typeof handlers.push, 'function');
+  assert.equal(typeof handlers.notificationclick, 'function');
+  assert.equal(typeof handlers.install, 'function', 'install existant intact');
+  assert.equal(typeof handlers.fetch, 'function', 'fetch existant intact');
+  // payload invalide : notification de repli toujours montrée
+  let waited;
+  handlers.push({ data: { json(){ throw new Error('bad'); }, text(){ return ''; } }, waitUntil(p){ waited = p; } });
+  await waited;
+  assert.equal(shown[0].title, 'قرآني');
+  assert.ok(shown[0].opts.body.length > 0);
+  // payload valide : titre/corps/tag/url même origine
+  handlers.push({
+    data: { json: () => ({ title: 'اقترب وقت صلاة الفجر', body: 'بقيت ٥ دقائق', tag: '2027-01-01:pre:fajr', url: './' }) },
+    waitUntil(p){ waited = p; }
+  });
+  await waited;
+  assert.equal(shown[1].title, 'اقترب وقت صلاة الفجر');
+  assert.equal(shown[1].opts.tag, '2027-01-01:pre:fajr');
+  assert.equal(shown[1].opts.renotify, false);
+  assert.equal(shown[1].opts.data.url, 'https://example.com/app/');
+  // url externe rejetée vers le scope
+  handlers.push({
+    data: { json: () => ({ title: 'x', body: 'y', url: 'https://evil.example/phish' }) },
+    waitUntil(p){ waited = p; }
+  });
+  await waited;
+  assert.equal(shown[2].opts.data.url, 'https://example.com/app/');
+  // clic : focus fenêtre existante
+  handlers.notificationclick({
+    notification: { close(){}, data: { url: 'https://example.com/app/' } },
+    waitUntil(p){ waited = p; }
+  });
+  await waited;
+  assert.equal(focused, 1);
+  assert.equal(opened.length, 0);
+});
+
+test('push: libellés FR/EN dans i18n, arabe par défaut', () => {
+  const i18n = fs.readFileSync(require.resolve('../js/i18n.js'), 'utf8');
+  for (const key of [
+    'إشعارات التطبيق المغلق: مفعّلة ✓ (تصل حتى والتطبيق مغلق)',
+    'إشعارات التطبيق المغلق: غير مفعّلة بعد — تعمل الإشعارات الآن والتطبيق مفتوح فقط',
+    'تعذّر الإرسال عبر الخادم — أُرسل إشعار محلي بدلاً منه'
+  ]) {
+    assert.ok(i18n.includes('"' + key + '"'), 'clé i18n: ' + key);
+  }
+  assert.match(i18n, /typeof nxSyncSchedules === 'function'\) nxSyncSchedules\(true\)/);
+});

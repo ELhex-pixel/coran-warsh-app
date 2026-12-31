@@ -5928,6 +5928,42 @@ const NX_I18N = {
 "في تطبيق أندرويد تصل الإشعارات والتطبيق مغلق. في المتصفح وآيفون تظهر والتطبيق مفتوح فقط. الأدعية من أدعية التطبيق الموثقة بمصدرها.": {
 "fr": "Dans l’app Android, les notifications arrivent app fermée. Dans le navigateur et sur iPhone, elles apparaissent seulement app ouverte. Les douas viennent des douas vérifiées de l’app, avec leur source.",
 "en": "In the Android app, notifications arrive while the app is closed. In the browser and on iPhone, they only appear while the app is open. The duas come from the app’s verified duas, with their source."
+},
+"إشعارات التطبيق المغلق: مفعّلة ✓ (تصل حتى والتطبيق مغلق)": {
+"fr": "Notifications app fermée : activées ✓ (elles arrivent même app fermée)",
+"en": "Closed-app notifications: on ✓ (they arrive even while the app is closed)"
+},
+"إشعارات التطبيق المغلق: غير مفعّلة بعد — تعمل الإشعارات الآن والتطبيق مفتوح فقط": {
+"fr": "Notifications app fermée : pas encore activées — pour l’instant, les notifications marchent seulement app ouverte",
+"en": "Closed-app notifications: not turned on yet — for now, notifications only work while the app is open"
+},
+"إشعارات التطبيق المغلق: بانتظار التفعيل — اضغط «تفعيل الإشعارات»": {
+"fr": "Notifications app fermée : en attente d’activation — appuie sur « Activer les notifications »",
+"en": "Closed-app notifications: waiting to be turned on — tap “Turn on notifications”"
+},
+"إشعارات التطبيق المغلق: متوقفة — فعّل منبّه قبل الأذان أو دعاء بعد كل صلاة ثم احفظ": {
+"fr": "Notifications app fermée : arrêtées — active le rappel avant l’adhan ou la doua après chaque prière, puis enregistre",
+"en": "Closed-app notifications: off — turn on the pre-adhan reminder or the dua after each prayer, then save"
+},
+"إشعارات التطبيق المغلق: غير متاحة هنا — تعمل الإشعارات والتطبيق مفتوح فقط": {
+"fr": "Notifications app fermée : indisponibles ici — les notifications marchent seulement app ouverte",
+"en": "Closed-app notifications: not available here — notifications only work while the app is open"
+},
+"تعذّر تفعيل إشعارات التطبيق المغلق — تحقق من الاتصال ثم أعد المحاولة": {
+"fr": "Impossible d’activer les notifications app fermée — vérifie ta connexion puis réessaie",
+"en": "Could not turn on closed-app notifications — check your connection and try again"
+},
+"تم تفعيل الإشعارات والتطبيق مفتوح — تعذّر تفعيل إشعارات التطبيق المغلق": {
+"fr": "Notifications activées app ouverte — impossible d’activer les notifications app fermée",
+"en": "Notifications turned on while the app is open — could not turn on closed-app notifications"
+},
+"تعذّر الإرسال عبر الخادم — أُرسل إشعار محلي بدلاً منه": {
+"fr": "Envoi par le serveur impossible — une notification locale a été envoyée à la place",
+"en": "Server send failed — a local notification was sent instead"
+},
+"تصل إشعارات قبل الأذان والدعاء حتى والتطبيق مغلق على هذا الجهاز. الأدعية من أدعية التطبيق الموثقة بمصدرها.": {
+"fr": "Les notifications avant l’adhan et de doua arrivent même app fermée sur cet appareil. Les douas viennent des douas vérifiées de l’app, avec leur source.",
+"en": "Pre-adhan and dua notifications arrive even while the app is closed on this device. The duas come from the app’s verified duas, with their source."
 }
 };
 const NX_LANG_KEY = 'qurani_lang';
@@ -6105,6 +6141,9 @@ function nxSetLang(lang){
   if (typeof showToast === 'function'){
     showToast(lang === 'fr' ? 'Langue : français ✓' : lang === 'en' ? 'Language: English ✓' : 'اللغة: العربية ✓');
   }
+  /* La langue fait partie de la signature push : re-synchroniser le
+     planning (natif Android ou Web Push selon le contexte). */
+  if (typeof nxSyncSchedules === 'function') nxSyncSchedules(true);
 }
 function nxOpenLangPicker(){
   const names = { ar:'العربية', fr:'Français', en:'English' };

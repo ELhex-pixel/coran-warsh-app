@@ -5,8 +5,8 @@ test('v96: رحلة الأجزاء — voyage des 30 juz dérivé de la progress
   const html = readPageSource();
   const app = readAppSource();
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v113'));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v113';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v115'));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v115';"));
   // écran + carte d'entrée accueil, barre basse inchangée (4 onglets)
   assert.match(html, /<section class="section" id="journey" aria-label="رحلة الأجزاء">/);
   assert.match(html, /id="homeJourneyEntry" onclick="nxOpenJourney\(\)"/);
@@ -74,8 +74,8 @@ test('v97: رحلة الأجزاء — jeu du désert (pages, mini-défi, نور
   const html = readPageSource();
   const app = readAppSource();
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v113'));
-  assert.ok(html.includes("const APP_BUILD='quran-program-v113';"));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v115'));
+  assert.ok(html.includes("const APP_BUILD='quran-program-v115';"));
   // carte désert / voyageur / HUD / leçon dans le jeu, AUCUNE redirection mushaf
   assert.match(app, /nxGameDesertSvg/);
   assert.match(app, /nxGameTravelerSvg/);
@@ -189,6 +189,11 @@ test('v98: mushaf du jeu animé + hifd (suivi coloré, تكرار, إخفاء, v
   assert.match(css, /@keyframes nxGameLantern/);
   assert.match(css, /\.nx-game-page-text\.hide-all \.nx-game-aya\{filter:blur/);
   assert.match(css, /\.nx-game-aya\.is-masked\{filter:blur/);
+  // v115 : bouton page = TOUTES les ayat cachées, animation neutralisée,
+  // toucher une ayah ne la révèle pas ; bouton ayah = sélectionnée seulement
+  assert.match(css, /\.nx-game-page-text\.hide-all \.nx-game-aya\{filter:blur\(14px\);opacity:\.45;animation:none\}/);
+  assert.doesNotMatch(css, /hide-all \.nx-game-aya\.is-revealed/);
+  assert.doesNotMatch(journeyBlock, /L\.revealed\[L\.sel\] = !L\.revealed/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)\{\s*\.nx-game-mushaf-card/);
 
   const ctx = loadPrayerContext();
@@ -226,7 +231,7 @@ test('v99: badges de pages + félicitations (galerie, déblocage, compteurs honn
   const app = readAppSource();
   const css = fs.readFileSync(require.resolve('../style-new.css'), 'utf8');
   const journeyBlock = app.slice(app.indexOf('v96/v97 : رحلة الأجزاء'), app.indexOf('v59 : carte تقدم الحفظ'));
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v113'));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v115'));
   // toujours aucune redirection vers les mushafs existants
   assert.ok(!journeyBlock.includes('goPage('), 'le jeu ne redirige pas vers le mushaf images');
   assert.ok(!journeyBlock.includes('nxWarshOpen('), 'le jeu ne redirige pas vers le mushaf textuel');
