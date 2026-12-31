@@ -2520,3 +2520,13 @@ body.nx-ltr .nx-hero-remain,body.nx-ltr .nx-hero-time,body.nx-ltr .nx-head-sub{u
 /* Bouton mise à jour : petit, coin haut inline-end (droite LTR / gauche RTL), avant la photo */
 .nx-head-inner>.update-btn{position:absolute;inset-inline-end:70px;top:calc(18px - var(--nx-collapse) * 6px);z-index:3;min-height:40px;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.18);color:#fff;font-family:var(--nfont,inherit);font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:none}
 .nx-head-inner>.update-btn.hidden{display:none}
+
+/* v112 : coin d'en-tête organisé — mise à jour + محفوظ empilés, alignés inline-end */
+.nx-head-corner{position:absolute;inset-inline-end:70px;top:calc(16px - var(--nx-collapse) * 6px);z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.nx-head-corner .update-btn{position:static;min-height:40px;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.18);color:#fff;font-family:var(--nfont,inherit);font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:none}
+.nx-head-corner .update-btn.hidden{display:none}
+.nx-head-corner .save-ind{font-size:10.5px;font-weight:600;color:rgba(255,255,255,.92);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:2px 8px;line-height:1.5;white-space:nowrap}
+.nx-head-corner .offline-ind{font-size:10.5px;color:#FFE6AD;background:rgba(0,0,0,.18);border:1px solid rgba(255,230,173,.35);border-radius:999px;padding:2px 8px;line-height:1.5;white-space:nowrap}
+.nx-head-corner .offline-ind.hidden{display:none}
+.nx-head-corner .save-ind:empty{display:none}
+.nx-head-brand{max-width:calc(100% - 185px)}

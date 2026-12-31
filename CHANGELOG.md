@@ -2,6 +2,9 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v112 — coin d'en-tête organisé (mise à jour + محفوظ)
+- Petit bouton mise à jour et indicateur محفوظ/✓ Enregistré/✓ Saved (et دون إنترنت le cas échéant) empilés proprement dans le coin haut inline-end (gauche en arabe, droite en FR/EN), avant la photo de profil, sans pousser titre/date. Sans mise à jour disponible, محفوظ seul reste discret au même endroit.
+
 ## v111 — écritures FR/EN organisées (captures de YASS) + bouton mise à jour en coin
 - Libellés courts : nav du bas (Accueil / Mon wird / Voyage / Contenu / Menu), accès rapides (Mushaf / Horaires / Adhkar / Qibla / Tasbih), anneau تقدم الحفظ (« Mémorisation »), CSS anti-chevauchement (ellipsis, min-width:0, hauteurs alignées).
 - Motifs dynamiques corrigés : « Reste 2 min 38 s », « Verset 7 sur 7 », heure « Asr 14:47 » FR / « Asr 2:47 PM » EN, date « 1448 H » FR / « 1448 AH » EN, plus aucun و/من/م/ص/هـ restant dans l'interface traduite (noms propres de mosquées et références de sources restent en arabe).

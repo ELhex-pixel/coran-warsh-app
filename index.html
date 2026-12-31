@@ -747,7 +747,11 @@
       <span class="nx-hero-bg-prev" id="nxHeroBgPrev"></span>
     </div>
     <div class="nx-head-inner">
-      <button type="button" class="update-btn hidden" id="updateAppBtn" onclick="updateApp()" aria-label="تحديث التطبيق"><span aria-hidden="true">↻</span> تحديث</button>
+      <div class="nx-head-corner">
+        <button type="button" class="update-btn hidden" id="updateAppBtn" onclick="updateApp()" aria-label="تحديث التطبيق"><span aria-hidden="true">↻</span> تحديث</button>
+        <div class="save-ind" id="saveInd">&#1605;&#1581;&#1601;&#1608;&#1592; &#10003;</div>
+        <span class="offline-ind hidden" id="offlineInd" role="status">دون إنترنت</span>
+      </div>
       <div class="nx-head-top">
         <div class="nx-head-brand">
           <div class="nx-logo" aria-hidden="true"><img src="icons/qurani-logo-192-v105.png" alt="" /></div>
@@ -761,10 +765,6 @@
             <span class="ic ic-user-beard" aria-hidden="true"></span>
           </button>
         </div>
-      </div>
-      <div class="nx-head-status" aria-live="polite">
-        <div class="save-ind" id="saveInd">&#1605;&#1581;&#1601;&#1608;&#1592; &#10003;</div>
-        <span class="offline-ind hidden" id="offlineInd" role="status">دون إنترنت</span>
       </div>
 
       <!-- Accueil : dôme, Kaaba et prière suivante, dégradé selon le moment de la journée -->

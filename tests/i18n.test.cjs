@@ -127,10 +127,11 @@ test('v111 : libellés courts, motifs dynamiques sans reste arabe, bouton mise �
   assert.equal(en.api.t('العصر 2:47 م'), 'Asr 2:47 PM');
   assert.equal(en.api.t('22 رجب 1448 هـ'), '22 Rajab 1448 AH');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const inner = html.slice(html.indexOf('nx-head-inner'), html.indexOf('nx-head-status'));
+  const inner = html.slice(html.indexOf('nx-head-inner'), html.indexOf('id="nxHero"'));
   assert.ok(inner.includes('id="updateAppBtn"'), 'bouton mise à jour dans en-tête, coin inline-end');
   assert.ok(inner.includes('تحديث</button>'), 'libellé court تحديث');
   const css = fs.readFileSync(path.join(root, 'style-new.css'), 'utf8');
-  assert.match(css, /\.nx-head-inner>\.update-btn\{[^}]*inset-inline-end/);
+  assert.match(css, /\.nx-head-corner\{[^}]*inset-inline-end/);
+  assert.ok(inner.includes('nx-head-corner') && inner.includes('id="saveInd"'), 'محفوظ rangé dans le coin avec la mise à jour');
   assert.match(css, /body\.nx \.tab-label\{[^}]*text-overflow:ellipsis/);
 });
