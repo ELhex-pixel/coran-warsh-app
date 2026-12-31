@@ -2604,3 +2604,141 @@ body.nx-ltr .nx-head-title{font-size:16px}
   body.nx-ltr .nx-head-brand{max-width:calc(100% - 132px)}
   body.nx-ltr .nx-head-title{font-size:14.5px}
 }
+
+/* ---------- v118 : refonte moderne قنواتنا + تقدم الحفظ (demande YASS : « cette partie est moche, rends-la bien moderne ») ---------- */
+/* تقدم الحفظ : fini la carte blanche/beige terne -> bleu nuit premium, anneau doré, barres colorées */
+.nx-prog-card{
+  --nx-track:rgba(255,255,255,.14);
+  position:relative;overflow:hidden;isolation:isolate;
+  border-radius:26px;padding:18px 18px 16px;margin-bottom:14px;color:#F5EFE2;
+  background:
+    radial-gradient(ellipse 90% 70% at 88% -10%,rgba(244,186,85,.30),transparent 58%),
+    radial-gradient(ellipse 70% 60% at -10% 110%,rgba(64,110,180,.35),transparent 60%),
+    linear-gradient(150deg,#16294B 0%,#0E1E3C 55%,#0A1730 100%);
+  border:1px solid rgba(212,175,55,.38);
+  box-shadow:0 14px 34px rgba(10,23,48,.30),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.nx-prog-card::before{
+  content:"";position:absolute;inset-inline-end:-46px;top:-46px;width:150px;height:150px;border-radius:50%;
+  border:1.5px solid rgba(212,175,55,.28);box-shadow:0 0 0 14px rgba(212,175,55,.06),0 0 0 30px rgba(212,175,55,.04);
+  pointer-events:none;z-index:0;
+}
+.nx-prog-card::after{
+  content:"";position:absolute;inset-inline-start:0;bottom:0;width:100%;height:3px;z-index:0;
+  background:linear-gradient(90deg,transparent,rgba(244,186,85,.85),transparent);
+}
+.nx-prog-card>*{position:relative;z-index:1}
+.nx-prog-card:active{transform:scale(.99)}
+.nx-prog-card:focus-visible{outline:3px solid rgba(244,186,85,.75);outline-offset:2px}
+.nx-prog-title{font-size:18px;font-weight:800;color:#FBF6E9;letter-spacing:.01em}
+.nx-prog-title::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2.5px;margin-inline-end:8px;background:linear-gradient(150deg,#F4BA55,#D48F2A);box-shadow:0 0 10px rgba(244,186,85,.8);vertical-align:2px}
+.nx-prog-flame{
+  background:linear-gradient(150deg,rgba(255,138,61,.28),rgba(255,94,58,.16));
+  border:1px solid rgba(255,150,80,.5);color:#FFD9B0;
+  padding:5px 12px;font-size:12px;font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 12px rgba(255,110,50,.18);
+}
+.nx-prog-flame [aria-hidden]{font-size:14px;filter:drop-shadow(0 0 6px rgba(255,140,50,.9))}
+.nx-prog-body{gap:18px;margin-top:16px}
+.nx-prog-ring{width:112px;height:112px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
+.nx-prog-ring circle{stroke-width:9}
+.nx-prog-ring-track{stroke:rgba(255,255,255,.13)}
+.nx-prog-ring-fill{filter:drop-shadow(0 0 7px rgba(244,186,85,.75))}
+.nx-prog-ring-center b{font-size:27px;font-weight:800;color:#FFF9EC}
+.nx-prog-ring-center small{color:#E8C96A;font-size:11px;font-weight:700}
+.nx-prog-bars{gap:11px}
+.nx-prog-bar-top{font-size:12.5px;font-weight:600;color:#D8E0F0}
+.nx-prog-bar-top>span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-end:7px;vertical-align:1px;background:#F4BA55;box-shadow:0 0 7px currentColor}
+.nx-prog-bar-row:nth-child(1) .nx-prog-bar-top>span{color:#F6D9A0}
+.nx-prog-bar-row:nth-child(2) .nx-prog-bar-top>span{color:#A9E5C6}
+.nx-prog-bar-row:nth-child(2) .nx-prog-bar-top>span::before{background:#4CC38A}
+.nx-prog-bar-row:nth-child(3) .nx-prog-bar-top>span{color:#BCD6FB}
+.nx-prog-bar-row:nth-child(3) .nx-prog-bar-top>span::before{background:#6EA8F0}
+.nx-prog-bar-row:nth-child(4) .nx-prog-bar-top>span{color:#E4C6F2}
+.nx-prog-bar-row:nth-child(4) .nx-prog-bar-top>span::before{background:#C084E8}
+.nx-prog-bar-top b{font-size:12.5px;font-weight:800;color:#FFF9EC}
+.nx-prog-bar{height:7px;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+.nx-prog-bar i{min-width:0;background:linear-gradient(90deg,#F4BA55,#D48F2A);box-shadow:0 0 9px rgba(244,186,85,.55)}
+.nx-prog-bar-row:nth-child(2) .nx-prog-bar i{background:linear-gradient(90deg,#7BD3A8,#2FA36B);box-shadow:0 0 9px rgba(76,195,138,.55)}
+.nx-prog-bar-row:nth-child(3) .nx-prog-bar i{background:linear-gradient(90deg,#8EC5FF,#4A7FD4);box-shadow:0 0 9px rgba(110,168,240,.55)}
+.nx-prog-bar-row:nth-child(4) .nx-prog-bar i{background:linear-gradient(90deg,#D8A6F5,#9B59D0);box-shadow:0 0 9px rgba(192,132,232,.55)}
+.nx-prog-today{margin-top:16px;padding-top:13px;border-top:1px solid rgba(212,175,55,.25);gap:7px}
+.nx-prog-today-label{font-size:12px;font-weight:800;color:#E8C96A}
+.nx-prog-chip{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#E9EEF8;
+  padding:5px 11px;font-size:12px;font-weight:600;backdrop-filter:blur(4px);
+}
+.nx-prog-chip b{color:#0E1E3C;background:linear-gradient(150deg,#F4BA55,#D48F2A);border-radius:999px;min-width:20px;text-align:center;padding:0 6px;line-height:1.55}
+/* قنواتنا : même langage visuel, boutons verre + icônes en pastilles */
+.nx-channels-card{
+  position:relative;overflow:hidden;isolation:isolate;
+  margin:12px 0 14px;padding:16px;border-radius:26px;
+  background:
+    radial-gradient(ellipse 90% 80% at 8% -20%,rgba(244,186,85,.26),transparent 56%),
+    radial-gradient(ellipse 70% 70% at 105% 115%,rgba(64,110,180,.38),transparent 60%),
+    linear-gradient(150deg,#16294B 0%,#0E1E3C 55%,#0A1730 100%);
+  border:1px solid rgba(212,175,55,.38);
+  box-shadow:0 14px 34px rgba(10,23,48,.30),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.nx-channels-card::after{
+  content:"";position:absolute;inset-inline-start:0;bottom:0;width:100%;height:3px;
+  background:linear-gradient(90deg,transparent,rgba(244,186,85,.85),transparent);pointer-events:none;
+}
+.nx-channels-head{margin-bottom:14px}
+.nx-channels-logo{
+  width:46px;height:46px;border:1.5px solid rgba(212,175,55,.8);color:#F0D98C;
+  background:radial-gradient(circle at 50% 35%,rgba(244,186,85,.32),rgba(212,175,55,.08));
+  box-shadow:0 0 0 4px rgba(212,175,55,.12),0 6px 16px rgba(0,0,0,.3);
+}
+.nx-channels-logo .ic{width:24px;height:24px}
+.nx-channels-head strong{font-size:16.5px;color:#FBF6E9}
+.nx-channels-head small{font-size:11.5px;color:#B9C7E2}
+.nx-channels-row{gap:9px}
+.nx-channel-btn{
+  gap:7px;padding:14px 6px 12px;border-radius:19px;min-height:104px;justify-content:center;
+  background:linear-gradient(165deg,rgba(255,255,255,.13),rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 18px rgba(0,0,0,.22);
+  -webkit-tap-highlight-color:transparent;
+}
+.nx-channel-btn:hover{background:linear-gradient(165deg,rgba(244,186,85,.22),rgba(255,255,255,.07));border-color:rgba(212,175,55,.55)}
+.nx-channel-btn:active{transform:scale(.96)}
+.nx-channel-btn:focus-visible{outline:3px solid rgba(244,186,85,.75);outline-offset:2px}
+.nx-channel-btn svg{
+  width:24px;height:24px;padding:10px;box-sizing:content-box;border-radius:50%;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 14px rgba(0,0,0,.28);
+}
+.nx-channel-btn.youtube svg{background:radial-gradient(circle at 50% 35%,rgba(255,78,69,.4),rgba(255,78,69,.12))}
+.nx-channel-btn.instagram svg{background:radial-gradient(circle at 50% 35%,rgba(247,119,55,.42),rgba(214,41,118,.16))}
+.nx-channel-btn.tiktok svg{background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.24),rgba(255,255,255,.07))}
+.nx-channel-btn strong{font-size:13.5px;font-weight:800;color:#FFF9EC}
+.nx-channel-btn small{font-size:10.5px;color:#B9C7E2}
+/* Mode sombre : noir/gris neutre + doré accent (comme v114), pas de bleu agressif */
+body.nx.dark .nx-prog-card{
+  --nx-track:rgba(255,255,255,.12);
+  background:
+    radial-gradient(ellipse 90% 70% at 88% -10%,rgba(227,191,118,.16),transparent 58%),
+    linear-gradient(160deg,#242528 0%,#1B1C1F 60%,#161719 100%);
+  border-color:rgba(227,191,118,.34);box-shadow:none;color:#F0EEE9;
+}
+body.nx.dark .nx-channels-card{
+  background:
+    radial-gradient(ellipse 90% 80% at 8% -20%,rgba(227,191,118,.14),transparent 56%),
+    linear-gradient(160deg,#242528 0%,#1B1C1F 60%,#161719 100%);
+  border-color:rgba(227,191,118,.34);box-shadow:none;
+}
+body.nx.dark .nx-prog-flame{border-color:rgba(255,150,80,.55);color:#FFD9B0}
+body.nx.dark .nx-prog-chip{color:#EDE9DF}
+@media(max-width:359px){
+  .nx-prog-card,.nx-channels-card{padding:15px 14px 14px;border-radius:23px}
+  .nx-prog-body{gap:12px}
+  .nx-prog-ring{width:92px;height:92px}
+  .nx-prog-ring-center b{font-size:22px}
+  .nx-channel-btn{min-height:96px;padding:12px 4px 10px}
+  .nx-channel-btn svg{width:21px;height:21px;padding:8px}
+  .nx-channel-btn small{font-size:9.5px}
+}
+@media (prefers-reduced-motion: reduce){
+  .nx-prog-card,.nx-channel-btn{transition:none}
+}

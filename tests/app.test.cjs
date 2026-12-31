@@ -112,6 +112,10 @@ test('home shows five shortcuts, the daily wird card, the progress bento (v59) a
   assert.match(css, /\.nx-liveband-live i\{[^}]*animation:nxLivePulse 1\.7s ease-out infinite\}/);
   assert.match(css, /@keyframes nxLivePulse\{/);
   assert.match(css, /body\.nx\.dark \.nx-prog-card\{--nx-track:#34343A/);
+  assert.match(css, /v118 : refonte moderne/);
+  assert.match(css, /\.nx-prog-card\{[^}]*linear-gradient\(150deg,#16294B/);
+  assert.match(css, /body\.nx\.dark \.nx-prog-card\{[^}]*linear-gradient\(160deg,#242528/);
+  assert.match(css, /\.nx-channel-btn svg\{[^}]*border-radius:50%/);
 });
 
 test('bottom navigation is a floating dark pill with a raised gold circle on the active tab', () => {
@@ -220,7 +224,7 @@ test('v100 : sauvegarde/restauration état, bus audio, badges persistants, quiz 
 
   // version unique et cohérente (bump par script)
   const published = JSON.parse(fs.readFileSync(require.resolve('../version.json'), 'utf8')).version;
-  assert.equal(published, 'quran-program-v117');
+  assert.equal(published, 'quran-program-v118');
   assert.ok(sw.includes(`const CACHE_NAME = '${published}'`));
   assert.ok(html.includes(`const APP_BUILD='${published}';`));
   assert.ok(!html.includes("CACHE_NAME='quran-program-v14'"), 'CACHE_NAME mort supprimé');

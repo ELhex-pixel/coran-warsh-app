@@ -2,6 +2,11 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v118 — refonte moderne قنواتنا + تقدم الحفظ (capture YASS : « cette partie est moche »)
+- Carte تقدم الحفظ : fini le blanc/beige terne. Bleu nuit premium dégradé avec halo doré et cercles décoratifs, titre doré, flamme مواظبة en pastille verre orangée lumineuse, anneau de progression doré lumineux plus grand, 4 barres fines colorées (doré/vert/bleu/violet) avec point coloré par ligne et chiffres blancs lisibles, chips du jour en verre avec compteur doré. Mêmes vraies données (تلاوة/حفظ/مراجعة قريبة/بعيدة, مواظبة, compteurs du jour), aucun chiffre inventé.
+- Carte قنواتنا harmonisée dans le même langage : même fond bleu nuit/doré, logo en double anneau doré, boutons réseaux en verre avec icône en pastille circulaire teintée par plateforme, effet tactile renforcé. Liens YouTube/TikTok/Instagram @quran.abdelhafid inchangés.
+- Mode sombre : les deux cartes passent en noir/gris neutre + doré accent (comme v114). ar/fr/en, RTL/LTR, 320-430 px sans débordement, focus visible, reduced-motion respecté. Push, jeu, langues et textes religieux inchangés.
+
 ## v117 — langue : rechargement contrôlé + mises à jour automatiques (bug YASS toujours présent après v116)
 - Le retour anglais/français→arabe restait cassé sur l'iPhone réel (menu/cartes en anglais, mise en page RTL décalée, réinstallation forcée) : la restauration DOM en place ne peut pas récupérer les écrans dynamiques recréés pendant la langue traduite, dont le texte traduit était capturé comme « original ». Changement de langue = choix persisté + rechargement contrôlé + retour au même écran (défilement restauré) : le DOM repart des gabarits arabes, arabe 100 % RTL, français/anglais traduits depuis l'arabe vrai, dans tous les sens et allers-retours, sans désinstaller, progression/réglages/push intacts.
 - Service worker : activation immédiate (skipWaiting + clients.claim + purge des anciens caches), précache contournant le cache HTTP, code (index/JS/CSS/JSON) en network-first avec repli hors ligne, rechargement unique anti-boucle quand le nouveau worker prend le contrôle. Avant, la mise à jour attendait un clic et l'ancien worker servait l'ancien js/i18n.js en cache-first sous un index déjà nouveau : correctifs annoncés jamais reçus sur iPhone standalone.
