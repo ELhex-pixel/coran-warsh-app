@@ -421,27 +421,46 @@ test('v122 push: repli Uint8Array si WebKit refuse la clé base64url (TypeError)
 });
 
 
-test('v123 push: panneau accueil + interrupteurs = activation directe', () => {
+test('v126 push: fenêtre native au premier appui, aucun panneau custom', () => {
   const ctx = loadPushContext();
-  vm.runInContext('globalThis.__panel = nxNotifPanelShouldShow;', ctx);
-  const base = { native:false, standalone:true, supported:true, base:'https://x', active:false, permission:'default', prefsOn:false, dismissed:false };
-  assert.equal(ctx.__panel(base), true, 'première ouverture installée');
-  assert.equal(ctx.__panel({ ...base, permission:'granted', prefsOn:true }), true, 'réparation cas YASS');
-  assert.equal(ctx.__panel({ ...base, permission:'granted', prefsOn:false }), false, 'rien demandé');
-  assert.equal(ctx.__panel({ ...base, standalone:false }), false, 'Safari non installé');
-  assert.equal(ctx.__panel({ ...base, native:true }), false, 'APK natif');
-  assert.equal(ctx.__panel({ ...base, active:true, prefsOn:true }), false, 'déjà abonné');
-  assert.equal(ctx.__panel({ ...base, dismissed:true }), false, 'لاحقاً mémorisé');
-  assert.equal(ctx.__panel({ ...base, permission:'denied', prefsOn:true }), false, 'refusé');
+  vm.runInContext('globalThis.__arm = nxNotifNativeShouldArm;', ctx);
+  const base = { native:false, standalone:true, supported:true, base:'https://x', active:false, permission:'default', prefsOn:true, dismissed:false };
+  assert.equal(ctx.__arm(base), true, 'première ouverture installée : fenêtre native au premier appui');
+  assert.equal(ctx.__arm({ ...base, permission:'granted' }), true, 'accordée sans abonnement : premier appui inscrit');
+  assert.equal(ctx.__arm({ ...base, permission:'granted', hasSubscription:true }), false, 'abonnement existant = réparation auto v125, pas de fenêtre');
+  assert.equal(ctx.__arm({ ...base, prefsOn:false }), false, 'interrupteurs éteints explicitement : rien');
+  assert.equal(ctx.__arm({ ...base, standalone:false }), false, 'Safari non installé');
+  assert.equal(ctx.__arm({ ...base, native:true }), false, 'APK natif');
+  assert.equal(ctx.__arm({ ...base, active:true }), false, 'déjà abonné');
+  assert.equal(ctx.__arm({ ...base, dismissed:true }), false, 'refus/écart mémorisé, pas de harcèlement');
+  assert.equal(ctx.__arm({ ...base, permission:'denied' }), false, 'refusé');
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(html.includes('id="nxNotifPreAdhan" onchange="nxNotifToggleChanged()"'));
   assert.ok(html.includes('id="nxNotifDua" onchange="nxNotifToggleChanged()"'));
   assert.ok(!html.includes('nxSaveNotifSettings()'), 'plus de bouton valider');
   const content = fs.readFileSync(path.join(__dirname, '..', 'js/content.js'), 'utf8');
+  assert.ok(!content.includes('nxNotifPanel'), 'panneau personnalisé supprimé');
+  assert.ok(!content.includes('تفعيل الإشعارات؟'), 'plus de texte de panneau custom');
   assert.match(content, /function nxNotifToggleChanged\(\)[\s\S]*?nxActivateNotificationsFromGesture\(\)/);
-  assert.match(content, /function nxAcceptNotifPanel\(\)[\s\S]*?nxActivateNotificationsFromGesture\(\)/);
-  const i18n = fs.readFileSync(path.join(__dirname, '..', 'js/i18n.js'), 'utf8');
-  for (const k of ['تفعيل الإشعارات؟','لاحقاً']) assert.ok(i18n.includes('"' + k + '"'), k);
+  assert.match(content, /addEventListener\('click', nxNativeNotifFirstGesture, \{ capture: true, passive: true \}\)/);
+  const gesture = content.slice(content.indexOf('function nxNativeNotifFirstGesture'), content.indexOf('async function nxSaveNotifSettings'));
+  assert.ok(!gesture.includes('preventDefault') && !gesture.includes('stopPropagation'), 'premier appui jamais volé');
+  assert.ok(gesture.includes('nxNotifPreAdhan'), 'interrupteurs verts non doublés');
+  assert.ok(gesture.includes('NX_NOTIF_NATIVE_KEY'), 'demande unique mémorisée');
+  const home = fs.readFileSync(path.join(__dirname, '..', 'js/home.js'), 'utf8');
+  assert.ok(home.includes('nxArmNativeNotifPrompt()'), 'armé dès l\'ouverture');
+  assert.ok(!home.includes('nxMaybeShowNotifPanel'));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'style-new.css'), 'utf8');
+  assert.ok(!css.includes('.nx-notif-panel'), 'styles du panneau supprimés');
+  /* Interrupteurs allumés par défaut, choix éteint explicite respecté. */
+  const core = fs.readFileSync(path.join(__dirname, '..', 'js/core.js'), 'utf8');
+  assert.ok(core.includes('preAdhan: nt.preAdhan !== false'));
+  assert.ok(core.includes('dua: nt.dua !== false'));
+  vm.runInContext('globalThis.__norm = nxNormalizeState;', ctx);
+  const fresh = {}; ctx.__norm(fresh);
+  assert.deepEqual({ ...fresh.nx.notifs }, { preAdhan:true, dua:true }, 'défaut allumé');
+  const off = { nx:{ notifs:{ preAdhan:false, dua:false } } }; ctx.__norm(off);
+  assert.deepEqual({ ...off.nx.notifs }, { preAdhan:false, dua:false }, 'éteint explicite respecté');
 });
 
 
@@ -536,11 +555,11 @@ test('v125 push: fetch Safari strict lié à window (cause capture 17:44) + rép
   /* Bouton test : même fetch lié. */
   assert.equal(await ctx.__push.nxPushSendTest(d), true);
   assert.ok(calls.some(u => u.endsWith('/test')));
-  /* Panneau seulement sans abonnement navigateur. */
-  vm.runInContext('globalThis.__panel = nxNotifPanelShouldShow;', ctx);
+  /* Fenêtre native seulement sans abonnement navigateur. */
+  vm.runInContext('globalThis.__arm = nxNotifNativeShouldArm;', ctx);
   const base = { native:false, standalone:true, supported:true, base:'https://x', active:false, permission:'granted', prefsOn:true, dismissed:false };
-  assert.equal(ctx.__panel({ ...base, hasSubscription:true }), false, 'abonnement existant = réparation auto, pas de panneau');
-  assert.equal(ctx.__panel({ ...base, hasSubscription:false }), true, 'pas d’abonnement = panneau');
+  assert.equal(ctx.__arm({ ...base, hasSubscription:true }), false, 'abonnement existant = réparation auto, pas de fenêtre');
+  assert.equal(ctx.__arm({ ...base, hasSubscription:false }), true, 'pas d’abonnement = premier appui');
   const content = fs.readFileSync(path.join(__dirname, '..', 'js/content.js'), 'utf8');
   assert.match(content, /window\.fetch\.bind\(window\)/);
   assert.ok(!/typeof fetch === 'function' \? fetch/.test(content), 'plus aucun fetch extrait non lié');

@@ -51,7 +51,7 @@ function nxInit(){
   nxHeroAutoQibla();
   if(typeof nxPushWarmRegistration==='function') nxPushWarmRegistration();
   nxSyncSchedules(true);
-  if(typeof nxMaybeShowNotifPanel==='function') setTimeout(nxMaybeShowNotifPanel, 1400);
+  if(typeof nxArmNativeNotifPrompt==='function') nxArmNativeNotifPrompt();
   nxRecitersRender();
   nxHafsRecitersRender();
   nxMushafRecitersRender();

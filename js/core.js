@@ -947,14 +947,15 @@ function nxNormalizeState(st){
   out.cityName = typeof nx.cityName === 'string' && nx.cityName.trim() ? nx.cityName.slice(0,60) : d.cityName;
   out.cityKey = typeof nx.cityKey === 'string' ? nx.cityKey.slice(0,40) : d.cityKey;
   out.adhan = Math.max(0, Math.min(NX_ADHAN_COUNT, Math.floor(nxNum(nx.adhan, 1, 0, NX_ADHAN_COUNT))));
-  // v102 : notifications opt-in (rappel 5 min avant l'adhan, doua du jour).
-  // Éteintes par défaut, migration douce des anciens états sans le champ.
+  // v126 : interrupteurs منبّه/دعاء allumés par défaut, comme les
+  // vraies apps (fenêtre native au premier appui). Un choix explicite
+  // éteint (false enregistré) est toujours respecté.
   const nt = (nx.notifs && typeof nx.notifs === 'object') ? nx.notifs : {};
   // v113 : دعاء بعد كل صلاة (10-15 min), plus d'heure réglable ;
   // ancien duaTime ignoré, état activé conservé.
   out.notifs = {
-    preAdhan: nt.preAdhan === true,
-    dua: nt.dua === true
+    preAdhan: nt.preAdhan !== false,
+    dua: nt.dua !== false
   };
   const today = new Date();
   const keepDay = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');

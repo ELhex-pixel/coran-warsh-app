@@ -590,7 +590,7 @@ function nxPushDebug(stage, form, err, deps){
       stage: stage, form: form || '',
       name: err ? String(err.name || 'Error').slice(0, 64) : '',
       message: err ? String(err.message || '').slice(0, 200) : '',
-      appVersion: 'quran-program-v125',
+      appVersion: 'quran-program-v126',
       standalone: !!env.standalone,
       permission: env.permission || '',
       hasPushManager: (typeof window !== 'undefined' && 'PushManager' in window),
@@ -1466,82 +1466,84 @@ function nxActivateNotificationsFromGesture(){
       : 'إشعارات التطبيق المغلق لم تُفعَّل بعد — أعد المحاولة' + (nxPushLastErrorCode ? ' (' + nxPushLastErrorCode + ')' : ''));
   });
 }
-/* v123 : panneau d'accueil comme les vraies apps. Première ouverture
-   installée, ou réparation (interrupteurs verts + permission accordée
-   mais abonnement absent, cas YASS) : un seul appui تفعيل et c'est bon.
-   لاحقاً mémorisé, jamais de harcèlement ; jamais en Safari non
-   installé, ni natif Android, ni si déjà abonné/refusé. */
-const NX_NOTIF_PANEL_KEY = 'qurani_notif_panel_dismissed';
-function nxNotifPanelShouldShow(env){
+/* v126 : autorisation NATIVE du téléphone, comme les vraies apps
+   (demande YASS : « comme l'origine du téléphone »). Plus aucun panneau
+   personnalisé : au premier appui de la personne dans l'app installée,
+   subscribe() part directement et c'est la fenêtre système
+   « Autorisez-vous قرآني à vous envoyer des notifications ?
+   Refuser / Autoriser » qui s'affiche. Apple/Android exigent un geste,
+   donc on arme un écouteur de clic unique, en capture passive : on ne
+   bloque rien (aucun preventDefault/stopPropagation), la navigation et
+   les boutons du premier appui fonctionnent normalement, la fenêtre
+   native arrive en parallèle. Interrupteurs منبّه/دعاء allumés par
+   défaut (core.js). Refus ou fenêtre écartée = mémorisé, aucun
+   harcèlement ; réactivation ensuite via les boutons verts des
+   paramètres. Jamais en Safari non installé, ni natif Android (APK),
+   ni si déjà abonné/refusé. Permission déjà accordée + abonnement
+   navigateur présent = réparation automatique v125 sans fenêtre ;
+   accordée sans abonnement = premier appui inscrit en silence. */
+const NX_NOTIF_NATIVE_KEY = 'qurani_notif_panel_dismissed';
+let nxNotifNativeArmed = false;
+function nxNotifNativeShouldArm(env){
   env = env || {};
   if(env.native || !env.standalone || !env.supported || !env.base) return false;
   if(env.active || env.hasSubscription || env.permission === 'denied' || env.dismissed) return false;
-  return env.permission === 'default' || !!env.prefsOn;
+  if(!env.prefsOn) return false;
+  return env.permission === 'default' || env.permission === 'granted';
 }
-function nxMaybeShowNotifPanel(){
+function nxNotifNativeEnv(){
+  const prefs = nxPushPrefs();
+  return {
+    native: !!nxNativePlugin(), standalone: nxNotifStandalone(),
+    supported: nxPushSupported(), base: nxPushBase(),
+    active: nxPushIsActive(),
+    permission: ('Notification' in window) ? Notification.permission : '',
+    prefsOn: prefs.preAdhan || prefs.dua,
+    dismissed: !!(nxPushDefaultStorage() && nxPushDefaultStorage().getItem(NX_NOTIF_NATIVE_KEY))
+  };
+}
+function nxArmNativeNotifPrompt(){
   try{
-    if(typeof document === 'undefined' || document.getElementById('nxNotifPanel')) return;
-    const prefs = nxPushPrefs();
-    const show = nxNotifPanelShouldShow({
-      native: !!nxNativePlugin(), standalone: nxNotifStandalone(),
-      supported: nxPushSupported(), base: nxPushBase(),
-      active: nxPushIsActive(),
-      permission: ('Notification' in window) ? Notification.permission : '',
-      prefsOn: prefs.preAdhan || prefs.dua,
-      dismissed: !!(nxPushDefaultStorage() && nxPushDefaultStorage().getItem(NX_NOTIF_PANEL_KEY))
-    });
-    if(!show) return;
-    /* v125 réparation automatique : permission accordée + interrupteurs
-       verts + abonnement navigateur déjà créé (cas YASS après le bug
-       fetch) = sync serveur tout seul, aucun panneau, aucun appui.
-       Le panneau ne sert que s'il n'y a pas encore d'abonnement. */
-    if((prefs.preAdhan || prefs.dua)
-        && ('Notification' in window) && Notification.permission === 'granted'
-        && !nxPushIsActive()){
+    if(typeof document === 'undefined' || typeof window === 'undefined' || nxNotifNativeArmed) return;
+    const env = nxNotifNativeEnv();
+    if(!nxNotifNativeShouldArm(env)) return;
+    nxPushWarmRegistration();
+    if(env.permission === 'granted' && !env.active){
+      /* v125 : abonnement navigateur déjà créé = sync serveur tout
+         seul, aucune fenêtre. Sans abonnement, on arme le premier
+         appui pour inscrire dans un geste (exigence WebKit). */
       nxPushDefaultRegistration()
         .then(reg=> (reg && reg.pushManager) ? reg.pushManager.getSubscription() : null)
         .then(sub=>{
           if(sub){ nxSyncSchedules(true).catch(()=>{}); return; }
-          nxShowNotifPanelNow();
+          nxNotifNativeListen();
         })
-        .catch(()=>nxShowNotifPanelNow());
+        .catch(()=>nxNotifNativeListen());
       return;
     }
-    nxShowNotifPanelNow();
+    nxNotifNativeListen();
   }catch(e){}
 }
-function nxShowNotifPanelNow(){
-  try{
-    if(typeof document === 'undefined' || document.getElementById('nxNotifPanel')) return;
-    nxPushWarmRegistration();
-    const panel = document.createElement('div');
-    panel.id = 'nxNotifPanel';
-    panel.className = 'nx-notif-panel';
-    panel.setAttribute('role', 'dialog');
-    panel.innerHTML = '<div class="nx-notif-panel-card">'
-      + '<div class="nx-notif-panel-title">تفعيل الإشعارات؟</div>'
-      + '<p class="nx-notif-panel-text">منبّه قبل الأذان ودعاء بعد كل صلاة، حتى والتطبيق مغلق.</p>'
-      + '<div class="nx-notif-panel-actions">'
-      + '<button type="button" class="nx-notif-panel-later" onclick="nxDismissNotifPanel()">لاحقاً</button>'
-      + '<button type="button" class="nx-notif-panel-enable" onclick="nxAcceptNotifPanel()">تفعيل الإشعارات</button>'
-      + '</div></div>';
-    document.body.appendChild(panel);
-    if(typeof nxI18nTranslateNode === 'function') nxI18nTranslateNode(panel);
-  }catch(e){}
+function nxNotifNativeListen(){
+  if(nxNotifNativeArmed || typeof window === 'undefined') return;
+  nxNotifNativeArmed = true;
+  window.addEventListener('click', nxNativeNotifFirstGesture, { capture: true, passive: true });
 }
-function nxDismissNotifPanel(){
-  try{ const st = nxPushDefaultStorage(); if(st) st.setItem(NX_NOTIF_PANEL_KEY, '1'); }catch(e){}
-  const panel = document.getElementById('nxNotifPanel');
-  if(panel) panel.remove();
-}
-function nxAcceptNotifPanel(){
-  const panel = document.getElementById('nxNotifPanel');
-  if(panel) panel.remove();
-  if(!state.nx) return;
-  state.nx.notifs = { preAdhan: true, dua: true };
-  saveState();
-  const pre = document.getElementById('nxNotifPreAdhan'); if(pre) pre.checked = true;
-  const dua = document.getElementById('nxNotifDua'); if(dua) dua.checked = true;
+function nxNativeNotifFirstGesture(ev){
+  /* Les interrupteurs verts et les boutons des paramètres déclenchent
+     déjà l'activation eux-mêmes : ne pas doubler, rester armé pour
+     l'appui suivant si la personne éteint tout. */
+  const t = ev && ev.target;
+  if(t && typeof t.closest === 'function'
+      && t.closest('#nxNotifPreAdhan, #nxNotifDua, #nxNotifTestBtn, [onclick*="nxEnableNotifications"]')){
+    return;
+  }
+  window.removeEventListener('click', nxNativeNotifFirstGesture, { capture: true });
+  nxNotifNativeArmed = false;
+  /* Une seule demande automatique, quel que soit le résultat :
+     Autoriser = inscrit, Refuser/écarter = on ne redemande plus. */
+  try{ const st = nxPushDefaultStorage(); if(st) st.setItem(NX_NOTIF_NATIVE_KEY, '1'); }catch(e){}
+  if(!nxNotifNativeShouldArm(Object.assign(nxNotifNativeEnv(), { dismissed: false }))) return;
   nxActivateNotificationsFromGesture();
 }
 async function nxSaveNotifSettings(){
