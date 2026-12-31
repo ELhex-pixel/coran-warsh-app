@@ -1057,6 +1057,19 @@
         <button type="button" class="nx-chip" data-filter="media" onclick="nxMenuFilter('media')">الوسائط</button>
       </div>
       <div class="nx-menu-grid" id="nxMenuGrid">
+        <h3 class="nx-menu-group" data-cat="quran">القرآن</h3>
+        <button type="button" class="nx-menu-card" data-cat="quran" onclick="nxGo('mushaf')">
+          <span class="nx-menu-icon"><span class="ic ic-rehal" aria-hidden="true"></span></span>
+          <div><h3>المصحف</h3><p>المصاحف الثلاثة</p></div>
+        </button>
+        <button type="button" class="nx-menu-card" data-cat="quran" onclick="nxGo('warshHome')">
+          <span class="nx-menu-icon"><span class="ic ic-qari" aria-hidden="true"></span></span>
+          <div><h3>ورش عن نافع</h3><p>المصحف النصي وتلاوات الشيوخ — 17 قارئاً</p></div>
+        </button>
+        <button type="button" class="nx-menu-card" data-cat="quran" onclick="nxGo('hafsHome')">
+          <span class="nx-menu-icon"><span class="ic ic-qari" aria-hidden="true"></span></span>
+          <div><h3>حفص عن عاصم</h3><p>المصحف النصي وتلاوات الشيوخ — 24 قارئاً</p></div>
+        </button>
         <button type="button" class="nx-menu-card" data-cat="quran" onclick="showTab('home')">
           <span class="nx-menu-icon"><span class="ic ic-wird" aria-hidden="true"></span></span>
           <div><h3>وردي</h3><p>خطة الحفظ والمراجعة اليومية</p></div>
@@ -1069,30 +1082,6 @@
           <span class="nx-menu-icon"><span class="ic ic-hifz" aria-hidden="true"></span></span>
           <div><h3>الاختبار</h3><p>أسئلة من القرآن والحديث</p></div>
         </button>
-        <button type="button" class="nx-menu-card" data-cat="all" onclick="nxOpenSearch()">
-          <span class="nx-menu-icon"><span class="ic ic-ayah-search" aria-hidden="true"></span></span>
-          <div><h3>البحث</h3><p>سور وقرّاء وأذكار وكلمات في المصحف</p></div>
-        </button>
-        <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('content')">
-          <span class="nx-menu-icon"><span class="ic ic-quran-open" aria-hidden="true"></span></span>
-          <div><h3>المحتوى</h3><p>الأذكار والأدعية والرقية والمكتبة</p></div>
-        </button>
-        <button type="button" class="nx-menu-card tall" data-cat="quran" onclick="nxGo('mushaf')">
-          <span class="nx-menu-icon"><span class="ic ic-rehal ic-lg" aria-hidden="true"></span></span>
-          <div><h3>المصحف</h3></div>
-        </button>
-        <button type="button" class="nx-menu-card" data-cat="quran" onclick="nxGo('warshHome')">
-          <span class="nx-menu-icon"><span class="ic ic-qari" aria-hidden="true"></span></span>
-          <div><h3>ورش عن نافع</h3><p>المصحف النصي وتلاوات الشيوخ — 17 قارئاً</p></div>
-        </button>
-        <button type="button" class="nx-menu-card" data-cat="quran" onclick="nxGo('hafsHome')">
-          <span class="nx-menu-icon"><span class="ic ic-qari" aria-hidden="true"></span></span>
-          <div><h3>حفص عن عاصم</h3><p>المصحف النصي وتلاوات الشيوخ — 24 قارئاً</p></div>
-        </button>
-        <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('content',{view:'adhkar'})">
-          <span class="nx-menu-icon"><span class="ic ic-dua-palms" aria-hidden="true"></span></span>
-          <div><h3>الأذكار</h3><p>الصباح والمساء والنوم والأذكار العامة</p></div>
-        </button>
         <button type="button" class="nx-menu-card" data-cat="quran" onclick="nxGo('content',{view:'revelation'})">
           <span class="nx-menu-icon"><span class="ic ic-asbab-al-nuzul" aria-hidden="true"></span></span>
           <div><h3>أسباب النزول</h3><p>الآية وسبب نزولها من التفسير</p></div>
@@ -1101,21 +1090,34 @@
           <span class="nx-menu-icon"><span class="ic ic-quran-ornate" aria-hidden="true"></span></span>
           <div><h3>فوائد قرآنية</h3><p>فضائل وأحكام من القرآن والحديث</p></div>
         </button>
+        <button type="button" class="nx-menu-card" data-cat="quran" onclick="nxGo('content',{view:'library'})">
+          <span class="nx-menu-icon"><span class="ic ic-islamic-library" aria-hidden="true"></span></span>
+          <div><h3>المكتبة</h3><p>الاختبار والنسخ والمتابعة</p></div>
+        </button>
+        <button type="button" class="nx-menu-card" data-cat="quran" onclick="nxOpenSearch()">
+          <span class="nx-menu-icon"><span class="ic ic-ayah-search" aria-hidden="true"></span></span>
+          <div><h3>البحث</h3><p>سور وقرّاء وأذكار وكلمات في المصحف</p></div>
+        </button>
+        <h3 class="nx-menu-group" data-cat="worship">العبادات</h3>
         <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('prayers')">
           <span class="nx-menu-icon"><span class="ic ic-prayer-mat" aria-hidden="true"></span></span>
           <div><h3>الصلاة</h3><p>المواقيت اليومية</p></div>
         </button>
-        <button type="button" class="nx-menu-card" data-cat="quran" onclick="nxGo('content',{view:'library'})">
-          <span class="nx-menu-icon"><span class="ic ic-islamic-library" aria-hidden="true"></span></span>
-          <div><h3>المكتبة</h3><p>الاختبار والنسخ والمتابعة</p></div>
+        <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('prayers',{focus:'qibla'})">
+          <span class="nx-menu-icon"><span class="ic ic-kaaba" aria-hidden="true"></span></span>
+          <div><h3>القبلة</h3><p>اتجاه الكعبة المشرفة والمسافة والارتفاع</p></div>
+        </button>
+        <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('content',{view:'adhkar'})">
+          <span class="nx-menu-icon"><span class="ic ic-dua-palms" aria-hidden="true"></span></span>
+          <div><h3>الأذكار</h3><p>الصباح والمساء والنوم والأذكار العامة</p></div>
         </button>
         <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('content',{view:'tasbih'})">
           <span class="nx-menu-icon"><span class="ic ic-prayer-beads" aria-hidden="true"></span></span>
           <div><h3>السبحة</h3><p>عدّاد الأذكار</p></div>
         </button>
-        <button type="button" class="nx-menu-card wide" data-cat="worship" onclick="nxGo('prayers',{focus:'qibla'})">
-          <span class="nx-menu-icon"><span class="ic ic-kaaba" aria-hidden="true"></span></span>
-          <div><h3>القبلة</h3><p>اتجاه الكعبة المشرفة والمسافة والارتفاع</p></div>
+        <button type="button" class="nx-menu-card" data-cat="worship" onclick="nxGo('content')">
+          <span class="nx-menu-icon"><span class="ic ic-quran-open" aria-hidden="true"></span></span>
+          <div><h3>المحتوى</h3><p>الأذكار والأدعية والرقية والمكتبة</p></div>
         </button>
         <button type="button" class="nx-menu-card" data-cat="media" onclick="nxGo('content',{view:'live'})">
           <span class="nx-menu-icon"><svg class="nx-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12.8 8.8a4.5 4.5 0 0 1 0 6.4"/><path d="M16 6.2a8.2 8.2 0 0 1 0 11.6"/><path d="M6 8.8a4.5 4.5 0 0 0 0 6.4" opacity=".55"/></svg></span>

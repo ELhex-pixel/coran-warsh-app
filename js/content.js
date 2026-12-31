@@ -257,6 +257,7 @@ function nxMenuFilter(cat){
   saveState();
   document.querySelectorAll('#nxMenuChips .nx-chip').forEach(c=>c.classList.toggle('active', c.dataset.filter===cat));
   document.querySelectorAll('#nxMenuGrid .nx-menu-card').forEach(c=>c.classList.toggle('nx-hidden', cat!=='all' && c.dataset.cat!==cat));
+  document.querySelectorAll('#nxMenuGrid .nx-menu-group').forEach(g=>{ let el=g.nextElementSibling, any=false; while(el && !el.classList.contains('nx-menu-group')){ if(el.classList.contains('nx-menu-card') && !el.classList.contains('nx-hidden')) any=true; el=el.nextElementSibling; } g.classList.toggle('nx-hidden', !any); });
 }
 
 /* ---------- الأذان : 15 مقطعاً + اختيار صوت / اهتزاز / صامت لكل صلاة ---------- */
@@ -590,7 +591,7 @@ function nxPushDebug(stage, form, err, deps){
       stage: stage, form: form || '',
       name: err ? String(err.name || 'Error').slice(0, 64) : '',
       message: err ? String(err.message || '').slice(0, 200) : '',
-      appVersion: 'quran-program-v126',
+      appVersion: 'quran-program-v127',
       standalone: !!env.standalone,
       permission: env.permission || '',
       hasPushManager: (typeof window !== 'undefined' && 'PushManager' in window),
