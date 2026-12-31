@@ -953,10 +953,11 @@ function nxNormalizeState(st){
   // v102 : notifications opt-in (rappel 5 min avant l'adhan, doua du jour).
   // Éteintes par défaut, migration douce des anciens états sans le champ.
   const nt = (nx.notifs && typeof nx.notifs === 'object') ? nx.notifs : {};
+  // v113 : دعاء بعد كل صلاة (10-15 min), plus d'heure réglable ;
+  // ancien duaTime ignoré, état activé conservé.
   out.notifs = {
     preAdhan: nt.preAdhan === true,
-    dua: nt.dua === true,
-    duaTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(nt.duaTime || '') ? nt.duaTime : '08:00'
+    dua: nt.dua === true
   };
   const today = new Date();
   const keepDay = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');

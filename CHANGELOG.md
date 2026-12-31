@@ -2,6 +2,10 @@
 
 Historique détaillé des versions (déplacé du README en v100 pour le garder lisible).
 
+## v113 — دعاء بعد كل صلاة (10-15 minutes après chaque prière)
+- Suppression du réglage d'heure وقت دعاء اليوم : interrupteur simple « دعاء بعد كل صلاة », notification 10 à 15 minutes après chacune des 5 prières (décalage déterministe par prière), rotation dans les 13 douas vérifiées avec source, clés uniques jour+prière, aucun rattrapage en rafale. Ancien duaTime ignoré, état activé conservé.
+- Android : planification native existante étendue à 5 douas/jour depuis le JS (kind dua générique, aucun rebuild APK nécessaire). iPhone/web : app ouverte seulement, dit dans les réglages. Libellés FR/EN ajoutés.
+
 ## v112 — coin d'en-tête organisé (mise à jour + محفوظ)
 - Petit bouton mise à jour et indicateur محفوظ/✓ Enregistré/✓ Saved (et دون إنترنت le cas échéant) empilés proprement dans le coin haut inline-end (gauche en arabe, droite en FR/EN), avant la photo de profil, sans pousser titre/date. Sans mise à jour disponible, محفوظ seul reste discret au même endroit.
 

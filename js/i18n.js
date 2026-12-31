@@ -5912,6 +5912,22 @@ const NX_I18N = {
 "تحديث": {
 "fr": "Mettre à jour",
 "en": "Update"
+},
+"دعاء بعد كل صلاة": {
+"fr": "Doua après chaque prière",
+"en": "Dua after each prayer"
+},
+"دعاء بعد الصلاة": {
+"fr": "Doua après la prière",
+"en": "Dua after prayer"
+},
+"إشعار بدعاء بعد كل صلاة بـ١٠ إلى ١٥ دقيقة، دون وقت يُضبط.": {
+"fr": "Une notification de doua 10 à 15 minutes après chaque prière, sans heure à régler.",
+"en": "A dua notification 10 to 15 minutes after each prayer, with no time to set."
+},
+"في تطبيق أندرويد تصل الإشعارات والتطبيق مغلق. في المتصفح وآيفون تظهر والتطبيق مفتوح فقط. الأدعية من أدعية التطبيق الموثقة بمصدرها.": {
+"fr": "Dans l’app Android, les notifications arrivent app fermée. Dans le navigateur et sur iPhone, elles apparaissent seulement app ouverte. Les douas viennent des douas vérifiées de l’app, avec leur source.",
+"en": "In the Android app, notifications arrive while the app is closed. In the browser and on iPhone, they only appear while the app is open. The duas come from the app’s verified duas, with their source."
 }
 };
 const NX_LANG_KEY = 'qurani_lang';

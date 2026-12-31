@@ -135,3 +135,25 @@ test('v111 : libellés courts, motifs dynamiques sans reste arabe, bouton mise �
   assert.ok(inner.includes('nx-head-corner') && inner.includes('id="saveInd"'), 'محفوظ rangé dans le coin avec la mise à jour');
   assert.match(css, /body\.nx \.tab-label\{[^}]*text-overflow:ellipsis/);
 });
+
+test('v113 : doua après chaque prière 10-15 min, plus de champ heure', () => {
+  const content = fs.readFileSync(path.join(root, 'js/content.js'), 'utf8');
+  const delayFn = content.match(/const NX_DUA_DELAY_MIN = \{[^}]*\};/)[0] +
+    content.match(/function nxDuaDelayMin\(key\)\{[^}]*\}/)[0] +
+    content.match(/function nxDuaIndexFor\(dayNumber, prayerIndex, count\)\{[\s\S]*?\n\}/)[0];
+  const api = new Function(delayFn + '; return { nxDuaDelayMin, nxDuaIndexFor };')();
+  for (const k of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+    const d = api.nxDuaDelayMin(k);
+    assert.ok(d >= 10 && d <= 15, k + ' dans la fenêtre 10-15 : ' + d);
+  }
+  /* Rotation : 5 prières du même jour = 5 douas différentes (13 douas) */
+  const idx = [0, 1, 2, 3, 4].map(i => api.nxDuaIndexFor(20000, i, 13));
+  assert.equal(new Set(idx).size, 5, 'une doua différente par prière');
+  assert.notEqual(api.nxDuaIndexFor(20000, 0, 13), api.nxDuaIndexFor(20001, 0, 13), 'rotation par jour');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(!html.includes('nxNotifDuaTime'), 'champ heure supprimé');
+  assert.ok(html.includes('دعاء بعد كل صلاة'), 'interrupteur renommé');
+  assert.ok(content.includes("key: 'dua:' + it.key"), 'clés natives uniques par prière');
+  assert.ok(content.includes("today + ':dua:' + p.key"), 'clé web jour+prière, pas de doublon');
+  assert.ok(!content.includes('duaTime'), 'ancien réglage heure retiré du code');
+});

@@ -407,6 +407,27 @@ function nxDuaOfDay(date, list){
   const dayNumber = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
   return items[((dayNumber % items.length) + items.length) % items.length];
 }
+/* v113 : دعاء بعد كل صلاة — 10 à 15 minutes après chacune des 5 prières,
+   décalage déterministe par prière, rotation dans les douas vérifiées. */
+const NX_DUA_PRAYERS = ['fajr','dhuhr','asr','maghrib','isha'];
+const NX_DUA_DELAY_MIN = { fajr:12, dhuhr:11, asr:13, maghrib:10, isha:14 };
+function nxDuaDelayMin(key){ return NX_DUA_DELAY_MIN[key] || 12; }
+function nxDuaIndexFor(dayNumber, prayerIndex, count){
+  if(!count) return 0;
+  const v = dayNumber * 5 + prayerIndex;
+  return ((v % count) + count) % count;
+}
+function nxDuaForPrayer(date, prayerKey, list){
+  const items = (Array.isArray(list) ? list : ((NX_CONTENT && NX_CONTENT.sections && NX_CONTENT.sections.dua) || []))
+    .filter(it=>it && it.text)
+    .slice()
+    .sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  if(!items.length) return null;
+  const d = date instanceof Date ? date : new Date(date || Date.now());
+  const dayNumber = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  const idx = Math.max(0, NX_DUA_PRAYERS.indexOf(prayerKey));
+  return items[nxDuaIndexFor(dayNumber, idx, items.length)];
+}
 function nxDuaNotifText(dua){
   if(!dua) return '';
   const text = String(dua.text || '').trim();
@@ -449,17 +470,25 @@ function nxBuildNativeSchedule(now, days){
     }
   }
   if(notifs.dua){
-    const parts = String(notifs.duaTime || '08:00').split(':');
-    const hh = Math.min(23, Math.max(0, parseInt(parts[0], 10) || 8));
-    const mm = Math.min(59, Math.max(0, parseInt(parts[1], 10) || 0));
-    for(let d = 0; d < horizon; d++){
-      const when = new Date(from.getFullYear(), from.getMonth(), from.getDate() + d, hh, mm, 0, 0);
-      if(when.getTime() <= from.getTime()) continue;
-      const dua = nxDuaOfDay(when);
+    // v113 : une doua 10-15 min après chacune des 5 prières (mêmes horaires
+    // calculés que l'écran prière), clés uniques dua:<prière>.
+    const duaItems = QuranInteraction.buildAdhanSchedule({
+      now: new Date(from.getTime() - 15 * 60000),
+      days: horizon,
+      prayers: NX_PRAYERS,
+      calcDay: (day)=> nxCalcPrayers(day, nx, { calendarDate:true }),
+      enabled: (key)=> NX_DUA_PRAYERS.includes(key),
+      mode: ()=> 'silent',
+      track: ()=> 0
+    });
+    for(const it of duaItems){
+      const at = it.at + nxDuaDelayMin(it.key) * 60000;
+      if(at <= from.getTime()) continue;
+      const dua = nxDuaForPrayer(new Date(at), it.key);
       if(!dua) break;
       items.push({
-        kind: 'dua', key: 'dua', name: 'دعاء اليوم', at: when.getTime(), mode: 'silent', track: 0,
-        title: dua.title || 'دعاء اليوم',
+        kind: 'dua', key: 'dua:' + it.key, name: 'دعاء بعد كل صلاة', at, mode: 'silent', track: 0,
+        title: dua.title || 'دعاء بعد الصلاة',
         body: nxDuaNotifText(dua)
       });
     }
@@ -658,17 +687,20 @@ function nxCheckNotifReminders(now, prayers){
     }
   }
   if(notifs.dua){
-    const parts = String(notifs.duaTime || '08:00').split(':');
-    const due = new Date(now.getFullYear(), now.getMonth(), now.getDate(),
-      Math.min(23, Math.max(0, parseInt(parts[0], 10) || 8)),
-      Math.min(59, Math.max(0, parseInt(parts[1], 10) || 0)), 0, 0);
-    if(now.getTime() >= due.getTime() && now.getTime() <= due.getTime() + 2 * 60000){
+    // v113 : doua 10-15 min après chaque prière, fenêtre de 2 min seulement
+    // (aucun rattrapage en rafale à la réouverture), clé jour+prière.
+    for(const p of NX_PRAYERS){
+      if(!NX_DUA_PRAYERS.includes(p.key)) continue;
+      const t = prayers[p.key];
+      if(!t || !Number.isFinite(t.ts)) continue;
+      const dueAt = t.ts + nxDuaDelayMin(p.key) * 60000;
+      if(now.getTime() < dueAt || now.getTime() > dueAt + 2 * 60000) continue;
       const show = ()=>{
-        const dua = nxDuaOfDay(now);
+        const dua = nxDuaForPrayer(now, p.key);
         if(!dua) return;
-        if(!fireOnce(today + ':dua')) return;
-        nxShowWebNotification(dua.title || 'دعاء اليوم', nxDuaNotifText(dua));
-        showToast(dua.title || 'دعاء اليوم');
+        if(!fireOnce(today + ':dua:' + p.key)) return;
+        nxShowWebNotification(dua.title || 'دعاء بعد الصلاة', nxDuaNotifText(dua));
+        showToast(dua.title || 'دعاء بعد الصلاة');
       };
       if(NX_CONTENT) show();
       else if(typeof nxLoadContent === 'function') nxLoadContent().then(show).catch(()=>{});
@@ -789,11 +821,9 @@ function nxSaveNotifSettings(){
   if(!state.nx) return;
   const pre = document.getElementById('nxNotifPreAdhan');
   const dua = document.getElementById('nxNotifDua');
-  const time = document.getElementById('nxNotifDuaTime');
   state.nx.notifs = {
     preAdhan: !!(pre && pre.checked),
-    dua: !!(dua && dua.checked),
-    duaTime: time && /^([01]\d|2[0-3]):[0-5]\d$/.test(time.value || '') ? time.value : '08:00'
+    dua: !!(dua && dua.checked)
   };
   saveState();
   const enabling = state.nx.notifs.preAdhan || state.nx.notifs.dua;
