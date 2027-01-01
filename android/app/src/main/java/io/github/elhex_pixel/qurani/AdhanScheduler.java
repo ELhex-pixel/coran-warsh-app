@@ -27,7 +27,7 @@ import java.util.List;
 
 final class AdhanScheduler {
     static final String CHANNEL_ID = "adhan_alerts_v2";
-    static final String REMINDER_CHANNEL_ID = "adhan_reminders_v2";
+    static final String REMINDER_CHANNEL_ID = "adhan_reminders_v3"; // v166 : nouveau canal son+vibration (v2 immuable sans vibration)
     static final String PREFS = "adhan_scheduler";
     static final String KEY_ITEMS = "items";
     static final int NOTIFICATION_ID = 4201;
@@ -74,7 +74,7 @@ final class AdhanScheduler {
         ch.enableVibration(true);
         ch.setVibrationPattern(new long[]{0, 800, 600, 800, 600, 1200});
         ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-        ch.setBypassDnd(true);
+        // v166 : respecter le mode silencieux / Ne pas déranger du téléphone, ne rien forcer.
         nm.createNotificationChannel(ch);
     }
 
@@ -84,6 +84,14 @@ final class AdhanScheduler {
         if (nm == null || nm.getNotificationChannel(REMINDER_CHANNEL_ID) != null) return;
         NotificationChannel ch = new NotificationChannel(REMINDER_CHANNEL_ID, "تذكيرات الصلاة والدعاء", NotificationManager.IMPORTANCE_HIGH);
         ch.setDescription("منبّه قبل الأذان بخمس دقائق ودعاء اليوم");
+        // v166 demande YASS : son de notification + vibration sur rappel, doua, مراجعة, test.
+        ch.setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION),
+                new android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build());
+        ch.enableVibration(true);
+        ch.setVibrationPattern(new long[]{0, 200, 100, 200});
         ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(ch);
     }
@@ -292,8 +300,9 @@ final class AdhanScheduler {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
-                .setVibrate(new long[]{0, 70, 40, 70})
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setVibrate(new long[]{0, 200, 100, 200})
+                .setDefaults(NotificationCompat.DEFAULT_SOUND | NotificationCompat.DEFAULT_VIBRATE)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
                 .setOngoing(false)
