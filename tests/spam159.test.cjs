@@ -19,6 +19,6 @@ test('v159 anti-doublon : local coupé si push actif, onglet Chrome sans locale,
   assert.match(src, /!nxNotifStandalone\(\)\) return;/);
   assert.match(src, /renotify: true, claim: today \+ ':adhan:' \+ p\.key/);
   const sw = fs.readFileSync(require.resolve('../sw.js'), 'utf8');
-  assert.match(sw, /opts\.renotify = String\(data\.id \|\| ''\)\.includes\(':adhan:'\);/);
+  assert.match(sw, /opts\.renotify = true;/);
   assert.match(sw, /quran-program-v159/);
 });

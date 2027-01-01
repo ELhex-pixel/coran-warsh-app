@@ -27,7 +27,7 @@ import java.util.List;
 
 final class AdhanScheduler {
     static final String CHANNEL_ID = "adhan_alerts_v2";
-    static final String REMINDER_CHANNEL_ID = "adhan_reminders_v1";
+    static final String REMINDER_CHANNEL_ID = "adhan_reminders_v2";
     static final String PREFS = "adhan_scheduler";
     static final String KEY_ITEMS = "items";
     static final int NOTIFICATION_ID = 4201;
@@ -82,7 +82,7 @@ final class AdhanScheduler {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager nm = context.getSystemService(NotificationManager.class);
         if (nm == null || nm.getNotificationChannel(REMINDER_CHANNEL_ID) != null) return;
-        NotificationChannel ch = new NotificationChannel(REMINDER_CHANNEL_ID, "تذكيرات الصلاة والدعاء", NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel ch = new NotificationChannel(REMINDER_CHANNEL_ID, "تذكيرات الصلاة والدعاء", NotificationManager.IMPORTANCE_HIGH);
         ch.setDescription("منبّه قبل الأذان بخمس دقائق ودعاء اليوم");
         ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(ch);

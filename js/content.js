@@ -1316,7 +1316,7 @@ function nxShowWebNotification(title, body, tag, kind, extra){
   const lang = (typeof nxPushLang === 'function' ? nxPushLang() : 'ar');
   const opts = Object.assign({ body: nxNotifCleanText(body) }, nxNotifModern(kind, lang));
   title = nxNotifCleanText(title) || 'قرآني';
-  if(tag){ opts.tag = tag; opts.renotify = !!extra.renotify; }
+  if(tag){ opts.tag = tag; opts.renotify = extra.renotify !== false; }
   try{
     navigator.serviceWorker.ready.then(reg=>reg.showNotification(title, opts)).catch(()=>new Notification(title, opts));
   }catch(e){ try{ new Notification(title, opts); }catch(_){} }
@@ -1549,7 +1549,7 @@ async function nxSendTestNotification(){
     serverFailed = true;
   }
   const testText = nxNotifTestText(nxPushLang());
-  const opts = Object.assign({ body:testText.body, tag:'q-test', renotify:false }, nxNotifModern('test', nxPushLang()));
+  const opts = Object.assign({ body:testText.body, tag:'q-test', renotify:true }, nxNotifModern('test', nxPushLang()));
   try{
     const reg = await navigator.serviceWorker.ready;
     await reg.showNotification(testText.title, opts);
