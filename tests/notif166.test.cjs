@@ -11,4 +11,5 @@ assert.match(java,/TYPE_NOTIFICATION/);
 assert.match(java,/ch\.enableVibration\(true\)/);
 assert.strictEqual(JSON.parse(fs.readFileSync('version.json','utf8')).version,'quran-program-v166');
 assert.match(fs.readFileSync('js/app-core.js','utf8'),/APP_BUILD='quran-program-v166'/);
+assert.doesNotMatch(java,/setBypassDnd\(true\)/);
 console.log('notif166 ok');

@@ -74,7 +74,7 @@ final class AdhanScheduler {
         ch.enableVibration(true);
         ch.setVibrationPattern(new long[]{0, 800, 600, 800, 600, 1200});
         ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-        ch.setBypassDnd(true);
+        // v166 : respecter le mode silencieux / Ne pas déranger du téléphone, ne rien forcer.
         nm.createNotificationChannel(ch);
     }
 
