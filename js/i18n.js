@@ -421,6 +421,18 @@ const NX_I18N = {
 "fr": "Notifications app fermée pas encore activées — réessaie",
 "en": "Closed-app notifications not activated yet — try again"
 },
+"تثبيت مباشر": {
+"fr": "Installation directe",
+"en": "Direct install"
+},
+"تحميل APK": {
+"fr": "Télécharger l'APK",
+"en": "Download APK"
+},
+"تثبيت مباشر: نافذة Google، أيقونة على الشاشة الرئيسية دون ملف. أو تحميل APK: افتح الملف المحمّل، اسمح بالمصدر، ثم «تثبيت».": {
+"fr": "Direct : fenêtre Google, icône sur l'écran d'accueil sans fichier. Ou APK : ouvre le fichier téléchargé, autorise la source, puis « Installer ».",
+"en": "Direct: Google window, home-screen icon with no file. Or APK: open the downloaded file, allow the source, then Install."
+},
 "مشاركة التطبيق": {
 "fr": "Partager l'application",
 "en": "Share the app"

@@ -1,3 +1,6 @@
+## v140 — 2027-01-01
+- Installation Android deux choix dans la feuille du haut : تثبيت مباشر (fenêtre Google Chrome directe, icône accueil, sans APK) en principal, تحميل APK en second (downloads/coran-warsh.apk, puis autoriser la source et Installer) avec étapes ar/fr/en. Android ne permet pas d'installer un APK sans téléchargement ni confirmation.
+
 ## v139 — 2027-01-01
 - En-tête collant opaque bleu nuit au défilement (fond hero masqué en compact), jeu رحلة الأجزاء ouvert en haut.
 

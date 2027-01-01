@@ -258,7 +258,7 @@ function showTab(id){
   if(target==='prayers' && typeof nxEnterPrayers==='function') nxEnterPrayers();
   if(typeof nxRefresh==='function') nxRefresh();
   window.scrollTo({top:0,behavior: target==='journey' ? 'auto' : 'smooth'});
-  if(target==='journey') requestAnimationFrame(()=>window.scrollTo(0,0));
+  if(target==='journey') requestAnimationFrame(()=>{window.scrollTo(0,0);document.querySelectorAll('.section.active,.nx-journey-scroll').forEach(e=>{e.scrollTop=0});});
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showTab(QuranInteraction.sectionForTab(t.dataset.tab))));
 
@@ -1177,7 +1177,7 @@ function resetAll(){
   saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
 }
 
-const APP_BUILD='quran-program-v139';
+const APP_BUILD='quran-program-v140';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
@@ -1660,9 +1660,11 @@ function nxInstallShowBanner(){
     '<img class="nx-install-icon" src="icons/qurani-logo-192-v105.png" alt="" width="56" height="56">' +
     '<span class="nx-install-body"><span class="nx-install-title">قرآني</span>' +
     '<span class="nx-install-sub">تثبيت التطبيق على شاشتك الرئيسية</span></span></span>' +
+    '<span class="nx-install-steps">تثبيت مباشر: نافذة Google، أيقونة على الشاشة الرئيسية دون ملف. أو تحميل APK: افتح الملف المحمّل، اسمح بالمصدر، ثم «تثبيت».</span>' +
     '<span class="nx-install-actions">' +
     '<button type="button" class="nx-install-later">لاحقاً</button>' +
-    '<button type="button" class="nx-install-btn">تثبيت</button></span>';
+    '<a class="nx-install-apk" href="downloads/coran-warsh.apk" download>تحميل APK</a>' +
+    '<button type="button" class="nx-install-btn">تثبيت مباشر</button></span>';
   el.querySelector('.nx-install-btn').addEventListener('click', nxInstallAccept);
   el.querySelector('.nx-install-later').addEventListener('click', nxInstallDismiss);
   document.body.appendChild(el);

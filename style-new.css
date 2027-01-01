@@ -2937,3 +2937,9 @@ body.nx #prayers.active .nx-jumuah-empty .nx-jumuah-cta{padding:5px 11px;font-si
 body.nx .app-header.compact{background:linear-gradient(145deg,#1B2942,#26344D 60%,#33445F)!important}
 body.nx .app-header.compact .nx-hero-bg{display:none}
 body.nx .app-header.compact .nx-hero{opacity:0;pointer-events:none}
+
+/* v140 : installation Android deux choix — direct Google + APK */
+.nx-install-steps{display:block;font-size:11.5px;color:rgba(255,255,255,.72);line-height:1.65}
+.nx-install-apk{flex:1;min-height:50px;display:grid;place-items:center;border:1px solid rgba(232,199,102,.55);border-radius:99px;background:transparent;color:#f2deb0;font-weight:800;font-size:14.5px;text-decoration:none;font-family:var(--nfont)}
+.nx-install-actions{flex-wrap:wrap}
+.nx-install-later{flex:0 0 auto}
