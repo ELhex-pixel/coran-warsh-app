@@ -1,3 +1,6 @@
+## v136 — 2027-01-01
+- Bugs test direct corrigés : en-tête collant opaque bleu nuit (textes lisibles au défilement, FR inclus), carte صلاة الجمعة le vendredi même sans mosquée choisie (message + réglages, aucune heure inventée), retour visible à chaque partage (toast), direct Makkah/Madinah embed YouTube officiel vérifié (channelId confirmés @SaudiQuranTv/@SaudiSunnahTv) avec lien YouTube de secours, bouton sortie mushaf plein écran toujours visible, même heure accueil/liste (recalcul frais), chips non tronqués, jeu ouvert en haut, ✓ محفوظ qui disparaît.
+
 ## v135 — 2027-01-01
 - Écran الصلاة refait simple et moderne (demande YASS) : boussole beaucoup plus petite, distance à la Kaaba horizontale lisible sous la boussole, bouton boussole discret, tout visible sans grand vide, carte الجمعة du vendredi au-dessus de la barre du bas.
 - Heures en format 24 h partout (14:48, plus 2:48 م) : écran الصلاة, accueil/compte à rebours, الجمعة 12:45/13:30, français et anglais sans AM/PM.

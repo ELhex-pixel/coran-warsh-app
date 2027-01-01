@@ -786,7 +786,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-live-play]'); if(!b) return;
   const box=document.querySelector(`[data-live-player="${b.dataset.livePlay}"]`); if(!box) return;
   if(box.hidden){
-    box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/live_stream?channel=${b.dataset.channel}&autoplay=1&rel=0" title="البث المباشر" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+    box.innerHTML=`<iframe src="https://www.youtube.com/embed/live_stream?channel=${b.dataset.channel}&autoplay=1&rel=0" title="البث المباشر" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
     box.hidden=false; b.textContent='⏸ إيقاف البث';
   }else{ box.innerHTML=''; box.hidden=true; b.textContent='▶ تشغيل البث هنا'; }
 });

@@ -203,7 +203,7 @@ function saveState(){
   el.textContent='محفوظ ✓';
   el.removeAttribute('title');
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{el.textContent='';},1500);
+  el.style.opacity='1'; saveTimer=setTimeout(()=>{el.style.opacity='0'; setTimeout(()=>{el.textContent='';el.style.opacity='';},320);},1500);
   return true;
 }
 function getPage(p){ const s=state.pages[String(p)]||{}; return {t:s.t?1:0,h:s.h?1:0,n:(s.n!==undefined?s.n:s.m)?1:0,f:(s.f!==undefined?s.f:s.m)?1:0,d:s.d||""}; }
@@ -257,7 +257,7 @@ function showTab(id){
   if(target==='journey' && typeof nxRenderJourney==='function') nxRenderJourney();
   if(target==='prayers' && typeof nxEnterPrayers==='function') nxEnterPrayers();
   if(typeof nxRefresh==='function') nxRefresh();
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0,behavior: target==='journey' ? 'auto' : 'smooth'});
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showTab(QuranInteraction.sectionForTab(t.dataset.tab))));
 
@@ -857,7 +857,7 @@ function toggleMushafFullscreen(desiredState){
   document.body.classList.toggle('mushaf-fullscreen',active);
   const button=document.getElementById('mushafFullscreenBtn');
   button.setAttribute('aria-pressed',String(active));
-  button.querySelector('.mushaf-fullscreen-label').textContent=active?'إغلاق':'ملء الشاشة';
+  button.querySelector('.mushaf-fullscreen-label').textContent=active?'خروج':'ملء الشاشة';
   button.setAttribute('aria-label',active?'إغلاق المصحف':'فتح المصحف بملء الشاشة');
   if(active){
     document.getElementById('mushaf').scrollTop=0;
@@ -1176,7 +1176,7 @@ function resetAll(){
   saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
 }
 
-const APP_BUILD='quran-program-v135';
+const APP_BUILD='quran-program-v136';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
@@ -1671,9 +1671,9 @@ function nxInstallShowBanner(){
    repli copie du lien (PC / navigateur sans partage natif). */
 const NX_SHARE_URL = 'https://elhex-pixel.github.io/coran-warsh-app/';
 function nxShareText(lang){
-  if(lang === 'fr') return "Application Qur'ani gratuite : mushaf Warsh, horaires de prière, adhkar…";
-  if(lang === 'en') return 'Free Qur\'ani app: Warsh mushaf, prayer times, adhkar…';
-  return 'تطبيق قرآني مجاناً : المصحف برواية ورش، مواقيت الصلاة، الأذكار…';
+  if(lang === 'fr') return "Application Qur'ani : mushaf Warsh, horaires de prière, adhkar…";
+  if(lang === 'en') return 'Qur\'ani app: Warsh mushaf, prayer times, adhkar…';
+  return 'تطبيق قرآني : المصحف برواية ورش، مواقيت الصلاة، الأذكار…';
 }
 async function nxShareCopyLink(env){
   const nav = (env && env.navigator) || navigator;
@@ -1696,8 +1696,8 @@ async function nxShareApp(env){
   const lang = (typeof nxLang !== 'undefined' && nxLang) || 'ar';
   const data = { title: 'قرآني', text: nxShareText(lang), url: NX_SHARE_URL };
   if(nav.share){
-    try{ await nav.share(data); return 'shared'; }
-    catch(e){ if(e && e.name === 'AbortError') return 'cancelled'; }
+    try{ await nav.share(data); if(typeof showToast === 'function') showToast('تمت المشاركة ✓'); return 'shared'; }
+    catch(e){ if(e && e.name === 'AbortError'){ if(typeof showToast === 'function') showToast('أُلغيت المشاركة'); return 'cancelled'; } }
   }
   const copied = await nxShareCopyLink(env);
   if(typeof showToast === 'function') showToast(copied ? 'تم نسخ الرابط ✓' : 'تعذر النسخ');

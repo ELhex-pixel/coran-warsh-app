@@ -350,6 +350,7 @@ function nxHeroTick(){
   const now = new Date();
   const dayKey = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
   if(dayKey !== nxLastCalcDay){ nxRefresh(); return; }
+  nxLastPrayers = nxCalcPrayers(now, state.nx);
   const next = nxNextPrayerSec(nxLastPrayers, now);
   const nameEl = document.getElementById('nxHomeNextName');
   if(nameEl && nameEl.textContent !== next.name){ nxRefresh(); return; }
@@ -862,7 +863,11 @@ function nxRenderJumuah(now){
   if(nxIsFriday(now, state.nx) && state.nx.mosque) nxFetchJumuahMawaqit(false);
   const times = nxJumuahTimes(state.nx);
   const sessions = [times.first, times.second].filter(Boolean);
-  if(!nxIsFriday(now, state.nx) || !sessions.length){ el.innerHTML = ''; return; }
+  if(!nxIsFriday(now, state.nx)){ el.innerHTML = ''; return; }
+  if(!sessions.length){
+    el.innerHTML = `<div class="nx-jumuah-card"><button type="button" class="nx-jumuah-empty" onclick="nxOpenSettings()"><span><strong>صلاة الجمعة</strong><small>اختر مسجدك أو أدخل وقت الجمعة يدوياً من الإعدادات</small></span><span class="nx-jumuah-cta">الإعدادات</span></button></div>`;
+    return;
+  }
   const labels = ['الجلسة الأولى', 'الجلسة الثانية'];
   const rows = sessions.map((t, i)=>
     `<span class="nx-jumuah-session">${sessions.length > 1 ? `<small>${labels[i]}</small>` : ''}<strong>${nxTime24(t)}</strong></span>`
