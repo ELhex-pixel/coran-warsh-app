@@ -1233,16 +1233,16 @@ body.nx #prayers.active.found::before{opacity:0}
 body.nx #prayers.active.found::after{opacity:1}
 
 /* En-tête : ville + méthode centrées, chevron à droite */
-body.nx #prayers .nx-prayer-head-simple{position:relative;flex:none;min-height:auto;padding:2px 48px 2px;text-align:center}
-body.nx #prayers .nx-prayer-title{gap:1px}
+body.nx #prayers .nx-prayer-head-simple{position:relative;flex:none;min-height:52px;padding:2px 64px;text-align:center}
+body.nx #prayers .nx-prayer-title{gap:1px;min-width:0;max-width:100%;overflow:hidden}
 body.nx #prayers .nx-prayer-head-simple .nx-city-name{
-  margin:0;font-size:clamp(20px,5.8vw,25px);font-weight:700;color:#FFF9EE;line-height:1.25;
+  margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(19px,5.4vw,25px);font-weight:700;color:#FFF9EE;line-height:1.25;
   transition:color .45s ease;text-shadow:0 1px 10px rgba(0,0,0,.12);
 }
 body.nx #prayers.found .nx-prayer-head-simple .nx-city-name{color:#FFFDF8;text-shadow:0 1px 12px rgba(120,70,10,.28)}
 body.nx #prayers .nx-prayer-menu-btn{
-  position:absolute;top:2px;right:2px;left:auto;width:40px;height:40px;border-radius:50%;
-  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);color:#F8EFE0;box-shadow:none;
+  position:absolute;top:2px;right:2px;left:auto;z-index:5;flex:none;width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(145deg,#31425F,#22314B);border:1.5px solid rgba(226,183,102,.85);color:#F2D492;box-shadow:0 5px 16px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.22);
   transition:background .45s ease,border-color .45s ease,color .45s ease,box-shadow .45s ease;
 }
 body.nx #prayers.found .nx-prayer-menu-btn{background:#fff;border-color:rgba(255,255,255,.9);color:#26344D;box-shadow:0 4px 14px rgba(120,70,10,.22)}
@@ -3026,3 +3026,5 @@ body.nx #prayers.active .nx-jumuah-wrap{margin-top:4px;padding-bottom:0}
 .nx-game-page-step.is-review-red .nx-journey-node{background:linear-gradient(150deg,#F0604F,#D63A2F)}
 .nx-game-page-step.is-review-red .nx-journey-node-core{background:linear-gradient(150deg,#F0604F,#D63A2F);color:#fff;border-color:transparent}
 .nx-game-page-step.is-review-red .nx-journey-card{border-color:#E89A92;box-shadow:0 8px 24px rgba(214,58,47,.18)}
+
+body.nx #prayers .nx-prayer-menu-btn svg{width:29px;height:29px;color:#F2D492;stroke-width:1.9}

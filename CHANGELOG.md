@@ -1,3 +1,6 @@
+## v155 — 2027-01-01
+- Écran الصلاة : icône réglages mosquée+engrenage plus belle, claire et visible (48 px, bleu nuit/doré), fixe au coin haut alignée au nom de la mosquée, jamais cachée : espace réservé des deux côtés, titre long réduit avec points de suspension. Cache service worker v155 forcé (skipWaiting + purge ancien cache).
+
 ## v154 — 2027-01-01
 - Notifications petites organisées corrigées pour vrai iPhone/Android (captures téléphone réel, pas émulateur) : logo officiel 512 entier, grand et net à gauche, sans rognage de l'ancien artwork livre (web, push, lecteur) ; titre clair, قرآني, texte dessous ; prière/doua/test localisés arabe/français/anglais, texte religieux doua inchangé. Android natif : logo grand avec marge anti-masque rond/arrondi et sous-titre قرآني sur rappel, doua, مراجعة, adhan et fin d'adhan.
 
