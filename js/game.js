@@ -1498,7 +1498,7 @@ function nxGameRenderLesson(){
           (r.gained > 0
             ? '+' + n(r.gained) + ' نقطة نور ✨ · مجموعك <b class="nx-game-noor-count" id="nxGameNoorCount" data-from="' +
               n(r.noorFrom || 0) + '" data-to="' + n(r.noorTo || 0) + '">' + n(r.noorTo || 0) + '</b> نور'
-            : 'صفحة منجزة من قبل — مراجعة موفقة 🌴') +
+            : 'هذه الصفحة أنجزتها من قبل، أعدتها الآن للمراجعة ونجحت ✓') +
           (r.quest ? '<br>🎯 مهمة اليوم تمت!' : '') +
           (L.chestHint ? '<br>🎁 أكملتَ الجزء! صندوق ينتظرك في صفحات الجزء' : '') +
         '</p>' +

@@ -3989,9 +3989,9 @@ const NX_I18N = {
 "fr": "Quel est le mot manquant ?",
 "en": "What's the missing word?"
 },
-"صفحة منجزة من قبل — مراجعة موفقة 🌴": {
-"fr": "Page déjà terminée — bonne révision 🌴",
-"en": "Page already completed — good review 🌴"
+"هذه الصفحة أنجزتها من قبل، أعدتها الآن للمراجعة ونجحت ✓": {
+"fr": "Page déjà réussie, tu l'as refaite pour réviser : réussie ✓",
+"en": "Page already completed, you redid it to review: passed ✓"
 },
 "🎁 أكملتَ الجزء! صندوق ينتظرك في صفحات الجزء": {
 "fr": "🎁 Tu as terminé le juz ! Un coffre t'attend dans les pages du juz",

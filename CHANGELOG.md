@@ -1,3 +1,6 @@
+## v146 — 2027-01-01
+- Jeu رحلة الأجزاء : texte de révision précisé en arabe/français/anglais.
+
 ## v145 — 2027-01-01
 - Boussole : autorisation une seule fois, mémorisée définitivement (localStorage). Au retour dans l'app, capteur démarré automatiquement sans bouton تفعيل بوصلة الجهاز (Android aucun prompt ; iOS tentative auto puis premier toucher si Safari l'exige). Bouton seulement si jamais autorisé ou refusé.
 
