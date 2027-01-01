@@ -816,6 +816,18 @@ function nxPushDayKey(atMs){
 function nxPushNotifId(kind, prayerKey, atMs){
   return nxPushDayKey(atMs) + ':' + kind + ':' + prayerKey;
 }
+/* v159 anti-spam : UNE notification regroupée par prière. Rappel avant,
+   adhan et doua de la même prière partagent le même tag court : chacune
+   remplace la précédente au lieu de s'empiler (Chrome marquait le site
+   « Possible spam »). Tag court sans ':' = Topic push valide (<=32,
+   [A-Za-z0-9_-]) : le serveur regroupe aussi les envois en attente. */
+function nxNotifGroupTag(kind, prayerKey, atMs){
+  const d = new Date(atMs);
+  const day = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  const key = kind === 'review' ? 'review' : kind === 'wird' ? 'wird'
+    : String(prayerKey || 'prayer').replace(/[^A-Za-z0-9_-]/g, '');
+  return 'q' + day + '-' + key;
+}
 /* Planning push 7 jours : même source que le natif Android
    (nxBuildNativeSchedule, mêmes horaires calculés, mêmes titres/corps)
    pre + adhan (notification à l'heure exacte) + dua + review.
@@ -830,7 +842,7 @@ function nxBuildPushSchedule(now, days){
       const id = nxPushNotifId(it.kind, prayerKey, it.at);
       const kind = (it.kind === 'pre' || it.kind === 'adhan') ? 'prayer' : it.kind;
       const adhanText = it.kind === 'adhan' ? nxNotifAdhanText(prayerKey, it.name, nxPushLang()) : null;
-      return { id, at: it.at, title: adhanText ? adhanText.title : (it.title || 'قرآني'), body: adhanText ? adhanText.body : (it.body || ''), url: './?open=' + kind, tag: id, kind, lang: nxPushLang() };
+      return { id, at: it.at, title: adhanText ? adhanText.title : (it.title || 'قرآني'), body: adhanText ? adhanText.body : (it.body || ''), url: './?open=' + kind, tag: nxNotifGroupTag(it.kind, prayerKey, it.at), kind, lang: nxPushLang() };
     });
 }
 /* Signature des entrées qui déterminent le planning. Coordonnées arrondies
@@ -1281,12 +1293,30 @@ function nxNotifCleanText(value){
     .replace(/\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|dev|app|fr)(?:\/\S*)?/gi, '')
     .replace(/\s{2,}/g, ' ').trim();
 }
-function nxShowWebNotification(title, body, tag, kind){
+function nxShowWebNotification(title, body, tag, kind, extra){
   if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  extra = extra || {};
+  /* v159 anti-doublon onglet Chrome / app installée : la notification
+     locale ne part que depuis l'app installée (standalone), style
+     capture YASS (logo قرآني à gauche, titre, texte dessous, sans
+     Chrome ni lien). Dans un onglet Chrome, Android affiche « Chrome »
+     + l'adresse et doublait celle de l'app installée : toast seulement
+     (géré par l'appelant). Le bouton test explicite force l'envoi. */
+  if(!extra.force && typeof nxNotifStandalone === 'function' && !nxNotifStandalone()) return;
+  /* Verrou anti-doublon entre contextes même origine (onglet + app) :
+     premier arrivé affiche, les autres se taisent 10 minutes. */
+  if(extra.claim){
+    try{
+      const k = 'qurani-notif-claim:' + extra.claim;
+      const prev = Number(localStorage.getItem(k) || 0);
+      if(prev && Date.now() - prev < 10 * 60000) return;
+      localStorage.setItem(k, String(Date.now()));
+    }catch(e){}
+  }
   const lang = (typeof nxPushLang === 'function' ? nxPushLang() : 'ar');
   const opts = Object.assign({ body: nxNotifCleanText(body) }, nxNotifModern(kind, lang));
   title = nxNotifCleanText(title) || 'قرآني';
-  if(tag){ opts.tag = tag; opts.renotify = false; }
+  if(tag){ opts.tag = tag; opts.renotify = !!extra.renotify; }
   try{
     navigator.serviceWorker.ready.then(reg=>reg.showNotification(title, opts)).catch(()=>new Notification(title, opts));
   }catch(e){ try{ new Notification(title, opts); }catch(_){} }
@@ -1322,7 +1352,7 @@ function nxCheckNotifReminders(now, prayers){
       if(!fireOnce(today + ':pre:' + p.key)) continue;
       const prayerText = nxNotifPrayerText(p.key, p.name, nxPushLang());
       const msg = prayerText.body;
-      nxShowWebNotification(prayerText.title, msg, nxPushNotifId('pre', p.key, dueAt), 'prayer');
+      if(!pushActive) nxShowWebNotification(prayerText.title, msg, nxNotifGroupTag('pre', p.key, dueAt), 'prayer', { claim: nxPushNotifId('pre', p.key, dueAt) });
       if(!pushActive) showToast(msg);
     }
   }
@@ -1333,7 +1363,7 @@ function nxCheckNotifReminders(now, prayers){
         ? nxReviewNotification(nxReviewDueList(nxGameState(), now.getTime()), nxPushLang())
         : null;
       if(notif && fireOnce(today + ':review:today')){
-        nxShowWebNotification(notif.title, notif.body, nxPushNotifId('review', 'today', dueAt), 'review');
+        if(!pushActive) nxShowWebNotification(notif.title, notif.body, nxNotifGroupTag('review', 'today', dueAt), 'review', { claim: nxPushNotifId('review', 'today', dueAt) });
         if(!pushActive) showToast(notif.title + ' — ' + notif.body);
       }
     }
@@ -1351,7 +1381,7 @@ function nxCheckNotifReminders(now, prayers){
         const dua = nxDuaForPrayer(now, p.key);
         if(!dua) return;
         if(!fireOnce(today + ':dua:' + p.key)) return;
-        nxShowWebNotification(nxNotifDuaTitle(nxPushLang()), nxDuaNotifText(dua), nxPushNotifId('dua', p.key, dueAt), 'dua');
+        if(!pushActive) nxShowWebNotification(nxNotifDuaTitle(nxPushLang()), nxDuaNotifText(dua), nxNotifGroupTag('dua', p.key, dueAt), 'dua', { claim: nxPushNotifId('dua', p.key, dueAt) });
         if(!pushActive) showToast(nxNotifDuaTitle(nxPushLang()));
       };
       if(NX_CONTENT) show();
@@ -1519,7 +1549,7 @@ async function nxSendTestNotification(){
     serverFailed = true;
   }
   const testText = nxNotifTestText(nxPushLang());
-  const opts = Object.assign({ body:testText.body, tag:'qurani-test', renotify:false }, nxNotifModern('test', nxPushLang()));
+  const opts = Object.assign({ body:testText.body, tag:'q-test', renotify:false }, nxNotifModern('test', nxPushLang()));
   try{
     const reg = await navigator.serviceWorker.ready;
     await reg.showNotification(testText.title, opts);
@@ -1734,8 +1764,8 @@ function nxCheckPrayerAlerts(){
       nxSyncSchedules(true);
       continue;
     }
-    if('Notification' in window && Notification.permission === 'granted'){
-      nxShowWebNotification('🕌 حان وقت صلاة ' + p.name, msg, today + ':prayer:' + p.key, 'prayer');
+    if('Notification' in window && Notification.permission === 'granted' && !nxPushIsActive()){
+      nxShowWebNotification('🕌 حان وقت صلاة ' + p.name, msg, nxNotifGroupTag('adhan', p.key, now.getTime()), 'prayer', { renotify: true, claim: today + ':adhan:' + p.key });
     }
     const mode = nx.modes[p.key] || 'silent';
     nxPlayAdhan(nxPrayerAdhan(p.key), mode);

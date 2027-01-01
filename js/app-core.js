@@ -1127,7 +1127,7 @@ function checkReminder(){
     st.lastReminderDay=today; saveState();
     const msg='حان وقت ورد القرآن 🌿';
     if('Notification' in window && Notification.permission==='granted'){
-      if(typeof nxShowWebNotification==='function') nxShowWebNotification('🌿 حان وقت وردك', msg, todayStr()+':wird', 'wird');
+      if(typeof nxShowWebNotification==='function') nxShowWebNotification('🌿 حان وقت وردك', msg, (typeof nxNotifGroupTag==='function'?nxNotifGroupTag('wird','wird',Date.now()):'q-wird'), 'wird', { claim: todayStr()+':wird' });
     }
     showToast(msg);
   }
@@ -1254,7 +1254,7 @@ try{
     if(e.data && e.data.type==='qurani-open') nxOpenFromNotification(e.data.kind);
   });
 }catch(e){}
-const APP_BUILD='quran-program-v158';
+const APP_BUILD='quran-program-v159';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

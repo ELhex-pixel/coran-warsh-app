@@ -36,5 +36,5 @@ test('v158 wiring: showTab pushes, sheet pushes/consumes, native WebView back',(
   assert.match(app,/addEventListener\('popstate'/);
   assert.match(prayer,/nxNavSheetOpened\(\)/); assert.match(prayer,/nxNavSheetConsume\(\)/);
   assert.match(main,/webView\.canGoBack\(\)[\s\S]*webView\.goBack\(\)/);
-  assert.match(app,/APP_BUILD='quran-program-v158'/);
+  assert.match(app,/APP_BUILD='quran-program-v159'/);
 });

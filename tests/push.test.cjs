@@ -12,7 +12,7 @@ function loadPushContext(notifs){
   vm.runInContext(`
     globalThis.__push = {
       nxBuildPushSchedule, nxPushSyncNow, nxPushUnsubscribe, nxPushSendTest, nxPushStartSubscribe,
-      nxPushIsActive, nxPushStatusKind, nxPushNotifId, nxPushInputSig,
+      nxPushIsActive, nxPushStatusKind, nxPushNotifId, nxNotifGroupTag, nxPushInputSig,
       NX_PUSH_SERVER_URL, NX_PUSH_STATUS
     };
     const __st = {}; nxNormalizeState(__st); globalThis.state = __st;
@@ -96,7 +96,7 @@ test('push: planning 8 jours pre+adhan+dua, ids stables uniques, fenêtre', () =
   assert.equal(ids.size, items.length, 'ids uniques');
   for (const it of items) {
     assert.match(it.id, /^\d{4}-\d{2}-\d{2}:(pre|adhan|dua):(fajr|dhuhr|asr|maghrib|isha)$/, it.id);
-    assert.equal(it.tag, it.id);
+    assert.match(it.tag, /^q\d{4}-(fajr|dhuhr|asr|maghrib|isha|review)$/, 'tag regroupé court: ' + it.tag);
     assert.match(it.url, /^\.\/\?open=(prayer|dua|review)$/); assert.ok(it.kind); assert.ok(it.lang);
     assert.ok(it.at > T0 && it.at < T0 + 8 * 86400000, 'dans la fenêtre 7 jours');
     assert.ok(it.title && it.body, 'titre/corps existants');
@@ -285,9 +285,9 @@ test('push: statuts honnêtes (matrice)', () => {
 test('push: déduplication locale par tag identique, toast supprimé si push actif', () => {
   const app = readAppSource();
   assert.match(app, /const pushActive = nxPushIsActive\(\);/);
-  assert.match(app, /nxShowWebNotification\(prayerText\.title, msg, nxPushNotifId\('pre', p\.key, dueAt\), 'prayer'\)/);
-  assert.match(app, /nxPushNotifId\('dua', p\.key, dueAt\)/);
-  assert.match(app, /if\(tag\)\{ opts\.tag = tag; opts\.renotify = false; \}/);
+  assert.match(app, /if\(!pushActive\) nxShowWebNotification\(prayerText\.title, msg, nxNotifGroupTag\('pre', p\.key, dueAt\), 'prayer'/);
+  assert.match(app, /nxNotifGroupTag\('dua', p\.key, dueAt\)/);
+  assert.match(app, /opts\.renotify = !!extra\.renotify/);
   assert.match(app, /function nxSyncSchedules\(force, opts\)/);
   const page = readPageSource();
   assert.ok(page.includes('id="nxPushStatus"'), 'ligne de statut push dans les réglages');

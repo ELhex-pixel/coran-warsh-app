@@ -1,3 +1,6 @@
+## v159 — 2027-01-01
+- Notifications anti-spam (capture Android « Possible spam ») : une notification regroupée par prière, tag court valide Topic (rappel/adhan/doua se remplacent, seul l'adhan re-alerte renotify), anti-doublon local/push (local supprimé si push serveur actif) et onglet Chrome vs app installée (locale seulement depuis l'app installée, style logo قرآني gauche + titre + texte, sans Chrome ni lien ; onglet = toast). Serveur : Topic toujours valide, urgence haute prière/adhan seulement.
+
 ## v158 — 2027-01-01
 - Retour Android/PWA interne : la flèche retour du téléphone ferme d'abord la feuille/lecteur ouvert, revient à l'écran précédent (jeu : leçon → juz → carte), puis à l'accueil ; sortie seulement après l'accueil. Historique JS (actif dans l'APK qui charge le site distant) + MainActivity relaie le retour natif au WebView au prochain APK.
 
