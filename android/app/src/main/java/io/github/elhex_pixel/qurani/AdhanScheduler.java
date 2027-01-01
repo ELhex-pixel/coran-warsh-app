@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class AdhanScheduler {
-    static final String CHANNEL_ID = "adhan_alerts_v1";
+    static final String CHANNEL_ID = "adhan_alerts_v2";
     static final String REMINDER_CHANNEL_ID = "adhan_reminders_v1";
     static final String PREFS = "adhan_scheduler";
     static final String KEY_ITEMS = "items";
@@ -62,8 +62,17 @@ final class AdhanScheduler {
         if (nm == null || nm.getNotificationChannel(CHANNEL_ID) != null) return;
         NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "أذان الصلاة", NotificationManager.IMPORTANCE_HIGH);
         ch.setDescription("تنبيهات مواقيت الصلاة والأذان");
-        ch.setSound(null, null);
-        ch.enableVibration(false);
+        // v163 : le canal v1 était créé sans son ni vibration et Android
+        // rend ce réglage immuable : nouveau canal v2 avec son d'alarme
+        // système + vibration, pour que l'adhan s'entende même si le
+        // service audio est refusé en arrière-plan.
+        ch.setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),
+                new android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build());
+        ch.enableVibration(true);
+        ch.setVibrationPattern(new long[]{0, 800, 600, 800, 600, 1200});
         ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         ch.setBypassDnd(true);
         nm.createNotificationChannel(ch);

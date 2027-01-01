@@ -5,7 +5,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function(){
   const PRAYER_KEYS = ['fajr','sunrise','dhuhr','asr','maghrib','isha'];
   const NEW_INSTALL_MODES = {
-    fajr:'audio', sunrise:'silent', dhuhr:'silent', asr:'silent', maghrib:'silent', isha:'audio'
+    fajr:'audio', sunrise:'silent', dhuhr:'audio', asr:'audio', maghrib:'audio', isha:'audio'
   };
   const LEGACY_MODES = {
     fajr:'audio', sunrise:'vibrate', dhuhr:'audio', asr:'audio', maghrib:'audio', isha:'audio'
@@ -24,6 +24,14 @@
         const number = Number(track);
         if(Number.isFinite(number) && number >= 0 && number <= 15) adhans[key] = Math.floor(number);
       }
+    }
+    /* v163 : les anciennes installations avaient Dhuhr/Asr/Maghrib en
+       silencieux par défaut (motif exact) : l'adhan ne sonnait pas.
+       On migre ce motif précis vers audio ; un choix différent de
+       l'utilisateur n'est jamais touché. */
+    if(saved && saved.modes && modes.fajr==='audio' && modes.isha==='audio'
+       && modes.dhuhr==='silent' && modes.asr==='silent' && modes.maghrib==='silent'){
+      modes.dhuhr='audio'; modes.asr='audio'; modes.maghrib='audio';
     }
     return { modes, adhans };
   }

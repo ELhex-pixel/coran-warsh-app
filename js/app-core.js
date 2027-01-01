@@ -1254,7 +1254,7 @@ try{
     if(e.data && e.data.type==='qurani-open') nxOpenFromNotification(e.data.kind);
   });
 }catch(e){}
-const APP_BUILD='quran-program-v162';
+const APP_BUILD='quran-program-v163';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
@@ -1828,7 +1828,7 @@ window.addEventListener('beforeinstallprompt', (event) => {
 window.addEventListener('appinstalled', async () => {
   deferredInstallPrompt = null;
   nxInstallHideBanner();
-  // v161/v162 : ne dire « installé » que si la vraie WebAPK est
+  // v161/v163 : ne dire « installé » que si la vraie WebAPK est
   // confirmée ; un raccourci/widget Chrome seul ne suffit pas et
   // déclenche la proposition APK honnête.
   const real = await nxInstallIsRealApp();
@@ -1866,7 +1866,7 @@ function init(){
   renderJuzMap();
   if ('serviceWorker' in navigator) {
     watchSwController();
-    // v162 : réutiliser l'enregistrement précoce du <head> s'il existe.
+    // v163 : réutiliser l'enregistrement précoce du <head> s'il existe.
     (window.__quraniSwRegistration || navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})).then((reg) => {
       if(!reg) return;
       swRegistration=reg;

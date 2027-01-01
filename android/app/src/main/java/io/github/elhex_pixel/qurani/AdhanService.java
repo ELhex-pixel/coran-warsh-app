@@ -121,7 +121,23 @@ public class AdhanService extends Service {
                     wakeLock.acquire(10 * 60 * 1000L);
                 }
             } catch (Exception e) {
-                handler.postDelayed(this::finishNaturally, 8000);
+                // v163 : fichier local absent (build sans assets) -> flux
+                // distant du même adhan depuis le site, sinon silence total.
+                try {
+                    MediaPlayer mp = new MediaPlayer();
+                    mp.setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                            .build());
+                    mp.setDataSource("https://elhex-pixel.github.io/coran-warsh-app/Adhan%20mp3/azan" + it.track + ".mp3");
+                    mp.setOnCompletionListener(m -> { if (player == m) { player = null; try { m.release(); } catch (Exception ignored) {} finishNaturally(); } });
+                    mp.setOnErrorListener((m, what, extra) -> { if (player == m) finishNaturally(); return true; });
+                    mp.setOnPreparedListener(m -> { m.setVolume(1f, 1f); m.start(); });
+                    player = mp;
+                    mp.prepareAsync();
+                } catch (Exception e2) {
+                    handler.postDelayed(this::finishNaturally, 8000);
+                }
             }
         } else {
             handler.postDelayed(this::finishNaturally, 15000);
