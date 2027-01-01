@@ -19,8 +19,8 @@ android {
     defaultConfig {
         applicationId "io.github.elhex_pixel.qurani"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 105
-        versionName "105"
+        versionCode 160
+        versionName "160"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -61,6 +61,19 @@ def syncAdhanAssets = tasks.register("syncAdhanAssets", Copy) {
     into layout.buildDirectory.dir("generated/adhanAssets")
 }
 tasks.named("preBuild").configure { dependsOn(syncAdhanAssets) }
+
+
+// Garde anti-localhost (v160) : l'APK doit contenir la config Capacitor distante.
+def verifyCapacitorConfig = tasks.register("verifyCapacitorConfig") {
+    doLast {
+        def cfg = file("src/main/assets/capacitor.config.json")
+        if (!cfg.exists()) throw new GradleException("capacitor.config.json manquant dans les assets : l'APK chargerait https://localhost")
+        def text = cfg.text
+        if (text.contains("localhost")) throw new GradleException("localhost interdit dans capacitor.config.json")
+        if (!text.contains("https://elhex-pixel.github.io/coran-warsh-app/")) throw new GradleException("server.url GitHub Pages manquante dans capacitor.config.json")
+    }
+}
+tasks.named("preBuild").configure { dependsOn(verifyCapacitorConfig) }
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')

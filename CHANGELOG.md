@@ -1,3 +1,6 @@
+## v160 — 2027-01-01
+- APK Android : correction localhost (ERR_CONNECTION_REFUSED dans l'émulateur). Cause : assets/capacitor.config.json absent de l'APK, Capacitor chargeait https://localhost par défaut. Config committée dans android/app/src/main/assets avec server.url https://elhex-pixel.github.io/coran-warsh-app/, garde Gradle anti-localhost, versionCode 160. Aucun localhost.
+
 ## v159 — 2027-01-01
 - Notifications anti-spam (capture Android « Possible spam ») : une notification regroupée par prière, tag court valide Topic (rappel/adhan/doua se remplacent, seul l'adhan re-alerte renotify), anti-doublon local/push (local supprimé si push serveur actif) et onglet Chrome vs app installée (locale seulement depuis l'app installée, style logo قرآني gauche + titre + texte, sans Chrome ni lien ; onglet = toast). Serveur : Topic toujours valide, urgence haute prière/adhan seulement.
 
