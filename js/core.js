@@ -242,6 +242,12 @@ const NX_MEDIA_ARTWORK = [
   { src: 'icons/qurani-logo-192-v105.png', sizes: '192x192', type: 'image/png' },
   { src: 'icons/qurani-logo-512-v105.png', sizes: '512x512', type: 'image/png' }
 ];
+function nxMediaArtwork(){
+  return NX_MEDIA_ARTWORK.map(a=>{
+    try{ return { src: new URL(a.src, (typeof location !== 'undefined' ? location.href : '')).href, sizes: a.sizes, type: a.type }; }
+    catch(e){ return a; }
+  });
+}
 let nxMediaOwner = '';
 let nxMediaHandlers = null;
 let nxMediaAudio = null;
@@ -292,7 +298,7 @@ function nxNativeMediaSync(force){
   const a = nxMediaAudio;
   const payload = {
     title: (nxMediaMeta && nxMediaMeta.title) || 'قرآني',
-    artist: (nxMediaMeta && nxMediaMeta.artist) || '',
+    artist: (nxMediaMeta && nxMediaMeta.artist) || 'قرآني',
     album: (nxMediaMeta && nxMediaMeta.album) || 'قرآني',
     playing: !!(a && !a.paused && !a.ended),
     duration: a && isFinite(a.duration) ? Math.round(a.duration * 1000) : 0,
@@ -317,7 +323,12 @@ function nxMediaSessionPosition(){
 }
 function nxMediaSessionSet(owner, meta, handlers, audio){
   nxMediaOwner = owner || '';
-  nxMediaMeta = meta || {};
+  /* v150 : notification lecteur Android — partout pareil, pour que
+     قرآني soit visible et pas seulement le navigateur : titre =
+     sourate/contenu, artiste = قرآني, album = قرآني, artwork logo.
+     (Dans un onglet Chrome, Android affiche quand même « Chrome »
+     comme application source ; installée/APK, il affiche قرآني.) */
+  nxMediaMeta = { title: (meta && meta.title) || 'قرآني', artist: 'قرآني', album: 'قرآني' };
   nxMediaHandlers = handlers || {};
   nxMediaAudio = audio || null;
   const h = nxMediaHandlers;
@@ -337,7 +348,7 @@ function nxMediaSessionSet(owner, meta, handlers, audio){
           title: nxMediaMeta.title || 'قرآني',
           artist: nxMediaMeta.artist || '',
           album: nxMediaMeta.album || 'قرآني',
-          artwork: NX_MEDIA_ARTWORK
+          artwork: nxMediaArtwork()
         });
       }
       const set = (k, fn)=>{ try{ navigator.mediaSession.setActionHandler(k, fn || null); }catch(e){} };

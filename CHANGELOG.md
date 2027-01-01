@@ -1,3 +1,6 @@
+## v150 — 2027-01-01
+- Notification lecteur Android : MediaSession normalisée partout (tous lecteurs) — titre = sourate/contenu, artiste = قرآني, album = قرآني, artwork = logo قرآني (URLs absolues). Manifest vérifié : nom et nom court « قرآني ». Limite honnête : dans un onglet Chrome, Android affiche « Chrome » comme application source ; l'app installée (tثبيت مباشر) ou l'APK affiche « قرآني ».
+
 ## v149 — 2027-01-01
 - Belles notifications مراجعة (demande YASS) : orange 24 h « 🟠 حان وقت المراجعة » texte doux avec nombre de pages ; rouge 3 jours « 🔴 صفحات تنتظرك » motivante sans culpabiliser. Une seule notification le matin 8 h (rouge prioritaire si mixte, pas de doublon), ar/fr/en selon langue de l'interface, icône de l'app, push iPhone app fermée / AlarmManager Android / local app ouverte avec même tag, réglage existant inchangé.
 
