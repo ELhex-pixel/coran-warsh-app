@@ -497,6 +497,25 @@ function nxBuildNativeSchedule(now, days){
       });
     }
   }
+  if(notifs.review && typeof nxGameState === 'function' && typeof nxReviewDueList === 'function'){
+    // v148 : notification مراجعة du matin (8 h), nombre de pages dues ce
+    // matin-là, projeté sur l'horizon ; replanifié à chaque révision.
+    try{
+      const g = nxGameState();
+      if(typeof getPage === 'function' && typeof nxReviewMigrate === 'function') nxReviewMigrate(g, getPage, from.getTime());
+      for(let d = 0; d < horizon; d++){
+        const at = new Date(from.getFullYear(), from.getMonth(), from.getDate() + d, 8, 0, 0, 0).getTime();
+        if(at <= from.getTime()) continue;
+        const count = nxReviewDueList(g, at).length;
+        if(!count) continue;
+        items.push({
+          kind: 'review', key: 'review:' + nxPushDayKey(at), name: 'مراجعة', at, mode: 'silent', track: 0,
+          title: '🔁 مراجعة',
+          body: 'عندك ' + count + ' صفحات للمراجعة اليوم'
+        });
+      }
+    }catch(e){}
+  }
   items.sort((a,b)=>a.at - b.at);
   return items;
 }
@@ -548,7 +567,7 @@ function nxPushBase(deps){
 }
 function nxPushPrefs(){
   const nt = (typeof state !== 'undefined' && state && state.nx && state.nx.notifs) || {};
-  return { preAdhan: nt.preAdhan === true, dua: nt.dua === true };
+  return { preAdhan: nt.preAdhan === true, dua: nt.dua === true, review: nt.review === true };
 }
 function nxPushSupported(){
   try{
@@ -626,7 +645,7 @@ function nxPushStartSubscribe(deps){
   const env = nxPushEnv(deps);
   if(env.native || !env.base || !env.supported || !env.standalone || env.permission !== 'granted') return null;
   const prefs = nxPushPrefs();
-  if(!prefs.preAdhan && !prefs.dua) return null;
+  if(!prefs.preAdhan && !prefs.dua && !prefs.review) return null;
   /* v124 : toutes les formes acceptées par WebKit, initiées dans le geste.
      Leçon v122 : si subscribe() REJETTE la forme de clé en levant
      SYNCHRONEMENT (TypeError WebIDL), un .catch() chaîné après
@@ -767,9 +786,9 @@ function nxPushNotifId(kind, prayerKey, atMs){
 function nxBuildPushSchedule(now, days){
   const from = now || new Date();
   return nxBuildNativeSchedule(from, days || 8)
-    .filter(it=>it.kind === 'pre' || it.kind === 'dua')
+    .filter(it=>it.kind === 'pre' || it.kind === 'dua' || it.kind === 'review')
     .map(it=>{
-      const prayerKey = String(it.key || '').split(':')[1] || '';
+      const prayerKey = it.kind === 'review' ? 'today' : (String(it.key || '').split(':')[1] || '');
       const id = nxPushNotifId(it.kind, prayerKey, it.at);
       return { id, at: it.at, title: it.title || 'قرآني', body: it.body || '', url: './', tag: id };
     });
@@ -787,7 +806,10 @@ function nxPushInputSig(endpoint){
     prefs: nxPushPrefs(), lang: nxPushLang(), endpoint: endpoint || '',
     /* Un sync fait avant le chargement des douas (planning sans dua) ne
        doit pas bloquer le re-sync complet via le throttle signature. */
-    duaContent: nxPushPrefs().dua ? ((typeof NX_CONTENT !== 'undefined' && NX_CONTENT) ? 1 : 0) : 1
+    duaContent: nxPushPrefs().dua ? ((typeof NX_CONTENT !== 'undefined' && NX_CONTENT) ? 1 : 0) : 1,
+    reviewDue: (typeof nxGameState === 'function' && typeof nxReviewDueList === 'function')
+      ? nxReviewDueList(nxGameState(), Date.now() + 8 * 86400000).length + ':' +
+        Object.keys((nxGameState().review || {})).length : ''
   });
 }
 function nxPushLang(){
@@ -836,7 +858,7 @@ function nxPushIsActive(deps){
   const env = nxPushEnv(deps);
   if(env.native || !env.base || env.permission !== 'granted') return false;
   const prefs = nxPushPrefs();
-  if(!prefs.preAdhan && !prefs.dua) return false;
+  if(!prefs.preAdhan && !prefs.dua && !prefs.review) return false;
   const creds = nxPushLoadCreds(env.storage);
   return !!(creds && creds.active === true);
 }
@@ -870,7 +892,7 @@ async function nxPushSyncNow(deps){
   if(env.native) return { status: 'native' };
   if(!env.base) return { status: 'no-server' };
   const prefs = nxPushPrefs();
-  if(!prefs.preAdhan && !prefs.dua){
+  if(!prefs.preAdhan && !prefs.dua && !prefs.review){
     if(env.force || nxPushLoadCreds(env.storage)) return nxPushUnsubscribe(deps);
     return { status: 'off' };
   }
@@ -1233,6 +1255,17 @@ function nxCheckNotifReminders(now, prayers){
       if(!pushActive) showToast(msg);
     }
   }
+  if(notifs.review && typeof nxGameState === 'function' && typeof nxReviewDueList === 'function'){
+    const dueAt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0, 0, 0).getTime();
+    if(now.getTime() >= dueAt && now.getTime() <= dueAt + 2 * 60000){
+      const count = nxReviewDueList(nxGameState(), now.getTime()).length;
+      if(count && fireOnce(today + ':review:today')){
+        const msg = 'عندك ' + count + ' صفحات للمراجعة اليوم';
+        nxShowWebNotification('🔁 مراجعة', msg, nxPushNotifId('review', 'today', dueAt));
+        if(!pushActive) showToast(msg);
+      }
+    }
+  }
   if(notifs.dua){
     // v113 : doua 10-15 min après chaque prière, fenêtre de 2 min seulement
     // (aucun rattrapage en rafale à la réouverture), clé jour+prière.
@@ -1318,7 +1351,7 @@ function nxRefreshNotifStatus(nativePermission){
   const pushKind = nxPushStatusKind({
     native: !!plugin,
     base: nxPushBase(),
-    prefsOn: prefs.preAdhan || prefs.dua,
+    prefsOn: prefs.preAdhan || prefs.dua || prefs.review,
     active: nxPushIsActive(),
     supported: nxPushSupported(),
     standalone: nxNotifStandalone(),
@@ -1366,7 +1399,7 @@ async function nxEnableNotifications(){
      faisait échouer l'inscription app fermée. */
   const prefs = nxPushPrefs();
   let subscriptionPromise = null;
-  if(prefs.preAdhan || prefs.dua){
+  if(prefs.preAdhan || prefs.dua || prefs.review){
     subscriptionPromise = nxPushStartSubscribe({ permission: 'granted' });
   }
   let perm = Notification.permission;
@@ -1377,7 +1410,7 @@ async function nxEnableNotifications(){
     try{ perm = await Notification.requestPermission(); }catch(e){}
   }
   nxRefreshNotifStatus();
-  const pushPartial = perm === 'granted' && (prefs.preAdhan || prefs.dua)
+  const pushPartial = perm === 'granted' && (prefs.preAdhan || prefs.dua || prefs.review)
     && !!nxPushBase() && !nxPushIsActive();
   showToast(perm === 'granted'
     ? (pushPartial ? 'إشعارات التطبيق المغلق لم تُفعَّل بعد — أعد المحاولة' + (nxPushLastErrorCode ? ' (' + nxPushLastErrorCode + ')' : '') : 'تم تفعيل الإشعارات ✓')
@@ -1399,7 +1432,7 @@ async function nxSendTestNotification(){
      crée d'abord (subscribe synchrone dans le geste) puis envoie le test
      par le serveur : c'est la preuve app fermée, pas un test local. */
   const prefs = nxPushPrefs();
-  if(!nxPushIsActive() && (prefs.preAdhan || prefs.dua) && nxPushBase()){
+  if(!nxPushIsActive() && (prefs.preAdhan || prefs.dua || prefs.review) && nxPushBase()){
     const subscriptionPromise = nxPushStartSubscribe();
     await nxSyncSchedules(true, { allowCreate: true, subscriptionPromise }).catch(()=>{});
     nxRefreshNotifStatus();
@@ -1431,9 +1464,10 @@ function nxNotifToggleChanged(){
   if(!state.nx) return;
   const pre = document.getElementById('nxNotifPreAdhan');
   const dua = document.getElementById('nxNotifDua');
-  state.nx.notifs = { preAdhan: !!(pre && pre.checked), dua: !!(dua && dua.checked) };
+  const rev = document.getElementById('nxNotifReview');
+  state.nx.notifs = { preAdhan: !!(pre && pre.checked), dua: !!(dua && dua.checked), review: !!(rev && rev.checked) };
   saveState();
-  const enabling = state.nx.notifs.preAdhan || state.nx.notifs.dua;
+  const enabling = state.nx.notifs.preAdhan || state.nx.notifs.dua || state.nx.notifs.review;
   if(!enabling){
     nxSyncSchedules(true, { allowCreate: false }).catch(()=>{});
     showToast('تم إيقاف هذه الإشعارات');
@@ -1508,7 +1542,7 @@ function nxNotifNativeEnv(){
     supported: nxPushSupported(), base: nxPushBase(),
     active: nxPushIsActive(),
     permission: ('Notification' in window) ? Notification.permission : '',
-    prefsOn: prefs.preAdhan || prefs.dua,
+    prefsOn: prefs.preAdhan || prefs.dua || prefs.review,
     dismissed: !!(nxPushDefaultStorage() && nxPushDefaultStorage().getItem(NX_NOTIF_NATIVE_KEY))
   };
 }
@@ -1545,7 +1579,7 @@ function nxNativeNotifFirstGesture(ev){
      l'appui suivant si la personne éteint tout. */
   const t = ev && ev.target;
   if(t && typeof t.closest === 'function'
-      && t.closest('#nxNotifPreAdhan, #nxNotifDua, #nxNotifTestBtn, [onclick*="nxEnableNotifications"]')){
+      && t.closest('#nxNotifPreAdhan, #nxNotifDua, #nxNotifReview, #nxNotifTestBtn, [onclick*="nxEnableNotifications"]')){
     return;
   }
   window.removeEventListener('click', nxNativeNotifFirstGesture, { capture: true });
@@ -1560,12 +1594,14 @@ async function nxSaveNotifSettings(){
   if(!state.nx) return;
   const pre = document.getElementById('nxNotifPreAdhan');
   const dua = document.getElementById('nxNotifDua');
+  const rev = document.getElementById('nxNotifReview');
   state.nx.notifs = {
     preAdhan: !!(pre && pre.checked),
-    dua: !!(dua && dua.checked)
+    dua: !!(dua && dua.checked),
+    review: !!(rev && rev.checked)
   };
   saveState();
-  const enabling = state.nx.notifs.preAdhan || state.nx.notifs.dua;
+  const enabling = state.nx.notifs.preAdhan || state.nx.notifs.dua || state.nx.notifs.review;
   /* v116 : subscribe() démarre dans le geste, avant tout réseau. */
   const subscriptionPromise = enabling ? nxPushStartSubscribe() : null;
   /* Geste explicite : natif Android ou création/sync push selon contexte ;

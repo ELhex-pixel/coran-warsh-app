@@ -100,7 +100,7 @@ const NX_GAME_BADGES = [
 function nxGameDefault(){
   return { noor: 0, donePages: {}, chests: {}, questDay: '', questDone: false, muted: false, fontSize: 26, repeat: 3, rate: 1,
     badgesSeen: {}, badgesUnlocked: {}, badgesInit: false, firstTryCount: 0, questCount: 0, lastPraise: -1,
-    quizDay: '', quizDone: false, quizCount: 0, quizStreak: 0, quizLastDay: '' };
+    quizDay: '', quizDone: false, quizCount: 0, quizStreak: 0, quizLastDay: '', review: {} };
 }
 /* v98 : réglages hifd du mushaf du jeu — répétitions (0 = ∞) et vitesse d'écoute */
 function nxGameNormalizeRepeat(v){
@@ -186,6 +186,16 @@ function nxGameNormalize(g){
   out.quizLastDay = typeof g.quizLastDay === 'string' ? g.quizLastDay.slice(0, 10) : '';
   out.firstTryCount = Math.max(0, Math.min(100000, Math.floor(Number(g.firstTryCount) || 0)));
   out.questCount = Math.max(0, Math.min(100000, Math.floor(Number(g.questCount) || 0)));
+  // v148 : مراجعة simple couleurs (vert/orange/rouge), délais espacés
+  if(g.review && typeof g.review === 'object'){
+    for(const k of Object.keys(g.review)){
+      const p = parseInt(k, 10), e = g.review[k] || {};
+      const at = Number(e.at), due = Number(e.due);
+      if(p >= 1 && p <= 604 && isFinite(at) && at > 0 && isFinite(due) && due > 0){
+        out.review[p] = { at, due, step: Math.max(0, Math.min(4, Math.floor(Number(e.step) || 0))) };
+      }
+    }
+  }
   const lp = Math.floor(Number(g.lastPraise));
   out.lastPraise = isFinite(lp) ? Math.max(-1, Math.min(999, lp)) : -1;
   return out;
@@ -251,9 +261,18 @@ function nxGameChallenge(ayat, seed, opts){
   opts = opts || {};
   const level = Math.max(0, opts.level || 0);
   const exclude = opts.exclude || new Set();
-  let list = (ayat || []).filter(v => nxGameWords(v && v.aya_text).length >= 5);
-  const fresh = list.filter(v => !exclude.has(v.sura_no + ':' + v.aya_no));
-  if(fresh.length) list = fresh;
+  const excludeWords = opts.excludeWords || new Set();
+  // v148 : jamais la même ayah deux fois dans un défi (ni même texte
+  // répété dans les données), jamais le même mot réponse.
+  const seenAya = new Set();
+  let list = (ayat || []).filter(v => {
+    if(nxGameWords(v && v.aya_text).length < 5) return false;
+    const key = v.sura_no + ':' + v.aya_no;
+    const textKey = nxGameNormWord(String(v.aya_text || '').replace(/\s+/g, ' '));
+    if(seenAya.has(key) || seenAya.has(textKey)) return false;
+    seenAya.add(key); seenAya.add(textKey);
+    return !exclude.has(key) && !exclude.has(textKey);
+  });
   if(!list.length) return null;
   const h = nxGameHash(seed);
   const v = list[h % list.length];
@@ -262,7 +281,8 @@ function nxGameChallenge(ayat, seed, opts){
   let cand = [];
   for(let i = 1; i < words.length - maskCount; i++){
     const seg = words.slice(i, i + maskCount);
-    if(seg.every(w => nxGameNormWord(w).length >= 3)) cand.push(i);
+    if(seg.every(w => nxGameNormWord(w).length >= 3) &&
+       !excludeWords.has(nxGameNormWord(seg.join(' ')))) cand.push(i);
   }
   if(!cand.length) for(let i = 1; i < words.length - maskCount; i++) cand.push(i);
   if(!cand.length) return null;
@@ -315,14 +335,23 @@ function nxGameChallenge(ayat, seed, opts){
 /* Défi de page : minimum 3 questions, jusqu'à 5 dans les ajzā' avancés,
    chaque question plus dure (mots longs, choix proches, moins d'aide,
    deux mots masqués sur les dernières). Réponses = texte Warsh réel. */
-function nxGameChallenges(ayat, seed, juz){
+function nxGameChallenges(ayat, seed, juz, extraAyat){
   const count = nxGameChallengeCount(juz);
-  const out = [], exclude = new Set();
+  const out = [], exclude = new Set(), excludeWords = new Set();
+  const pools = [ayat || [], extraAyat || []];
   for(let q = 0; q < count; q++){
     const level = q + (juz > 20 ? 1 : 0);
-    const c = nxGameChallenge(ayat, seed + ':q' + q, { level, exclude });
+    let c = null;
+    for(const pool of pools){
+      c = nxGameChallenge(pool, seed + ':q' + q, { level, exclude, excludeWords });
+      if(c) break;
+    }
     if(!c) break;
     exclude.add(c.sura_no + ':' + c.aya_no);
+    const src = (ayat || []).concat(extraAyat || []).find(v =>
+      Number(v.sura_no) === c.sura_no && Number(v.aya_no) === c.aya_no);
+    if(src) exclude.add(nxGameNormWord(String(src.aya_text || '').replace(/\s+/g, ' ')));
+    excludeWords.add(nxGameNormWord(c.answer));
     out.push(c);
   }
   return out;
@@ -344,6 +373,90 @@ function nxGameAward(game, page, todayKey, opts){
   game.noor += gained;
   return { gained, first, quest };
 }
+
+/* ---------- v148 : مراجعة simple, couleurs comme un feu (demande YASS) ----------
+   Vert = page apprise/révisée réussie, fraîche. Orange = à réviser
+   (24 h après la première réussite, puis à l'échéance espacée).
+   Rouge = en retard (3 jours après la première réussite, soit
+   2 jours après l'échéance). Réussite -> verte, délai suivant
+   1, 3, 7, 14 puis 30 jours. Échec -> orange dès le lendemain. */
+const NX_REVIEW_DAYS = [1, 3, 7, 14, 30];
+const NX_REVIEW_DAY_MS = 86400000;
+function nxReviewStatus(entry, nowMs){
+  if(!entry || !isFinite(Number(entry.due))) return 'none';
+  const now = isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+  if(now >= Number(entry.due) + 2 * NX_REVIEW_DAY_MS) return 'red';
+  if(now >= Number(entry.due)) return 'orange';
+  return 'green';
+}
+function nxReviewRecord(game, page, success, nowMs){
+  if(!game.review || typeof game.review !== 'object') game.review = {};
+  const now = isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+  const prev = game.review[page];
+  let step = 0;
+  if(success){
+    if(prev && now - Number(prev.at) < 12 * 3600000){
+      step = Math.max(0, Math.min(4, Math.floor(Number(prev.step) || 0)));
+    } else if(prev){
+      step = Math.min(4, Math.max(0, Math.floor(Number(prev.step) || 0)) + 1);
+    }
+  }
+  const entry = { at: now, step, due: now + NX_REVIEW_DAYS[step] * NX_REVIEW_DAY_MS };
+  game.review[page] = entry;
+  return entry;
+}
+/* Migration douce : pages déjà réussies (jeu ou حفظ) sans entrée مراجعة.
+   Date réelle state.pages[].d si elle existe, sinon aujourd'hui (verte),
+   aucune progression perdue ni historique fabriqué. */
+function nxReviewMigrate(game, getPageFn, nowMs){
+  if(!game.review || typeof game.review !== 'object') game.review = {};
+  const now = isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+  let changed = false;
+  for(let p = 1; p <= 604; p++){
+    if(game.review[p]) continue;
+    const s = getPageFn ? (getPageFn(p) || {}) : {};
+    if(!game.donePages[p] && !s.h) continue;
+    let at = now;
+    if(s.d && /^\d{4}-\d{2}-\d{2}$/.test(s.d)){
+      const t = new Date(s.d + 'T12:00:00').getTime();
+      if(isFinite(t) && t <= now) at = t;
+    }
+    const step = s.f ? 2 : (s.n ? 1 : 0);
+    game.review[p] = { at, step, due: at + NX_REVIEW_DAYS[step] * NX_REVIEW_DAY_MS };
+    changed = true;
+  }
+  return changed;
+}
+/* Pages à réviser maintenant : rouges d'abord, puis orange, échéance croissante. */
+function nxReviewDueList(game, nowMs){
+  const now = isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+  const out = [];
+  const review = (game && game.review) || {};
+  for(const k of Object.keys(review)){
+    const page = parseInt(k, 10);
+    const status = nxReviewStatus(review[k], now);
+    if(status === 'orange' || status === 'red') out.push({ page, status, due: Number(review[k].due) });
+  }
+  out.sort((a, b) => (a.status === b.status ? a.due - b.due : (a.status === 'red' ? -1 : 1)));
+  return out;
+}
+function nxReviewLabel(status){
+  return status === 'red' ? '🔴 مراجعة متأخرة' : status === 'orange' ? '🟠 للمراجعة اليوم' : status === 'green' ? '🟢 جديدة' : '';
+}
+function nxReviewLegendHtml(){
+  return '<div class="nx-review-legend" aria-label="ألوان المراجعة">' +
+    '<span><i class="is-green"></i>🟢 جديدة</span>' +
+    '<span><i class="is-orange"></i>🟠 بعد ٢٤ ساعة: راجِع</span>' +
+    '<span><i class="is-red"></i>🔴 بعد ٣ أيام: متأخرة</span></div>';
+}
+function nxGameOpenReview(){
+  const g = nxGameState();
+  if(typeof getPage === 'function' && nxReviewMigrate(g, getPage)) saveState();
+  const due = nxReviewDueList(g);
+  if(!due.length){ showToast('لا مراجعة اليوم ✓'); return; }
+  nxGameOpenPage(due[0].page);
+}
+
 function nxGameChestValue(juz){ return juz === 30 ? 100 : (juz % 5 === 0 ? 50 : 30); }
 function nxGameClaimChest(game, juz, juzDone){
   if(!juzDone || game.chests[juz]) return 0;
@@ -942,12 +1055,20 @@ function nxRenderJourney(){
     const nodeInner = s.done ? '✓' : n(s.juz);
     const ring = s.status === 'current' ? ' style="background:conic-gradient(#D48F2A ' + s.pct + '%, var(--nx-journey-track) 0)"' : '';
     const chestReady = s.done && !g.chests[s.juz];
+    let juzReview = '';
+    for(let p = s.start; p <= s.end; p++){
+      const st = nxReviewStatus(g.review && g.review[p]);
+      if(st === 'red'){ juzReview = 'red'; break; }
+      if(st === 'orange') juzReview = 'orange';
+      else if(st === 'green' && !juzReview) juzReview = 'green';
+    }
     return '<div class="nx-game-map-row">' +
       (s.badge ? nxGamePalmHtml(side === 'side-a' ? 'is-end' : 'is-start') : '') +
       '<button type="button" class="nx-journey-step ' + side + ' is-' + s.status + (s.badge ? ' is-badge' : '') + '" style="animation-delay:' + Math.min(i * 35, 700) + 'ms" onclick="nxJourneyOpen(' + s.juz + ')" aria-label="الجزء ' + n(s.juz) + ' ' + s.name + ' — ' + statusText + '، افتح صفحات الجزء">' +
       '<span class="nx-journey-node-wrap">' +
         (s.status === 'current' ? nxGameTravelerSvg('nx-game-traveler is-node') : '') +
         '<span class="nx-journey-node"' + ring + '><span class="nx-journey-node-core">' + nodeInner + '</span></span>' +
+        (juzReview ? '<span class="nx-review-dot is-' + juzReview + '" aria-hidden="true"></span>' : '') +
         (chestReady ? '<span class="nx-journey-node-badge nx-game-chest-pulse" aria-hidden="true">🎁</span>'
           : (s.badge ? '<span class="nx-journey-node-badge" aria-hidden="true">' + (s.juz === 30 ? '🏆' : '🏅') + '</span>' : '')) +
       '</span>' +
@@ -957,7 +1078,14 @@ function nxRenderJourney(){
         '<span class="nx-journey-card-sub">' + statusText + ' · صفحة ' + n(s.start) + '–' + n(s.end) + (chestReady ? ' · 🎁 صندوق ينتظرك' : '') + '</span>' +
       '</span></button></div>';
   }).join('') + '</div>';
-  const dayCards = '<div class="nx-game-day-cards">' + nxGameQuizDayCardHtml() +
+  if(nxReviewMigrate(g, getPage)) saveState();
+  const reviewDue = nxReviewDueList(g);
+  const reviewCard = '<button type="button" class="nx-game-day-card nx-review-card' + (reviewDue.length ? ' has-due' : '') + '" onclick="nxGameOpenReview()" aria-label="مراجعة اليوم">' +
+    '<span class="nx-game-day-icon" aria-hidden="true">🔁</span>' +
+    '<span class="nx-game-day-copy"><b>مراجعة اليوم' + (reviewDue.length ? ' <span class="nx-review-count">' + n(reviewDue.length) + '</span>' : '') + '</b>' +
+    '<small>' + (reviewDue.length ? 'عندك صفحات للمراجعة اليوم' : 'لا مراجعة اليوم ✓') + '</small></span>' +
+    '<span class="nx-game-day-go" aria-hidden="true">›</span></button>' + nxReviewLegendHtml();
+  const dayCards = '<div class="nx-game-day-cards">' + reviewCard + nxGameQuizDayCardHtml() +
     '<button type="button" class="nx-game-day-card" onclick="nxGameOpenStats()" aria-label="افتح إحصائياتي">' +
     '<span class="nx-game-day-icon" aria-hidden="true">📊</span>' +
     '<span class="nx-game-day-copy"><b>إحصائياتي</b><small>نشاطك وحفظك وسلاسلك في لمحة 🌴</small></span>' +
@@ -1043,6 +1171,7 @@ function nxGameRenderJuz(juz){
   const data = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, calcStreak());
   const step = data.steps[juz - 1];
   const g = nxGameState();
+  if(nxReviewMigrate(g, getPage)) saveState();
   const jp = nxGameJuzPages(getPage, { start: step.start, end: step.end }, g.donePages);
   const chestReady = step.done && !g.chests[juz];
   const head =
@@ -1061,9 +1190,11 @@ function nxGameRenderJuz(juz){
       : (step.done ? '<p class="nx-game-chest-done">🎁 صندوق هذا الجزء فُتح — +' + n(nxGameChestValue(juz)) + ' نور</p>' : ''));
   const path = '<div class="nx-journey-path nx-game-pages">' + jp.pages.map((pg, i) => {
     const side = i % 2 === 0 ? 'side-a' : 'side-b';
+    const revStatus = nxReviewStatus(g.review && g.review[pg.page]);
     const label = pg.status === 'done' ? 'تمت ✓' : (pg.status === 'current' ? 'ابدأ هنا 🏮' : 'قادمة');
+    const revLabel = revStatus !== 'none' ? ' · ' + nxReviewLabel(revStatus) : '';
     return '<div class="nx-game-map-row">' +
-      '<button type="button" class="nx-journey-step nx-game-page-step ' + side + ' is-' + pg.status + '" style="animation-delay:' + Math.min(i * 30, 600) + 'ms" onclick="nxGameOpenPage(' + pg.page + ')" aria-label="صفحة ' + n(pg.page) + ' — ' + label + '، ابدأ الدرس">' +
+      '<button type="button" class="nx-journey-step nx-game-page-step ' + side + ' is-' + pg.status + (revStatus !== 'none' ? ' is-review-' + revStatus : '') + '" style="animation-delay:' + Math.min(i * 30, 600) + 'ms" onclick="nxGameOpenPage(' + pg.page + ')" aria-label="صفحة ' + n(pg.page) + ' — ' + label + '، ابدأ الدرس">' +
       '<span class="nx-journey-node-wrap">' +
         (pg.status === 'current' ? nxGameTravelerSvg('nx-game-traveler is-node') : '') +
         '<span class="nx-journey-node"><span class="nx-journey-node-core">' + (pg.status === 'done' ? '✓' : n(pg.page)) + '</span></span>' +
@@ -1071,10 +1202,10 @@ function nxGameRenderJuz(juz){
       '<span class="nx-journey-card">' +
         '<span class="nx-journey-card-title">صفحة ' + n(pg.page) + '</span>' +
         nxJourneyStarsHtml(pg.stars) +
-        '<span class="nx-journey-card-sub">' + label + '</span>' +
+        '<span class="nx-journey-card-sub">' + label + revLabel + '</span>' +
       '</span></button></div>';
   }).join('') + '</div>';
-  box.innerHTML = head + path;
+  box.innerHTML = head + nxReviewLegendHtml() + path;
   const cur = box.querySelector('.nx-game-page-step.is-current');
   if(cur && typeof cur.scrollIntoView === 'function'){
     setTimeout(() => { try{ cur.scrollIntoView({ block: 'center', behavior: 'smooth' }); }catch(e){} }, 300);
@@ -1106,7 +1237,12 @@ function nxGameOpenPage(page){
       const parts = String(v.page).split('-').map(x => parseInt(x, 10));
       return p >= parts[0] && p <= (parts[1] || parts[0]);
     });
-    nxGameLesson.challenges = nxGameChallenges(nxGameLesson.ayat, p + ':' + todayStr(), nxGameLesson.juz);
+    const extraAyat = all.filter(v => {
+      const parts = String(v.page).split('-').map(x => parseInt(x, 10));
+      const lo = parts[0], hi = parts[1] || parts[0];
+      return (hi >= p - 2 && lo <= p + 2) && !(p >= lo && p <= hi);
+    });
+    nxGameLesson.challenges = nxGameChallenges(nxGameLesson.ayat, p + ':' + todayStr(), nxGameLesson.juz, extraAyat);
     nxGameLesson.qIndex = 0;
     nxGameLesson.challenge = nxGameLesson.challenges[0] || null;
     nxGameRenderLesson();
@@ -1550,12 +1686,14 @@ function nxGameRenderLesson(){
             ? '+' + n(r.gained) + ' نقطة نور ✨ · مجموعك <b class="nx-game-noor-count" id="nxGameNoorCount" data-from="' +
               n(r.noorFrom || 0) + '" data-to="' + n(r.noorTo || 0) + '">' + n(r.noorTo || 0) + '</b> نور'
             : 'هذه الصفحة أنجزتها من قبل، أعدتها الآن للمراجعة ونجحت ✓') +
+          '<br>' + (L.reviewClean ? '🟢 مراجعة قادمة بعد ' + n(L.reviewNextDays || 1) + ' يوم' : '🟠 ستعود للمراجعة غداً') +
           (r.quest ? '<br>🎯 مهمة اليوم تمت!' : '') +
           (L.chestHint ? '<br>🎁 أكملتَ الجزء! صندوق ينتظرك في صفحات الجزء' : '') +
         '</p>' +
         newBadges +
         nxGameNextBadgeHtml(r.nextBadge || null) +
         '<div class="nx-game-actions">' +
+          (nxReviewDueList(nxGameState()).length ? '<button type="button" class="nx-game-btn is-gold" onclick="nxGameOpenReview()">🔁 مراجعة اليوم (' + n(nxReviewDueList(nxGameState()).length) + ')</button>' : '') +
           (next ? '<button type="button" class="nx-game-btn" onclick="nxGameOpenPage(' + next + ')">الصفحة التالية ' + n(next) + ' ←</button>' : '') +
           '<button type="button" class="nx-game-btn is-soft" onclick="nxJourneyOpen(' + L.juz + ')">صفحات الجزء</button>' +
           '<button type="button" class="nx-game-btn is-soft" onclick="nxGameOpenBadges()">🏅 شاراتي</button>' +
@@ -1656,6 +1794,11 @@ function nxGameFinish(hifz){
   if(hifz) patch.h = 1;
   setPage(L.page, patch);
   const result = nxGameAward(g, L.page, todayStr(), { firstTry: L.firstTry, hifz: !!hifz });
+  // v148 : réussite sans faute = verte + délai espacé ; avec fautes =
+  // orange dès le lendemain, pour refaire la page à froid.
+  const reviewEntry = nxReviewRecord(g, L.page, !!L.firstTry);
+  L.reviewNextDays = NX_REVIEW_DAYS[reviewEntry.step];
+  L.reviewClean = !!L.firstTry;
   const after = nxJourneyData(getPage, pagesForJuz, JUZ_NAMES, calcStreak());
   L.chestHint = !wasDone && after.steps[L.juz - 1] && after.steps[L.juz - 1].done && !g.chests[L.juz];
   const statsAfter = nxGameBadgeStats(g, getPage, after.doneCount, after.streak);
@@ -1676,6 +1819,7 @@ function nxGameFinish(hifz){
     noorFrom, noorTo: g.noor
   });
   saveState();
+  if(typeof nxSyncSchedules === 'function') nxSyncSchedules(true).catch(()=>{});
   L.step = 'done';
   if(newBadges.length){ nxGameSound('chest'); nxGameVibrate([40, 60, 40, 60, 80]); }
   else if(result.gained > 0){ nxGameSound('win'); nxGameVibrate([30, 50, 30]); }

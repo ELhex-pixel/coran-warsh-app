@@ -5985,6 +5985,46 @@ const NX_I18N = {
 "fr": "Mettre à jour",
 "en": "Update"
 },
+"مراجعة اليوم": {
+"fr": "Révision du jour",
+"en": "Today's review"
+},
+"عندك صفحات للمراجعة اليوم": {
+"fr": "Tu as des pages à réviser aujourd’hui",
+"en": "You have pages to review today"
+},
+"لا مراجعة اليوم ✓": {
+"fr": "Aucune révision aujourd’hui ✓",
+"en": "No review today ✓"
+},
+"🟢 جديدة": {
+"fr": "🟢 Fraîche",
+"en": "🟢 Fresh"
+},
+"🟠 للمراجعة اليوم": {
+"fr": "🟠 À réviser aujourd’hui",
+"en": "🟠 Review today"
+},
+"🔴 مراجعة متأخرة": {
+"fr": "🔴 Révision en retard",
+"en": "🔴 Review overdue"
+},
+"🟠 بعد ٢٤ ساعة: راجِع": {
+"fr": "🟠 Après 24 h : révise",
+"en": "🟠 After 24 h: review"
+},
+"🔴 بعد ٣ أيام: متأخرة": {
+"fr": "🔴 Après 3 jours : en retard",
+"en": "🔴 After 3 days: overdue"
+},
+"مراجعة الصفحات في الصباح": {
+"fr": "Révision des pages le matin",
+"en": "Morning page review"
+},
+"🟠 ستعود للمراجعة غداً": {
+"fr": "🟠 Elle reviendra en révision demain",
+"en": "🟠 It will come back for review tomorrow"
+},
 "دعاء بعد كل صلاة": {
 "fr": "Doua après chaque prière",
 "en": "Dua after each prayer"

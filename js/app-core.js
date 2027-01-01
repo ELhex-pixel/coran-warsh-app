@@ -358,6 +358,7 @@ function refreshAll(){
   const nt=(state.nx&&state.nx.notifs)||{};
   const preEl=document.getElementById('nxNotifPreAdhan'); if(preEl) preEl.checked=!!nt.preAdhan;
   const duaEl=document.getElementById('nxNotifDua'); if(duaEl) duaEl.checked=!!nt.dua;
+  const revEl=document.getElementById('nxNotifReview'); if(revEl) revEl.checked=nt.review!==false;
   applyTheme();
   updateOfflineIndicator();
   updateReminderStatus();
@@ -1177,7 +1178,7 @@ function resetAll(){
   saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
 }
 
-const APP_BUILD='quran-program-v147';
+const APP_BUILD='quran-program-v148';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

@@ -964,7 +964,8 @@ function nxNormalizeState(st){
   // ancien duaTime ignoré, état activé conservé.
   out.notifs = {
     preAdhan: nt.preAdhan !== false,
-    dua: nt.dua !== false
+    dua: nt.dua !== false,
+    review: nt.review !== false
   };
   const today = new Date();
   const keepDay = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');

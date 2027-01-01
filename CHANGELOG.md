@@ -1,3 +1,8 @@
+## v148 — 2027-01-01
+- مراجعة simple couleurs (validée YASS) : page réussie verte fraîche, orange après 24 h à réviser, rouge après 3 jours en retard, sur carte رحلة الأجزاء (point couleur par juz) et pages du juz, bouton مراجعة اليوم avec compteur (rouges d'abord puis orange), légende simple. Réussite sans faute = verte, délais espacés 1, 3, 7, 14, 30 jours ; avec fautes = orange dès le lendemain. Migration progression existante sans perte (date réelle si connue).
+- Notification مراجعة du matin 8 h « عندك X صفحات للمراجعة اليوم » via système existant (push iPhone app fermée, AlarmManager Android, local app ouverte), réglage activer/désactiver, ar/fr/en, sans doublon (même tag).
+- Défi : ayah différente à chaque question, jamais répétée dans le même défi, mots réponses différents (réserve pages voisines si page courte).
+
 ## v147 — 2027-01-01
 - Jeu رحلة الأجزاء : défi minimum 3 questions par page (4 ajzā' 11-20, 5 ajzā' 21-30), difficulté croissante : mots plus longs, choix plus proches, aide seulement 1re question, deux mots masqués sur dernières questions. Progression السؤال X من Y ar/fr/en.
 

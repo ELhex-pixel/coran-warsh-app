@@ -175,7 +175,7 @@ test('push: abonnement sur geste + contrat serveur (vapid, subscribe, Bearer, co
     keys: { p256dh: 'P256DH', auth: 'AUTH' }
   });
   assert.equal(body.lang, 'ar', 'arabe par défaut');
-  assert.deepEqual(body.prefs, { preAdhan: true, dua: true });
+  assert.deepEqual(body.prefs, { preAdhan: true, dua: true, review: false });
   assert.ok(body.notifications.length >= 70);
   assert.ok(body.notifications.every(n => n.id && n.at && n.title && n.body && n.url && n.tag));
   const creds = JSON.parse(d.storage.getItem('qurani_push_v1'));
@@ -458,9 +458,9 @@ test('v126 push: fenêtre native au premier appui, aucun panneau custom', () => 
   assert.ok(core.includes('dua: nt.dua !== false'));
   vm.runInContext('globalThis.__norm = nxNormalizeState;', ctx);
   const fresh = {}; ctx.__norm(fresh);
-  assert.deepEqual({ ...fresh.nx.notifs }, { preAdhan:true, dua:true }, 'défaut allumé');
+  assert.deepEqual({ ...fresh.nx.notifs }, { preAdhan:true, dua:true, review:true }, 'défaut allumé');
   const off = { nx:{ notifs:{ preAdhan:false, dua:false } } }; ctx.__norm(off);
-  assert.deepEqual({ ...off.nx.notifs }, { preAdhan:false, dua:false }, 'éteint explicite respecté');
+  assert.deepEqual({ ...off.nx.notifs }, { preAdhan:false, dua:false, review:true }, 'éteint explicite respecté, مراجعة nouveau défaut');
 });
 
 
