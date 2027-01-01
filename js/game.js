@@ -234,51 +234,98 @@ function nxGameHash(seed){
   for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
   return h >>> 0;
 }
-function nxGameChallenge(ayat, seed){
-  const list = (ayat || []).filter(v => nxGameWords(v && v.aya_text).length >= 4);
+function nxGameChallengeCount(juz){
+  const j = Math.max(1, Math.min(30, parseInt(juz, 10) || 1));
+  return j <= 10 ? 3 : (j <= 20 ? 4 : 5);
+}
+function nxGameWordSim(a, b){
+  const x = nxGameNormWord(a), y = nxGameNormWord(b);
+  let score = -Math.abs(x.length - y.length) * 2;
+  const ys = new Set(y.split(''));
+  for(const ch of new Set(x.split(''))) if(ys.has(ch)) score += 2;
+  if(x[0] && x[0] === y[0]) score += 3;
+  if(x[x.length - 1] && x[x.length - 1] === y[y.length - 1]) score += 2;
+  return score;
+}
+function nxGameChallenge(ayat, seed, opts){
+  opts = opts || {};
+  const level = Math.max(0, opts.level || 0);
+  const exclude = opts.exclude || new Set();
+  let list = (ayat || []).filter(v => nxGameWords(v && v.aya_text).length >= 5);
+  const fresh = list.filter(v => !exclude.has(v.sura_no + ':' + v.aya_no));
+  if(fresh.length) list = fresh;
   if(!list.length) return null;
   const h = nxGameHash(seed);
   const v = list[h % list.length];
   const words = nxGameWords(v.aya_text);
+  const maskCount = level >= 3 ? 2 : 1;
   let cand = [];
-  for(let i = 1; i < words.length - 1; i++) if(nxGameNormWord(words[i]).length >= 3) cand.push(i);
-  if(!cand.length) cand = words.map((_, i) => i).filter(i => nxGameNormWord(words[i]).length >= 2);
+  for(let i = 1; i < words.length - maskCount; i++){
+    const seg = words.slice(i, i + maskCount);
+    if(seg.every(w => nxGameNormWord(w).length >= 3)) cand.push(i);
+  }
+  if(!cand.length) for(let i = 1; i < words.length - maskCount; i++) cand.push(i);
   if(!cand.length) return null;
-  const wi = cand[Math.floor(h / 8) % cand.length];
-  const answer = words[wi];
+  // plus le niveau monte, plus on vise des mots longs (plus durs)
+  cand.sort((a, b) => nxGameNormWord(words[b]).length - nxGameNormWord(words[a]).length);
+  const top = cand.slice(0, Math.max(1, cand.length - level));
+  const wi = top[Math.floor(h / 8) % top.length];
+  const answer = words.slice(wi, wi + maskCount).join(' ');
   const answerNorm = nxGameNormWord(answer);
   const pool = [];
   const seen = new Set([answerNorm]);
   for(const a of (ayat || [])){
-    for(const w of nxGameWords(a && a.aya_text)){
-      const nw = nxGameNormWord(w);
-      if(nw.length >= 3 && !seen.has(nw)){ seen.add(nw); pool.push(w); }
+    const aw = nxGameWords(a && a.aya_text);
+    for(let i = 0; i + maskCount <= aw.length; i++){
+      const seg = aw.slice(i, i + maskCount).join(' ');
+      const nw = nxGameNormWord(seg);
+      if(seg.split(' ').every(w => nxGameNormWord(w).length >= 3) && !seen.has(nw)){ seen.add(nw); pool.push(seg); }
     }
   }
   if(pool.length < 3) return null;
+  // choix de plus en plus proches de la réponse quand le niveau monte
+  let ordered = pool.slice();
+  if(level >= 1) ordered.sort((a, b) => nxGameWordSim(b, answer) - nxGameWordSim(a, answer));
+  const windowSize = level === 0 ? ordered.length : Math.min(ordered.length, Math.max(6, 12 - level * 2));
   const distractors = [];
+  let idx = Math.floor(h / 32) % Math.max(1, windowSize);
   const usedIdx = new Set();
-  let idx = Math.floor(h / 32) % pool.length;
   while(distractors.length < 3){
-    while(usedIdx.has(idx % pool.length)) idx += 1;
-    usedIdx.add(idx % pool.length);
-    distractors.push(pool[idx % pool.length]);
-    idx += 7;
+    while(usedIdx.has(idx % windowSize)) idx += 1;
+    usedIdx.add(idx % windowSize);
+    distractors.push(ordered[idx % windowSize]);
+    idx += 1;
   }
   const choices = [answer].concat(distractors);
-  // mélange déterministe (Fisher-Yates graine)
   let x = h || 1;
   const rnd = () => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return x / 4294967296; };
   for(let i = choices.length - 1; i > 0; i--){
     const j = Math.floor(rnd() * (i + 1));
     const tmp = choices[i]; choices[i] = choices[j]; choices[j] = tmp;
   }
-  const masked = words.map((w, i) => i === wi ? '……' : w).join(' ');
+  const masked = words.map((w, i) => (i >= wi && i < wi + maskCount) ? '……' : w)
+    .filter((w, i, arr) => !(w === '……' && arr[i - 1] === '……')).join(' ');
   return {
     sura_no: Number(v.sura_no), sura_name: String(v.sura_name_ar || '').trim(),
-    aya_no: Number(v.aya_no), masked, answer, choices,
+    aya_no: Number(v.aya_no), masked, answer, choices, maskCount, level,
+    hint: level === 0 ? nxGameNormWord(words[wi]).charAt(0) : '',
     correctIndex: choices.indexOf(answer)
   };
+}
+/* Défi de page : minimum 3 questions, jusqu'à 5 dans les ajzā' avancés,
+   chaque question plus dure (mots longs, choix proches, moins d'aide,
+   deux mots masqués sur les dernières). Réponses = texte Warsh réel. */
+function nxGameChallenges(ayat, seed, juz){
+  const count = nxGameChallengeCount(juz);
+  const out = [], exclude = new Set();
+  for(let q = 0; q < count; q++){
+    const level = q + (juz > 20 ? 1 : 0);
+    const c = nxGameChallenge(ayat, seed + ':q' + q, { level, exclude });
+    if(!c) break;
+    exclude.add(c.sura_no + ':' + c.aya_no);
+    out.push(c);
+  }
+  return out;
 }
 /* Validation d'une leçon : points une seule fois par page, quête du jour une fois
    par jour (même en rejouant une page, pour l'habitude quotidienne). */
@@ -1050,7 +1097,7 @@ function nxGameOpenChest(juz){
 function nxGameOpenPage(page){
   const p = Math.max(1, Math.min(604, parseInt(page, 10) || 1));
   nxGameStopAudio();
-  nxGameLesson = { page: p, juz: juzForPage(p), step: 'read', ayat: null, challenge: null, tries: 0, firstTry: false, error: false, sel: 0, hide: 'off', revealed: {}, timings: {} };
+  nxGameLesson = { page: p, juz: juzForPage(p), step: 'read', ayat: null, challenge: null, challenges: [], qIndex: 0, tries: 0, qTries: 0, firstTry: false, error: false, sel: 0, hide: 'off', revealed: {}, timings: {} };
   nxJourneyView = { mode: 'lesson', juz: nxGameLesson.juz, page: p };
   nxGameRenderLesson();
   nxGameLoadAyat().then(all => {
@@ -1059,7 +1106,9 @@ function nxGameOpenPage(page){
       const parts = String(v.page).split('-').map(x => parseInt(x, 10));
       return p >= parts[0] && p <= (parts[1] || parts[0]);
     });
-    nxGameLesson.challenge = nxGameChallenge(nxGameLesson.ayat, p + ':' + todayStr());
+    nxGameLesson.challenges = nxGameChallenges(nxGameLesson.ayat, p + ':' + todayStr(), nxGameLesson.juz);
+    nxGameLesson.qIndex = 0;
+    nxGameLesson.challenge = nxGameLesson.challenges[0] || null;
     nxGameRenderLesson();
   }).catch(() => {
     if(!nxGameLesson || nxGameLesson.page !== p) return;
@@ -1457,8 +1506,10 @@ function nxGameRenderLesson(){
       body =
         '<div class="nx-game-card nx-game-mushaf-card">' +
           '<div class="nx-game-page-head">🧩 أكمل الآية — سورة ' + nxEsc(c.sura_name) + '، آية ' + n(c.aya_no) + '</div>' +
+          '<div class="nx-game-qprogress"><span>السؤال ' + n(L.qIndex + 1) + ' من ' + n(L.challenges.length) + '</span>' +
+          '<span class="nx-game-qbar"><i style="width:' + Math.round((L.qIndex + 1) / L.challenges.length * 100) + '%"></i></span></div>' +
           '<p class="nx-game-challenge-text" lang="ar" dir="rtl">' + nxEsc(c.masked) + '</p>' +
-          '<p class="nx-game-msg" id="nxGameFeedback">' + (L.tries ? 'قريب! جرّب مرة أخرى، أنت قادر 💪' : 'ما الكلمة الناقصة؟') + '</p>' +
+          '<p class="nx-game-msg" id="nxGameFeedback">' + (L.qTries ? 'قريب! جرّب مرة أخرى، أنت قادر 💪' : (c.maskCount > 1 ? 'ما الكلمتان الناقصتان؟' : 'ما الكلمة الناقصة؟') + (c.hint ? ' · تلميح: تبدأ بـ «' + nxEsc(c.hint) + '»' : '')) + '</p>' +
           '<div class="nx-game-choices">' + c.choices.map((ch, i) =>
             '<button type="button" class="nx-game-choice" onclick="nxGameAnswer(' + i + ')" aria-label="اختيار: ' + nxEsc(ch) + '">' + nxEsc(ch) + '</button>'
           ).join('') + '</div>' +
@@ -1551,7 +1602,9 @@ function nxGameAnswer(i){
   const L = nxGameLesson;
   if(!L || !L.challenge) return;
   if(i === L.challenge.correctIndex){
-    L.firstTry = L.tries === 0;
+    if(L.qIndex === 0) L.firstTry = L.tries === 0;
+    else if(L.qTries > 0) L.firstTry = false;
+    const isLast = L.qIndex >= L.challenges.length - 1;
     nxGameSound('win');
     nxGameVibrate(30);
     // choix explicite : إنهاء بالتلاوة فقط، أو تأكيد الحفظ aussi
@@ -1563,20 +1616,30 @@ function nxGameAnswer(i){
           '<h3 class="nx-game-done-title">إجابة صحيحة! 🎉</h3>' +
           '<p class="nx-game-challenge-text" lang="ar" dir="rtl">' + nxEsc(L.challenge.masked.replace('……', L.challenge.answer)) + '</p>' +
           '<p class="nx-game-msg">سورة ' + nxEsc(L.challenge.sura_name) + '، آية ' + n(L.challenge.aya_no) + '</p>' +
+          '<p class="nx-game-msg">السؤال ' + n(L.qIndex + 1) + ' من ' + n(L.challenges.length) + ' ✓</p>' +
           '<div class="nx-game-actions">' +
-            '<button type="button" class="nx-game-btn" onclick="nxGameFinish(false)">إنهاء الصفحة ✓</button>' +
-            '<button type="button" class="nx-game-btn is-gold" onclick="nxGameFinish(true)">حفظتُها أيضاً 🌟</button>' +
+            (isLast
+              ? '<button type="button" class="nx-game-btn" onclick="nxGameFinish(false)">إنهاء الصفحة ✓</button>' +
+                '<button type="button" class="nx-game-btn is-gold" onclick="nxGameFinish(true)">حفظتُها أيضاً 🌟</button>'
+              : '<button type="button" class="nx-game-btn" onclick="nxGameNextQuestion()">السؤال التالي ←</button>') +
           '</div>' +
         '</div>';
     }
   } else {
-    L.tries++;
+    L.tries++; L.qTries++;
     nxGameVibrate(15);
     const btns = document.querySelectorAll('.nx-game-choice');
     if(btns[i]){ btns[i].classList.add('is-wrong'); btns[i].disabled = true; }
     const fb = document.getElementById('nxGameFeedback');
     if(fb) fb.textContent = 'قريب! جرّب مرة أخرى، أنت قادر 💪';
   }
+}
+function nxGameNextQuestion(){
+  const L = nxGameLesson;
+  if(!L || L.qIndex >= L.challenges.length - 1) return;
+  L.qIndex++; L.qTries = 0;
+  L.challenge = L.challenges[L.qIndex];
+  nxGameRenderLesson();
 }
 function nxGameFinish(hifz){
   const L = nxGameLesson;

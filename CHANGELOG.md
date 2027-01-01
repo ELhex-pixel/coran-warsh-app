@@ -1,3 +1,6 @@
+## v147 — 2027-01-01
+- Jeu رحلة الأجزاء : défi minimum 3 questions par page (4 ajzā' 11-20, 5 ajzā' 21-30), difficulté croissante : mots plus longs, choix plus proches, aide seulement 1re question, deux mots masqués sur dernières questions. Progression السؤال X من Y ar/fr/en.
+
 ## v146 — 2027-01-01
 - Jeu رحلة الأجزاء : texte de révision précisé en arabe/français/anglais.
 

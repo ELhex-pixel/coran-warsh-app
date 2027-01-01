@@ -2235,6 +2235,9 @@ body.nx.dark .nx-journey-step.is-current .nx-journey-card{border-color:#6B5527}
 .nx-game-aya{white-space:normal}
 .nx-game-challenge-text{font-size:25px;line-height:2.1;font-weight:700;color:var(--nink);text-align:center;margin:6px 0 12px}
 .nx-game-msg{font-size:14.5px;font-weight:600;color:var(--nmuted);text-align:center;line-height:1.8;margin:8px 0}
+.nx-game-qprogress{display:flex;align-items:center;gap:10px;justify-content:center;font-weight:800;margin:4px 0 2px}
+.nx-game-qbar{flex:0 1 140px;height:8px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden;display:inline-block}
+.nx-game-qbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#C9A227,#2E7D5B);transition:width .35s ease}
 .nx-game-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .nx-game-choice{padding:16px 10px;border-radius:16px;border:2px solid var(--nline);background:var(--ncard);color:var(--nink);font-family:var(--nfont);font-size:19px;font-weight:700;cursor:pointer;min-height:60px;transition:border-color .15s ease,background .15s ease,transform .15s ease;-webkit-tap-highlight-color:transparent}
 .nx-game-choice:active{transform:scale(.97)}

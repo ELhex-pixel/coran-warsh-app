@@ -3989,6 +3989,22 @@ const NX_I18N = {
 "fr": "Quel est le mot manquant ?",
 "en": "What's the missing word?"
 },
+"ما الكلمتان الناقصتان؟": {
+"fr": "Quels sont les deux mots manquants ?",
+"en": "What are the two missing words?"
+},
+"السؤال": {
+"fr": "Question",
+"en": "Question"
+},
+"السؤال التالي ←": {
+"fr": "Question suivante ←",
+"en": "Next question →"
+},
+"تلميح: تبدأ بـ": {
+"fr": "Indice : commence par",
+"en": "Hint: starts with"
+},
 "هذه الصفحة أنجزتها من قبل، أعدتها الآن للمراجعة ونجحت ✓": {
 "fr": "Page déjà réussie, tu l'as refaite pour réviser : réussie ✓",
 "en": "Page already completed, you redid it to review: passed ✓"
