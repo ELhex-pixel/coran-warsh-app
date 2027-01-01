@@ -2970,3 +2970,20 @@ body.nx #prayers.active .nx-qibla-side-distance{flex-direction:row}
 body.nx #prayers.active .nx-qibla-side-altitude{flex-direction:row}
 body.nx #prayers.active .nx-prayer-date{margin-top:14px}
 body.nx #prayers.active .nx-jumuah-wrap{margin-top:10px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
+/* v143 : boussole plus grande au centre, page remplie jusqu'à la barre du bas, plus d'espace vide (demande YASS) */
+body.nx #prayers.active{padding-bottom:calc(86px + env(safe-area-inset-bottom));justify-content:flex-start}
+body.nx #prayers.active .nx-compass-card-simple{flex:1 1 auto;min-height:0;padding:10px 0 0;align-content:center}
+body.nx #prayers.active .nx-compass-wrap{width:min(60vw,31dvh,258px);height:min(60vw,31dvh,258px);margin:0 auto}
+body.nx #prayers.active .nx-qibla-side-distance{transform:translate(-50%,-50%) rotate(90deg) translateY(calc(min(60vw,31dvh,258px) / 2 + 34px))}
+body.nx #prayers.active .nx-qibla-side-altitude{transform:translate(-50%,-50%) rotate(-90deg) translateY(calc(min(60vw,31dvh,258px) / 2 + 34px))}
+body.nx #prayers.active .nx-prayer-date{margin-top:6px;padding:0 0 2px}
+body.nx #prayers.active .nx-prayer-list{flex:1.35 1 auto;justify-content:space-evenly}
+body.nx #prayers.active .nx-prayer-row{max-height:60px}
+body.nx #prayers.active .nx-jumuah-wrap{margin-top:6px;padding-bottom:0}
+@media (max-height:700px){
+  body.nx #prayers.active .nx-compass-wrap{width:min(54vw,27dvh,220px);height:min(54vw,27dvh,220px)}
+  body.nx #prayers.active .nx-qibla-side-distance{transform:translate(-50%,-50%) rotate(90deg) translateY(calc(min(54vw,27dvh,220px) / 2 + 30px))}
+  body.nx #prayers.active .nx-qibla-side-altitude{transform:translate(-50%,-50%) rotate(-90deg) translateY(calc(min(54vw,27dvh,220px) / 2 + 30px))}
+  body.nx #prayers.active .nx-prayer-row{max-height:50px}
+}
