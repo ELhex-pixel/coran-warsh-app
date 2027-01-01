@@ -440,6 +440,43 @@ function nxReviewDueList(game, nowMs){
   out.sort((a, b) => (a.status === b.status ? a.due - b.due : (a.status === 'red' ? -1 : 1)));
   return out;
 }
+
+/* v149 : belles notifications مراجعة (demande YASS).
+   Orange (24 h) = invitation douce. Rouge (3 jours) = motivante,
+   jamais culpabilisante. Une seule notification le matin : si des
+   pages rouges existent, c'est le message rouge qui part (pas de
+   doublon orange + rouge le même jour). */
+function nxReviewPagesText(count, lang){
+  if(lang === 'fr') return count + (count > 1 ? ' pages' : ' page');
+  if(lang === 'en') return count + (count > 1 ? ' pages' : ' page');
+  return count === 1 ? 'صفحة واحدة' : count === 2 ? 'صفحتان' : count + ' صفحات';
+}
+function nxReviewNotification(due, lang){
+  const list = Array.isArray(due) ? due : [];
+  const red = list.filter(d => d && d.status === 'red').length;
+  const orange = list.filter(d => d && d.status === 'orange').length;
+  const total = red + orange;
+  if(!total) return null;
+  const l = ['ar','fr','en'].includes(lang) ? lang : 'ar';
+  if(red){
+    const pages = nxReviewPagesText(total, l);
+    return { status:'red', total, red, orange,
+      title: l === 'fr' ? '🔴 Des pages t’attendent' : l === 'en' ? '🔴 Pages are waiting for you' : '🔴 صفحات تنتظرك',
+      body: l === 'fr'
+        ? pages + ' à réviser t’attendent depuis 3 jours. Pas de souci : commence par une seule, à ton rythme 🌿'
+        : l === 'en'
+        ? pages + ' to review have been waiting for 3 days. No worries: start with just one, at your own pace 🌿'
+        : 'عندك ' + pages + ' للمراجعة تنتظرك منذ ٣ أيام. لا بأس، ابدأ بصفحة واحدة على مهلك 🌿' };
+  }
+  const pages = nxReviewPagesText(orange, l);
+  return { status:'orange', total, red, orange,
+    title: l === 'fr' ? '🟠 C’est l’heure de réviser' : l === 'en' ? '🟠 Time to review' : '🟠 حان وقت المراجعة',
+    body: l === 'fr'
+      ? 'Tu as ' + pages + ' à réviser aujourd’hui. Quelques minutes douces pour garder ta mémorisation solide 🌿'
+      : l === 'en'
+      ? 'You have ' + pages + ' to review today. A few gentle minutes to keep your memorization strong 🌿'
+      : 'عندك ' + pages + ' للمراجعة اليوم. دقائق قليلة بهدوء تثبّت حفظك 🌿' };
+}
 function nxReviewLabel(status){
   return status === 'red' ? '🔴 مراجعة متأخرة' : status === 'orange' ? '🟠 للمراجعة اليوم' : status === 'green' ? '🟢 جديدة' : '';
 }

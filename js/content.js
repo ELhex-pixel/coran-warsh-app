@@ -506,12 +506,14 @@ function nxBuildNativeSchedule(now, days){
       for(let d = 0; d < horizon; d++){
         const at = new Date(from.getFullYear(), from.getMonth(), from.getDate() + d, 8, 0, 0, 0).getTime();
         if(at <= from.getTime()) continue;
-        const count = nxReviewDueList(g, at).length;
-        if(!count) continue;
+        const notif = (typeof nxReviewNotification === 'function')
+          ? nxReviewNotification(nxReviewDueList(g, at), (typeof nxPushLang === 'function' ? nxPushLang() : 'ar'))
+          : null;
+        if(!notif) continue;
         items.push({
           kind: 'review', key: 'review:' + nxPushDayKey(at), name: 'مراجعة', at, mode: 'silent', track: 0,
-          title: '🔁 مراجعة',
-          body: 'عندك ' + count + ' صفحات للمراجعة اليوم'
+          title: notif.title,
+          body: notif.body
         });
       }
     }catch(e){}
@@ -1215,7 +1217,8 @@ function nxApplyPrayerToAll(key){
 }
 function nxShowWebNotification(title, body, tag){
   if(!('Notification' in window) || Notification.permission !== 'granted') return;
-  const opts = { body, icon: 'icons/qurani-logo-192-v105.png', badge: 'icons/qurani-logo-192-v105.png', dir: 'rtl', lang: 'ar' };
+  const lang = (typeof nxPushLang === 'function' ? nxPushLang() : 'ar');
+  const opts = { body, icon: 'icons/qurani-logo-192-v105.png', badge: 'icons/qurani-logo-192-v105.png', dir: lang === 'ar' ? 'rtl' : 'ltr', lang };
   if(tag){ opts.tag = tag; opts.renotify = false; }
   try{
     navigator.serviceWorker.ready.then(reg=>reg.showNotification(title, opts)).catch(()=>new Notification(title, opts));
@@ -1258,11 +1261,12 @@ function nxCheckNotifReminders(now, prayers){
   if(notifs.review && typeof nxGameState === 'function' && typeof nxReviewDueList === 'function'){
     const dueAt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0, 0, 0).getTime();
     if(now.getTime() >= dueAt && now.getTime() <= dueAt + 2 * 60000){
-      const count = nxReviewDueList(nxGameState(), now.getTime()).length;
-      if(count && fireOnce(today + ':review:today')){
-        const msg = 'عندك ' + count + ' صفحات للمراجعة اليوم';
-        nxShowWebNotification('🔁 مراجعة', msg, nxPushNotifId('review', 'today', dueAt));
-        if(!pushActive) showToast(msg);
+      const notif = (typeof nxReviewNotification === 'function')
+        ? nxReviewNotification(nxReviewDueList(nxGameState(), now.getTime()), nxPushLang())
+        : null;
+      if(notif && fireOnce(today + ':review:today')){
+        nxShowWebNotification(notif.title, notif.body, nxPushNotifId('review', 'today', dueAt));
+        if(!pushActive) showToast(notif.title + ' — ' + notif.body);
       }
     }
   }

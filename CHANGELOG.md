@@ -1,3 +1,6 @@
+## v149 — 2027-01-01
+- Belles notifications مراجعة (demande YASS) : orange 24 h « 🟠 حان وقت المراجعة » texte doux avec nombre de pages ; rouge 3 jours « 🔴 صفحات تنتظرك » motivante sans culpabiliser. Une seule notification le matin 8 h (rouge prioritaire si mixte, pas de doublon), ar/fr/en selon langue de l'interface, icône de l'app, push iPhone app fermée / AlarmManager Android / local app ouverte avec même tag, réglage existant inchangé.
+
 ## v148 — 2027-01-01
 - مراجعة simple couleurs (validée YASS) : page réussie verte fraîche, orange après 24 h à réviser, rouge après 3 jours en retard, sur carte رحلة الأجزاء (point couleur par juz) et pages du juz, bouton مراجعة اليوم avec compteur (rouges d'abord puis orange), légende simple. Réussite sans faute = verte, délais espacés 1, 3, 7, 14, 30 jours ; avec fautes = orange dès le lendemain. Migration progression existante sans perte (date réelle si connue).
 - Notification مراجعة du matin 8 h « عندك X صفحات للمراجعة اليوم » via système existant (push iPhone app fermée, AlarmManager Android, local app ouverte), réglage activer/désactiver, ar/fr/en, sans doublon (même tag).
