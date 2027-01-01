@@ -540,6 +540,18 @@ body.nx #prayers .nx-card{background:rgba(255,255,255,.92)}
   font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:999px;
 }
 .nx-prayer-row-time{font-size:16px;font-weight:600;color:var(--ngreen);font-variant-numeric:tabular-nums}
+.nx-jumuah-wrap:empty{display:none}
+.nx-jumuah-card{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#16233F,#1D2F52);border:1px solid rgba(201,154,72,.55);color:#F5EFE2;box-shadow:0 6px 18px rgba(22,35,63,.18)}
+.nx-jumuah-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:#E9C87E}
+.nx-jumuah-title .ic{width:20px;height:20px;flex:none}
+.nx-jumuah-source{display:block;font-size:10.5px;font-weight:600;color:#CFC6B2;margin-top:1px}
+.nx-jumuah-sessions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.nx-jumuah-session{display:grid;justify-items:center;gap:1px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(233,200,126,.35)}
+.nx-jumuah-session small{font-size:10.5px;color:#CFC6B2}
+.nx-jumuah-session strong{font-size:16px;font-variant-numeric:tabular-nums;color:#fff}
+.nx-jumuah-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nx-jumuah-fields label{display:block;font-size:12px;font-weight:600;color:#5D6A63;margin-bottom:6px}
+body.nx.dark .nx-jumuah-fields label{color:#D8D3C8}
 .nx-mode-indicator{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#F4F6F5;color:#77847D;flex:none}
 .nx-mode-indicator svg{width:18px;height:18px}
 .nx-mode-indicator.audio{background:var(--ngreen-soft);color:var(--ngreen)}

@@ -696,6 +696,170 @@ function nxGpsStatusText(nx, now){
   if(!nx.gps && nx.tzName) return 'اختيار يدوي • الأوقات بتوقيت ' + nx.tzName;
   return 'اختيار يدوي';
 }
+/* ---------- صلاة الجمعة (v132) : heures EXACTES de Mawaqit ----------
+   Source principale : données Mawaqit de la mosquée sélectionnée
+   (recherche publique mawaqit.net, champs jumua / jumua2, repli confData
+   de la page de la mosquée). Aucun arrondi, aucun décalage, aucune valeur
+   par défaut : si Mawaqit ne donne pas l'heure, rien ne s'affiche.
+   Seule exception : l'heure réglée manuellement par l'utilisateur. */
+function nxJumuahValidTime(v){
+  const m = /^(\d{1,2}):([0-5]\d)$/.exec(typeof v === 'string' ? v.trim() : '');
+  if(!m || Number(m[1]) > 23) return '';
+  return String(Number(m[1])).padStart(2,'0') + ':' + m[2];
+}
+function nxJumuahNormName(name){
+  return (name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim();
+}
+function nxJumuahFromMawaqitItem(item){
+  if(!item || typeof item !== 'object') return null;
+  let first = nxJumuahValidTime(item.jumua);
+  const second = nxJumuahValidTime(item.jumua2);
+  if(!first && item.jumuaAsDuhr === true && Array.isArray(item.times)){
+    first = nxJumuahValidTime(item.times[2]); // الظهر exact de Mawaqit
+  }
+  return { first, second: first ? second : '' };
+}
+function nxJumuahMatchMawaqit(items, mosque){
+  if(!Array.isArray(items) || !mosque) return null;
+  const target = nxJumuahNormName(mosque.name);
+  const stop = new Set(['mosquee','masjid','mosque','centre','islamique','association','de','du','la','le','el','al']);
+  const targetTokens = new Set(target.split(' ').filter(w=>w.length > 2 && !stop.has(w)));
+  let best = null, bestScore = 0;
+  for(const item of items){
+    if(!item || typeof item !== 'object') continue;
+    const name = nxJumuahNormName(item.name || item.label || '');
+    if(!name) continue;
+    const lat = Number(item.latitude ?? item.lat), lon = Number(item.longitude ?? item.lon ?? item.lng);
+    const dist = (Number.isFinite(lat) && Number.isFinite(lon))
+      ? nxDistanceMeters(mosque.lat, mosque.lon, lat, lon) : Infinity;
+    let score = 0;
+    if(name === target) score = 100;
+    else if(name.includes(target) || target.includes(name)) score = 80;
+    else {
+      const overlap = name.split(' ').filter(w=>targetTokens.has(w)).length;
+      if(overlap) score = 30 + overlap * 15;
+    }
+    if(dist < 250) score += 25;
+    else if(dist < 1000) score += 10;
+    else if(dist > 5000) score -= 40;
+    if(score > bestScore){ bestScore = score; best = item; }
+  }
+  // Correspondance sûre uniquement : jamais l'heure d'une autre mosquée.
+  return bestScore >= 55 ? best : null;
+}
+function nxJumuahMawaqitCacheValid(nx, nowMs){
+  const c = nx && nx.jumuahMawaqit, mq = nx && nx.mosque;
+  if(!c || !mq) return false;
+  if(nxJumuahNormName(c.mosqueName) !== nxJumuahNormName(mq.name)) return false;
+  if(Math.abs(c.lat - mq.lat) > 0.001 || Math.abs(c.lon - mq.lon) > 0.001) return false;
+  return (nowMs - c.at) < 7 * 24 * 3600 * 1000;
+}
+function nxJumuahTimes(nx){
+  const jm = (nx && nx.jumuah) || {};
+  if(jm.edited) return { first: jm.first || '', second: jm.second || '', source:'manual' };
+  if(nxJumuahMawaqitCacheValid(nx, Date.now())){
+    return { first: nx.jumuahMawaqit.first || '', second: nx.jumuahMawaqit.second || '', source:'mawaqit' };
+  }
+  return { first:'', second:'', source:'' };
+}
+let nxJumuahFetchInFlight = false;
+let nxJumuahFetchRetryAt = 0;
+async function nxFetchJumuahMawaqit(force){
+  const nx = state.nx, mq = nx && nx.mosque;
+  if(!mq || nxJumuahFetchInFlight) return;
+  if(!force && nxJumuahMawaqitCacheValid(nx, Date.now())
+     && (Date.now() - nx.jumuahMawaqit.at) < 24 * 3600 * 1000) return;
+  if(!force && Date.now() < nxJumuahFetchRetryAt) return;
+  nxJumuahFetchInFlight = true;
+  const fetchJson = async url => {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(()=>{ try{ ctrl.abort(); }catch(e){} }, 9000) : null;
+    try{
+      const res = await fetch(url, ctrl ? { signal: ctrl.signal } : {});
+      if(timer) clearTimeout(timer);
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }catch(e){ if(timer) clearTimeout(timer); throw e; }
+  };
+  const itemsOf = data => Array.isArray(data) ? data
+    : (data && (data.mosques || data.results || data.data)) || [];
+  try{
+    let items = itemsOf(await fetchJson('https://mawaqit.net/api/2.0/mosque/search?lat='
+      + encodeURIComponent(mq.lat) + '&lon=' + encodeURIComponent(mq.lon)));
+    let match = nxJumuahMatchMawaqit(items, mq);
+    if(!match){
+      items = itemsOf(await fetchJson('https://mawaqit.net/api/2.0/mosque/search?word='
+        + encodeURIComponent(mq.name)));
+      match = nxJumuahMatchMawaqit(items, mq);
+    }
+    if(!match) throw new Error('no-match');
+    let times = nxJumuahFromMawaqitItem(match);
+    const slug = typeof match.slug === 'string' ? match.slug : '';
+    if(times && !times.first && /^[a-z0-9-]+$/.test(slug)){
+      // Repli : confData de la page publique de la mosquée (jumua/jumua2).
+      try{
+        const res = await fetch('https://mawaqit.net/fr/' + slug);
+        if(res.ok){
+          const html = await res.text();
+          const grab = key => {
+            const m = new RegExp('"' + key + '"\\s*:\\s*"(\\d{1,2}:[0-5]\\d)"').exec(html);
+            return m ? nxJumuahValidTime(m[1]) : '';
+          };
+          const first = grab('jumua');
+          if(first) times = { first, second: grab('jumua2') };
+        }
+      }catch(e){ /* rien affiché plutôt qu'une heure fausse */ }
+    }
+    if(state.nx.mosque && nxJumuahNormName(state.nx.mosque.name) === nxJumuahNormName(mq.name)){
+      state.nx.jumuahMawaqit = { mosqueName: mq.name, lat: mq.lat, lon: mq.lon,
+        first: times.first, second: times.second, at: Date.now() };
+      saveState(); nxRefresh();
+    }
+  }catch(e){
+    nxJumuahFetchRetryAt = Date.now() + 3600 * 1000;
+  }finally{
+    nxJumuahFetchInFlight = false;
+  }
+}
+function nxIsFriday(now, nx){
+  const tz = nxTargetTimeZone(nx || {});
+  if(tz){
+    try{
+      return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday:'short' }).format(now) === 'Fri';
+    }catch(e){ /* repli jour local */ }
+  }
+  return now.getDay() === 5;
+}
+function nxRenderJumuah(now){
+  const el = document.getElementById('nxJumuahCard');
+  if(!el) return;
+  if(nxIsFriday(now, state.nx) && state.nx.mosque) nxFetchJumuahMawaqit(false);
+  const times = nxJumuahTimes(state.nx);
+  const sessions = [times.first, times.second].filter(Boolean);
+  if(!nxIsFriday(now, state.nx) || !sessions.length){ el.innerHTML = ''; return; }
+  const labels = ['الجلسة الأولى', 'الجلسة الثانية'];
+  const rows = sessions.map((t, i)=>
+    `<span class="nx-jumuah-session">${sessions.length > 1 ? `<small>${labels[i]}</small>` : ''}<strong>${nxTime12(t)}</strong></span>`
+  ).join('');
+  el.innerHTML = `<div class="nx-jumuah-card" role="note" aria-label="صلاة الجمعة">
+    <span class="nx-jumuah-title"><span class="ic ic-mosque" aria-hidden="true"></span><span>صلاة الجمعة${times.source === 'mawaqit' ? '<small class="nx-jumuah-source">مواقيت</small>' : ''}</span></span>
+    <span class="nx-jumuah-sessions">${rows}</span>
+  </div>`;
+}
+function nxSetJumuah(key, value){
+  if(key !== 'first' && key !== 'second') return;
+  const current = nxJumuahTimes(state.nx);
+  const valid = /^([01]\d|2[0-3]):[0-5]\d$/.test(value || '') ? value : '';
+  state.nx.jumuah = { first: current.first, second: current.second, edited: true };
+  state.nx.jumuah[key] = valid;
+  saveState(); nxRefresh();
+  showToast('تم حفظ وقت صلاة الجمعة ✓');
+}
+function nxResetJumuah(){
+  state.nx.jumuah = { first:'', second:'', edited:false };
+  saveState(); nxRefresh(); nxOpenSettings();
+}
 function nxRenderPrayers(prayers, now, bearing){
   const nx = state.nx;
   const next = nxNextPrayer(prayers, now);
@@ -712,6 +876,7 @@ function nxRenderPrayers(prayers, now, bearing){
   const altEl = document.getElementById('nxQiblaAlt');
   if(altEl) altEl.textContent = nx.elevation === null ? 'غير متاح' : n(Math.round(nx.elevation)) + ' م';
 
+  nxRenderJumuah(now);
   const list = document.getElementById('nxPrayerList');
   if(!list) return;
   const sig = next.key + '|' + NX_PRAYERS.map(p=>`${p.key}:${prayers[p.key].str}:${nx.alerts[p.key]?1:0}:${nx.modes[p.key]||'silent'}:${nxPrayerAdhan(p.key)}:${nx.iqama[p.key]||0}`).join(',');
@@ -1223,7 +1388,7 @@ function nxChooseMosque(i){
   const m = nxMosqueState.items && nxMosqueState.items[i];
   if(!m) return;
   state.nx.mosque = { name: m.name.slice(0,80), lat: m.lat, lon: m.lon };
-  saveState(); nxRefresh(); nxSyncSchedules(true);
+  saveState(); nxRefresh(); nxSyncSchedules(true); nxFetchJumuahMawaqit(true);
   nxOpenMosques();
   showToast('تم اختيار المسجد: ' + m.name + ' • ' + nxMethodDef(state.nx).label);
 }
@@ -1236,6 +1401,7 @@ function nxClearMosque(){
 }
 function nxOpenSettings(){
   const nx = state.nx;
+  if(nx.mosque) nxFetchJumuahMawaqit(false);
   const place = nxPlaceLabel(nx);
   const m = nxMethodDef(nx);
   const auto = nx.autoMethod !== false;
@@ -1291,6 +1457,14 @@ function nxOpenSettings(){
     </div>
     <div class="nx-field" style="margin-bottom:10px"><label>الإقامة: دقائق بعد الأذان لكل صلاة</label>${iqamaRows}
       <button type="button" class="nx-btn-ghost" style="width:100%;margin-top:8px" onclick="nxResetIqama()">إعادة الإقامة إلى الصفر</button>
+    </div>
+    <div class="nx-field" style="margin-bottom:14px"><label>صلاة الجمعة (يوم الجمعة فقط)</label>
+      <div class="nx-jumuah-fields">
+        <span><label for="nxJumuahFirst">الجلسة الأولى</label><input type="time" id="nxJumuahFirst" value="${nxJumuahTimes(nx).first}" onchange="nxSetJumuah('first', this.value)" /></span>
+        <span><label for="nxJumuahSecond">الجلسة الثانية (اختيارية)</label><input type="time" id="nxJumuahSecond" value="${nxJumuahTimes(nx).second}" onchange="nxSetJumuah('second', this.value)" /></span>
+      </div>
+      <p class="nx-muted" style="margin:8px 2px 0;font-size:12px;line-height:1.7">الأوقات تأتي من مواقيت للمسجد المختار. عدّلها هنا فقط إذا أردت تصحيحها بنفسك، واترك الجلسة الثانية فارغة إذا كانت هناك جلسة واحدة فقط. تُعرض في أسفل شاشة الصلاة يوم الجمعة فقط.</p>
+      ${nx.jumuah && nx.jumuah.edited ? '<button type="button" class="nx-btn-ghost" style="width:100%;margin-top:8px" onclick="nxResetJumuah()">إعادة أوقات الجمعة الافتراضية</button>' : ''}
     </div>
     <div class="nx-field" style="margin-bottom:10px"><label>تصحيح الدقائق لكل صلاة</label>${adjustRows}
       <button type="button" class="nx-btn-ghost" style="width:100%;margin-top:8px" onclick="nxResetAdjustments()">إعادة التصحيح إلى الصفر</button>

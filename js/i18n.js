@@ -2197,6 +2197,42 @@ const NX_I18N = {
 "fr": "Choix de la mosquée annulé — horaires selon ta position",
 "en": "Mosque selection cleared — times based on your location"
 },
+"صلاة الجمعة": {
+"fr": "Prière du vendredi",
+"en": "Friday prayer"
+},
+"صلاة الجمعة (يوم الجمعة فقط)": {
+"fr": "Prière du vendredi (le vendredi seulement)",
+"en": "Friday prayer (Fridays only)"
+},
+"الجلسة الأولى": {
+"fr": "Première séance",
+"en": "First session"
+},
+"الجلسة الثانية": {
+"fr": "Deuxième séance",
+"en": "Second session"
+},
+"الجلسة الثانية (اختيارية)": {
+"fr": "Deuxième séance (optionnelle)",
+"en": "Second session (optional)"
+},
+"الأوقات تأتي من مواقيت للمسجد المختار. عدّلها هنا فقط إذا أردت تصحيحها بنفسك، واترك الجلسة الثانية فارغة إذا كانت هناك جلسة واحدة فقط. تُعرض في أسفل شاشة الصلاة يوم الجمعة فقط.": {
+"fr": "Les heures viennent de Mawaqit pour la mosquée choisie. Modifie-les ici seulement pour les corriger toi-même, et laisse la deuxième séance vide s'il n'y en a qu'une. Elles s'affichent en bas de l'écran الصلاة le vendredi seulement.",
+"en": "Times come from Mawaqit for the selected mosque. Edit them here only to correct them yourself, and leave the second session empty if there is only one. They show at the bottom of the prayer screen on Fridays only."
+},
+"مواقيت": {
+"fr": "Mawaqit",
+"en": "Mawaqit"
+},
+"تم حفظ وقت صلاة الجمعة ✓": {
+"fr": "Horaire de la prière du vendredi enregistré ✓",
+"en": "Friday prayer time saved ✓"
+},
+"إعادة أوقات الجمعة الافتراضية": {
+"fr": "Réinitialiser les horaires du vendredi",
+"en": "Reset Friday prayer times"
+},
 "إعدادات المواقيت": {
 "fr": "Réglages des horaires",
 "en": "Prayer time settings"

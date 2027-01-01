@@ -838,7 +838,7 @@ function nxDefault(){
     cityKey:'alger', cityName:'الجزائر', lat:36.7538, lon:3.0588, tz:1, tzName:'Africa/Algiers', elevation:null, gps:false,
     autoMethod:true, countryCode:null, countryName:'', lastPosition:null,
     method:'UOIF', asr:'standard', adjust:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},
-    iqama:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}, mosque:null,
+    iqama:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}, mosque:null, jumuah:{first:'',second:'',edited:false}, jumuahMawaqit:null,
     alerts:{fajr:true,sunrise:false,dhuhr:true,asr:true,maghrib:true,isha:true},
     modes:prayerPreferences.modes, adhans:prayerPreferences.adhans,
     adhan:1, fired:{}, favs:[], avatar:'', tasbihCount:0, tasbihPhrase:0, contentView:'adhkar', adhkarCat:'morning', adhkarCounts:{}, menuFilter:'all', heading:null, ruqyaShaykh:'', duaVoice:'all', audioRate:1,
@@ -888,6 +888,15 @@ function nxNormalizeState(st){
   out.mosque = (mq && typeof mq === 'object' && typeof mq.name === 'string' && mq.name.trim()
     && Number.isFinite(Number(mq.lat)) && Number.isFinite(Number(mq.lon)))
     ? { name: mq.name.trim().slice(0,80), lat: nxNum(mq.lat, 0, -90, 90), lon: nxNum(mq.lon, 0, -180, 180) }
+    : null;
+  const jm = (nx.jumuah && typeof nx.jumuah === 'object') ? nx.jumuah : {};
+  const validTime = v => (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)) ? v : '';
+  out.jumuah = { first: validTime(jm.first), second: validTime(jm.second), edited: jm.edited === true };
+  const mw = (nx.jumuahMawaqit && typeof nx.jumuahMawaqit === 'object') ? nx.jumuahMawaqit : null;
+  out.jumuahMawaqit = (mw && typeof mw.mosqueName === 'string' && mw.mosqueName.trim()
+    && Number.isFinite(Number(mw.lat)) && Number.isFinite(Number(mw.lon)) && Number.isFinite(Number(mw.at)))
+    ? { mosqueName: mw.mosqueName.trim().slice(0,80), lat: nxNum(mw.lat,0,-90,90), lon: nxNum(mw.lon,0,-180,180),
+        first: validTime(mw.first), second: validTime(mw.second), at: Number(mw.at) }
     : null;
   out.alerts = Object.assign({}, d.alerts);
   const prayerPreferences = QuranInteraction.normalizePrayerPreferences(nx, !hasSavedNx);
