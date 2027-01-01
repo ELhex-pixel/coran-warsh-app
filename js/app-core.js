@@ -1254,7 +1254,7 @@ try{
     if(e.data && e.data.type==='qurani-open') nxOpenFromNotification(e.data.kind);
   });
 }catch(e){}
-const APP_BUILD='quran-program-v159';
+const APP_BUILD='quran-program-v161';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
@@ -1286,7 +1286,8 @@ async function checkForAppUpdate(){
     const resp=await fetch('./version.json?update-check='+Date.now(),{cache:'no-store'});
     if(!resp.ok) throw new Error('HTTP '+resp.status);
     const published=String((await resp.json()).version||'');
-    if(published && published!==APP_BUILD){
+    if(published && published===APP_BUILD){ updateAvailable=false; const b=document.getElementById('updateAppBtn'); if(b) b.classList.add('hidden'); }
+    else if(published && published!==APP_BUILD){
       // Forcer l'installation du nouveau service worker avant le rechargement
       if('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(reg=>reg&&reg.update()).catch(()=>{});
       showAppUpdate(published);
@@ -1362,7 +1363,9 @@ async function updateApp(){
   if(appUpdateInProgress) return;
   appUpdateInProgress=true;
   const btn = document.getElementById('updateAppBtn');
-  if(btn){ btn.disabled = true; btn.textContent = '…'; }
+  if(btn){ btn.disabled = true; btn.textContent = '…'; btn.classList.add('hidden'); }
+  updateAvailable=false;
+  try{ if(window.caches){ const keys=await caches.keys(); await Promise.all(keys.filter(k=>k.startsWith('quran-program-')).map(k=>caches.delete(k))); } }catch(e){}
   setTimeout(()=>{ if(appUpdateInProgress) reloadApp(); }, 6000);
   try{
     let worker=null;
@@ -1787,14 +1790,26 @@ async function nxShareApp(env){
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
   deferredInstallPrompt = event;
+  // v161 : si Chrome repropose l'installation, l'app n'est PAS installée
+  // (raccourci/widget Chrome != vraie installation) : effacer le faux drapeau.
+  try{ localStorage.removeItem('qurani_installed'); }catch(e){}
   if(nxInstallBannerTimer) clearTimeout(nxInstallBannerTimer);
   nxInstallBannerTimer = setTimeout(nxInstallShowBanner, 5000);
 });
-window.addEventListener('appinstalled', () => {
+window.addEventListener('appinstalled', async () => {
   deferredInstallPrompt = null;
-  try{ localStorage.setItem('qurani_installed', '1'); }catch(e){}
   nxInstallHideBanner();
-  showToast('تم تثبيت التطبيق ✓');
+  // v161 : ne dire « installé » que si confirmé (app liée détectée ou
+  // mode standalone) ; un raccourci Chrome seul ne suffit pas.
+  let confirmed=false;
+  try{
+    if(navigator.getInstalledRelatedApps){ const apps=await navigator.getInstalledRelatedApps(); confirmed=!!(apps&&apps.length); }
+  }catch(e){}
+  try{
+    if(confirmed) localStorage.setItem('qurani_installed', '1');
+    else localStorage.removeItem('qurani_installed');
+  }catch(e){}
+  showToast(confirmed ? 'تم تثبيت التطبيق ✓' : 'أُضيفت الأيقونة — افتح قرآني من الشاشة الرئيسية');
 });
 window.addEventListener('online', updateOfflineIndicator);
 window.addEventListener('offline', updateOfflineIndicator);

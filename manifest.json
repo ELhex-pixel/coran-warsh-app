@@ -27,5 +27,12 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://elhex-pixel.github.io/coran-warsh-app/manifest.json"
+    }
+  ],
+  "prefer_related_applications": false
 }
