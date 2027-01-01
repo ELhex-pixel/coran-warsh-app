@@ -1,0 +1,14 @@
+const assert=require('node:assert');const fs=require('node:fs');
+const sw=fs.readFileSync('sw.js','utf8');
+assert.match(sw,/quran-program-v166/);
+assert.match(sw,/opts\.vibrate = \[200,100,200\];\s*opts\.silent = false;/);
+assert.doesNotMatch(sw,/kind==='prayer' \|\| kind==='test'\) opts\.vibrate/);
+const content=fs.readFileSync('js/content.js','utf8');
+assert.match(content,/vibrate: \[200,100,200\], silent: false/);
+const java=fs.readFileSync('android/app/src/main/java/io/github/elhex_pixel/qurani/AdhanScheduler.java','utf8');
+assert.match(java,/adhan_reminders_v3/);
+assert.match(java,/TYPE_NOTIFICATION/);
+assert.match(java,/ch\.enableVibration\(true\)/);
+assert.strictEqual(JSON.parse(fs.readFileSync('version.json','utf8')).version,'quran-program-v166');
+assert.match(fs.readFileSync('js/app-core.js','utf8'),/APP_BUILD='quran-program-v166'/);
+console.log('notif166 ok');

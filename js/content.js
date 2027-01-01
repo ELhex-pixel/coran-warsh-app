@@ -1282,6 +1282,8 @@ function nxNotifModern(kind, lang){
   }[kind] || (l==='fr' ? 'Ouvrir' : l==='en' ? 'Open' : 'افتح');
   const later = l==='fr' ? 'Plus tard' : l==='en' ? 'Later' : 'لاحقاً';
   return {
+    /* v166 demande YASS : vibration ET son sur toutes les notifications locales/test */
+    vibrate: [200,100,200], silent: false,
     icon: new URL(NX_NOTIF_ICON, location.href).href,
     dir: l === 'ar' ? 'rtl' : 'ltr', lang: l,
     data: { url: './?open=' + (kind || 'home'), kind: kind || 'home' }

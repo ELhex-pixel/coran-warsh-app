@@ -1,3 +1,6 @@
+## v166 — 2027-01-01
+- Notifications : vibration ET son de notification sur TOUTES (rappel, adhan, doua, مراجعة, test), demande YASS — web local, push app fermée (silent:false + vibrate) et natif Android (nouveau canal rappels v3 son+vibration, effectif au prochain APK).
+
 ## v164 — 2027-01-01
 - Notifications vrais téléphones : rappel/adhan/doua ré-alertent chacun (renotify) au lieu de remplacer en silence la notification regroupée ; vibration push Android ; canal natif rappels/doua v2 importance haute.
 
