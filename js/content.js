@@ -457,6 +457,13 @@ function nxNotifPrayerText(key, fallback, lang){
   if(l==='en') return {title:name+' prayer is approaching', body:'5 minutes left before the '+name+' adhan — get ready for prayer'};
   return {title:'اقترب وقت صلاة '+name, body:'بقيت ٥ دقائق على أذان '+name+' — استعدّ للصلاة'};
 }
+function nxNotifAdhanText(key, fallback, lang){
+  const l=['ar','fr','en'].includes(lang)?lang:'ar';
+  const name=nxNotifPrayerName(key, fallback, l);
+  if(l==='fr') return {title:'C’est l’heure de '+name, body:'L’adhan de '+name+' — c’est l’heure de la prière'};
+  if(l==='en') return {title:'It is time for '+name, body:'The '+name+' adhan — it is time for prayer'};
+  return {title:'حان وقت صلاة '+name, body:'أذان '+name+' — حان وقت الصلاة'};
+}
 function nxNotifDuaTitle(lang){
   return lang==='fr' ? 'Doua après la prière' : lang==='en' ? 'Dua after prayer' : 'دعاء بعد الصلاة';
 }
@@ -809,18 +816,21 @@ function nxPushDayKey(atMs){
 function nxPushNotifId(kind, prayerKey, atMs){
   return nxPushDayKey(atMs) + ':' + kind + ':' + prayerKey;
 }
-/* Planning push 8 jours : même source que le natif Android
+/* Planning push 7 jours : même source que le natif Android
    (nxBuildNativeSchedule, mêmes horaires calculés, mêmes titres/corps)
-   mais seulement pre + dua, jamais les adhans audio. */
+   pre + adhan (notification à l'heure exacte) + dua + review.
+   iOS ne joue pas l'audio adhan app fermée via Web Push : la
+   notification arrive avec le son système, clic = ouvrir l'app. */
 function nxBuildPushSchedule(now, days){
   const from = now || new Date();
-  return nxBuildNativeSchedule(from, days || 8)
-    .filter(it=>it.kind === 'pre' || it.kind === 'dua' || it.kind === 'review')
+  return nxBuildNativeSchedule(from, days || 7)
+    .filter(it=>it.kind === 'pre' || it.kind === 'adhan' || it.kind === 'dua' || it.kind === 'review')
     .map(it=>{
-      const prayerKey = it.kind === 'review' ? 'today' : (String(it.key || '').split(':')[1] || '');
+      const prayerKey = it.kind === 'review' ? 'today' : it.kind === 'adhan' ? String(it.key || '') : (String(it.key || '').split(':')[1] || '');
       const id = nxPushNotifId(it.kind, prayerKey, it.at);
-      const kind = it.kind === 'pre' ? 'prayer' : it.kind;
-      return { id, at: it.at, title: it.title || 'قرآني', body: it.body || '', url: './?open=' + kind, tag: id, kind, lang: nxPushLang() };
+      const kind = (it.kind === 'pre' || it.kind === 'adhan') ? 'prayer' : it.kind;
+      const adhanText = it.kind === 'adhan' ? nxNotifAdhanText(prayerKey, it.name, nxPushLang()) : null;
+      return { id, at: it.at, title: adhanText ? adhanText.title : (it.title || 'قرآني'), body: adhanText ? adhanText.body : (it.body || ''), url: './?open=' + kind, tag: id, kind, lang: nxPushLang() };
     });
 }
 /* Signature des entrées qui déterminent le planning. Coordonnées arrondies
@@ -833,7 +843,7 @@ function nxPushInputSig(endpoint){
     lat: round(nx.lat), lon: round(nx.lon), tz: nx.tzName || '',
     method: nx.method || '', auto: nx.autoMethod !== false, asr: nx.asr || '',
     adjust: nx.adjust || {}, mosque: nx.mosque ? [nx.mosque.name, round(nx.mosque.lat), round(nx.mosque.lon)] : null,
-    prefs: nxPushPrefs(), lang: nxPushLang(), endpoint: endpoint || '',
+    prefs: nxPushPrefs(), lang: nxPushLang(), endpoint: endpoint || '', alerts: nx.alerts || {}, modes: nx.modes || {}, appVersion: (typeof APP_BUILD !== 'undefined' ? APP_BUILD : ''),
     /* Un sync fait avant le chargement des douas (planning sans dua) ne
        doit pas bloquer le re-sync complet via le throttle signature. */
     duaContent: nxPushPrefs().dua ? ((typeof NX_CONTENT !== 'undefined' && NX_CONTENT) ? 1 : 0) : 1,
@@ -888,7 +898,8 @@ function nxPushIsActive(deps){
   const env = nxPushEnv(deps);
   if(env.native || !env.base || env.permission !== 'granted') return false;
   const prefs = nxPushPrefs();
-  if(!prefs.preAdhan && !prefs.dua && !prefs.review) return false;
+  const nx=(typeof state!=='undefined'&&state&&state.nx)||{}; const adhanOn=Object.values(nx.alerts||{}).some(Boolean);
+  if(!prefs.preAdhan && !prefs.dua && !prefs.review && !adhanOn) return false;
   const creds = nxPushLoadCreds(env.storage);
   return !!(creds && creds.active === true);
 }
@@ -1260,14 +1271,7 @@ function nxNotifModern(kind, lang){
   const later = l==='fr' ? 'Plus tard' : l==='en' ? 'Later' : 'لاحقاً';
   return {
     icon: new URL(NX_NOTIF_ICON, location.href).href,
-    badge: new URL('icons/qurani-logo-192-v105.png', location.href).href,
     dir: l === 'ar' ? 'rtl' : 'ltr', lang: l,
-    vibrate: [70, 40, 70],
-    timestamp: Date.now(),
-    actions: [
-      { action: 'open', title: open },
-      { action: 'later', title: later }
-    ],
     data: { url: './?open=' + (kind || 'home'), kind: kind || 'home' }
   };
 }

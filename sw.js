@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quran-program-v156';
+const CACHE_NAME = 'quran-program-v157';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2'; // v89 : purge le cache v1, qui pouvait contenir des plages partielles
@@ -540,15 +540,8 @@ self.addEventListener('push', (event) => {
   const opts = {
     body,
     icon: new URL('./icons/qurani-logo-512-v105.png', self.registration.scope).href,
-    badge: new URL('./icons/qurani-logo-192-v105.png', self.registration.scope).href,
     dir: lang === 'ar' ? 'rtl' : 'ltr',
     lang,
-    vibrate: [70, 40, 70],
-    timestamp: Date.now(),
-    actions: [
-      { action: 'open', title: openTitle },
-      { action: 'later', title: lang==='fr' ? 'Plus tard' : lang==='en' ? 'Later' : 'لاحقاً' }
-    ],
     data: { url, kind }
   };
   const tag = (typeof data.tag === 'string' && data.tag) ? data.tag

@@ -88,17 +88,17 @@ function deps(over){
   }, over || {});
 }
 
-test('push: planning 8 jours pre+dua seulement, ids stables uniques, fenêtre', () => {
+test('push: planning 8 jours pre+adhan+dua, ids stables uniques, fenêtre', () => {
   const ctx = loadPushContext();
-  const items = ctx.__push.nxBuildPushSchedule(new Date(T0), 8);
-  assert.ok(items.length >= 70 && items.length <= 80, 'environ 80 notifications: ' + items.length);
+  const items = ctx.__push.nxBuildPushSchedule(new Date(T0), 7);
+  assert.ok(items.length >= 90 && items.length <= 118, 'environ 120 notifications: ' + items.length);
   const ids = new Set(items.map(i => i.id));
   assert.equal(ids.size, items.length, 'ids uniques');
   for (const it of items) {
-    assert.match(it.id, /^\d{4}-\d{2}-\d{2}:(pre|dua):(fajr|dhuhr|asr|maghrib|isha)$/, it.id);
+    assert.match(it.id, /^\d{4}-\d{2}-\d{2}:(pre|adhan|dua):(fajr|dhuhr|asr|maghrib|isha)$/, it.id);
     assert.equal(it.tag, it.id);
     assert.match(it.url, /^\.\/\?open=(prayer|dua|review)$/); assert.ok(it.kind); assert.ok(it.lang);
-    assert.ok(it.at > T0 && it.at < T0 + 9 * 86400000, 'dans la fenêtre 8 jours');
+    assert.ok(it.at > T0 && it.at < T0 + 8 * 86400000, 'dans la fenêtre 7 jours');
     assert.ok(it.title && it.body, 'titre/corps existants');
     assert.ok(!it.id.includes('sunrise'), 'pas de الشروق');
   }
@@ -106,22 +106,23 @@ test('push: planning 8 jours pre+dua seulement, ids stables uniques, fenêtre', 
   assert.deepEqual(items.map(i => i.at), sorted.map(i => i.at), 'trié par heure');
   const pre = items.filter(i => i.id.includes(':pre:'));
   const dua = items.filter(i => i.id.includes(':dua:'));
-  assert.ok(pre.length >= 35 && dua.length >= 35, 'pre et dua présents chaque jour');
+  assert.ok(pre.length >= 30 && dua.length >= 30, 'pre et dua présents chaque jour');
   assert.ok(pre.every(i => i.title.startsWith('اقترب وقت صلاة')), 'titre pre existant');
   assert.ok(dua.every(i => i.body.includes('مرجع')), 'doua avec source');
-  // aucun adhan audio dans le planning push
-  assert.ok(items.every(i => !i.id.includes(':adhan:')));
+  const adhan = items.filter(i => i.id.includes(':adhan:'));
+  assert.ok(adhan.length >= 30, 'adhan à l’heure exacte app fermée');
+  assert.ok(adhan.every(i => i.title.startsWith('حان وقت صلاة')), 'titre adhan');
 });
 
 test('push: planning suit les interrupteurs (pre seul / dua seul / aucun)', () => {
   const onlyPre = loadPushContext({ preAdhan: true, dua: false });
-  const a = onlyPre.__push.nxBuildPushSchedule(new Date(T0), 8);
-  assert.ok(a.length > 0 && a.every(i => i.id.includes(':pre:')));
+  const a = onlyPre.__push.nxBuildPushSchedule(new Date(T0), 7);
+  assert.ok(a.length > 0 && a.every(i => i.id.includes(':pre:') || i.id.includes(':adhan:')));
   const onlyDua = loadPushContext({ preAdhan: false, dua: true });
-  const b = onlyDua.__push.nxBuildPushSchedule(new Date(T0), 8);
-  assert.ok(b.length > 0 && b.every(i => i.id.includes(':dua:')));
+  const b = onlyDua.__push.nxBuildPushSchedule(new Date(T0), 7);
+  assert.ok(b.length > 0 && b.every(i => i.id.includes(':dua:') || i.id.includes(':adhan:')));
   const none = loadPushContext({ preAdhan: false, dua: false });
-  assert.equal(none.__push.nxBuildPushSchedule(new Date(T0), 8).length, 0);
+  assert.ok(none.__push.nxBuildPushSchedule(new Date(T0), 7).every(i => i.id.includes(':adhan:')), 'adhan seul si pre/dua coupés');
 });
 
 test('push: serveur vide = aucun appel, aucun abonnement, statut en attente', async () => {
