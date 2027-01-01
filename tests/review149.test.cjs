@@ -33,5 +33,5 @@ test('v149 planning + local : meme texte, meme tag, icone app', ()=>{
   const src = fs.readFileSync(require.resolve('../js/content.js'),'utf8');
   assert.equal((src.match(/nxReviewNotification\(nxReviewDueList/g)||[]).length,2);
   assert.match(src,/nxPushNotifId\('review', 'today', dueAt\)/);
-  assert.match(src,/icon: NX_NOTIF_ICON/);
+  assert.match(src,/icon: new URL\(NX_NOTIF_ICON/);
 });

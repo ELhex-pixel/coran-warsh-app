@@ -1,3 +1,6 @@
+## v154 — 2027-01-01
+- Notifications petites organisées corrigées pour vrai iPhone/Android (captures téléphone réel, pas émulateur) : logo officiel 512 entier, grand et net à gauche, sans rognage de l'ancien artwork livre (web, push, lecteur) ; titre clair, قرآني, texte dessous ; prière/doua/test localisés arabe/français/anglais, texte religieux doua inchangé. Android natif : logo grand avec marge anti-masque rond/arrondi et sous-titre قرآني sur rappel, doua, مراجعة, adhan et fin d'adhan.
+
 ## v153 — 2027-01-01
 - Défi رحلة الأجزاء : questions uniquement des ayat de la page apprise (Fatiha = 3 questions Fatiha uniquement, page Baqara = cette page), jamais pages voisines/réserve ; ayat différentes, page très courte = même ayah mot différent en dernier recours, jamais hors page. Écran الصلاة : flèche > remplacée par icône mosquée+engrenage dorée, libellé إعدادات المواقيت.
 

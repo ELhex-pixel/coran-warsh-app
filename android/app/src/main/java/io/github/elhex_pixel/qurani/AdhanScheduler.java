@@ -8,7 +8,11 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -191,6 +195,22 @@ final class AdhanScheduler {
         return count;
     }
 
+    /** v154 : logo grand et net, avec marge bleu nuit pour que les masques
+     *  ronds/arrondis des vrais Android ne rognent jamais l'emblème doré. */
+    static Bitmap paddedNotificationIcon(Context context) {
+        Bitmap source = BitmapFactory.decodeResource(context.getResources(), R.mipmap.ic_launcher);
+        if (source == null) return null;
+        int size = 384;
+        int inner = Math.round(size * 0.82f);
+        int offset = (size - inner) / 2;
+        Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(out);
+        canvas.drawColor(Color.rgb(0x07, 0x14, 0x26));
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        canvas.drawBitmap(source, null, new Rect(offset, offset, offset + inner, offset + inner), paint);
+        return out;
+    }
+
     static NotificationCompat.Builder baseNotification(Context context, Item it) {
         ensureChannel(context);
         Intent open = AdhanAlertActivity.intentFor(context, it);
@@ -201,6 +221,8 @@ final class AdhanScheduler {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_adhan)
+                .setLargeIcon(paddedNotificationIcon(context))
+                .setSubText("قرآني")
                 .setContentTitle("حان وقت صلاة " + it.name)
                 .setContentText("مواقيت الصلاة — قرآني")
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -224,6 +246,8 @@ final class AdhanScheduler {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_adhan)
+                .setLargeIcon(paddedNotificationIcon(context))
+                .setSubText("قرآني")
                 .setContentTitle("انتهى أذان " + it.name)
                 .setContentText("اسحب الإشعار لإزالته — قرآني")
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -253,7 +277,8 @@ final class AdhanScheduler {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new NotificationCompat.Builder(context, REMINDER_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_adhan)
-                .setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.mipmap.ic_launcher))
+                .setLargeIcon(paddedNotificationIcon(context))
+                .setSubText("قرآني")
                 .setColor(Color.rgb(0x1B, 0x2A, 0x44))
                 .setContentTitle(title)
                 .setContentText(body)

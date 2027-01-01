@@ -284,7 +284,7 @@ test('push: statuts honnêtes (matrice)', () => {
 test('push: déduplication locale par tag identique, toast supprimé si push actif', () => {
   const app = readAppSource();
   assert.match(app, /const pushActive = nxPushIsActive\(\);/);
-  assert.match(app, /nxShowWebNotification\('اقترب وقت صلاة ' \+ p\.name, msg, nxPushNotifId\('pre', p\.key, dueAt\), 'prayer'\)/);
+  assert.match(app, /nxShowWebNotification\(prayerText\.title, msg, nxPushNotifId\('pre', p\.key, dueAt\), 'prayer'\)/);
   assert.match(app, /nxPushNotifId\('dua', p\.key, dueAt\)/);
   assert.match(app, /if\(tag\)\{ opts\.tag = tag; opts\.renotify = false; \}/);
   assert.match(app, /function nxSyncSchedules\(force, opts\)/);
