@@ -396,7 +396,8 @@ function nxHeroCompassLive(){
    demandée que sur le geste explicite « تفعيل بوصلة الجهاز » (nxEnableCompass). */
 function nxHeroAutoQibla(){
   if(nxCompassHandler || !nxCompassSupported()) return;
-  if(!nxCompassNeedsPermission()){ nxCompassStart(true); return; }
+  if(!nxCompassNeedsPermission()){ nxCompassRememberChoice('granted'); nxCompassStart(true); return; }
+  if(nxCompassSessionChoice() === 'granted'){ nxCompassBindFirstGesture(); nxEnableCompass(true); return; }
   if(nxHeroQibla) nxHeroQiblaPaint();
 }
 /* En-tête fixe : réduit au défilement sur l'accueil, replié en haut sur les autres pages et déployé au glissement */
@@ -1503,7 +1504,7 @@ let nxCompassTapBound = false;
 function nxCompassSupported(){ return typeof DeviceOrientationEvent !== 'undefined'; }
 function nxCompassNeedsPermission(){ return nxCompassSupported() && typeof DeviceOrientationEvent.requestPermission === 'function'; }
 function nxUpdateCompassVisibility(){
-  const active = !!nxCompassHandler;
+  const active = !!nxCompassHandler || nxCompassSessionChoice() === 'granted';
   const btn = document.getElementById('nxCompassEnableBtn');
   if(btn) btn.classList.toggle('hidden', active);
   const wrap = document.getElementById('nxCompassWrap');
@@ -1540,16 +1541,30 @@ function nxCompassStart(silent){
   if(!silent) showToast('تم تفعيل بوصلة الجهاز ✓');
   return true;
 }
+/* v145 : autorisation mémorisée définitivement (localStorage), une seule fois.
+   Avant : sessionStorage, donc le bouton revenait à chaque réouverture. */
 function nxCompassSessionChoice(){
-  try{ return sessionStorage.getItem('qurani_compass_choice') || ''; }catch(e){ return ''; }
+  try{ return localStorage.getItem('qurani_compass_choice') || sessionStorage.getItem('qurani_compass_choice') || ''; }catch(e){ return ''; }
 }
 function nxCompassRememberChoice(v){
+  try{ localStorage.setItem('qurani_compass_choice', v); }catch(e){}
   try{ sessionStorage.setItem('qurani_compass_choice', v); }catch(e){}
+}
+let nxCompassGestureBound = false;
+function nxCompassBindFirstGesture(){
+  if(nxCompassGestureBound) return;
+  nxCompassGestureBound = true;
+  const once = ()=>{
+    document.removeEventListener('pointerdown', once, true);
+    nxCompassGestureBound = false;
+    if(!nxCompassHandler && nxCompassSessionChoice() === 'granted') nxEnableCompass(true);
+  };
+  document.addEventListener('pointerdown', once, true);
 }
 /* Geste explicite uniquement (bouton القبلة / تفعيل بوصلة الجهاز) :
    une demande par geste, choix mémorisé pour la session, refus = direction
    statique + bouton visible pour réessayer, sans harcèlement. */
-function nxEnableCompass(){
+function nxEnableCompass(silent){
   if(nxCompassHandler || nxCompassPermPending) return;
   if(nxCompassNeedsPermission()){
     nxCompassPermPending = true;
@@ -1557,7 +1572,10 @@ function nxEnableCompass(){
       nxCompassPermPending = false;
       if(res === 'granted'){
         nxCompassRememberChoice('granted');
-        nxCompassStart(false);
+        nxCompassStart(!!silent);
+      } else if(silent){
+        nxCompassBindFirstGesture();
+        nxUpdateCompassVisibility();
       } else {
         nxCompassRememberChoice('denied');
         showToast('يرجى السماح بالوصول إلى الاتجاه');
@@ -1565,18 +1583,29 @@ function nxEnableCompass(){
       }
     }).catch(()=>{
       nxCompassPermPending = false;
+      if(silent){ nxCompassBindFirstGesture(); nxUpdateCompassVisibility(); return; }
       nxCompassRememberChoice('denied');
       showToast('تعذر تفعيل البوصلة');
       nxUpdateCompassVisibility();
     });
     return;
   }
-  nxCompassStart(false);
+  nxCompassRememberChoice('granted');
+  nxCompassStart(!!silent);
 }
-/* Entrée écran الصلاة : aucune demande automatique, bouton explicite seulement */
+/* Entrée écran الصلاة v145 : Android aucun prompt, capteur auto toujours.
+   iOS : si déjà autorisé une fois, pas de bouton, tentative auto puis
+   premier toucher quelconque relance sans bouton (exigence Safari).
+   Bouton seulement si jamais autorisé ou refusé. */
 function nxAutoCompass(){
   if(nxCompassHandler || !nxCompassSupported()) return;
-  if(!nxCompassNeedsPermission()){ nxCompassStart(true); return; }
+  if(!nxCompassNeedsPermission()){ nxCompassRememberChoice('granted'); nxCompassStart(true); return; }
+  if(nxCompassSessionChoice() === 'granted'){
+    nxUpdateCompassVisibility();
+    nxCompassBindFirstGesture();
+    nxEnableCompass(true);
+    return;
+  }
   nxUpdateCompassVisibility();
 }
 function nxSetQiblaVibrate(enabled){

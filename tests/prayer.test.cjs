@@ -123,7 +123,7 @@ test('v49 simplified prayer screen keeps city, method, compass facts and per-pra
   assert.match(section, /id="nxQiblaDist"/);
   assert.match(section, /id="nxQiblaAlt"/);
   assert.match(section, /id="nxPrayerList"/);
-  assert.match(section, /id="nxCompassEnableBtn"[^>]*onclick="nxEnableCompass\(\)"/);
+  assert.match(section, /id="nxCompassEnableBtn"[^>]*onclick="nxEnableCompass\(silent\)"/);
   assert.doesNotMatch(section, /nxDateGreg|nxDateHijri|nxQiblaHint|nxQiblaVibrateSwitch|nx-prayer-row-right|nx-next-badge/);
   assert.match(app, /function nxOpenPrayerMenu\(\)/);
   assert.match(app, /function nxEnterPrayers\(\)/);
@@ -383,11 +383,15 @@ test('v120: no automatic motion permission on home, explicit Qibla gesture only'
   assert.match(html, /<div class="nx-hero" id="nxHero">/);
   assert.doesNotMatch(html, /nxHeroTap|nxSetHeroQibla|aria-pressed="false" aria-label="تفعيل وضع القبلة على القوس"/);
   assert.doesNotMatch(app, /nxHeroTap|nxSetHeroQibla|nxHeroQiblaHint/);
-  assert.match(app, /function nxHeroAutoQibla\(\)\{\s*if\(nxCompassHandler \|\| !nxCompassSupported\(\)\) return;\s*if\(!nxCompassNeedsPermission\(\)\)\{ nxCompassStart\(true\); return; \}/);
+  assert.match(app, /function nxHeroAutoQibla\(\)\{\s*if\(nxCompassHandler \|\| !nxCompassSupported\(\)\) return;\s*if\(!nxCompassNeedsPermission\(\)\)\{ nxCompassRememberChoice\('granted'\); nxCompassStart\(true\); return; \}/);
+  // v145 : autorisation boussole une seule fois, mémorisée localStorage, auto au retour
+  assert.match(app, /localStorage\.setItem\('qurani_compass_choice', v\)/);
+  assert.match(app, /nxCompassSessionChoice\(\) === 'granted'[\s\S]*?nxEnableCompass\(true\)/);
+  assert.match(app, /const active = !!nxCompassHandler \|\| nxCompassSessionChoice\(\) === 'granted';/);
   // v120 : aucun requestPermission automatique (accueil/premier toucher), un seul appel dans le geste explicite
   assert.doesNotMatch(app, /addEventListener\('pointerdown', ask/);
   assert.equal((app.match(/DeviceOrientationEvent\.requestPermission\(\)/g) || []).length, 1);
-  assert.match(app, /function nxEnableCompass\(\)\{[\s\S]*?DeviceOrientationEvent\.requestPermission\(\)/);
+  assert.match(app, /function nxEnableCompass\(silent\)\{[\s\S]*?DeviceOrientationEvent\.requestPermission\(\)/);
   assert.match(app, /qurani_compass_choice/);
   assert.match(app, /nxMaybeStartLocationWatch\(\);\s*nxHeroAutoQibla\(\);\s*nxSyncSchedules\(true\);/);
   assert.match(app, /if\(!document\.hidden\)\{ nxRefresh\(\); nxCheckPrayerAlerts\(\); nxMaybeStartLocationWatch\(\); nxHeroAutoQibla\(\); \}/);

@@ -1,3 +1,6 @@
+## v145 — 2027-01-01
+- Boussole : autorisation une seule fois, mémorisée définitivement (localStorage). Au retour dans l'app, capteur démarré automatiquement sans bouton تفعيل بوصلة الجهاز (Android aucun prompt ; iOS tentative auto puis premier toucher si Safari l'exige). Bouton seulement si jamais autorisé ou refusé.
+
 ## v140 — 2027-01-01
 - Installation Android deux choix dans la feuille du haut : تثبيت مباشر (fenêtre Google Chrome directe, icône accueil, sans APK) en principal, تحميل APK en second (downloads/coran-warsh.apk, puis autoriser la source et Installer) avec étapes ar/fr/en. Android ne permet pas d'installer un APK sans téléchargement ni confirmation.
 
