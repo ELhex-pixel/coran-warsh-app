@@ -1,3 +1,6 @@
+## v158 — 2027-01-01
+- Retour Android/PWA interne : la flèche retour du téléphone ferme d'abord la feuille/lecteur ouvert, revient à l'écran précédent (jeu : leçon → juz → carte), puis à l'accueil ; sortie seulement après l'accueil. Historique JS (actif dans l'APK qui charge le site distant) + MainActivity relaie le retour natif au WebView au prochain APK.
+
 ## v156 — 2027-01-01
 - Écran الصلاة : icône réglages mosquée+engrenage plus belle, claire et visible (48 px, bleu nuit/doré), fixe au coin haut alignée au nom de la mosquée, jamais cachée : espace réservé des deux côtés, titre long réduit avec points de suspension. Cache service worker v156 forcé (skipWaiting + purge ancien cache).
 

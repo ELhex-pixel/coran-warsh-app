@@ -1641,12 +1641,16 @@ function nxShowSheet(title, html, backFn){
   nxSheetBackFn = typeof backFn === 'function' ? backFn : null;
   if(back) back.classList.toggle('hidden', !nxSheetBackFn);
   document.getElementById('nxSheet').classList.add('show');
+  if(typeof nxNavSheetOpened === 'function') nxNavSheetOpened();
 }
 function nxSheetBack(){
+  // Le bouton retour de la feuille suit le même historique que la flèche Android.
+  if(typeof nxNavSheetDepth !== 'undefined' && nxNavSheetDepth > 0){ history.back(); return; }
   const fn = nxSheetBackFn;
   if(fn) fn();
 }
-function nxCloseSheet(){
+function nxCloseSheet(fromBack){
+  if(!fromBack && typeof nxNavSheetConsume === 'function') nxNavSheetConsume();
   document.getElementById('nxSheet').classList.remove('show');
   nxSheetBackFn = null;
   nxSheetDetailKey = null;

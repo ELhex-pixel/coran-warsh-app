@@ -230,6 +230,63 @@ function addDaysStr(iso, days){
 }
 function markActivity(){ state.activityDays[todayStr()]=true; }
 
+
+/* v158 : retour Android/PWA interne. Chaque écran et chaque feuille crée une
+   entrée d'historique : retour ferme la feuille, puis revient à l'écran
+   précédent, puis à l'accueil ; la sortie n'arrive qu'après l'accueil.
+   L'APK charge ce même site distant, donc le correctif y est actif sans
+   rebuild ; MainActivity relaie aussi le retour natif au WebView. */
+let nxNavCurrent = 'homeNew';
+let nxNavRestoring = false;
+let nxNavSheetDepth = 0;
+let nxNavSuppressPop = 0;
+function nxNavPush(kind, id){
+  try{ history.pushState({ quraniNav: kind, id: id || nxNavCurrent }, '', location.pathname + location.search + '#' + (kind === 'sheet' ? 'sheet' : (id || nxNavCurrent))); }catch(e){}
+}
+function nxNavSheetOpened(){ nxNavSheetDepth++; nxNavPush('sheet'); }
+function nxNavSheetConsume(){
+  if(nxNavSheetDepth <= 0) return false;
+  nxNavSheetDepth--; nxNavSuppressPop++;
+  try{ history.back(); }catch(e){ nxNavSuppressPop--; }
+  return true;
+}
+function nxNavOverlayBack(){
+  const sheet = document.getElementById('nxSheet');
+  if(sheet && sheet.classList.contains('show')){
+    nxNavSheetDepth = Math.max(0, nxNavSheetDepth - 1);
+    if(typeof nxSheetBackFn !== 'undefined' && nxSheetBackFn) nxSheetBackFn();
+    else if(typeof nxCloseSheet === 'function') nxCloseSheet(true);
+    return true;
+  }
+  const warsh = document.getElementById('nxWarsh');
+  if(warsh && !warsh.classList.contains('hidden') && typeof nxWarshClose === 'function'){ nxWarshClose(); nxNavPush('section', nxNavCurrent); return true; }
+  const hafs = document.getElementById('nxHafs');
+  if(hafs && !hafs.classList.contains('hidden') && typeof nxHafsClose === 'function'){ nxHafsClose(); nxNavPush('section', nxNavCurrent); return true; }
+  const quality = document.getElementById('qualitySheet');
+  if(quality && quality.classList.contains('show')){ closeQualityPrompt(); nxNavPush('section', nxNavCurrent); return true; }
+  const install = document.getElementById('nxInstallBanner');
+  if(install){ install.remove(); nxNavPush('section', nxNavCurrent); return true; }
+  if(nxNavCurrent === 'journey' && typeof nxJourneyView !== 'undefined' && nxJourneyView.mode !== 'map'){
+    if(nxJourneyView.mode === 'lesson' && nxJourneyView.juz && typeof nxJourneyOpen === 'function') nxJourneyOpen(nxJourneyView.juz);
+    else if(typeof nxGameBackToMap === 'function') nxGameBackToMap();
+    nxNavPush('section', 'journey');
+    return true;
+  }
+  return false;
+}
+try{
+  history.replaceState({ quraniNav: 'section', id: 'homeNew' }, '', location.pathname + location.search + '#homeNew');
+  nxNavPush('section', 'homeNew'); // garde : un retour à l'accueil peut fermer une feuille/lecteur
+  window.addEventListener('popstate', (e)=>{
+    if(nxNavSuppressPop > 0){ nxNavSuppressPop--; return; }
+    if(nxNavOverlayBack()) return;
+    const target = (e.state && e.state.quraniNav === 'section' && document.getElementById(e.state.id)) ? e.state.id : 'homeNew';
+    nxNavRestoring = true;
+    try{ showTab(target); }finally{ nxNavRestoring = false; }
+    nxNavCurrent = target;
+  });
+}catch(e){}
+
 function showTab(id){
   const target = (id==='ward') ? 'home' : id;
   const el = document.getElementById(target); if(!el) return;
@@ -259,6 +316,8 @@ function showTab(id){
   if(typeof nxRefresh==='function') nxRefresh();
   window.scrollTo({top:0,behavior: target==='journey' ? 'auto' : 'smooth'});
   if(target==='journey') requestAnimationFrame(()=>{window.scrollTo(0,0);document.querySelectorAll('.section.active,.nx-journey-scroll').forEach(e=>{e.scrollTop=0});});
+  if(!nxNavRestoring && target !== nxNavCurrent) nxNavPush('section', target);
+  nxNavCurrent = target;
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showTab(QuranInteraction.sectionForTab(t.dataset.tab))));
 
@@ -1195,7 +1254,7 @@ try{
     if(e.data && e.data.type==='qurani-open') nxOpenFromNotification(e.data.kind);
   });
 }catch(e){}
-const APP_BUILD='quran-program-v157';
+const APP_BUILD='quran-program-v158';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
