@@ -1,3 +1,6 @@
+## v139 — 2027-01-01
+- En-tête collant opaque bleu nuit au défilement (fond hero masqué en compact), jeu رحلة الأجزاء ouvert en haut.
+
 ## v138 — 2027-01-01
 - صلاة الجمعة en petite ligne discrète en bas de الصلاة (icône + 12:45 · 13:30), plus de grande carte ; boussole validée par YASS inchangée, heures 24h inchangées.
 

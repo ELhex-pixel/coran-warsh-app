@@ -2932,3 +2932,8 @@ body.nx #prayers.active .nx-jumuah-sessions{gap:5px;align-items:center;font-weig
 body.nx #prayers.active .nx-jumuah-empty{font-size:12.5px}
 body.nx #prayers.active .nx-jumuah-empty small{display:inline;margin-inline-start:6px}
 body.nx #prayers.active .nx-jumuah-empty .nx-jumuah-cta{padding:5px 11px;font-size:11.5px}
+
+/* v139 : en-tête collant vraiment opaque, hero masqué en compact */
+body.nx .app-header.compact{background:linear-gradient(145deg,#1B2942,#26344D 60%,#33445F)!important}
+body.nx .app-header.compact .nx-hero-bg{display:none}
+body.nx .app-header.compact .nx-hero{opacity:0;pointer-events:none}

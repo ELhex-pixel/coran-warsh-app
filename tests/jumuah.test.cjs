@@ -88,5 +88,5 @@ test('v132: carte en bas de l’écran الصلاة et réglages présents, vers
   assert.match(prayer, /nxSetJumuah\('first'/);
   assert.match(prayer, /nxSetJumuah\('second'/);
   assert.ok(!prayer.includes('nxJumuahPreset'), 'aucune heure par défaut codée en dur');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v138'));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v139'));
 });

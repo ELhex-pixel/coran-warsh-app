@@ -258,6 +258,7 @@ function showTab(id){
   if(target==='prayers' && typeof nxEnterPrayers==='function') nxEnterPrayers();
   if(typeof nxRefresh==='function') nxRefresh();
   window.scrollTo({top:0,behavior: target==='journey' ? 'auto' : 'smooth'});
+  if(target==='journey') requestAnimationFrame(()=>window.scrollTo(0,0));
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showTab(QuranInteraction.sectionForTab(t.dataset.tab))));
 
@@ -1176,7 +1177,7 @@ function resetAll(){
   saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
 }
 
-const APP_BUILD='quran-program-v138';
+const APP_BUILD='quran-program-v139';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
