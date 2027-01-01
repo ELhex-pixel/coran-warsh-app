@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quran-program-v164';
+const CACHE_NAME = 'quran-program-v165';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2'; // v89 : purge le cache v1, qui pouvait contenir des plages partielles
@@ -551,7 +551,7 @@ self.addEventListener('push', (event) => {
     /* v159 : tag regroupé par prière ; seul l'adhan re-alerte
        (renotify) en remplaçant le rappel, doua/remplacement silencieux. */
     opts.renotify = true; /* v164 : chaque rappel/adhan/doua ré-alerte sur vrai téléphone */
-    opts.vibrate = [200,100,200];
+    if(kind==='prayer' || kind==='test') opts.vibrate = [200,100,200]; /* v165 audit : vibration prière seulement, doua/مراجعة douces */
   }
   event.waitUntil(self.registration.showNotification(title, opts));
 });
