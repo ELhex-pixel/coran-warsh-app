@@ -6,12 +6,12 @@ test('v151 options modernes localisees',()=>{
   assert.match(content,/function nxNotifModern/);
   assert.match(content,/افتح المراجعة/); assert.match(content,/لاحقاً/);
   assert.match(content,/Ouvrir la révision/); assert.match(content,/Open review/);
-  assert.match(content,/image: 'icons\/qurani-logo-512-v105\.png'/);
+  assert.match(content,/icon: NX_NOTIF_ICON/); assert.doesNotMatch(content,/^\s*image:/m);
   assert.match(content,/vibrate: \[70, 40, 70\]/);
   assert.match(content,/renotify = false/);
 });
 test('v151 push SW moderne + later + deep link',()=>{
-  assert.match(sw,/image: '\.\/icons\/qurani-logo-512-v105\.png'/);
+  assert.match(sw,/icon: 'data:image\/png;base64,/); assert.doesNotMatch(sw,/^\s*image:/m);
   assert.match(sw,/event\.action === 'later'/);
   assert.match(sw,/qurani-open/);
   assert.match(content,/url: '\.\/\?open=' \+ kind/);

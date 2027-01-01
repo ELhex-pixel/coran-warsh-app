@@ -15,8 +15,8 @@ test('v150 MediaSession partout : titre sourate, artiste/album قرآني, artwo
   ctx.nxMediaSessionSet('quran',{title:'سورة الكهف',artist:'قارئ',album:'ألبوم'},{},null);
   assert.equal(captured.title,'سورة الكهف');
   assert.equal(captured.artist,'قرآني'); assert.equal(captured.album,'قرآني');
-  assert.match(captured.artwork[0].src,/^https:\/\/.*qurani-logo-192/);
-  assert.match(captured.artwork[1].src,/qurani-logo-512/);
+  assert.match(captured.artwork[0].src,/^data:image\/png;base64,/);
+  assert.match(captured.artwork[1].src,/qurani-logo-192/);
 });
 test('v150 manifest nom قرآني + tous lecteurs passent par MediaSession centralisee',()=>{
   const man=JSON.parse(fs.readFileSync(require.resolve('../manifest.json'),'utf8'));

@@ -1,3 +1,6 @@
+## v152 — 2027-01-01
+- Belles notifications PETITES et compactes (correction YASS, pas grandes comme la capture) : petit artwork bleu nuit/doré livre ouvert + lune en icône à côté, titre clair, boutons d'action, aucune grande image plein cadre (champ image retiré local + push). MediaSession toutes récitations : même artwork petit carré, titre sourate, artiste/album قرآني. Natif Android : pas de BigPicture, icône latérale seulement.
+
 ## v151 — 2027-01-01
 - Notifications modernes partout (demande YASS, textes مراجعة validés inchangés) : logo قرآني en icône/badge, grande image bleu nuit/doré, titres courts, boutons d'action localisés ar/fr/en (افتح المراجعة / لاحقاً, prière, doua, wird), vibration douce Android, tag anti-doublon, ouverture directe sur مراجعة/الصلاة/الدعاء/الورد. Push iPhone app fermée, local app ouverte, natif Android (grande icône, couleur, actions ; effectif au prochain APK). iOS ignore image/actions/vibration sans erreur.
 
