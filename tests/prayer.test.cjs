@@ -334,10 +334,10 @@ test('home hero countdown shows hours, minutes, seconds under an hour and tomorr
   assert.equal(remain(12, 52), 'تبقى 1 ساعة و 52 دقيقة');
   assert.equal(remain(23, 30), 'غداً، تبقى 7 ساعة و 57 دقيقة');
   assert.equal(ctx.__nextPrayerSec(HERO_PRAYERS, at(13, 0)).name, 'العصر');
-  assert.equal(ctx.__time12('18:18'), '6:18 م');
-  assert.equal(ctx.__time12('07:27'), '7:27 ص');
-  assert.equal(ctx.__time12('12:52'), '12:52 م');
-  assert.equal(ctx.__time12('00:05'), '12:05 ص');
+  assert.equal(ctx.__time12('18:18'), '18:18');
+  assert.equal(ctx.__time12('07:27'), '07:27');
+  assert.equal(ctx.__time12('12:52'), '12:52');
+  assert.equal(ctx.__time12('00:05'), '00:05');
 });
 
 test('qibla arc mode maps the Qibla bearing onto the hero arc', () => {

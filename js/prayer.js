@@ -325,7 +325,7 @@ function nxUpdateHero(prayers, now){
   const remain = nxRemainText(next);
   const nameEl = document.getElementById('nxHomeNextName');
   if(nameEl && nameEl.textContent !== next.name) nameEl.textContent = next.name;
-  const t12 = nxTime12(next.time.str);
+  const t12 = nxTime24(next.time.str);
   const timeEl = document.getElementById('nxHomeNextTime');
   if(timeEl && timeEl.textContent !== t12) timeEl.textContent = t12;
   const remainEl = document.getElementById('nxHomeNextRemain');
@@ -673,12 +673,13 @@ function nxRenderAvatar(){
 }
 
 /* ---------- Écran الصلاة ---------- */
-function nxTime12(str){
+/* v135 : heures en format 24 h partout (demande YASS : 14:48, pas 2:48 م) */
+function nxTime24(str){
   const m = /^(\d{1,2}):(\d{2})/.exec(str || '');
   if(!m) return str || '';
-  const h = Number(m[1]);
-  return `${h % 12 === 0 ? 12 : h % 12}:${m[2]} ${h < 12 ? 'ص' : 'م'}`;
+  return String(Number(m[1]) % 24).padStart(2,'0') + ':' + m[2];
 }
+const nxTime12 = nxTime24;
 /* Ligne de transparence GPS — feuille إعدادات المواقيت uniquement (écran الصلاة épuré depuis v95) */
 function nxGpsStatusText(nx, now){
   const lp = nx.lastPosition;
@@ -864,7 +865,7 @@ function nxRenderJumuah(now){
   if(!nxIsFriday(now, state.nx) || !sessions.length){ el.innerHTML = ''; return; }
   const labels = ['الجلسة الأولى', 'الجلسة الثانية'];
   const rows = sessions.map((t, i)=>
-    `<span class="nx-jumuah-session">${sessions.length > 1 ? `<small>${labels[i]}</small>` : ''}<strong>${nxTime12(t)}</strong></span>`
+    `<span class="nx-jumuah-session">${sessions.length > 1 ? `<small>${labels[i]}</small>` : ''}<strong>${nxTime24(t)}</strong></span>`
   ).join('');
   el.innerHTML = `<div class="nx-jumuah-card" role="note" aria-label="صلاة الجمعة">
     <span class="nx-jumuah-title"><span class="ic ic-mosque" aria-hidden="true"></span><span>صلاة الجمعة${times.source === 'mawaqit' ? '<small class="nx-jumuah-source">مواقيت</small>' : ''}</span></span>
@@ -917,7 +918,7 @@ function nxRenderPrayers(prayers, now, bearing){
     return `<button type="button" class="nx-prayer-row ${isNext?'next':''}" data-prayer="${p.key}" data-mode="${modeChoice.key}${on?'':'-off'}" onclick="nxOpenPrayerAlerts('${p.key}')" aria-label="${p.name} ${n(t.str)}${iq > 0 ? '، الإقامة بعد ' + n(iq) + ' دقيقة' : ''} — ${on ? modeLabel : 'التنبيه متوقف'}">
       <span class="nx-prayer-row-name">${p.name}</span>
       <span class="nx-mode-indicator ${modeChoice.key}${on?'':' off'}" title="${on ? modeLabel : 'التنبيه متوقف'}" aria-hidden="true">${nxModeIcon(modeChoice)}</span>
-      <span class="nx-prayer-row-time">${nxTime12(t.str)}${iq > 0 ? `<small class="nx-iqama">+${n(iq)}</small>` : ''}</span>
+      <span class="nx-prayer-row-time">${nxTime24(t.str)}${iq > 0 ? `<small class="nx-iqama">+${n(iq)}</small>` : ''}</span>
     </button>`;
   }).join('');
 }

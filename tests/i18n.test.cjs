@@ -124,7 +124,7 @@ test('v111 : libellés courts, motifs dynamiques sans reste arabe, bouton mise �
   assert.equal(en.api.t('وردي'), 'My wird');
   assert.equal(en.api.t('تبقى 2 دقيقة و 38 ثانية'), '2 min 38 s left');
   assert.equal(en.api.t('الآية 7 من 7 في الصفحة'), 'Verse 7 of 7');
-  assert.equal(en.api.t('العصر 2:47 م'), 'Asr 2:47 PM');
+  assert.equal(en.api.t('العصر 2:47 م'), 'Asr 14:47');
   assert.equal(en.api.t('22 رجب 1448 هـ'), '22 Rajab 1448 AH');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const inner = html.slice(html.indexOf('nx-head-inner'), html.indexOf('id="nxHero"'));

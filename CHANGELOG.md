@@ -1,3 +1,7 @@
+## v135 — 2027-01-01
+- Écran الصلاة refait simple et moderne (demande YASS) : boussole beaucoup plus petite, distance à la Kaaba horizontale lisible sous la boussole, bouton boussole discret, tout visible sans grand vide, carte الجمعة du vendredi au-dessus de la barre du bas.
+- Heures en format 24 h partout (14:48, plus 2:48 م) : écran الصلاة, accueil/compte à rebours, الجمعة 12:45/13:30, français et anglais sans AM/PM.
+
 ## v132 — صلاة الجمعة : heures exactes Mawaqit
 
 ## v134 — 2027-01-01

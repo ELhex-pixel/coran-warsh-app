@@ -6076,9 +6076,9 @@ function nxI18nDynamic(t){
 }
 function nxI18nCleanup(out){
   const fr = nxLang === 'fr';
-  /* Heure 12 h : « 2:47 م » -> FR 14:47 / EN 2:47 PM ; « 5:10 ص » -> FR 5:10 / EN 5:10 AM */
-  out = out.replace(/(\d{1,2}):(\d{2})\s*م/g, (all,h,min)=> fr ? `${(Number(h)%12)+12}:${min}` : `${h}:${min} PM`);
-  out = out.replace(/(\d{1,2}):(\d{2})\s*ص/g, (all,h,min)=> fr ? `${Number(h)%12 === 0 ? 12 : Number(h)%12}:${min}` : `${h}:${min} AM`);
+  /* v135 : format 24 h dans les 3 langues, plus de ص/م ni AM/PM */
+  out = out.replace(/(\d{1,2}):(\d{2})\s*م/g, (all,h,min)=> `${String((Number(h)%12)+12).padStart(2,'0')}:${min}`);
+  out = out.replace(/(\d{1,2}):(\d{2})\s*ص/g, (all,h,min)=> `${String(Number(h)%12).padStart(2,'0')}:${min}`);
   /* Date hégirienne : « 1448 هـ » -> 1448 H / 1448 AH */
   out = out.replace(/(\d+)\s*هـ/g, fr ? '$1 H' : '$1 AH');
   /* Distances : « 12 كم » / « 300 م » */
