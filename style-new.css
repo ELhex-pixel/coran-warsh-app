@@ -2962,3 +2962,11 @@ body.nx #prayers.active .nx-qibla-side-altitude{
   display:inline-flex;left:50%;right:auto;
   transform:translate(-50%,-50%) rotate(-90deg) translateY(calc(min(46vw,23dvh,190px) / 2 + 30px));
 }
+
+/* v142 : icônes comme avant sur les côtés (Kaaba gauche, montagne droite), date gardée, الجمعة tout en bas après les horaires — ne pas mélanger */
+body.nx #prayers.active .nx-qibla-side{width:auto;min-width:150px;height:auto;gap:7px}
+body.nx #prayers.active .nx-qibla-side .ic,body.nx #prayers.active .nx-qibla-side .nx-icon{width:18px;height:18px;color:#E8C766;flex:none}
+body.nx #prayers.active .nx-qibla-side-distance{flex-direction:row}
+body.nx #prayers.active .nx-qibla-side-altitude{flex-direction:row}
+body.nx #prayers.active .nx-prayer-date{margin-top:14px}
+body.nx #prayers.active .nx-jumuah-wrap{margin-top:10px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
