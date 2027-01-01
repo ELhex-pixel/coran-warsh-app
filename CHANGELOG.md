@@ -1,3 +1,6 @@
+## v153 — 2027-01-01
+- Défi رحلة الأجزاء : questions uniquement des ayat de la page apprise (Fatiha = 3 questions Fatiha uniquement, page Baqara = cette page), jamais pages voisines/réserve ; ayat différentes, page très courte = même ayah mot différent en dernier recours, jamais hors page. Écran الصلاة : flèche > remplacée par icône mosquée+engrenage dorée, libellé إعدادات المواقيت.
+
 ## v152 — 2027-01-01
 - Belles notifications PETITES et compactes (correction YASS, pas grandes comme la capture) : petit artwork bleu nuit/doré livre ouvert + lune en icône à côté, titre clair, boutons d'action, aucune grande image plein cadre (champ image retiré local + push). MediaSession toutes récitations : même artwork petit carré, titre sourate, artiste/album قرآني. Natif Android : pas de BigPicture, icône latérale seulement.
 

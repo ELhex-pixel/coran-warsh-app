@@ -1124,7 +1124,7 @@ body.nx #prayers.active{
   box-shadow:0 3px 12px rgba(38,52,77,.12);
   font-family:var(--nfont);
 }
-.nx-prayer-menu-btn svg{width:20px;height:20px}
+.nx-prayer-menu-btn svg{width:25px;height:25px;color:#B8862F;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .nx-prayer-menu-btn:focus-visible{outline:2px solid var(--ngreen);outline-offset:2px}
 .nx-compass-card-simple{
   background:linear-gradient(165deg,#FFFDF8 0%,#FBF4E6 58%,#F3E7D0 100%);

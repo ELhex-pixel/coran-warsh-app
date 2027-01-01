@@ -265,8 +265,9 @@ function nxGameChallenge(ayat, seed, opts){
   // v148 : jamais la même ayah deux fois dans un défi (ni même texte
   // répété dans les données), jamais le même mot réponse.
   const seenAya = new Set();
+  const minWords = opts.allowShort ? 3 : 5;
   let list = (ayat || []).filter(v => {
-    if(nxGameWords(v && v.aya_text).length < 5) return false;
+    if(nxGameWords(v && v.aya_text).length < minWords) return false;
     const key = v.sura_no + ':' + v.aya_no;
     const textKey = nxGameNormWord(String(v.aya_text || '').replace(/\s+/g, ' '));
     if(seenAya.has(key) || seenAya.has(textKey)) return false;
@@ -299,7 +300,7 @@ function nxGameChallenge(ayat, seed, opts){
     for(let i = 0; i + maskCount <= aw.length; i++){
       const seg = aw.slice(i, i + maskCount).join(' ');
       const nw = nxGameNormWord(seg);
-      if(seg.split(' ').every(w => nxGameNormWord(w).length >= 3) && !seen.has(nw)){ seen.add(nw); pool.push(seg); }
+      if(seg.split(' ').every(w => nxGameNormWord(w).length >= (opts.allowShort ? 2 : 3)) && !seen.has(nw)){ seen.add(nw); pool.push(seg); }
     }
   }
   if(pool.length < 3) return null;
@@ -335,22 +336,34 @@ function nxGameChallenge(ayat, seed, opts){
 /* Défi de page : minimum 3 questions, jusqu'à 5 dans les ajzā' avancés,
    chaque question plus dure (mots longs, choix proches, moins d'aide,
    deux mots masqués sur les dernières). Réponses = texte Warsh réel. */
-function nxGameChallenges(ayat, seed, juz, extraAyat){
+function nxGameChallenges(ayat, seed, juz){
+  /* v153 (YASS) : questions UNIQUEMENT des ayat de cette page apprise
+     (Fatiha = Fatiha, page Baqara = cette page), jamais pages voisines.
+     Ayat différentes d'abord ; page très courte : même ayah, mot différent,
+     en dernier recours, mais jamais hors page. */
   const count = nxGameChallengeCount(juz);
   const out = [], exclude = new Set(), excludeWords = new Set();
-  const pools = [ayat || [], extraAyat || []];
-  for(let q = 0; q < count; q++){
-    const level = q + (juz > 20 ? 1 : 0);
-    let c = null;
-    for(const pool of pools){
-      c = nxGameChallenge(pool, seed + ':q' + q, { level, exclude, excludeWords });
-      if(c) break;
-    }
-    if(!c) break;
+  const push = (c) => {
     exclude.add(c.sura_no + ':' + c.aya_no);
-    const src = (ayat || []).concat(extraAyat || []).find(v =>
+    const src = (ayat || []).find(v =>
       Number(v.sura_no) === c.sura_no && Number(v.aya_no) === c.aya_no);
     if(src) exclude.add(nxGameNormWord(String(src.aya_text || '').replace(/\s+/g, ' ')));
+    excludeWords.add(nxGameNormWord(c.answer));
+    out.push(c);
+  };
+  for(let q = 0; q < count; q++){
+    const level = q + (juz > 20 ? 1 : 0);
+    const c = nxGameChallenge(ayat, seed + ':q' + q, { level, exclude, excludeWords })
+      || nxGameChallenge(ayat, seed + ':q' + q + ':court', { level, exclude, excludeWords, allowShort: true });
+    if(!c) break;
+    push(c);
+  }
+  let guard = 0;
+  while(out.length < count && guard++ < count * 4){
+    const q = out.length;
+    const level = q + (juz > 20 ? 1 : 0);
+    const c = nxGameChallenge(ayat, seed + ':rep' + guard, { level, exclude: new Set(), excludeWords, allowShort: true });
+    if(!c) break;
     excludeWords.add(nxGameNormWord(c.answer));
     out.push(c);
   }
@@ -1274,12 +1287,7 @@ function nxGameOpenPage(page){
       const parts = String(v.page).split('-').map(x => parseInt(x, 10));
       return p >= parts[0] && p <= (parts[1] || parts[0]);
     });
-    const extraAyat = all.filter(v => {
-      const parts = String(v.page).split('-').map(x => parseInt(x, 10));
-      const lo = parts[0], hi = parts[1] || parts[0];
-      return (hi >= p - 2 && lo <= p + 2) && !(p >= lo && p <= hi);
-    });
-    nxGameLesson.challenges = nxGameChallenges(nxGameLesson.ayat, p + ':' + todayStr(), nxGameLesson.juz, extraAyat);
+    nxGameLesson.challenges = nxGameChallenges(nxGameLesson.ayat, p + ':' + todayStr(), nxGameLesson.juz);
     nxGameLesson.qIndex = 0;
     nxGameLesson.challenge = nxGameLesson.challenges[0] || null;
     nxGameRenderLesson();

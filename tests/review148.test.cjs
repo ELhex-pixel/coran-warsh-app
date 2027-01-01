@@ -69,8 +69,9 @@ test('v148 défi : ayah différente à chaque question, mots différents', ()=>{
     assert.equal(new Set(qs.map(q=>q.sura_no+':'+q.aya_no)).size, 3);
     assert.equal(new Set(qs.map(q=>c.nxGameNormWord(q.answer))).size, 3);
   }
-  // page courte : réserve pages voisines, toujours distinctes
-  const qs = c.nxGameChallenges(ayat.slice(0,1), 'x', 1, ayat.slice(1));
+  // v153 page courte : jamais hors page, même ayah mots différents
+  const qs = c.nxGameChallenges(ayat.slice(0,1), 'x', 1);
   assert.equal(qs.length, 3);
-  assert.equal(new Set(qs.map(q=>q.aya_no)).size, 3);
+  assert.ok(qs.every(q=>q.sura_no===2 && q.aya_no===1));
+  assert.equal(new Set(qs.map(q=>c.nxGameNormWord(q.answer))).size, 3);
 });
