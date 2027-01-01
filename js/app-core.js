@@ -1254,7 +1254,7 @@ try{
     if(e.data && e.data.type==='qurani-open') nxOpenFromNotification(e.data.kind);
   });
 }catch(e){}
-const APP_BUILD='quran-program-v161';
+const APP_BUILD='quran-program-v162';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
@@ -1712,6 +1712,26 @@ function nxInstallDismiss(){
   try{ localStorage.setItem('qurani_install_dismissed', String(Date.now())); }catch(e){}
   nxInstallHideBanner();
 }
+async function nxInstallIsRealApp(){
+  // Vraie installation WebAPK confirmée par Chrome, ou null si l'API
+  // de contrôle n'existe pas sur ce navigateur.
+  try{
+    if(!navigator.getInstalledRelatedApps) return null;
+    const apps = await navigator.getInstalledRelatedApps();
+    return !!(apps && apps.length);
+  }catch(e){ return null; }
+}
+function nxInstallShortcutFallback(){
+  // Chrome a accepté mais n'a posé qu'un raccourci/widget (émulateur ou
+  // appareil sans services Google Play : pas de WebAPK fabriquée, app
+  // absente du tiroir). On le dit honnêtement et on propose l'APK,
+  // qui lui s'installe comme une vraie app partout.
+  try{ localStorage.removeItem('qurani_installed'); }catch(e){}
+  if(typeof showToast === 'function') showToast('أُضيفت أيقونة فقط — للتثبيت الحقيقي حمّل APK', {
+    actionLabel: 'تحميل APK',
+    onAction: () => { window.location.href = 'downloads/coran-warsh.apk'; }
+  });
+}
 async function nxInstallAccept(){
   if(!deferredInstallPrompt) return;
   const promptEvent = deferredInstallPrompt;
@@ -1721,7 +1741,16 @@ async function nxInstallAccept(){
   try{
     const choice = await promptEvent.userChoice;
     if(choice && choice.outcome === 'accepted'){
-      try{ localStorage.setItem('qurani_installed', '1'); }catch(e){}
+      // Laisser Chrome fabriquer la WebAPK, puis vérifier qu'elle
+      // existe vraiment avant de dire « installé ».
+      setTimeout(async () => {
+        const real = await nxInstallIsRealApp();
+        if(real === true){
+          try{ localStorage.setItem('qurani_installed', '1'); }catch(e){}
+        }else if(real === false){
+          nxInstallShortcutFallback();
+        }
+      }, 4000);
     }else{
       nxInstallDismiss();
     }
@@ -1799,17 +1828,18 @@ window.addEventListener('beforeinstallprompt', (event) => {
 window.addEventListener('appinstalled', async () => {
   deferredInstallPrompt = null;
   nxInstallHideBanner();
-  // v161 : ne dire « installé » que si confirmé (app liée détectée ou
-  // mode standalone) ; un raccourci Chrome seul ne suffit pas.
-  let confirmed=false;
-  try{
-    if(navigator.getInstalledRelatedApps){ const apps=await navigator.getInstalledRelatedApps(); confirmed=!!(apps&&apps.length); }
-  }catch(e){}
-  try{
-    if(confirmed) localStorage.setItem('qurani_installed', '1');
-    else localStorage.removeItem('qurani_installed');
-  }catch(e){}
-  showToast(confirmed ? 'تم تثبيت التطبيق ✓' : 'أُضيفت الأيقونة — افتح قرآني من الشاشة الرئيسية');
+  // v161/v162 : ne dire « installé » que si la vraie WebAPK est
+  // confirmée ; un raccourci/widget Chrome seul ne suffit pas et
+  // déclenche la proposition APK honnête.
+  const real = await nxInstallIsRealApp();
+  if(real === true){
+    try{ localStorage.setItem('qurani_installed', '1'); }catch(e){}
+    showToast('تم تثبيت التطبيق ✓');
+  }else if(real === false){
+    nxInstallShortcutFallback();
+  }else{
+    showToast('أُضيفت الأيقونة — افتح قرآني من الشاشة الرئيسية');
+  }
 });
 window.addEventListener('online', updateOfflineIndicator);
 window.addEventListener('offline', updateOfflineIndicator);
@@ -1836,7 +1866,9 @@ function init(){
   renderJuzMap();
   if ('serviceWorker' in navigator) {
     watchSwController();
-    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then((reg) => {
+    // v162 : réutiliser l'enregistrement précoce du <head> s'il existe.
+    (window.__quraniSwRegistration || navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})).then((reg) => {
+      if(!reg) return;
       swRegistration=reg;
       watchForAppUpdate(reg);
       reg.update().then(checkForAppUpdate).catch((error) => {

@@ -10,6 +10,14 @@
   <meta name="apple-mobile-web-app-title" content="قرآني" />
   <title>قرآني</title>
   <link rel="manifest" href="manifest.json" />
+  <script>
+    // v162 : enregistrer le service worker dès le <head>, avant le gros
+    // init de l'app, pour que Chrome Android voie une PWA complète
+    // (manifest + SW actif) au moment du contrôle d'installabilité.
+    if ('serviceWorker' in navigator) {
+      window.__quraniSwRegistration = navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function(){ return null; });
+    }
+  </script>
   <link rel="icon" type="image/png" sizes="192x192" href="icons/qurani-logo-192-v105.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/qurani-logo-180-v105.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />

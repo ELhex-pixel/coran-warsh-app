@@ -1,3 +1,6 @@
+## v162 — 2027-01-01
+- Installation Android vraie WebAPK (émulateur YASS : تثبيت مباشر donnait un widget/raccourci Chrome « Add to home screen », app absente du tiroir) : critères Chrome renforcés — icônes maskable 192/512 en plus de any (icône adaptative plein cadre, pas de fond blanc), display_override standalone, orientation portrait, service worker enregistré dès le <head> avant le gros init. Après acceptation, vérification getInstalledRelatedApps : si Chrome n'a posé qu'un raccourci (émulateur/sans services Google Play, WebAPK non fabriquée), message honnête « أُضيفت أيقونة فقط » + bouton تحميل APK (vraie app partout). Test critères tests/install162.test.cjs.
+
 ## v160 — 2027-01-01
 - APK Android : correction localhost (ERR_CONNECTION_REFUSED dans l'émulateur). Cause : assets/capacitor.config.json absent de l'APK, Capacitor chargeait https://localhost par défaut. Config committée dans android/app/src/main/assets avec server.url https://elhex-pixel.github.io/coran-warsh-app/, garde Gradle anti-localhost, versionCode 160. Aucun localhost.
 
