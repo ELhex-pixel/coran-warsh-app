@@ -1,8 +1,5 @@
-## v162 — 2027-01-01
-- Installation Android vraie WebAPK (émulateur YASS : تثبيت مباشر donnait un widget/raccourci Chrome « Add to home screen », app absente du tiroir) : critères Chrome renforcés — icônes maskable 192/512 en plus de any (icône adaptative plein cadre, pas de fond blanc), display_override standalone, orientation portrait, service worker enregistré dès le <head> avant le gros init. Après acceptation, vérification getInstalledRelatedApps : si Chrome n'a posé qu'un raccourci (émulateur/sans services Google Play, WebAPK non fabriquée), message honnête « أُضيفت أيقونة فقط » + bouton تحميل APK (vraie app partout). Test critères tests/install162.test.cjs.
-
-## v160 — 2027-01-01
-- APK Android : correction localhost (ERR_CONNECTION_REFUSED dans l'émulateur). Cause : assets/capacitor.config.json absent de l'APK, Capacitor chargeait https://localhost par défaut. Config committée dans android/app/src/main/assets avec server.url https://elhex-pixel.github.io/coran-warsh-app/, garde Gradle anti-localhost, versionCode 160. Aucun localhost.
+## v164 — 2027-01-01
+- Notifications vrais téléphones : rappel/adhan/doua ré-alertent chacun (renotify) au lieu de remplacer en silence la notification regroupée ; vibration push Android ; canal natif rappels/doua v2 importance haute.
 
 ## v159 — 2027-01-01
 - Notifications anti-spam (capture Android « Possible spam ») : une notification regroupée par prière, tag court valide Topic (rappel/adhan/doua se remplacent, seul l'adhan re-alerte renotify), anti-doublon local/push (local supprimé si push serveur actif) et onglet Chrome vs app installée (locale seulement depuis l'app installée, style logo قرآني gauche + titre + texte, sans Chrome ni lien ; onglet = toast). Serveur : Topic toujours valide, urgence haute prière/adhan seulement.

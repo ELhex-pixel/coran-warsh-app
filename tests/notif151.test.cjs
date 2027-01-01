@@ -8,7 +8,7 @@ test('v151 options modernes localisees',()=>{
   assert.match(content,/Ouvrir la révision/); assert.match(content,/Open review/);
   assert.match(content,/NX_NOTIF_ICON = 'icons\/qurani-logo-512-v105\.png'/); assert.match(content,/icon: new URL\(NX_NOTIF_ICON/); assert.doesNotMatch(content,/^\s*image:/m);
   assert.match(content,/vibrate: \[70, 40, 70\]/);
-  assert.match(content,/renotify = false/);
+  assert.match(content,/renotify:true/);
 });
 test('v151 push SW moderne + later + deep link',()=>{
   assert.match(sw,/icon: new URL\('\.\/icons\/qurani-logo-512-v105\.png'/); assert.doesNotMatch(sw,/^\s*image:/m);

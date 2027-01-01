@@ -287,7 +287,7 @@ test('push: déduplication locale par tag identique, toast supprimé si push act
   assert.match(app, /const pushActive = nxPushIsActive\(\);/);
   assert.match(app, /if\(!pushActive\) nxShowWebNotification\(prayerText\.title, msg, nxNotifGroupTag\('pre', p\.key, dueAt\), 'prayer'/);
   assert.match(app, /nxNotifGroupTag\('dua', p\.key, dueAt\)/);
-  assert.match(app, /opts\.renotify = !!extra\.renotify/);
+  assert.match(app, /opts\.renotify = extra\.renotify !== false/);
   assert.match(app, /function nxSyncSchedules\(force, opts\)/);
   const page = readPageSource();
   assert.ok(page.includes('id="nxPushStatus"'), 'ligne de statut push dans les réglages');
@@ -332,7 +332,7 @@ test('push: service worker — push toujours visible, clic même origine', async
   await waited;
   assert.equal(shown[1].title, 'اقترب وقت صلاة الفجر');
   assert.equal(shown[1].opts.tag, '2027-01-01:pre:fajr');
-  assert.equal(shown[1].opts.renotify, false);
+  assert.equal(shown[1].opts.renotify, true);
   assert.equal(shown[1].opts.data.url, 'https://example.com/app/');
   // url externe rejetée vers le scope
   handlers.push({
