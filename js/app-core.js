@@ -1176,7 +1176,7 @@ function resetAll(){
   saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
 }
 
-const APP_BUILD='quran-program-v132';
+const APP_BUILD='quran-program-v133';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
@@ -1583,8 +1583,8 @@ function nextQuizQuestion(){
   }
 }
 
-/* v120 : installation Android façon Google (prompt natif Chrome).
-   Bandeau petit bleu nuit/doré, seulement Android Chrome non installé,
+/* v120/v133 : installation Android façon Google (prompt natif Chrome).
+   Feuille du bas qui glisse vers le haut comme les apps Google, seulement Android Chrome non installé,
    jamais iPhone, jamais app native Capacitor, jamais standalone.
    Refus mémorisé 14 jours pour ne pas harceler. */
 let deferredInstallPrompt = null;
@@ -1654,11 +1654,14 @@ function nxInstallShowBanner(){
   el.className = 'nx-install-banner';
   el.setAttribute('role', 'dialog');
   el.innerHTML =
-    '<img class="nx-install-icon" src="icons/qurani-logo-192-v105.png" alt="" width="44" height="44">' +
-    '<span class="nx-install-body"><span class="nx-install-title">تثبيت التطبيق</span>' +
-    '<span class="nx-install-sub">ثبّت قرآني على شاشتك الرئيسية للوصول السريع</span></span>' +
+    '<span class="nx-install-handle" aria-hidden="true"></span>' +
+    '<span class="nx-install-row">' +
+    '<img class="nx-install-icon" src="icons/qurani-logo-192-v105.png" alt="" width="56" height="56">' +
+    '<span class="nx-install-body"><span class="nx-install-title">قرآني</span>' +
+    '<span class="nx-install-sub">تثبيت التطبيق على شاشتك الرئيسية</span></span></span>' +
+    '<span class="nx-install-actions">' +
     '<button type="button" class="nx-install-later">لاحقاً</button>' +
-    '<button type="button" class="nx-install-btn">تثبيت</button>';
+    '<button type="button" class="nx-install-btn">تثبيت</button></span>';
   el.querySelector('.nx-install-btn').addEventListener('click', nxInstallAccept);
   el.querySelector('.nx-install-later').addEventListener('click', nxInstallDismiss);
   document.body.appendChild(el);

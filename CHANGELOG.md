@@ -1,4 +1,7 @@
 ## v132 — صلاة الجمعة : heures exactes Mawaqit
+
+## v133 — 2027-01-01
+- صلاة الجمعة : Mawaqit bloque la lecture directe depuis l'app (API 401, pas de CORS), la carte du vendredi restait invisible. Heures Mawaqit vérifiées le 2027-01-01 intégrées pour l'Institut Ibn Badis (Nanterre) uniquement : 12:45 et 13:30, affichées le vendredi en bas de الصلاة. Autres mosquées : Mawaqit quand accessible, réglage manuel en secours, jamais d'heure inventée.
 - Le vendredi seulement, carte discrète bleu nuit/doré en bas de l'écran الصلاة : صلاة الجمعة, séance 1 et séance 2 si la mosquée en fait deux.
 - Heures exactes de Mawaqit pour la mosquée sélectionnée (champs jumua/jumua2 de la recherche publique mawaqit.net, repli confData de la page de la mosquée), correspondance de mosquée sûre uniquement, cache local 7 jours, aucun arrondi/décalage/défaut inventé : si Mawaqit ne donne pas l'heure, rien ne s'affiche.
 - Réglages المواقيت : champs séance 1 / séance 2 (optionnelle) en correction manuelle de l'utilisateur uniquement, mémorisés localement, ar/fr/en, clair/sombre.

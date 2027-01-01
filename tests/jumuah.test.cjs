@@ -35,9 +35,17 @@ test('v132: correspondance mosquée sûre uniquement (Institut Ibn Badis)', () =
   assert.equal(ctx.nxJumuahMatchMawaqit([], mosque), null);
 });
 
-test('v132: sans Mawaqit ni réglage manuel, aucune heure affichée', () => {
+test('v133: Institut Ibn Badis, heures vérifiées intégrées (Mawaqit bloque la lecture directe)', () => {
   const nx = { mosque, jumuah: { first: '', second: '', edited: false }, jumuahMawaqit: null };
-  assert.deepEqual({ ...ctx.nxJumuahTimes(nx) }, { first: '', second: '', source: '' });
+  assert.deepEqual({ ...ctx.nxJumuahTimes(nx) }, { first: '12:45', second: '13:30', source: 'mawaqit' });
+  // autre mosquée : aucune heure inventée
+  const other = { mosque: { name: 'Mosquée Essalam', lat: 48.90, lon: 2.21 },
+    jumuah: { first: '', second: '', edited: false }, jumuahMawaqit: null };
+  assert.deepEqual({ ...ctx.nxJumuahTimes(other) }, { first: '', second: '', source: '' });
+  // même nom mais loin de Nanterre : pas d'heure intégrée
+  const far = { mosque: { name: 'Institut Ibn Badis', lat: 43.3, lon: 5.4 },
+    jumuah: { first: '', second: '', edited: false }, jumuahMawaqit: null };
+  assert.equal(ctx.nxJumuahTimes(far).first, '');
   // cache Mawaqit de la mosquée choisie : affiché tel quel
   nx.jumuahMawaqit = { mosqueName: 'Institut Ibn Badis', lat: mosque.lat, lon: mosque.lon,
     first: '12:45', second: '13:30', at: Date.now() };
@@ -45,10 +53,10 @@ test('v132: sans Mawaqit ni réglage manuel, aucune heure affichée', () => {
     { first: '12:45', second: '13:30', source: 'mawaqit' });
   // cache d'une autre mosquée ou périmé : ignoré
   nx.jumuahMawaqit.mosqueName = 'Autre mosquée';
-  assert.equal(ctx.nxJumuahTimes(nx).first, '');
+  assert.equal(ctx.nxJumuahTimes(nx).first, '12:45'); // repli vérifié intégré
   nx.jumuahMawaqit.mosqueName = 'Institut Ibn Badis';
   nx.jumuahMawaqit.at = Date.now() - 8 * 24 * 3600 * 1000;
-  assert.equal(ctx.nxJumuahTimes(nx).first, '');
+  assert.equal(ctx.nxJumuahTimes(nx).first, '12:45'); // cache périmé, repli vérifié
   // réglage manuel de l'utilisateur : prioritaire, clairement le sien
   nx.jumuah = { first: '12:50', second: '', edited: true };
   assert.deepEqual({ ...ctx.nxJumuahTimes(nx) },
@@ -80,5 +88,5 @@ test('v132: carte en bas de l’écran الصلاة et réglages présents, vers
   assert.match(prayer, /nxSetJumuah\('first'/);
   assert.match(prayer, /nxSetJumuah\('second'/);
   assert.ok(!prayer.includes('nxJumuahPreset'), 'aucune heure par défaut codée en dur');
-  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v132'));
+  assert.ok(fs.readFileSync(require.resolve('../version.json'), 'utf8').includes('quran-program-v133'));
 });

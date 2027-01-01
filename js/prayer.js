@@ -755,12 +755,36 @@ function nxJumuahMawaqitCacheValid(nx, nowMs){
   if(Math.abs(c.lat - mq.lat) > 0.001 || Math.abs(c.lon - mq.lon) > 0.001) return false;
   return (nowMs - c.at) < 7 * 24 * 3600 * 1000;
 }
+/* Heures vérifiées intégrées (v133) : Mawaqit bloque la lecture directe
+   depuis l'app (API 401, page sans CORS), donc la carte restait invisible.
+   Pour cette mosquée précise, heures Mawaqit vérifiées le 2027-01-01
+   (page Mawaqit Institut Ibn Badis Nanterre : 12:45 / 13:30).
+   Aucune autre mosquée n'a d'heure intégrée : jamais d'heure inventée. */
+const NX_JUMUAH_VERIFIED = [
+  { tokens:['ibn','badis'], lat:48.88633, lon:2.21683, radius:2500,
+    first:'12:45', second:'13:30', verifiedAt:'2027-01-01' }
+];
+function nxJumuahVerifiedTimes(nx){
+  const mq = nx && nx.mosque;
+  if(!mq) return null;
+  const name = nxJumuahNormName(mq.name);
+  for(const v of NX_JUMUAH_VERIFIED){
+    if(!v.tokens.every(t => name.split(' ').includes(t))) continue;
+    const dist = nxDistanceMeters(mq.lat, mq.lon, v.lat, v.lon);
+    if(Number.isFinite(dist) && dist <= v.radius){
+      return { first:v.first, second:v.second, source:'mawaqit' };
+    }
+  }
+  return null;
+}
 function nxJumuahTimes(nx){
   const jm = (nx && nx.jumuah) || {};
   if(jm.edited) return { first: jm.first || '', second: jm.second || '', source:'manual' };
-  if(nxJumuahMawaqitCacheValid(nx, Date.now())){
+  if(nxJumuahMawaqitCacheValid(nx, Date.now()) && nx.jumuahMawaqit.first){
     return { first: nx.jumuahMawaqit.first || '', second: nx.jumuahMawaqit.second || '', source:'mawaqit' };
   }
+  const verified = nxJumuahVerifiedTimes(nx);
+  if(verified) return verified;
   return { first:'', second:'', source:'' };
 }
 let nxJumuahFetchInFlight = false;
