@@ -2912,3 +2912,12 @@ body.mushaf-fullscreen #mushafFullscreenBtn .mushaf-fullscreen-label{display:inl
 .nx-chips{padding-inline:2px;scroll-padding-inline:8px}
 .nx-chip{flex:none;white-space:nowrap}
 #saveInd{transition:opacity .3s}
+
+/* v137 : desktop/tablette — colonne centrée cohérente partout (520px) */
+body.nx .app-header{max-width:520px;margin-inline:auto}
+body.nx.nx-prayers-full main{max-width:520px;margin-inline:auto}
+body.nx #prayers.active{max-width:520px;margin-inline:auto;width:100%}
+@media (min-width:560px){
+  body.nx #prayers.active{border-inline:1px solid rgba(232,199,102,.25);box-shadow:0 0 44px rgba(11,25,45,.28)}
+  body.nx .app-header{border-radius:0 0 28px 28px}
+}

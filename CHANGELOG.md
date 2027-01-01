@@ -1,3 +1,6 @@
+## v137 — 2027-01-01
+- Desktop/tablette : écran الصلاة et en-tête en colonne centrée 520px comme le reste de l'app, plus d'étirement pleine largeur.
+
 ## v136 — 2027-01-01
 - Bugs test direct corrigés : en-tête collant opaque bleu nuit (textes lisibles au défilement, FR inclus), carte صلاة الجمعة le vendredi même sans mosquée choisie (message + réglages, aucune heure inventée), retour visible à chaque partage (toast), direct Makkah/Madinah embed YouTube officiel vérifié (channelId confirmés @SaudiQuranTv/@SaudiSunnahTv) avec lien YouTube de secours, bouton sortie mushaf plein écran toujours visible, même heure accueil/liste (recalcul frais), chips non tronqués, jeu ouvert en haut, ✓ محفوظ qui disparaît.
 
