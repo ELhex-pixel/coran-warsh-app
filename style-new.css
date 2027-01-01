@@ -2987,3 +2987,22 @@ body.nx #prayers.active .nx-jumuah-wrap{margin-top:6px;padding-bottom:0}
   body.nx #prayers.active .nx-qibla-side-altitude{transform:translate(-50%,-50%) rotate(-90deg) translateY(calc(min(54vw,27dvh,220px) / 2 + 30px))}
   body.nx #prayers.active .nx-prayer-row{max-height:50px}
 }
+
+/* v144 : date collée sous boussole, الجمعة collée à la barre du bas, aucun grand vide (demande YASS) */
+body.nx #prayers.active{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+body.nx #prayers.active .nx-compass-card-simple{flex:none;padding:8px 0 0}
+body.nx #prayers.active .nx-prayer-date{margin-top:8px;padding:0}
+body.nx #prayers.active .nx-prayer-list{flex:1 1 auto;justify-content:space-evenly;min-height:0}
+body.nx #prayers.active .nx-jumuah-wrap{margin-top:4px;padding-bottom:0}
+body.nx #prayers.active .nx-jumuah-wrap:empty{display:none}
+
+/* v144b : proportions originales pré-v135, boussole moyenne, juste petit الجمعة ajouté en bas */
+body.nx #prayers.active{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body.nx #prayers.active .nx-compass-card-simple{flex:none;padding:18px 0 4px}
+body.nx #prayers.active .nx-compass-wrap{width:min(56vw,29dvh,248px);height:min(56vw,29dvh,248px);margin:0 auto}
+body.nx #prayers.active .nx-qibla-side-distance{transform:translate(-50%,-50%) rotate(90deg) translateY(calc(min(56vw,29dvh,248px) / 2 + 32px))}
+body.nx #prayers.active .nx-qibla-side-altitude{transform:translate(-50%,-50%) rotate(-90deg) translateY(calc(min(56vw,29dvh,248px) / 2 + 32px))}
+body.nx #prayers.active .nx-prayer-date{margin-top:6px;padding:0 0 2px}
+body.nx #prayers.active .nx-prayer-list{flex:1 1 auto;justify-content:space-evenly;min-height:0}
+body.nx #prayers.active .nx-prayer-row{max-height:52px}
+body.nx #prayers.active .nx-jumuah-wrap{margin-top:4px;padding-bottom:0}

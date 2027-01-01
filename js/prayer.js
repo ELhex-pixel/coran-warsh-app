@@ -864,10 +864,7 @@ function nxRenderJumuah(now){
   const times = nxJumuahTimes(state.nx);
   const sessions = [times.first, times.second].filter(Boolean);
   if(!nxIsFriday(now, state.nx)){ el.innerHTML = ''; return; }
-  if(!sessions.length){
-    el.innerHTML = `<div class="nx-jumuah-card"><button type="button" class="nx-jumuah-empty" onclick="nxOpenSettings()"><span><strong>صلاة الجمعة</strong><small>اختر مسجدك أو أدخل وقت الجمعة يدوياً من الإعدادات</small></span><span class="nx-jumuah-cta">الإعدادات</span></button></div>`;
-    return;
-  }
+  if(!sessions.length){ el.innerHTML = ''; return; } /* v144 : الجمعة uniquement si heures exactes (Mawaqit/vérifiées/manuel), sinon rien */
   const rows = sessions.map(t=>nxTime24(t)).join(' · ');
   el.innerHTML = `<div class="nx-jumuah-card" role="note" aria-label="صلاة الجمعة">
     <span class="nx-jumuah-title"><span class="ic ic-mosque" aria-hidden="true"></span><span>صلاة الجمعة${times.source === 'mawaqit' ? '<small class="nx-jumuah-source">مواقيت</small>' : ''}</span></span>
