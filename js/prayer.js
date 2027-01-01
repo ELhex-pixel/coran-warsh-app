@@ -868,13 +868,10 @@ function nxRenderJumuah(now){
     el.innerHTML = `<div class="nx-jumuah-card"><button type="button" class="nx-jumuah-empty" onclick="nxOpenSettings()"><span><strong>صلاة الجمعة</strong><small>اختر مسجدك أو أدخل وقت الجمعة يدوياً من الإعدادات</small></span><span class="nx-jumuah-cta">الإعدادات</span></button></div>`;
     return;
   }
-  const labels = ['الجلسة الأولى', 'الجلسة الثانية'];
-  const rows = sessions.map((t, i)=>
-    `<span class="nx-jumuah-session">${sessions.length > 1 ? `<small>${labels[i]}</small>` : ''}<strong>${nxTime24(t)}</strong></span>`
-  ).join('');
+  const rows = sessions.map(t=>nxTime24(t)).join(' · ');
   el.innerHTML = `<div class="nx-jumuah-card" role="note" aria-label="صلاة الجمعة">
     <span class="nx-jumuah-title"><span class="ic ic-mosque" aria-hidden="true"></span><span>صلاة الجمعة${times.source === 'mawaqit' ? '<small class="nx-jumuah-source">مواقيت</small>' : ''}</span></span>
-    <span class="nx-jumuah-sessions">${rows}</span>
+    <span class="nx-jumuah-sessions" dir="ltr">${rows}</span>
   </div>`;
 }
 function nxSetJumuah(key, value){

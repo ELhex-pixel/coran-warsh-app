@@ -2921,3 +2921,14 @@ body.nx #prayers.active{max-width:520px;margin-inline:auto;width:100%}
   body.nx #prayers.active{border-inline:1px solid rgba(232,199,102,.25);box-shadow:0 0 44px rgba(11,25,45,.28)}
   body.nx .app-header{border-radius:0 0 28px 28px}
 }
+
+/* v138 : الجمعة petite ligne discrète en bas (demande YASS), boussole inchangée */
+body.nx #prayers.active .nx-jumuah-wrap{display:flex;justify-content:center;margin-top:6px}
+body.nx #prayers.active .nx-jumuah-card{margin:0;padding:7px 16px;border-radius:999px;gap:8px;box-shadow:none}
+body.nx #prayers.active .nx-jumuah-title{font-size:13px;gap:6px}
+body.nx #prayers.active .nx-jumuah-title .ic{width:16px;height:16px}
+body.nx #prayers.active .nx-jumuah-source{display:inline;margin-inline-start:5px;font-size:10px}
+body.nx #prayers.active .nx-jumuah-sessions{gap:5px;align-items:center;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;font-size:13.5px}
+body.nx #prayers.active .nx-jumuah-empty{font-size:12.5px}
+body.nx #prayers.active .nx-jumuah-empty small{display:inline;margin-inline-start:6px}
+body.nx #prayers.active .nx-jumuah-empty .nx-jumuah-cta{padding:5px 11px;font-size:11.5px}

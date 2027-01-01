@@ -1,3 +1,6 @@
+## v138 — 2027-01-01
+- صلاة الجمعة en petite ligne discrète en bas de الصلاة (icône + 12:45 · 13:30), plus de grande carte ; boussole validée par YASS inchangée, heures 24h inchangées.
+
 ## v137 — 2027-01-01
 - Desktop/tablette : écran الصلاة et en-tête en colonne centrée 520px comme le reste de l'app, plus d'étirement pleine largeur.
 
