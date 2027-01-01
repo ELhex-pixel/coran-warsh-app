@@ -2943,3 +2943,22 @@ body.nx .app-header.compact .nx-hero{opacity:0;pointer-events:none}
 .nx-install-apk{flex:1;min-height:50px;display:grid;place-items:center;border:1px solid rgba(232,199,102,.55);border-radius:99px;background:transparent;color:#f2deb0;font-weight:800;font-size:14.5px;text-decoration:none;font-family:var(--nfont)}
 .nx-install-actions{flex-wrap:wrap}
 .nx-install-later{flex:0 0 auto}
+
+/* v141 : distance Kaaba + altitude remises sur les côtés de la boussole comme avant (demande YASS), petite ligne الجمعة gardée, boussole inchangée */
+body.nx #prayers.active .nx-compass-wrap{margin-bottom:10px}
+body.nx #prayers.active .nx-qibla-side{
+  display:inline-flex;top:50%;z-index:4;
+  padding:6px 10px;border-radius:999px;
+  background:rgba(255,255,255,.10);border:1px solid rgba(232,199,102,.35);
+  font-size:11px;
+}
+body.nx #prayers.active .nx-qibla-side strong{font-size:12.5px}
+body.nx #prayers.active .nx-qibla-side small{font-size:11px}
+body.nx #prayers.active .nx-qibla-side-distance{
+  left:50%;right:auto;
+  transform:translate(-50%,-50%) rotate(90deg) translateY(calc(min(46vw,23dvh,190px) / 2 + 30px));
+}
+body.nx #prayers.active .nx-qibla-side-altitude{
+  display:inline-flex;left:50%;right:auto;
+  transform:translate(-50%,-50%) rotate(-90deg) translateY(calc(min(46vw,23dvh,190px) / 2 + 30px));
+}
