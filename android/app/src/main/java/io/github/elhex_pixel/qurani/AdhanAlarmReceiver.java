@@ -32,7 +32,7 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
 
         // v102 : rappel 5 min avant l'adhan / doua du jour = simple
         // notification balayable, pas de service ni d'écran plein écran.
-        if ("pre".equals(it.kind) || "dua".equals(it.kind)) {
+        if ("pre".equals(it.kind) || "dua".equals(it.kind) || "review".equals(it.kind)) {
             NotificationManager rnm = context.getSystemService(NotificationManager.class);
             if (rnm != null) {
                 try {

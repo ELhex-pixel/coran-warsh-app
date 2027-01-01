@@ -792,7 +792,8 @@ function nxBuildPushSchedule(now, days){
     .map(it=>{
       const prayerKey = it.kind === 'review' ? 'today' : (String(it.key || '').split(':')[1] || '');
       const id = nxPushNotifId(it.kind, prayerKey, it.at);
-      return { id, at: it.at, title: it.title || 'قرآني', body: it.body || '', url: './', tag: id };
+      const kind = it.kind === 'pre' ? 'prayer' : it.kind;
+      return { id, at: it.at, title: it.title || 'قرآني', body: it.body || '', url: './?open=' + kind, tag: id, kind, lang: nxPushLang() };
     });
 }
 /* Signature des entrées qui déterminent le planning. Coordonnées arrondies
@@ -1215,10 +1216,38 @@ function nxApplyPrayerToAll(key){
   nxOpenPrayerAlerts();
   showToast('تم تطبيق الإعداد على جميع الصلوات ✓');
 }
-function nxShowWebNotification(title, body, tag){
+/* v151 : notifications modernes (demande YASS) — même style partout :
+   logo قرآني en icône/badge, grande image bleu nuit/doré, boutons
+   d'action localisés, vibration douce Android, tag anti-doublon.
+   iOS ignore image/actions/vibrate sans erreur (repli propre). */
+function nxNotifModern(kind, lang){
+  const l = ['ar','fr','en'].includes(lang) ? lang : 'ar';
+  const open = {
+    review: l==='fr' ? 'Ouvrir la révision' : l==='en' ? 'Open review' : 'افتح المراجعة',
+    prayer: l==='fr' ? 'Ouvrir la prière' : l==='en' ? 'Open prayer' : 'افتح الصلاة',
+    dua: l==='fr' ? 'Ouvrir le doua' : l==='en' ? 'Open dua' : 'افتح الدعاء',
+    wird: l==='fr' ? 'Ouvrir mon wird' : l==='en' ? 'Open my wird' : 'افتح وردي',
+    test: l==='fr' ? 'Ouvrir قرآني' : l==='en' ? 'Open Qur\'ani' : 'افتح قرآني'
+  }[kind] || (l==='fr' ? 'Ouvrir' : l==='en' ? 'Open' : 'افتح');
+  const later = l==='fr' ? 'Plus tard' : l==='en' ? 'Later' : 'لاحقاً';
+  return {
+    icon: 'icons/qurani-logo-512-v105.png',
+    badge: 'icons/qurani-logo-192-v105.png',
+    image: 'icons/qurani-logo-512-v105.png',
+    dir: l === 'ar' ? 'rtl' : 'ltr', lang: l,
+    vibrate: [70, 40, 70],
+    timestamp: Date.now(),
+    actions: [
+      { action: 'open', title: open },
+      { action: 'later', title: later }
+    ],
+    data: { url: './?open=' + (kind || 'home'), kind: kind || 'home' }
+  };
+}
+function nxShowWebNotification(title, body, tag, kind){
   if(!('Notification' in window) || Notification.permission !== 'granted') return;
   const lang = (typeof nxPushLang === 'function' ? nxPushLang() : 'ar');
-  const opts = { body, icon: 'icons/qurani-logo-192-v105.png', badge: 'icons/qurani-logo-192-v105.png', dir: lang === 'ar' ? 'rtl' : 'ltr', lang };
+  const opts = Object.assign({ body }, nxNotifModern(kind, lang));
   if(tag){ opts.tag = tag; opts.renotify = false; }
   try{
     navigator.serviceWorker.ready.then(reg=>reg.showNotification(title, opts)).catch(()=>new Notification(title, opts));
@@ -1254,7 +1283,7 @@ function nxCheckNotifReminders(now, prayers){
       if(now.getTime() < dueAt || now.getTime() > dueAt + 2 * 60000) continue;
       if(!fireOnce(today + ':pre:' + p.key)) continue;
       const msg = 'بقيت ٥ دقائق على أذان ' + p.name + ' — استعدّ للصلاة';
-      nxShowWebNotification('اقترب وقت صلاة ' + p.name, msg, nxPushNotifId('pre', p.key, dueAt));
+      nxShowWebNotification('اقترب وقت صلاة ' + p.name, msg, nxPushNotifId('pre', p.key, dueAt), 'prayer');
       if(!pushActive) showToast(msg);
     }
   }
@@ -1265,7 +1294,7 @@ function nxCheckNotifReminders(now, prayers){
         ? nxReviewNotification(nxReviewDueList(nxGameState(), now.getTime()), nxPushLang())
         : null;
       if(notif && fireOnce(today + ':review:today')){
-        nxShowWebNotification(notif.title, notif.body, nxPushNotifId('review', 'today', dueAt));
+        nxShowWebNotification(notif.title, notif.body, nxPushNotifId('review', 'today', dueAt), 'review');
         if(!pushActive) showToast(notif.title + ' — ' + notif.body);
       }
     }
@@ -1283,7 +1312,7 @@ function nxCheckNotifReminders(now, prayers){
         const dua = nxDuaForPrayer(now, p.key);
         if(!dua) return;
         if(!fireOnce(today + ':dua:' + p.key)) return;
-        nxShowWebNotification(dua.title || 'دعاء بعد الصلاة', nxDuaNotifText(dua), nxPushNotifId('dua', p.key, dueAt));
+        nxShowWebNotification(dua.title || 'دعاء بعد الصلاة', nxDuaNotifText(dua), nxPushNotifId('dua', p.key, dueAt), 'dua');
         if(!pushActive) showToast(dua.title || 'دعاء بعد الصلاة');
       };
       if(NX_CONTENT) show();
@@ -1450,7 +1479,7 @@ async function nxSendTestNotification(){
     if(await nxPushSendTest()){ showToast('تم إرسال الإشعار التجريبي ✓'); nxRefreshNotifStatus(); return; }
     serverFailed = true;
   }
-  const opts = { body:'هذا إشعار تجريبي من قرآني ✓', icon:'icons/qurani-logo-192-v105.png', badge:'icons/qurani-logo-192-v105.png', dir:'rtl', lang:'ar' };
+  const opts = Object.assign({ body:'هذا إشعار تجريبي من قرآني ✓', tag:'qurani-test', renotify:false }, nxNotifModern('test', nxPushLang()));
   try{
     const reg = await navigator.serviceWorker.ready;
     await reg.showNotification('قرآني', opts);
@@ -1666,8 +1695,7 @@ function nxCheckPrayerAlerts(){
       continue;
     }
     if('Notification' in window && Notification.permission === 'granted'){
-      try{ navigator.serviceWorker.ready.then(reg=>reg.showNotification('مواقيت الصلاة', { body:msg, icon:'icons/qurani-logo-192-v105.png', badge:'icons/qurani-logo-192-v105.png', dir:'rtl', lang:'ar' })).catch(()=>new Notification('مواقيت الصلاة',{body:msg})); }
-      catch(e){ try{ new Notification('مواقيت الصلاة',{body:msg}); }catch(_){} }
+      nxShowWebNotification('🕌 حان وقت صلاة ' + p.name, msg, today + ':prayer:' + p.key, 'prayer');
     }
     const mode = nx.modes[p.key] || 'silent';
     nxPlayAdhan(nxPrayerAdhan(p.key), mode);

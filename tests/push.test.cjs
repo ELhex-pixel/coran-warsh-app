@@ -97,7 +97,7 @@ test('push: planning 8 jours pre+dua seulement, ids stables uniques, fenêtre', 
   for (const it of items) {
     assert.match(it.id, /^\d{4}-\d{2}-\d{2}:(pre|dua):(fajr|dhuhr|asr|maghrib|isha)$/, it.id);
     assert.equal(it.tag, it.id);
-    assert.equal(it.url, './');
+    assert.match(it.url, /^\.\/\?open=(prayer|dua|review)$/); assert.ok(it.kind); assert.ok(it.lang);
     assert.ok(it.at > T0 && it.at < T0 + 9 * 86400000, 'dans la fenêtre 8 jours');
     assert.ok(it.title && it.body, 'titre/corps existants');
     assert.ok(!it.id.includes('sunrise'), 'pas de الشروق');
@@ -284,7 +284,7 @@ test('push: statuts honnêtes (matrice)', () => {
 test('push: déduplication locale par tag identique, toast supprimé si push actif', () => {
   const app = readAppSource();
   assert.match(app, /const pushActive = nxPushIsActive\(\);/);
-  assert.match(app, /nxShowWebNotification\('اقترب وقت صلاة ' \+ p\.name, msg, nxPushNotifId\('pre', p\.key, dueAt\)\)/);
+  assert.match(app, /nxShowWebNotification\('اقترب وقت صلاة ' \+ p\.name, msg, nxPushNotifId\('pre', p\.key, dueAt\), 'prayer'\)/);
   assert.match(app, /nxPushNotifId\('dua', p\.key, dueAt\)/);
   assert.match(app, /if\(tag\)\{ opts\.tag = tag; opts\.renotify = false; \}/);
   assert.match(app, /function nxSyncSchedules\(force, opts\)/);

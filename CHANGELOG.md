@@ -1,3 +1,6 @@
+## v151 — 2027-01-01
+- Notifications modernes partout (demande YASS, textes مراجعة validés inchangés) : logo قرآني en icône/badge, grande image bleu nuit/doré, titres courts, boutons d'action localisés ar/fr/en (افتح المراجعة / لاحقاً, prière, doua, wird), vibration douce Android, tag anti-doublon, ouverture directe sur مراجعة/الصلاة/الدعاء/الورد. Push iPhone app fermée, local app ouverte, natif Android (grande icône, couleur, actions ; effectif au prochain APK). iOS ignore image/actions/vibration sans erreur.
+
 ## v150 — 2027-01-01
 - Notification lecteur Android : MediaSession normalisée partout (tous lecteurs) — titre = sourate/contenu, artiste = قرآني, album = قرآني, artwork = logo قرآني (URLs absolues). Manifest vérifié : nom et nom court « قرآني ». Limite honnête : dans un onglet Chrome, Android affiche « Chrome » comme application source ; l'app installée (tثبيت مباشر) ou l'APK affiche « قرآني ».
 

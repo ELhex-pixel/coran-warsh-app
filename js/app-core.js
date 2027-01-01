@@ -1068,7 +1068,7 @@ function checkReminder(){
     st.lastReminderDay=today; saveState();
     const msg='حان وقت ورد القرآن 🌿';
     if('Notification' in window && Notification.permission==='granted'){
-      try{ navigator.serviceWorker.ready.then(reg=>{ reg.showNotification('قرآني', {body:msg, icon:'icons/qurani-logo-192-v105.png', badge:'icons/qurani-logo-192-v105.png', dir:'rtl', lang:'ar'}); }).catch(()=>new Notification('قرآني',{body:msg})); }catch(e){ try{ new Notification('قرآني',{body:msg}); }catch(_){} }
+      if(typeof nxShowWebNotification==='function') nxShowWebNotification('🌿 حان وقت وردك', msg, todayStr()+':wird', 'wird');
     }
     showToast(msg);
   }
@@ -1178,7 +1178,24 @@ function resetAll(){
   saveState(); refreshAll(); showTab('home'); showToast('تم المسح');
 }
 
-const APP_BUILD='quran-program-v150';
+/* v151 : ouverture depuis une notification (?open=review|prayer|dua|wird)
+   ou message du service worker quand l'app est déjà ouverte. */
+function nxOpenFromNotification(kind){
+  try{
+    if(kind==='review'){ showTab('journey'); setTimeout(()=>{ if(typeof nxGameOpenReview==='function') nxGameOpenReview(); }, 350); }
+    else if(kind==='prayer') showTab('prayers');
+    else if(kind==='dua'){ try{ state.nx.contentView='dua'; saveState(); }catch(e){} showTab('content'); if(typeof nxRenderContent==='function') nxRenderContent(true); }
+    else if(kind==='wird' || kind==='home' || kind==='test') showTab('home');
+  }catch(e){}
+}
+try{
+  const nxOpenParam = new URLSearchParams(location.search).get('open');
+  if(nxOpenParam) setTimeout(()=>nxOpenFromNotification(nxOpenParam), 600);
+  if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e)=>{
+    if(e.data && e.data.type==='qurani-open') nxOpenFromNotification(e.data.kind);
+  });
+}catch(e){}
+const APP_BUILD='quran-program-v151';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;

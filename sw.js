@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quran-program-v150';
+const CACHE_NAME = 'quran-program-v151';
 const PAGES_CACHE = 'quran-mushaf-pages';
 const ADHAN_CACHE = 'quran-adhan-audio';
 const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2'; // v89 : purge le cache v1, qui pouvait contenir des plages partielles
@@ -520,13 +520,33 @@ self.addEventListener('push', (event) => {
     const target = new URL(typeof data.url === 'string' && data.url ? data.url : './', self.registration.scope);
     if (target.origin === self.location.origin) url = target.href;
   } catch (e) {}
+  /* v151 : style moderne identique au local (logo, grande image bleu
+     nuit/doré, actions localisées, vibration douce, anti-doublon). */
+  const lang = ['ar','fr','en'].includes(data.lang) ? data.lang : 'ar';
+  const kind = ['review','prayer','dua','wird','test'].includes(data.kind) ? data.kind
+    : (String(data.tag || data.id || '').includes(':review:') ? 'review'
+    : String(data.tag || data.id || '').includes(':dua:') ? 'dua' : 'prayer');
+  const openTitle = {
+    review: lang==='fr' ? 'Ouvrir la révision' : lang==='en' ? 'Open review' : 'افتح المراجعة',
+    prayer: lang==='fr' ? 'Ouvrir la prière' : lang==='en' ? 'Open prayer' : 'افتح الصلاة',
+    dua: lang==='fr' ? 'Ouvrir le doua' : lang==='en' ? 'Open dua' : 'افتح الدعاء',
+    wird: lang==='fr' ? 'Ouvrir mon wird' : lang==='en' ? 'Open my wird' : 'افتح وردي',
+    test: lang==='fr' ? 'Ouvrir قرآني' : lang==='en' ? "Open Qur'ani" : 'افتح قرآني'
+  }[kind];
   const opts = {
     body,
-    icon: './icons/qurani-logo-192-v105.png',
+    icon: './icons/qurani-logo-512-v105.png',
     badge: './icons/qurani-logo-192-v105.png',
-    dir: 'rtl',
-    lang: (typeof data.lang === 'string' && data.lang) ? data.lang : 'ar',
-    data: { url }
+    image: './icons/qurani-logo-512-v105.png',
+    dir: lang === 'ar' ? 'rtl' : 'ltr',
+    lang,
+    vibrate: [70, 40, 70],
+    timestamp: Date.now(),
+    actions: [
+      { action: 'open', title: openTitle },
+      { action: 'later', title: lang==='fr' ? 'Plus tard' : lang==='en' ? 'Later' : 'لاحقاً' }
+    ],
+    data: { url, kind }
   };
   const tag = (typeof data.tag === 'string' && data.tag) ? data.tag
     : (typeof data.id === 'string' && data.id) ? data.id : '';
@@ -536,6 +556,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  if (event.action === 'later') return; /* لاحقاً : on ferme, rien d'autre */
   let url = self.registration.scope;
   try {
     const raw = event.notification.data && event.notification.data.url;
@@ -547,6 +568,8 @@ self.addEventListener('notificationclick', (event) => {
       for (const client of list) {
         try {
           if (new URL(client.url).origin === self.location.origin && 'focus' in client) {
+            const kind = event.notification.data && event.notification.data.kind;
+            if (kind && client.postMessage) client.postMessage({ type: 'qurani-open', kind });
             return client.focus();
           }
         } catch (e) {}

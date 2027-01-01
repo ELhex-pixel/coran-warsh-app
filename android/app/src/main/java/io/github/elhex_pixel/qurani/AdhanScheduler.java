@@ -8,6 +8,8 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 
@@ -241,16 +243,29 @@ final class AdhanScheduler {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         String title = it.title != null && !it.title.isEmpty() ? it.title : it.name;
         String body = it.body != null ? it.body : "";
+        // v151 : notification moderne (demande YASS) — grande icône logo
+        // bleu nuit/doré, couleur, vibration douce, actions ouvrir/لاحقاً.
+        String openLabel = "review".equals(it.kind) ? "افتح المراجعة"
+                : "dua".equals(it.kind) ? "افتح الدعاء" : "افتح الصلاة";
+        Intent later = new Intent(context, AdhanAlarmReceiver.class);
+        later.setAction("io.github.elhex_pixel.qurani.NOTIF_LATER");
+        PendingIntent laterIntent = PendingIntent.getBroadcast(context, 9005, later,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new NotificationCompat.Builder(context, REMINDER_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_adhan)
+                .setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.mipmap.ic_launcher))
+                .setColor(Color.rgb(0x1B, 0x2A, 0x44))
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                .setVibrate(new long[]{0, 70, 40, 70})
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
                 .setOngoing(false)
-                .setContentIntent(contentIntent);
+                .setContentIntent(contentIntent)
+                .addAction(0, openLabel, contentIntent)
+                .addAction(0, "لاحقاً", laterIntent);
     }
 
     static void triggerTest(Context context) {
