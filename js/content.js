@@ -264,22 +264,62 @@ function nxMenuFilter(cat){
 let nxAdhanAudio = null;
 let nxAudioCtx = null;
 let nxAudioUnlocked = false;
+let nxAdhanPending = null;
+/* v167 : iPhone/Android PWA — a l'heure exacte, play() arrive hors geste
+   utilisateur. Un NOUVEL element Audio cree a ce moment est refuse par iOS
+   (NotAllowedError, toast « تعذر تشغيل الأذان » vu par YASS a Dhuhr).
+   Correctif : UN seul element persistant, debloque au premier toucher dans
+   l'app (lecture muette sur CE element), precharge avec l'adhan choisi,
+   puis reutilise a l'heure de la priere. Si le telephone refuse quand meme
+   (app rouverte sans toucher), le premier toucher suivant lance l'adhan. */
+function nxAdhanElement(){
+  if(!nxAdhanAudio){
+    nxAdhanAudio = new Audio();
+    nxAdhanAudio.preload = 'auto';
+    try{ nxAdhanAudio.setAttribute('playsinline',''); }catch(e){}
+    nxAdhanAudio.addEventListener('ended', ()=>nxMediaSessionClear('adhan'));
+  }
+  return nxAdhanAudio;
+}
+function nxAdhanPreload(i){
+  if(!(i > 0)) return;
+  try{
+    const a = nxAdhanElement();
+    if(!a.paused && !a.ended) return; // ne jamais couper un adhan en cours
+    const url = new URL(nxAdhanUrl(i), location.href).href;
+    if(a.src !== url){ a.src = url; a.load(); }
+  }catch(e){}
+}
 function nxUnlockAudio(){
-  if(nxAudioUnlocked) return;
-  nxAudioUnlocked = true;
   try{
     const AC = window.AudioContext || window.webkitAudioContext;
     if(AC){
       nxAudioCtx = nxAudioCtx || new AC();
       if(nxAudioCtx.state === 'suspended') nxAudioCtx.resume().catch(()=>{});
     }
-    const a = new Audio();
+  }catch(e){}
+  if(nxAdhanPending){
+    const pend = nxAdhanPending; nxAdhanPending = null;
+    nxPlayAdhan(pend.num, pend.mode);
+    return;
+  }
+  if(nxAudioUnlocked) return;
+  try{
+    const a = nxAdhanElement();
+    if(!a.paused && !a.ended){ nxAudioUnlocked = true; return; }
+    const wanted = (typeof state !== 'undefined' && state.nx && state.nx.adhan > 0) ? state.nx.adhan : 1;
+    const url = new URL(nxAdhanUrl(wanted), location.href).href;
+    if(a.src !== url) a.src = url;
     a.muted = true;
-    a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';
     const p = a.play();
-    if(p && typeof p.then === 'function') p.then(()=>{ try{ a.pause(); }catch(e){} }).catch(()=>{});
+    const done = ()=>{ try{ a.pause(); a.currentTime = 0; }catch(e){} a.muted = false; nxAudioUnlocked = true; nxAdhanPreload(wanted); };
+    if(p && typeof p.then === 'function') p.then(done).catch(()=>{ a.muted = false; });
+    else done();
   }catch(e){}
 }
+try{
+  ['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev, nxUnlockAudio, { capture:true, passive:true }));
+}catch(e){}
 const NX_MODES = [
   { key:'audio',   label:'صوت واهتزاز', icon:'adhan' },
   { key:'vibrate', label:'اهتزاز فقط', icon:'' },
@@ -311,9 +351,10 @@ function nxAdhanName(idx){
   return muezzin ? `الأذان ${n(idx)} — ${muezzin}` : `الأذان ${n(idx)}`;
 }
 function nxWarmAdhan(i){
+  nxAdhanPreload(i);
   if(i > 0 && 'caches' in window){
     const url = nxAdhanUrl(i);
-    fetch(url).then(r=>{ if(r.ok) return caches.open('quran-adhan-audio').then(c=>c.put(url, r.clone())); }).catch(()=>{});
+    fetch(url).then(r=>{ if(r.ok) return caches.open('quran-adhan-audio-v2').then(c=>c.put(url, r.clone())); }).catch(()=>{});
   }
 }
 let nxAdhanIsPreview = false;
@@ -331,18 +372,32 @@ function nxPlayAdhan(num, mode){
     const idx = (num === undefined) ? state.nx.adhan : num;
     if(idx > 0){
       try{
-        nxAdhanAudio = new Audio(nxAdhanUrl(idx));
-        nxAdhanAudio.preload = 'auto';
-        nxAdhanAudio.addEventListener('ended', ()=>nxMediaSessionClear('adhan'));
+        const a = nxAdhanElement();
+        const url = new URL(nxAdhanUrl(idx), location.href).href;
+        if(a.src !== url) a.src = url;
+        a.muted = false;
+        a.volume = 1;
+        try{ a.currentTime = 0; }catch(e){}
         nxMediaSessionSet('adhan',
           { title: nxAdhanName(idx), artist: 'الأذان', album: 'قرآني' },
-          { play: ()=>{ if(nxAdhanAudio) nxAdhanAudio.play().catch(()=>{}); },
-            pause: ()=>{ if(nxAdhanAudio) nxAdhanAudio.pause(); },
+          { play: ()=>{ a.play().catch(()=>{}); },
+            pause: ()=>{ a.pause(); },
             stop: ()=>nxStopAdhan() },
-          nxAdhanAudio);
+          a);
         try{ if(nxAudioCtx && nxAudioCtx.state === 'suspended') nxAudioCtx.resume().catch(()=>{}); }catch(e){}
-        const p = nxAdhanAudio.play();
-        if(p && typeof p.catch === 'function') p.catch(()=>showToast('تعذر تشغيل الأذان. تحقق من إعدادات الصوت أو اتصالك بالإنترنت.'));
+        const fail = (err)=>{
+          if(err && err.name === 'NotAllowedError'){
+            nxAdhanPending = { num: idx, mode: m };
+            showToast('حان وقت الأذان — اضغط الشاشة لتشغيله');
+            return;
+          }
+          showToast('تعذر تشغيل الأذان. تحقق من إعدادات الصوت أو اتصالك بالإنترنت.');
+        };
+        const p = a.play();
+        if(p && typeof p.catch === 'function') p.catch((err)=>{
+          if(err && err.name === 'NotAllowedError'){ fail(err); return; }
+          try{ a.load(); const p2 = a.play(); if(p2 && p2.catch) p2.catch(fail); }catch(e2){ fail(e2); }
+        });
       }catch(error){
         console.error('تعذر تشغيل الأذان:',error);
         showToast('تعذر تشغيل الأذان في هذا المتصفح.');

@@ -1,6 +1,6 @@
-const CACHE_NAME = 'quran-program-v166';
+const CACHE_NAME = 'quran-program-v167';
 const PAGES_CACHE = 'quran-mushaf-pages';
-const ADHAN_CACHE = 'quran-adhan-audio';
+const ADHAN_CACHE = 'quran-adhan-audio-v2'; // v167 : purge l'ancien cache (reponses pleines servies aux Range iOS)
 const CONTENT_AUDIO_CACHE = 'quran-content-audio-v2'; // v89 : purge le cache v1, qui pouvait contenir des plages partielles
 const ICONS_CACHE = 'quran-islamicons-v1';
 const WARSH_CACHE = 'quran-warsh-v1';
@@ -165,7 +165,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => (key.startsWith('quran-program-') && key !== CACHE_NAME) || (key.startsWith('quran-content-audio-') && key !== CONTENT_AUDIO_CACHE)).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => (key.startsWith('quran-program-') && key !== CACHE_NAME) || (key.startsWith('quran-content-audio-') && key !== CONTENT_AUDIO_CACHE) || (key.startsWith('quran-adhan-audio') && key !== ADHAN_CACHE)).map((key) => caches.delete(key))))
       .then(() => caches.open(PAGES_CACHE).then((cache) => cache.keys().then((reqs) => Promise.all(reqs.filter((r) => /\/pages_asbahani\/\d{3}\.webp$/.test(new URL(r.url).pathname)).map((r) => cache.delete(r))))).catch(() => {}))
       .then(() => caches.open(PAGES_CACHE).then((cache) => cache.keys().then((reqs) => Promise.all(reqs.filter((r) => /\/pages_shatibiyya\/\d{3}\.webp$/.test(new URL(r.url).pathname)).map((r) => cache.delete(r))))).catch(() => {}))
       .then(() => caches.open(PAGES_CACHE).then((cache) => cache.keys().then((reqs) => Promise.all(reqs.filter((r) => /\/pages_tajwid\/\d{3}\.webp$/.test(new URL(r.url).pathname)).map((r) => cache.delete(r))))).catch(() => {}))
@@ -396,17 +396,47 @@ self.addEventListener('fetch', (event) => {
       }
     }
     if (isAdhanAudio) {
+      /* v167 : iOS Safari demande l'audio en Range (bytes=0-...) ; lui
+         renvoyer la reponse PLEINE 200 du cache casse la lecture dans la
+         PWA. On sert donc de vraies tranches 206 depuis le fichier complet
+         en cache, comme pour l'audio de contenu. */
       const audioCache = await caches.open(ADHAN_CACHE);
-      const saved = await audioCache.match(event.request);
-      if (saved) return saved;
+      const saved = await audioCache.match(url.href, { ignoreVary: true });
+      const range = event.request.headers.get('range');
+      if (saved && range) {
+        const m = /bytes=(\d*)-(\d*)/.exec(range);
+        if (m) {
+          const buf = await saved.arrayBuffer();
+          const total = buf.byteLength;
+          if (total > 10000) {
+            const start = m[1] ? parseInt(m[1], 10) : Math.max(0, total - parseInt(m[2] || '0', 10));
+            const end = m[2] ? Math.min(total - 1, parseInt(m[2], 10)) : total - 1;
+            if (start <= end && start < total) {
+              return new Response(buf.slice(start, end + 1), {
+                status: 206,
+                statusText: 'Partial Content',
+                headers: {
+                  'Content-Range': `bytes ${start}-${end}/${total}`,
+                  'Accept-Ranges': 'bytes',
+                  'Content-Length': String(end - start + 1),
+                  'Content-Type': saved.headers.get('Content-Type') || 'audio/mpeg'
+                }
+              });
+            }
+          } else {
+            await audioCache.delete(url.href).catch(() => {});
+          }
+        }
+      }
+      if (saved && !range) return saved;
       try {
         const response = await fetch(event.request);
-        if (response && response.status === 200) {
-          try { await audioCache.put(event.request, response.clone()); } catch (e) {}
+        if (response && response.status === 200 && !range) {
+          try { await audioCache.put(url.href, response.clone()); } catch (e) {}
         }
         return response;
       } catch (error) {
-        return new Response('', { status: 504 });
+        return saved || new Response('', { status: 504 });
       }
     }
     if (isWarshAsset) {

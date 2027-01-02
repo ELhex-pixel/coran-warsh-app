@@ -1254,7 +1254,7 @@ try{
     if(e.data && e.data.type==='qurani-open') nxOpenFromNotification(e.data.kind);
   });
 }catch(e){}
-const APP_BUILD='quran-program-v166';
+const APP_BUILD='quran-program-v167';
 const APP_UPDATE_NOTICE_KEY='quran_app_update_notified';
 let updateCheckRunning=false;
 let updateAvailable=false;
