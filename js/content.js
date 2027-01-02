@@ -879,8 +879,12 @@ function nxPushNotifId(kind, prayerKey, atMs){
 function nxNotifGroupTag(kind, prayerKey, atMs){
   const d = new Date(atMs);
   const day = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  /* v168 : tag distinct par type — la doua ne remplace plus la
+     notification adhan (disparue du volet), rappel/adhan/doua restent
+     chacun visibles. Tag court sans ':' = Topic push valide. */
+  const k = String(kind || 'prayer').replace(/[^A-Za-z0-9_-]/g, '');
   const key = kind === 'review' ? 'review' : kind === 'wird' ? 'wird'
-    : String(prayerKey || 'prayer').replace(/[^A-Za-z0-9_-]/g, '');
+    : k + '-' + String(prayerKey || 'prayer').replace(/[^A-Za-z0-9_-]/g, '');
   return 'q' + day + '-' + key;
 }
 /* Planning push 7 jours : même source que le natif Android
@@ -1821,7 +1825,9 @@ function nxCheckPrayerAlerts(){
       nxSyncSchedules(true);
       continue;
     }
-    if('Notification' in window && Notification.permission === 'granted' && !nxPushIsActive()){
+    /* v168 : notification adhan locale toujours app ouverte, même push actif
+       (planning serveur périmé = adhan absent) ; claim anti-doublon local. */
+    if('Notification' in window && Notification.permission === 'granted'){
       nxShowWebNotification('🕌 حان وقت صلاة ' + p.name, msg, nxNotifGroupTag('adhan', p.key, now.getTime()), 'prayer', { renotify: true, claim: today + ':adhan:' + p.key });
     }
     const mode = nx.modes[p.key] || 'silent';
